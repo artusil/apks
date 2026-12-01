@@ -1,1 +1,4 @@
-{"item.roxystaff.roxy_staff":"Посох Рокси","hud.roxystaff.mana":"Мана: %s"}
+{
+  "item.roxystaff.roxy_staff": "Посох Рокси",
+  "hud.roxystaff.mana": "Мана: %s / %s"
+}

@@ -10,6 +10,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -24,10 +25,20 @@ public class RoxyStaffMod {
         ITEMS.register(modBus);
         modBus.addListener(this::creativeTab);
         NeoForge.EVENT_BUS.addListener(this::projectileImpact);
+        NeoForge.EVENT_BUS.addListener(this::projectileTick);
     }
 
     private void creativeTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.COMBAT) event.accept(STAFF);
+    }
+
+    private void projectileTick(EntityTickEvent.Post event) {
+        if (event.getEntity() instanceof Snowball shot
+                && shot.getPersistentData().getBoolean(WATER_SHOT)
+                && shot.level() instanceof ServerLevel level) {
+            level.sendParticles(ParticleTypes.BUBBLE, shot.getX(), shot.getY(), shot.getZ(), 4, 0.08, 0.08, 0.08, 0.01);
+            level.sendParticles(ParticleTypes.SPLASH, shot.getX(), shot.getY(), shot.getZ(), 2, 0.06, 0.06, 0.06, 0.01);
+        }
     }
 
     private void projectileImpact(ProjectileImpactEvent event) {
