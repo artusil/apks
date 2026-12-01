@@ -1,3 +1,5 @@
-instance/
-__pycache__/
-.venv/
+.gradle/
+build/
+run/
+.idea/
+*.iml
