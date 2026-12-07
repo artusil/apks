@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="LGPL-3.0-only"
 [[mods]]
 modId="vulkanrustblur"
-version="0.1.0"
+version="0.1.1"
 displayName="Vulkan Rust Blur Experiment"
 description='''Experimental Rust implementation of VulkanMod biome color blur.'''
 [[mixins]]
@@ -19,10 +19,4 @@ modId="minecraft"
 type="required"
 versionRange="[1.21.1,1.21.2)"
 ordering="NONE"
-side="CLIENT"
-[[dependencies.vulkanrustblur]]
-modId="vulkanmod"
-type="required"
-versionRange="[0,)"
-ordering="AFTER"
 side="CLIENT"

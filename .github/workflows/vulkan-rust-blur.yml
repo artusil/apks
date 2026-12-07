@@ -57,10 +57,10 @@ jobs:
         working-directory: rust-vulkan-addon
       - name: Publish JAR
         run: |
-          cp rust-vulkan-addon/build/libs/vulkan-rust-blur-0.1.0.jar release/
+          cp rust-vulkan-addon/build/libs/vulkan-rust-blur-0.1.1.jar release/
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add release/vulkan-rust-blur-0.1.0.jar
+          git add release/vulkan-rust-blur-0.1.1.jar
           if ! git diff --cached --quiet; then
             git commit -m 'Build Vulkan Rust Blur'
             git push origin HEAD:arena/3bc880de-apks
