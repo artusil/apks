@@ -31,7 +31,7 @@
 
 ## Экспериментальный локальный обход Create Aeronautics 1.3.2 / Vulkan
 
-Лог с Vulkan v2 показывает конфликт `aeronautics.mixins.json:render.vanilla.LevelRendererMixin` и замены `renderSectionLayer` в VulkanMod. `tools/patch_aeronautics.py` создаёт из пользовательского `create-aeronautics-bundled-1.21.1-1.3.2.jar` новый JAR, удалив эту единственную запись из конфигурации вложенного Aeronautics. Mixin содержит логику рендера Levitite: её отключение может нарушить эффекты и не обеспечивает полноценную совместимость. Файл мода содержит ресурсы All Rights Reserved; поэтому изменённый JAR здесь не распространяется.
+Лог с Vulkan v2 показывает конфликт `aeronautics.mixins.json:render.vanilla.LevelRendererMixin` и замены `renderSectionLayer` в VulkanMod. `tools/patch_aeronautics.py` создаёт из пользовательского `create-aeronautics-bundled-1.21.1-1.3.2.jar` новый JAR, удалив эту единственную запись из конфигурации вложенного Aeronautics. Mixin содержит логику рендера Levitite: её отключение может нарушить эффекты и не обеспечивает полноценную совместимость. Файл мода содержит ресурсы All Rights Reserved; учитывайте условия правообладателя при дальнейшем распространении.
 
 Установите Python 3.9 или новее, поместите скрипт и оригинальный Aeronautics 1.3.2 в одну папку вне mods, откройте в ней командную строку Windows и выполните:
 
