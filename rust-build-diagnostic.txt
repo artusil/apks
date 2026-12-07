@@ -1,4 +1,0 @@
-rust-vulkan-addon/src/main/java/ru/apks/vulkanrust/NativeBlur.java:26: error: ')' expected
-                if (target == null || !EXPECTED.equals(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(target.readAllBytes()))) {
-                                                                                                                                                    ^
-1 error

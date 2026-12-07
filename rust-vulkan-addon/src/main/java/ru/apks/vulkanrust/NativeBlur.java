@@ -23,7 +23,7 @@ public final class NativeBlur {
                              os.equals("linux") ? "libvulkan_rust_blur.so" : null;
             if (library == null) return false;
             try (InputStream target = NativeBlur.class.getClassLoader().getResourceAsStream("net/vulkanmod/render/chunk/build/color/BoxBlur.class")) {
-                if (target == null || !EXPECTED.equals(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(target.readAllBytes()))) {
+                if (target == null || !EXPECTED.equals(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(target.readAllBytes())))) {
                     System.err.println("[Vulkan Rust Blur] Unknown VulkanMod BoxBlur; using Java implementation.");
                     return false;
                 }
