@@ -1,0 +1,65 @@
+name: Build Vulkan Rust Blur
+on:
+  push:
+    branches: ["arena/3bc880de-apks"]
+    paths: ["rust-vulkan-addon/**", ".github/workflows/vulkan-rust-blur.yml"]
+permissions:
+  contents: write
+jobs:
+  native:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            lib: libvulkan_rust_blur.so
+            id: linux
+          - os: windows-latest
+            lib: vulkan_rust_blur.dll
+            id: windows
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: cargo build --release --manifest-path rust-vulkan-addon/native/Cargo.toml
+      - name: Compare JNI output against original VulkanMod
+        shell: bash
+        run: |
+          mkdir -p rust-test/classes/natives
+          cp rust-vulkan-addon/native/target/release/${{ matrix.lib }} rust-test/classes/natives/
+          javac -cp "vulkanmod-0.5.5-dev+3.1.jar" -d rust-test/classes rust-vulkan-addon/src/main/java/ru/apks/vulkanrust/NativeBlur.java rust-vulkan-addon/tests/BlurComparison.java
+          if [[ '${{ matrix.id }}' == windows ]]; then SEP=';'; else SEP=':'; fi
+          java -cp "rust-test/classes${SEP}vulkanmod-0.5.5-dev+3.1.jar" BlurComparison
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-${{ matrix.id }}
+          path: rust-vulkan-addon/native/target/release/${{ matrix.lib }}
+  mod:
+    needs: native
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: rust-vulkan-addon/src/main/resources/natives
+          pattern: native-*
+          merge-multiple: true
+      - run: ./gradlew build
+        working-directory: rust-vulkan-addon
+      - name: Publish JAR
+        run: |
+          cp rust-vulkan-addon/build/libs/vulkan-rust-blur-0.1.0.jar release/
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add release/vulkan-rust-blur-0.1.0.jar
+          if ! git diff --cached --quiet; then
+            git commit -m 'Build Vulkan Rust Blur'
+            git push origin HEAD:arena/3bc880de-apks
+          fi

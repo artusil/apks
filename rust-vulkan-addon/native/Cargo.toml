@@ -1,0 +1,9 @@
+[package]
+name = "vulkan_rust_blur"
+version = "0.1.0"
+edition = "2021"
+license = "LGPL-3.0-only"
+[lib]
+crate-type = ["cdylib", "rlib"]
+[dependencies]
+jni = "0.21.1"
