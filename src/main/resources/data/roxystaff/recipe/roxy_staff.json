@@ -1,6 +1,0 @@
-{
-  "type": "minecraft:crafting_shaped",
-  "pattern": ["  L", " S ", "S  "],
-  "key": {"L": {"item": "minecraft:lapis_lazuli"}, "S": {"item": "minecraft:stick"}},
-  "result": {"id": "roxystaff:roxy_staff", "count": 1}
-}
