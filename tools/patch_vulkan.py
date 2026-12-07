@@ -6,10 +6,13 @@ import sys
 import zipfile
 from pathlib import Path
 
-CLASS = 'net/vulkanmod/mixin/chunk/LevelRendererMixin.class'
+TARGETS = {
+    'net/vulkanmod/mixin/chunk/LevelRendererMixin.class': ('setSectionDirty', '(IIIZ)V'),
+    'net/vulkanmod/mixin/render/entity/LevelRendererM.class': ('renderEntity', '(Lnet/minecraft/world/entity/Entity;DDDFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;)V'),
+}
 EXPECTED_SHA256 = 'f0c00779cd24ff2c1958573fd51a27e9ce27a07993558a5ff3cba6ca0dcd0ebb'
 
-def patch(data):
+def patch(data, target_name, target_desc):
     b = bytearray(data)
     def u2(p): return struct.unpack_from('>H', b, p)[0]
     def u4(p): return struct.unpack_from('>I', b, p)[0]
@@ -39,9 +42,9 @@ def patch(data):
     p = skip_members(p)
     found = []
     def edit(offset, flags, name, desc):
-        if name == 'setSectionDirty':
+        if name == target_name:
             print('Found method:', name, desc, 'flags:', hex(flags))
-            if desc != '(IIIZ)V' or flags & 7 != 2: raise ValueError('Unexpected method signature or visibility')
+            if desc != target_desc or flags & 7 != 2: raise ValueError('Unexpected method signature or visibility')
             struct.pack_into('>H', b, offset, (flags & ~7) | 1)
             found.append(offset)
     skip_members(p, edit)
@@ -55,10 +58,11 @@ def main():
     if hashlib.sha256(src.read_bytes()).hexdigest() != EXPECTED_SHA256: raise SystemExit('Unexpected source JAR hash; refusing to patch')
     with zipfile.ZipFile(src) as z:
         names = z.namelist()
-        if names.count(CLASS) != 1: raise ValueError('Expected exactly one target class')
-        patched = patch(z.read(CLASS))
+        for name in TARGETS:
+            if names.count(name) != 1: raise ValueError('Expected exactly one target class: ' + name)
+        patched = {name: patch(z.read(name), *target) for name, target in TARGETS.items()}
         with zipfile.ZipFile(dst, 'x') as out:
             for item in z.infolist():
-                out.writestr(item, patched if item.filename == CLASS else z.read(item))
+                out.writestr(item, patched[item.filename] if item.filename in patched else z.read(item))
     print('Created', dst)
 if __name__ == '__main__': main()
