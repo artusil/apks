@@ -8,6 +8,7 @@ permissions:
 jobs:
   native:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - os: ubuntu-latest
@@ -29,9 +30,19 @@ jobs:
         run: |
           mkdir -p rust-test/classes/natives
           cp rust-vulkan-addon/native/target/release/${{ matrix.lib }} rust-test/classes/natives/
-          javac -cp "vulkanmod-0.5.5-dev+3.1.jar" -d rust-test/classes rust-vulkan-addon/src/main/java/ru/apks/vulkanrust/NativeBlur.java rust-vulkan-addon/tests/BlurComparison.java
+          javac -cp "vulkanmod-0.5.5-dev+3.1.jar" -d rust-test/classes rust-vulkan-addon/src/main/java/ru/apks/vulkanrust/NativeBlur.java rust-vulkan-addon/tests/BlurComparison.java 2> rust-test/error.txt || { cat rust-test/error.txt; exit 1; }
           if [[ '${{ matrix.id }}' == windows ]]; then SEP=';'; else SEP=':'; fi
-          java -cp "rust-test/classes${SEP}vulkanmod-0.5.5-dev+3.1.jar" BlurComparison
+          java -cp "rust-test/classes${SEP}vulkanmod-0.5.5-dev+3.1.jar" BlurComparison > rust-test/error.txt 2>&1 || { cat rust-test/error.txt; exit 1; }
+          cat rust-test/error.txt
+      - name: Record Linux diagnostic if test fails
+        if: failure() && matrix.id == 'linux'
+        shell: bash
+        run: |
+          cp rust-test/error.txt rust-build-diagnostic.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add rust-build-diagnostic.txt
+          git commit -m 'Record rust test diagnostic' && git push origin HEAD:arena/3bc880de-apks
       - uses: actions/upload-artifact@v4
         with:
           name: native-${{ matrix.id }}
