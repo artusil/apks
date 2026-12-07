@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Create an experimental Sable copy with two conflicting embedded Veil mixins disabled.
+"""Create an experimental Sable copy with three conflicting embedded Veil mixins disabled.
 
-Usage: python tools/patch_sable.py sable-neoforge-1.21.1-2.0.5.jar release/sable-vulkan-v2-experimental.jar
+Usage: python tools/patch_sable.py sable-neoforge-1.21.1-2.0.5.jar release/sable-vulkan-v3-experimental.jar
 The original is never modified. Only the Veil mixin list is changed.
 """
 import io
@@ -36,10 +36,11 @@ def fix_veil(data):
     second = io.BytesIO()
     def fix_debug(data):
         config = json.loads(data)
-        target = 'client.debug.vanilla.DebugLevelRendererMixin'
-        if config.get('client', []).count(target) != 1:
-            raise ValueError('Unexpected Veil debug configuration')
-        config['client'].remove(target)
+        for target in ('client.debug.vanilla.DebugLevelRendererMixin',
+                       'client.perspective.vanilla.LevelRendererMixin'):
+            if config.get('client', []).count(target) != 1:
+                raise ValueError(f'Unexpected Veil configuration: {target}')
+            config['client'].remove(target)
         return (json.dumps(config, indent=2) + '\n').encode()
     rewrite(io.BytesIO(result.getvalue()), second, 'veil.neoforge.mixins.json', fix_debug)
     return second.getvalue()
@@ -62,7 +63,9 @@ def main():
                 raise ValueError('Invalid output archive')
             with zipfile.ZipFile(io.BytesIO(archive.read(NESTED))) as veil:
                 if (veil.testzip() is not None or MIXIN in json.loads(veil.read(CONFIG))['client']
-                    or 'client.debug.vanilla.DebugLevelRendererMixin' in json.loads(veil.read('veil.neoforge.mixins.json'))['client']):
+                    or any(target in json.loads(veil.read('veil.neoforge.mixins.json'))['client']
+                           for target in ('client.debug.vanilla.DebugLevelRendererMixin',
+                                          'client.perspective.vanilla.LevelRendererMixin'))):
                     raise ValueError('Invalid embedded Veil')
         os.replace(tmp, dest)
     except BaseException:

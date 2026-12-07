@@ -46,3 +46,7 @@ py patch_aeronautics.py create-aeronautics-bundled-1.21.1-1.3.2.jar aeronautics-
 ### Sable v2: дополнительный конфликт Veil
 
 Для ошибки `veil.neoforge.mixins.json:client.debug.vanilla.DebugLevelRendererMixin` при конфликте с `renderSectionLayer` NeoVulkanMod создан `release/sable-vulkan-v2-experimental.jar`. Он сохраняет предыдущий обход `PerformanceAbstractTextureMixin` и дополнительно отключает `client.debug.vanilla.DebugLevelRendererMixin` внутри Veil. Это может повлиять на отладочный профайлинг; полная совместимость не обеспечена. Воспроизведение: `python tools/patch_sable.py sable-neoforge-1.21.1-2.0.5.jar release/sable-vulkan-v2-experimental.jar`. Установить строго вместо предыдущего экспериментального Sable, не вместе с ним или оригиналом. Архив и вложенный JAR проверены, игру не запускали; резервируйте миры и тестируйте на новом мире.
+
+### Sable v3: конфликт perspective Veil
+
+`release/sable-vulkan-v3-experimental.jar` дополнительно отключает `client.perspective.vanilla.LevelRendererMixin` из Veil из-за конфликта с VulkanMod на `setupRender`, сохраняя оба обхода v2. Функции Veil, связанные с отрисовкой дополнительных перспектив, и зависящие от них эффекты могут работать неправильно или не работать. Это не реализация совместимости рендереров. Архив проверен, игра не запускалась. Используйте только вместо предыдущей версии Sable; сделайте резервную копию миров и тестируйте на новом мире. Воспроизведение: `python tools/patch_sable.py sable-neoforge-1.21.1-2.0.5.jar release/sable-vulkan-v3-experimental.jar`.
