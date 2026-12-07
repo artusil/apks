@@ -23,6 +23,6 @@ side="CLIENT"
 [[dependencies.vulkanrustblur]]
 modId="vulkanmod"
 type="required"
-versionRange="[0.5.5,0.6)"
+versionRange="[0,)"
 ordering="AFTER"
 side="CLIENT"
