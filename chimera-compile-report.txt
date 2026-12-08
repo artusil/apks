@@ -6,7 +6,7 @@ Creating Minecraft artifacts without recompilation.
 
 > Task :createMinecraftArtifacts UP-TO-DATE
 > Task :compileJava
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compile-1796741142290.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compile-1796741720826.json
 
 BUILD SUCCESSFUL in 18s
 2 actionable tasks: 1 executed, 1 up-to-date
