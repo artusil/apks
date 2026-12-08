@@ -1,0 +1,38 @@
+name: Build experimental Chimera JAR
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build experimental JAR
+        working-directory: chimera-our-vulkan
+        run: ./gradlew jar --no-daemon --max-workers=2 --console plain
+      - name: Verify archive and publish to current branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          src=chimera-our-vulkan/build/libs/chimera-0.1.0.jar
+          test -f "$src"
+          jar tf "$src" > /tmp/chimera-jar-contents.txt
+          grep -qx 'META-INF/neoforge.mods.toml' /tmp/chimera-jar-contents.txt
+          grep -qx 'chimera.mixins.json' /tmp/chimera-jar-contents.txt
+          grep -qx 'net/chimera/ChimeraMod.class' /tmp/chimera-jar-contents.txt
+          mkdir -p release
+          cp "$src" release/chimera-our-vulkan-0.1.0-experimental.jar
+          sha256sum release/chimera-our-vulkan-0.1.0-experimental.jar > release/chimera-our-vulkan-0.1.0-experimental.jar.sha256
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add release/chimera-our-vulkan-0.1.0-experimental.jar release/chimera-our-vulkan-0.1.0-experimental.jar.sha256
+          if ! git diff --cached --quiet; then
+            git commit -m 'Build experimental Chimera JAR'
+            git push origin HEAD:arena/3bc880de-apks
+          fi
