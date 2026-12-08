@@ -24,6 +24,18 @@ with zipfile.ZipFile(jar) as z:
     for name in candidates:
         print('\n---', name, '---', flush=True)
         subprocess.run(['javap', '-p', '-classpath', str(jar), name], check=True)
+    print('\n--- all OpenGL / Vulkan class references ---')
+    gl = []
+    vk = []
+    for path in names:
+        if path.endswith('.class'):
+            code = z.read(path)
+            if b'org/lwjgl/opengl/' in code: gl.append(path)
+            if b'org/lwjgl/vulkan/' in code or b'net/vulkanmod/' in code: vk.append(path)
+    print('OpenGL-referencing classes:', len(gl))
+    print('\n'.join(gl))
+    print('Vulkan/VulkanMod-referencing classes:', len(vk))
+    print('\n'.join(vk))
     print('\n--- graphics dependencies (constant pool) ---')
     for name in candidates:
         data = z.read(name.replace('.', '/') + '.class')
