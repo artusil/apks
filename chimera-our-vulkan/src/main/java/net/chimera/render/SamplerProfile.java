@@ -75,7 +75,7 @@ public record SamplerProfile(long id, SamplerKey key) {
     }
 
     /**
-     * The flags (high byte) and mip ceiling (low byte) VulkanMod built {@code sampler} from, as its texture
+     * The flags (low byte) and mip ceiling (high byte) VulkanMod built {@code sampler} from, as its texture
      * sampler cache keys them; -1 when the sampler is not in that cache.
      */
     private static int flagKey(long sampler) {
@@ -100,12 +100,12 @@ public record SamplerProfile(long id, SamplerKey key) {
     }
 
     /**
-     * The OpenGL-style key of a texture sampler VulkanMod built from flags, with the flags in the high byte of
-     * {@code packed} and the mip ceiling in the low byte; mipmapped samplers carry {@link #HOST_MIP_BIAS}.
+     * The OpenGL-style key of a texture sampler VulkanMod built from flags, with the flags in the low byte of
+     * {@code packed} and the mip ceiling in the high byte; mipmapped samplers carry {@link #HOST_MIP_BIAS}.
      * A min/max reduction sampler has no OpenGL form and returns null.
      */
     static SamplerKey legacyKey(short packed) {
-        int flags = (packed >>> 8) & 0xFF;
+        int flags = packed & 0xFF;
         if ((flags & ~(SamplerManager.LINEAR_FILTERING_BIT | SamplerManager.CLAMP_BIT
                 | SamplerManager.USE_MIPMAPS_BIT | SamplerManager.MIPMAP_LINEAR_FILTERING_BIT)) != 0) return null;
         boolean linear = (flags & SamplerManager.LINEAR_FILTERING_BIT) != 0;
@@ -116,7 +116,7 @@ public record SamplerProfile(long id, SamplerKey key) {
                 : linear ? (mipLinear ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR_MIPMAP_NEAREST)
                 : (mipLinear ? GL_NEAREST_MIPMAP_LINEAR : GL_NEAREST_MIPMAP_NEAREST);
         int wrap = (flags & SamplerManager.CLAMP_BIT) != 0 ? GL_CLAMP_TO_EDGE : GL_REPEAT;
-        float maxLod = mipmaps ? packed & 0xFF : 0.0F;
+        float maxLod = mipmaps ? (packed >>> 8) & 0xFF : 0.0F;
         return new SamplerKey(min, mag, wrap, wrap, wrap, 0.0F, maxLod,
                 mipmaps ? HOST_MIP_BIAS : 0.0F, GL_NONE, GL_LEQUAL);
     }

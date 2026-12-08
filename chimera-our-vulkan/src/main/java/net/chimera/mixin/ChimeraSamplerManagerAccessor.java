@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
  */
 @Mixin(value = SamplerManager.class, remap = false)
 public interface ChimeraSamplerManagerAccessor {
-    /** Texture samplers keyed by their flags (high byte) and mip ceiling (low byte). */
+    /** Texture samplers keyed by their flags (low byte) and mip ceiling (high byte). */
     @Accessor("SAMPLERS")
     static Short2LongMap chimera$samplers() {
         throw new AssertionError();
