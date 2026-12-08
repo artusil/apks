@@ -16,6 +16,8 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
+      - name: Check port target descriptors
+        run: python chimera-our-vulkan/tools/target-check/check_targets.py release/vulkanmod-sable-entity-experimental.jar
       - name: Compile against experimental Vulkan
         id: compile
         continue-on-error: true
