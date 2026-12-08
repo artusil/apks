@@ -1,0 +1,15 @@
+filename = 'Spring v2 261019.zip'
+name = 'Spring Shaders (Chun)'
+side = 'client'
+x-modrinth-version-number = '261019'
+x-modrinth-release-type = 'release'
+
+[download]
+hash = '3f70a3f3252ccc565dde69b765d74f98ace7f564b7e33ac1a9eacef5731df901e59fcd21b267558e09fc7d639e91d45cb2b413db8010a5f044aaedc7d4345cc0'
+hash-format = 'sha512'
+mode = 'url'
+url = 'https://cdn.modrinth.com/data/68DAChCV/versions/PhpgPjSf/%E6%98%A5%20v2%20261019.zip'
+
+[update.modrinth]
+mod-id = '68DAChCV'
+version = 'PhpgPjSf'

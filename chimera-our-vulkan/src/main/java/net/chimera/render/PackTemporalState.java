@@ -1,0 +1,80 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+
+package net.chimera.render;
+
+import net.chimera.shaderpack.PostTargetPlan;
+
+import java.util.Arrays;
+
+/** Which of PackPostTargets' targets hold valid content this frame and the last; the images stay its own. */
+public final class PackTemporalState {
+    private static final int TARGET_COUNT = PostTargetPlan.MAX_TARGET + 1;
+    private final boolean[] current = new boolean[TARGET_COUNT];
+    private final boolean[] previous = new boolean[TARGET_COUNT];
+    private final boolean[] pending = new boolean[TARGET_COUNT];
+    private boolean firstFrame = true;
+    private boolean frameOpen;
+
+    public void beginFrame(boolean hdrIdentity) {
+        if (frameOpen) throw new IllegalStateException("PACK_TARGET_FRAME_ALREADY_STARTED");
+        Arrays.fill(current, false);
+        Arrays.fill(pending, false);
+        current[0] = hdrIdentity;
+        frameOpen = true;
+    }
+
+    public void requireFrameStarted() {
+        if (!frameOpen) throw new IllegalStateException("PACK_TARGET_FRAME_NOT_STARTED");
+    }
+
+    public void seedCurrent(int target) {
+        if (frameOpen && valid(target)) current[target] = true;
+    }
+
+    public void stageWrite(int target) {
+        if (frameOpen && valid(target)) pending[target] = true;
+    }
+
+    public boolean commit() {
+        if (!frameOpen) return false;
+        for (int i = 0; i < current.length; i++) {
+            if (pending[i]) current[i] = true;
+        }
+        System.arraycopy(current, 0, previous, 0, current.length);
+        firstFrame = false;
+        frameOpen = false;
+        return true;
+    }
+
+    public void abort() {
+        Arrays.fill(pending, false);
+        frameOpen = false;
+    }
+
+    public void invalidate(int target) {
+        if (valid(target)) current[target] = false;
+    }
+
+    public boolean currentAvailable(int target) {
+        return valid(target) && current[target];
+    }
+
+    public boolean previousAvailable(int target) {
+        return valid(target) && previous[target];
+    }
+
+    public boolean firstFrame() { return firstFrame; }
+    public boolean frameOpen() { return frameOpen; }
+
+    public void reset() {
+        Arrays.fill(current, false);
+        Arrays.fill(previous, false);
+        Arrays.fill(pending, false);
+        firstFrame = true;
+        frameOpen = false;
+    }
+
+    private static boolean valid(int target) {
+        return target >= 0 && target < TARGET_COUNT;
+    }
+}

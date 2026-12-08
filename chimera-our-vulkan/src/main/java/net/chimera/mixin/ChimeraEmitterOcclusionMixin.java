@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+
+package net.chimera.mixin;
+
+import com.llamalad7.mixinextras.sugar.Local;
+import net.chimera.render.LightEmission;
+import net.chimera.render.shader.ChimeraTerrainPipelines;
+import net.chimera.render.vertex.EmitterOcclusion;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.block.state.BlockState;
+import net.vulkanmod.render.chunk.build.light.data.LightDataAccess;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/**
+ * In pack terrain, a light-emitting block darkens its neighbours' ambient occlusion, as in vanilla and Sodium.
+ * Packs are tuned to that; under VulkanMod's rule a recess beside a glowing block comes out far too bright.
+ */
+@Mixin(value = LightDataAccess.class, remap = false)
+public abstract class ChimeraEmitterOcclusionMixin {
+    @Shadow @Final private BlockPos.MutableBlockPos pos;
+    @Shadow protected BlockAndTintGetter world;
+
+    @Inject(method = "compute", at = @At("RETURN"), cancellable = true, require = 1)
+    private void chimera$emitterOcclusion(int x, int y, int z, CallbackInfoReturnable<Integer> result,
+                                          @Local BlockState state) {
+        // the emission VulkanMod tests (LightDataAccess's lu)
+        if (LightEmission.of(state) == 0 || !ChimeraTerrainPipelines.vanillaSectionCompile()) return;
+        result.setReturnValue(EmitterOcclusion.occluding(result.getReturnValueI(),
+                state.getShadeBrightness(this.world, this.pos)));
+    }
+}

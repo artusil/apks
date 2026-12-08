@@ -1,0 +1,59 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+
+package net.chimera.shaderpack;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.lwjgl.vulkan.VK10.VK_SHADER_STAGE_GEOMETRY_BIT;
+import static org.lwjgl.vulkan.VK10.VK_SHADER_STAGE_TESSELLATION_CONTROL_BIT;
+import static org.lwjgl.vulkan.VK10.VK_SHADER_STAGE_TESSELLATION_EVALUATION_BIT;
+
+/** The stages between vertex and fragment; null when absent, and the tessellation pair comes together. */
+public record BetweenStages(String tessControl, String tessEvaluation, String geometry) {
+    /** As Iris draws GL_PATCHES of 3. */
+    public static final int PATCH_VERTICES = 3;
+    public static final BetweenStages NONE = new BetweenStages(null, null, null);
+
+    public BetweenStages {
+        if ((tessControl == null) != (tessEvaluation == null)) {
+            throw new IllegalArgumentException("tessellation control and evaluation stages must be paired");
+        }
+    }
+
+    public boolean tessellated() {
+        return tessControl != null;
+    }
+
+    /** Named as PackProbe names program stages. */
+    public record Stage(String name, int stageBit, String source) {}
+
+    /** In the order they run. */
+    public List<Stage> present() {
+        List<Stage> stages = new ArrayList<>(3);
+        if (tessControl != null) {
+            stages.add(new Stage("tess_control", VK_SHADER_STAGE_TESSELLATION_CONTROL_BIT, tessControl));
+            stages.add(new Stage("tess_evaluation", VK_SHADER_STAGE_TESSELLATION_EVALUATION_BIT, tessEvaluation));
+        }
+        if (geometry != null) stages.add(new Stage("geometry", VK_SHADER_STAGE_GEOMETRY_BIT, geometry));
+        return stages;
+    }
+
+    @FunctionalInterface
+    public interface Mapping {
+        String apply(Stage stage);
+    }
+
+    public BetweenStages map(Mapping mapping) {
+        String[] mapped = new String[3];
+        for (Stage stage : present()) {
+            int index = switch (stage.name()) {
+                case "tess_control" -> 0;
+                case "tess_evaluation" -> 1;
+                default -> 2;
+            };
+            mapped[index] = mapping.apply(stage);
+        }
+        return new BetweenStages(mapped[0], mapped[1], mapped[2]);
+    }
+}

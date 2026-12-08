@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+
+package net.chimera.render;
+
+import net.vulkanmod.vulkan.texture.SamplerManager;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.lwjgl.opengl.GL11.GL_LEQUAL;
+import static org.lwjgl.opengl.GL11.GL_LINEAR;
+import static org.lwjgl.opengl.GL12.GL_CLAMP_TO_EDGE;
+import static org.lwjgl.opengl.GL14.GL_COMPARE_R_TO_TEXTURE;
+
+/** Each slot keeps its own image and sampler, and only a shadow sampler type gets the compare sampler. */
+final class TextureBindingStateTest {
+    @Test
+    void slotBindings() {
+        ChimeraTextureBindingState.BindingStore<Object> state = new ChimeraTextureBindingState.BindingStore<>();
+        Object atlas = new Object();
+        Object lightmap = new Object();
+        Object packTexture = new Object();
+
+        state.bind(0, atlas, 101L);
+        state.bind(2, lightmap, 202L);
+        state.bind(14, packTexture, 505L);
+        assertSame(atlas, state.binding(0).image(), "terrain image identity");
+        assertEquals(101L, state.binding(0).sampler(), "terrain sampler");
+        assertSame(packTexture, state.binding(14).image(), "pack resource slot image");
+        assertEquals(101L, state.binding(0).sampler(), "pack resource binding changed terrain sampler");
+
+        state.clear(2);
+        assertTrue(state.binding(2) == null && state.binding(0) != null, "clearing one slot touched another");
+
+        state.reset();
+        assertTrue(state.binding(0) == null && state.binding(14) == null,
+                "cleanup left pack bindings active");
+    }
+
+    @Test
+    void shadowCompareSampler() {
+        // sampler2DShadow lookups on the converted shadow image need a compare sampler; a program that
+        // declares the same texture as sampler2D keeps the image's non-compare sampler
+        assertTrue(PackShadowDepth.requiresCompareSampler("sampler2DShadow"),
+                "sampler2DShadow did not request the compare sampler");
+        assertTrue(!PackShadowDepth.requiresCompareSampler("sampler2D"),
+                "plain sampler2D requested the compare sampler");
+        assertTrue(!PackShadowDepth.requiresCompareSampler(null),
+                "undeclared sampler type requested the compare sampler");
+        SamplerManager.SamplerKey compare = ChimeraSamplers.depthCompareKey();
+        assertEquals(GL_COMPARE_R_TO_TEXTURE, compare.compareMode(), "shadow sampler is not compare-enabled");
+        assertEquals(GL_LEQUAL, compare.compareFunc(), "shadow sampler comparison operator");
+        assertEquals(GL_CLAMP_TO_EDGE, compare.wrapS(), "shadow sampler wrap");
+        assertEquals(GL_LINEAR, compare.minFilter(), "shadow sampler min filter");
+    }
+}

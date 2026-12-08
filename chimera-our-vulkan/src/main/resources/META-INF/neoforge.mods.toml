@@ -1,0 +1,42 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "LGPL-3.0-only"
+issueTrackerURL = "https://github.com/shayangohar/chimera-shaders/issues"
+
+[[mods]]
+modId = "chimera"
+version = "${version}"
+displayName = "Chimera"
+description = "Shaderpack pipeline for VulkanMod - Iris-class shaders on Vulkan."
+authors = "shayangohar"
+credits = "Iris (reference behaviour and screens), OptiFine by sp614x (shader pack format), VulkanMod by xCollateral and VulkanMod Reforged by Rindw (host renderer)"
+displayURL = "https://github.com/shayangohar/chimera-shaders"
+# the mark alone: launchers show the logo in a small square and would cut off the wordmark
+logoFile = "chimera_logo.png"
+
+[[mixins]]
+config = "chimera.mixins.json"
+
+[[dependencies.chimera]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.chimera]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "CLIENT"
+
+# VulkanMod Reforged, the host renderer; loads first since Chimera mixes into it
+# pinned to the one build Chimera's mixins target; any other build gets NeoForge's dependency screen
+# instead of a crash at launch
+[[dependencies.chimera]]
+modId = "vulkanmod"
+type = "required"
+versionRange = "[0.3.5-ALPHA+1.21.1]"
+ordering = "AFTER"
+side = "CLIENT"

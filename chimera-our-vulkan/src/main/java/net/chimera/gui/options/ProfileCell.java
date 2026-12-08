@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+
+package net.chimera.gui.options;
+
+import net.chimera.shaderpack.options.PackProfiles;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.navigation.CommonInputs;
+import net.minecraft.network.chat.Component;
+
+import java.util.Optional;
+
+/** The pack's profile button, naming the profile the pending values match, or Custom; it has no reset. */
+final class ProfileCell extends ValueCell {
+    ProfileCell(OptionContext context) {
+        super(context);
+    }
+
+    @Override
+    String label() {
+        return Component.translatable("options.chimera.profile").getString();
+    }
+
+    @Override
+    Component valueText() {
+        return context.editor().profile().current()
+                .<Component>map(profile -> Component.literal(context.text().profileName(profile.name())))
+                .orElseGet(() -> Component.translatable("options.chimera.profile.custom")
+                        .withStyle(ChatFormatting.YELLOW));
+    }
+
+    @Override
+    int minValueWidth() {
+        return getWidth() - (context.font().width(label()) + 16);
+    }
+
+    @Override
+    boolean modified() {
+        return false;
+    }
+
+    @Override
+    void tooltip(boolean labelCut, int mouseX, int mouseY) {}
+
+    @Override
+    boolean press(int button) {
+        if (button > 1) return false;
+        step(button == 0);
+        click();
+        return true;
+    }
+
+    @Override
+    boolean key(int key) {
+        if (!CommonInputs.selected(key)) return false;
+        if (!controlDown()) step(!shiftDown());
+        click();
+        return true;
+    }
+
+    private void step(boolean forward) {
+        PackProfiles.ProfileMatch match = context.editor().profile();
+        PackProfiles.Profile target = forward ? match.next() : match.previous();
+        if (target != null) context.editor().applyProfile(target);
+    }
+
+    @Override
+    Optional<OptionOverlay.Comment> comment() {
+        return comment(label(), "profile.comment");
+    }
+}

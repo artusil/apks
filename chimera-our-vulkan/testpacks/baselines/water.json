@@ -1,0 +1,112 @@
+{
+  "formatVersion": 1,
+  "fixtures": {
+    "water": {
+      "reportSha256": "59d8157a88d5655bed5a27712c91de6e4b1d10616a7c67d659cc3741408bd17e",
+      "expectedPassInventory": [
+        "composite",
+        "final"
+      ],
+      "expectedStages": {
+        "composite": [
+          "fragment"
+        ],
+        "final": [
+          "fragment"
+        ],
+        "gbuffers_water": [
+          "fragment",
+          "vertex"
+        ]
+      },
+      "expectedDeviations": {
+        "global": [],
+        "composite": [],
+        "final": [],
+        "gbuffers_water": [
+          "ALPHA_TEST_DYNAMIC:gbuffers_water",
+          "LIVE_UNIFORM_BRIDGE",
+          "TRANSLUCENT_STATE_FIXED_TO_HOST",
+          "TRANSLUCENT_VERTEX_BRIDGE"
+        ]
+      },
+      "sourceHashes": {
+        "composite.fsh": "abe493a7258f3cb0bbe576f1667a7a91b9beca024f76c9729c546a5779f83de4",
+        "final.fsh": "abe493a7258f3cb0bbe576f1667a7a91b9beca024f76c9729c546a5779f83de4",
+        "gbuffers_water.fsh": "0ff745d3d93d0b56fcfca8b03fe0b97f9eba1c8978afe9ca206af8b0902c59ec",
+        "gbuffers_water.vsh": "5d6e9bf8cde576ccbd50af9cabdd14eb3ae5a62f0b8a73e1aeba311f610380a3",
+        "shaders.json": "30ea764ae8907596cde1f72d5385eafa8ddaf1747636a07780bf44a3ef821c32"
+      }
+    },
+    "unsupported_water": {
+      "reportSha256": "62641136758bc51e9d0a84309feed9325da935ccb3470b55d9e1566ae5040d2a",
+      "expectedPassInventory": [
+        "composite",
+        "final",
+        "gbuffers_entities"
+      ],
+      "expectedStages": {
+        "composite": [
+          "fragment"
+        ],
+        "final": [
+          "fragment"
+        ],
+        "gbuffers_entities": [
+          "fragment"
+        ],
+        "gbuffers_entities_translucent": [
+          "fragment"
+        ],
+        "gbuffers_lightning": [
+          "fragment"
+        ],
+        "gbuffers_water": [
+          "fragment",
+          "vertex"
+        ],
+        "text_bg": [
+          "fragment"
+        ]
+      },
+      "expectedDeviations": {
+        "global": [],
+        "composite": [],
+        "final": [],
+        "gbuffers_entities": [
+          "ENTITY_VERTEX_BRIDGE_UNSUPPORTED",
+          "IRIS_DEFAULT_VERTEX_UNSUPPORTED"
+        ],
+        "gbuffers_entities_translucent": [
+          "ENTITY_VERTEX_BRIDGE_UNSUPPORTED",
+          "IRIS_DEFAULT_VERTEX_UNSUPPORTED",
+          "PROGRAM_ALIAS_RECORDED:gbuffers_entities_translucent->gbuffers_entities"
+        ],
+        "gbuffers_lightning": [
+          "IRIS_DEFAULT_VERTEX_UNSUPPORTED",
+          "LIGHTNING_VERTEX_BRIDGE_UNSUPPORTED",
+          "PROGRAM_ALIAS_RECORDED:gbuffers_lightning->gbuffers_entities"
+        ],
+        "gbuffers_water": [
+          "LIVE_UNIFORM_BRIDGE",
+          "TRANSLUCENT_SAMPLER_UNSUPPORTED:volume",
+          "TRANSLUCENT_STATE_FIXED_TO_HOST",
+          "TRANSLUCENT_VERTEX_BRIDGE"
+        ],
+        "text_bg": [
+          "IRIS_DEFAULT_VERTEX_UNSUPPORTED",
+          "PROGRAM_ALIAS_RECORDED:text_bg->gbuffers_entities",
+          "TEXT_BG_VERTEX_BRIDGE_UNSUPPORTED"
+        ]
+      },
+      "sourceHashes": {
+        "composite.fsh": "abe493a7258f3cb0bbe576f1667a7a91b9beca024f76c9729c546a5779f83de4",
+        "final.fsh": "abe493a7258f3cb0bbe576f1667a7a91b9beca024f76c9729c546a5779f83de4",
+        "gbuffers_entities.fsh": "aa1df153dbb2176957f4cd97907b575213c65ab80173bc13a8be099dc426c1f8",
+        "gbuffers_water.fsh": "7673fecf5c7a37da3db5a38e71443d0e6ee81941498f0c15620fa3d38217b008",
+        "gbuffers_water.vsh": "a99bb9bf73f222e4725f1053fa2e96ad133ab404ad05c624665fe288731fa3b6",
+        "shaders.json": "1c445693269d871699efd24c7dfd7c46c461ad997cceb486e53ddaab3184c1f7"
+      }
+    }
+  }
+}

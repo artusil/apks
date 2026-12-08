@@ -1,0 +1,14 @@
+Chimera
+Copyright (C) 2026 Shayan Gohar
+
+Chimera is free software: you can redistribute it and/or modify it under the
+terms of the GNU Lesser General Public License, version 3 only, as published
+by the Free Software Foundation. It is distributed in the hope that it will be
+useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See LICENSE for the GNU
+Lesser General Public License and COPYING for the GNU General Public License
+it builds on.
+
+The English interface text, src/main/resources/assets/chimera/lang/en_us.json,
+is adapted from Iris (https://github.com/IrisShaders/Iris, LGPL-3.0-only) and
+was modified for Chimera in 2026.

@@ -1,0 +1,735 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+
+package net.chimera.render;
+
+import net.chimera.mixin.ChimeraVulkanImageAccessor;
+import net.chimera.render.shader.ChimeraPostPipelines;
+import net.chimera.render.shader.ChimeraTerrainPipelines;
+import net.chimera.render.shader.PackGeometryContext;
+import net.chimera.render.shader.PackUniformProvider;
+import net.chimera.shaderpack.PackConfig;
+import net.chimera.shaderpack.ShadowTargetDirectives;
+import net.chimera.shaderpack.TargetSpec;
+import net.vulkanmod.vulkan.Renderer;
+import net.vulkanmod.vulkan.framebuffer.Framebuffer;
+import net.vulkanmod.vulkan.framebuffer.RenderPass;
+import net.vulkanmod.vulkan.shader.GraphicsPipeline;
+import net.vulkanmod.vulkan.shader.Uniforms;
+import net.vulkanmod.vulkan.texture.VTextureSelector;
+import net.vulkanmod.vulkan.texture.VulkanImage;
+import net.vulkanmod.vulkan.util.MappedBuffer;
+import org.joml.Matrix4f;
+import org.lwjgl.system.MemoryStack;
+import org.lwjgl.vulkan.VkClearDepthStencilValue;
+import org.lwjgl.vulkan.VkCommandBuffer;
+import org.lwjgl.vulkan.VkImageCopy;
+import org.lwjgl.vulkan.VkImageSubresourceRange;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+
+import static org.lwjgl.vulkan.VK10.*;
+
+/**
+ * The shadow map's images and light-space matrices. Besides the pack's shadowcolor targets it keeps an RGBA8
+ * colour buffer for the fixed host path, and shadowtex1, the pre-translucent depth copy.
+ */
+public class ChimeraShadowMap {
+    private static final Logger LOGGER = LoggerFactory.getLogger("chimera");
+
+    private Framebuffer shadowFramebuffer;
+    private RenderPass shadowRenderPass;
+    /** The pack's shadowcolor directives; Iris's defaults until a pack session sets them. */
+    private ShadowTargetDirectives targets = ShadowTargetDirectives.defaults();
+    private List<VulkanImage> shadowColors = List.of();
+    /** The formats pass computes write each shadowcolor target in, none for one they only sample. */
+    private Map<Integer, Set<Integer>> computeTargets = Map.of();
+    /**
+     * The shadowcolor targets only computes name, past those the shadow pass draws; Iris creates them on first
+     * use and clears them with the rest.
+     */
+    private Map<Integer, VulkanImage> computeColors = Map.of();
+    /** The other side of each shadowcolor target a shadowcomp pass draws, made on its first draw. */
+    private final Map<Integer, VulkanImage> alternateColors = new TreeMap<>();
+    /** The shadowcolor targets whose current contents are on their alternate side. */
+    private final Set<Integer> flippedColors = new TreeSet<>();
+    /** The copies shadow programs sample attached shadowcolor targets through (snapshotPassReads). */
+    private final Map<Integer, VulkanImage> passReadCopies = new TreeMap<>();
+    private boolean passReadsOpen;
+    private GraphicsPipeline shadowPipeline;
+    private final DepthSampleView depthSampleView = DepthSampleView.shadow();
+    /** Iris shadowtex1, the caster depth before translucent terrain; the depth attachment is shadowtex0. */
+    private VulkanImage opaqueDepth;
+    private final DepthSampleView opaqueDepthSampleView = DepthSampleView.shadow();
+    /** True when opaqueDepth holds the current map's opaque casters. */
+    private boolean opaqueDepthCurrent;
+    private long shadowSampler;
+
+    // the fixed receiver's LightMVP, which VulkanMod's Uniforms read at upload
+    private MappedBuffer lightMVPBuffer;
+
+    // this frame's caster matrices; the host projection has [0,1] clip depth, the pack one GL's [-1,1]
+    private final Matrix4f hostLightProjection = new Matrix4f();
+    private final Matrix4f packLightProjection = new Matrix4f();
+    private final Matrix4f lightView = new Matrix4f();
+    private final Matrix4f lightMVP = new Matrix4f();
+    private final float[] matrixScratch = new float[16];
+    private final Matrix4f receiverScratch = new Matrix4f();
+    // clip x the fixed receiver maps to u = 1.5, outside the map
+    private static final float OUTSIDE_MAP_X = 2.0F;
+    // false while the bound image holds pack-caster depth
+    private boolean hostReadableMap = true;
+
+    // the map receivers sample now, with the matrices and camera it was drawn with
+    private final Matrix4f mapLightView = new Matrix4f();
+    private final Matrix4f mapPackProjection = new Matrix4f();
+    private final Matrix4f samplingView = new Matrix4f();
+    private double mapCameraX;
+    private double mapCameraY;
+    private double mapCameraZ;
+    private boolean mapSnapshotValid;
+    private long mapGeneration;
+
+    // the pack's settings; a depth plane of -1 follows the render distance
+    private PackConfig.ShadowSettings settings = new PackConfig.ShadowSettings(
+            PackConfig.DEFAULT_SHADOW_MAP_RESOLUTION, PackConfig.DEFAULT_SHADOW_DISTANCE, Map.of(), List.of());
+    private int shadowMapSize = PackConfig.DEFAULT_SHADOW_MAP_RESOLUTION;
+    private float shadowDistance = PackConfig.DEFAULT_SHADOW_DISTANCE;
+    private float intervalSize = PackConfig.DEFAULT_SHADOW_INTERVAL_SIZE;
+
+    private boolean initialized;
+    /** True only until the newly created images receive their first read layout. */
+    private boolean needsInitialSamplingLayout;
+
+    /** Makes the shadow map for the pack's shadow settings, with the shadowcolor targets pass computes bind. */
+    public void init(PackConfig.ShadowSettings settings, Map<Integer, Set<Integer>> computeTargets) {
+        if (this.initialized) return;
+        this.computeTargets = Map.copyOf(computeTargets);
+
+        this.settings = settings;
+        this.shadowMapSize = deviceResolution(settings.resolution());
+        this.shadowDistance = settings.distance();
+        this.intervalSize = settings.intervalSize();
+        // the shadow matrix follows the same sun path the pack reads
+        PackUniformProvider.installSunPath(settings.sunPathRotation(), settings.sunPathOffset());
+
+        try {
+            createResources(settings);
+        } catch (RuntimeException failure) {
+            // frees whatever was made before the failure; the map stays uninitialised
+            cleanUp();
+            throw failure;
+        }
+
+        // one LightMVP buffer serves every init, since the map lives as long as the game
+        if (this.lightMVPBuffer == null) this.lightMVPBuffer = new MappedBuffer(64);
+        Uniforms.mat4f_uniformMap.put("LightMVP", () -> this.lightMVPBuffer);
+
+        this.needsInitialSamplingLayout = true;
+        this.mapSnapshotValid = false;
+        this.mapGeneration = 0L;
+        this.initialized = true;
+    }
+
+    private void createResources(PackConfig.ShadowSettings settings) {
+        this.shadowFramebuffer = Framebuffer.builder(this.shadowMapSize, this.shadowMapSize, 1, true)
+                .setFormat(37) // VK_FORMAT_R8G8B8A8_UNORM
+                .build();
+        this.targets = settings.targets();
+        this.shadowColors = createColorTargets(settings.colorTargetCount());
+        this.computeColors = createComputeColors(settings.colorTargetCount());
+        // receivers sample a depth-only view reading R, R, R, 1, as Iris's shadow depth does
+        VulkanImage depth = this.shadowFramebuffer.getDepthAttachment();
+        ChimeraDepthViewOverride.registerOwned(depth, this.depthSampleView.ensure(depth));
+        this.opaqueDepth = VulkanImage.builder(this.shadowMapSize, this.shadowMapSize)
+                .setFormat(depth.format)
+                .setUsage(VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT)
+                .setLinearFiltering(false).setClamp(true).createVulkanImage();
+        ChimeraDepthViewOverride.registerOwned(this.opaqueDepth,
+                this.opaqueDepthSampleView.ensure(this.opaqueDepth));
+        this.opaqueDepthCurrent = false;
+
+        createRenderPass();
+        this.shadowPipeline = ChimeraPostPipelines.createTerrainPipeline("chimera_shadow",
+                ChimeraTerrainPipelines.getTerrainVertexFormat());
+        createSampler();
+    }
+
+    /** The pack's shadowcolor targets in their directives' formats; mips build after each shadow pass. */
+    private List<VulkanImage> createColorTargets(int count) {
+        List<TargetSpec> specs = new ArrayList<>();
+        for (int index = 0; index < count; index++) specs.add(colorSpec(index));
+        PackTargetImages.verifyFormats(specs);
+        List<VulkanImage> images = new ArrayList<>();
+        try {
+            specs.forEach(spec -> images.add(createColorTarget(spec)));
+        } catch (RuntimeException failure) {
+            images.forEach(TargetFormatViews::free);
+            throw failure;
+        }
+        return List.copyOf(images);
+    }
+
+    /** The compute-named shadowcolor targets from index {@code drawn} on, which the shadow pass does not draw. */
+    private Map<Integer, VulkanImage> createComputeColors(int drawn) {
+        List<TargetSpec> specs = this.computeTargets.keySet().stream().filter(index -> index >= drawn)
+                .map(this::colorSpec).toList();
+        PackTargetImages.verifyFormats(specs);
+        Map<Integer, VulkanImage> images = new TreeMap<>();
+        try {
+            specs.forEach(spec -> images.put(spec.index(), createColorTarget(spec)));
+        } catch (RuntimeException failure) {
+            images.values().forEach(TargetFormatViews::free);
+            throw failure;
+        }
+        return images;
+    }
+
+    private TargetSpec colorSpec(int index) {
+        ShadowTargetDirectives.ColorTarget target = this.targets.color(index);
+        return new TargetSpec(index, target.format().vkFormat(), this.shadowMapSize, this.shadowMapSize,
+                target.clear(), target.clearColor(), false, false, target.mipmap(),
+                target.format().paddedAlpha(), List.of());
+    }
+
+    /** A shadowcolor target, storable in the formats computes write it in (PackTargetImages). */
+    private VulkanImage createColorTarget(TargetSpec spec) {
+        VulkanImage image = PackTargetImages.createTargetImage(spec,
+                this.computeTargets.getOrDefault(spec.index(), Set.of()));
+        if (this.targets.color(spec.index()).nearestFiltering()) {
+            PackTargetImages.sampleWith(image, ChimeraSamplers.flat(false, true));
+        }
+        return image;
+    }
+
+    /**
+     * Clears the compute-named shadowcolor targets as the frame opens, as Iris does: those that clear every
+     * frame, or all on the full clear. Recorded outside a render pass.
+     */
+    void clearComputeColors(MemoryStack stack, VkCommandBuffer commandBuffer, boolean fullClear) {
+        this.computeColors.forEach((index, image) -> {
+            ShadowTargetDirectives.ColorTarget target = this.targets.color(index);
+            if (fullClear || target.clear()) {
+                PackTargetImages.clearImage(stack, commandBuffer, image, target.clearColor());
+            }
+        });
+    }
+
+    /**
+     * Each shadowcolor target's clear colour as the shadow pass opens, as Iris clears them; null keeps the last
+     * frame's contents.
+     */
+    List<float[]> colorClears(boolean fullClear) {
+        List<float[]> clears = new ArrayList<>();
+        for (int index = 0; index < this.shadowColors.size(); index++) {
+            ShadowTargetDirectives.ColorTarget target = this.targets.color(index);
+            clears.add(fullClear || target.clear() ? target.clearColor() : null);
+        }
+        return clears;
+    }
+
+    /**
+     * Makes the shadowcolor targets sampleable after the shadow pass, building any mip chain as Iris's
+     * ShadowRenderer.generateMipmaps does.
+     */
+    void publishColorTargets(MemoryStack stack, VkCommandBuffer commandBuffer) {
+        for (int index = 0; index < this.shadowColors.size(); index++) {
+            VulkanImage image = this.shadowColors.get(index);
+            ShadowTargetDirectives.ColorTarget target = this.targets.color(index);
+            if (image.mipLevels > 1) {
+                PackTargetImages.buildMipChain(stack, commandBuffer, image);
+                PackTargetImages.sampleWith(image,
+                        ChimeraSamplers.mipmapped(image.mipLevels - 1, !target.nearestFiltering()));
+            } else {
+                image.transitionImageLayout(stack, commandBuffer, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+            }
+        }
+    }
+
+    /** Whether a shadow depth, 0 for shadowtex0 and 1 for shadowtex1, samples nearest (shadowtexNNearest). */
+    boolean depthNearest(int index) {
+        return this.targets.depth(index).nearest();
+    }
+
+    private void createRenderPass() {
+        RenderPass.Builder b = RenderPass.builder(this.shadowFramebuffer);
+        b.getColorAttachmentInfo().setOps(VK_ATTACHMENT_LOAD_OP_CLEAR, VK_ATTACHMENT_STORE_OP_STORE);
+        b.getDepthAttachmentInfo().setOps(VK_ATTACHMENT_LOAD_OP_CLEAR, VK_ATTACHMENT_STORE_OP_STORE);
+        this.shadowRenderPass = b.build();
+    }
+
+    private void createSampler() {
+        this.shadowSampler = ChimeraSamplers.flat(true, true);
+    }
+
+    /** Builds camera-relative light-space matrices from this frame's celestial rotation, before the shadow pass. */
+    public void updateLight(Matrix4f lightRotation, double cameraX, double cameraY, double cameraZ,
+                            int renderDistanceChunks) {
+        // terrain positions are already camera-relative, so the light view is Iris's rotation about that origin
+        this.lightView.set(lightRotation);
+        snapToGrid(this.lightView, this.intervalSize, cameraX, cameraY, cameraZ);
+
+        // Iris's halfPlaneLength is the pack's shadowDistance itself
+        float near = this.settings.nearPlane(renderDistanceChunks);
+        float far = this.settings.farPlane(renderDistanceChunks);
+        Float fov = this.settings.fieldOfView();
+        if (fov != null) {
+            createPerspectiveProjection(this.packLightProjection, fov);
+            this.hostLightProjection.identity().translate(0.0F, 0.0F, 0.5F).scale(1.0F, 1.0F, 0.5F)
+                    .mul(this.packLightProjection);
+        } else {
+            createLightProjection(this.hostLightProjection, this.shadowDistance, near, far, true);
+            createLightProjection(this.packLightProjection, this.shadowDistance, near, far, false);
+        }
+
+        this.lightMVP.set(this.hostLightProjection).mul(this.lightView);
+        writeHostReceiverMatrix();
+    }
+
+    /**
+     * Fills the fixed receiver's LightMVP. A pack-drawn map holds distortion the fixed shader cannot decode, so
+     * its receivers get a coordinate outside the map, which reads as lit, as in Iris's vanilla fallback.
+     */
+    private void writeHostReceiverMatrix() {
+        hostReceiverMatrix().get(this.matrixScratch);
+        if (this.lightMVPBuffer != null) {
+            this.lightMVPBuffer.buffer.asFloatBuffer().put(this.matrixScratch);
+        }
+    }
+
+    private void setHostReadableMap(boolean readable) {
+        if (this.hostReadableMap == readable) return;
+        this.hostReadableMap = readable;
+        writeHostReceiverMatrix();
+    }
+
+    Matrix4f hostReceiverMatrix() {
+        return this.hostReadableMap
+                ? this.lightMVP
+                : this.receiverScratch.zero().m30(OUTSIDE_MAP_X).m33(1.0F);
+    }
+
+    /**
+     * Iris's {@code ShadowMatrices.snapModelViewToGrid}, so shadow texels stay fixed in the world as the player
+     * moves. The truncating remainder is kept as in Iris but taken in double, since a float loses the sub-block
+     * phase far from the origin.
+     */
+    static void snapToGrid(Matrix4f view, float intervalSize,
+            double cameraX, double cameraY, double cameraZ) {
+        if (Math.abs(intervalSize) == 0.0F) return;
+        float half = intervalSize / 2.0F;
+        view.translate(
+                (float) (cameraX % intervalSize) - half,
+                (float) (cameraY % intervalSize) - half,
+                (float) (cameraZ % intervalSize) - half);
+    }
+
+    /**
+     * Iris ShadowMatrices.createOrthoMatrix: a square reaching {@code halfExtent} each way, between the pack's
+     * depth planes. Packs tune their shadow depth bias to this range.
+     */
+    static void createLightProjection(
+            Matrix4f destination, float halfExtent, float near, float far, boolean zZeroToOne) {
+        destination.identity().ortho(
+                -halfExtent, halfExtent,
+                -halfExtent, halfExtent,
+                near, far,
+                zZeroToOne);
+    }
+
+    // Iris ShadowMatrices' NEAR and FAR, for a perspective shadow projection
+    private static final float PERSPECTIVE_NEAR = -100.05F;
+    private static final float PERSPECTIVE_FAR = 156.0F;
+
+    /**
+     * Iris ShadowMatrices.createPerspectiveMatrix for a pack's shadowMapFov, written as Iris writes it, with 1
+     * in the last column's w.
+     */
+    static void createPerspectiveProjection(Matrix4f destination, float fov) {
+        float yScale = (float) (1.0F / Math.tan(Math.toRadians(fov) * 0.5F));
+        float depthScale = (PERSPECTIVE_FAR + PERSPECTIVE_NEAR) / (PERSPECTIVE_NEAR - PERSPECTIVE_FAR);
+        float depthOffset = 2.0F * PERSPECTIVE_FAR * PERSPECTIVE_NEAR / (PERSPECTIVE_NEAR - PERSPECTIVE_FAR);
+        destination.set(yScale, 0.0F, 0.0F, 0.0F, 0.0F, yScale, 0.0F, 0.0F,
+                0.0F, 0.0F, depthScale, -1.0F, 0.0F, 0.0F, depthOffset, 1.0F);
+    }
+
+    /** The pack's resolution within the device's image limit; Iris passes it to GL unclamped. */
+    private static int deviceResolution(int resolution) {
+        int limit = ChimeraMainPass.deviceMaxImageDimension();
+        if (resolution > limit) {
+            LOGGER.warn("[chimera] shadow map resolution {} exceeds the device limit; using {}", resolution, limit);
+        }
+        return Math.min(resolution, limit);
+    }
+
+    /** Gives a newly cleared, all-lit map this frame's matrices, so receivers read a consistent pair. */
+    void seedClearedMap(double cameraX, double cameraY, double cameraZ) {
+        storeMapState(cameraX, cameraY, cameraZ);
+    }
+
+    /** Records a drawn map's matrices; call only once its draw and attachment transitions have succeeded. */
+    void commitRenderedMap(double cameraX, double cameraY, double cameraZ) {
+        storeMapState(cameraX, cameraY, cameraZ);
+        setHostReadableMap(false);
+    }
+
+    private void storeMapState(double cameraX, double cameraY, double cameraZ) {
+        this.mapLightView.set(this.lightView);
+        this.mapPackProjection.set(this.packLightProjection);
+        this.mapCameraX = cameraX;
+        this.mapCameraY = cameraY;
+        this.mapCameraZ = cameraZ;
+        this.mapSnapshotValid = true;
+        this.needsInitialSamplingLayout = false;
+        this.mapGeneration++;
+    }
+
+    /** Drops the map's matrices after a partial write; the image must be cleared again before a pack samples it. */
+    void invalidateMapSnapshot() {
+        this.mapSnapshotValid = false;
+        this.needsInitialSamplingLayout = true;
+    }
+
+    /** Drops the pack-facing matrices after the fixed host pipeline wrote the image. */
+    void invalidatePackMapSnapshot() {
+        this.mapSnapshotValid = false;
+        this.opaqueDepthCurrent = false;
+        setHostReadableMap(true);
+    }
+
+    /**
+     * Copies the caster depth into shadowtex1 before the translucent layer, which Iris keeps out of it. No
+     * render pass may be open.
+     */
+    void captureOpaqueDepth(VkCommandBuffer commandBuffer) {
+        VulkanImage depth = this.shadowFramebuffer.getDepthAttachment();
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            copyDepth(stack, commandBuffer, depth, this.opaqueDepth);
+            depth.transitionImageLayout(stack, commandBuffer, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL);
+        }
+        this.opaqueDepthCurrent = true;
+    }
+
+    /** Clears a sampled depth image to the far plane and leaves it shader-readable. */
+    private static void clearToFarDepth(MemoryStack stack, VkCommandBuffer commandBuffer, VulkanImage image) {
+        image.transitionImageLayout(stack, commandBuffer, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+        VkClearDepthStencilValue far = VkClearDepthStencilValue.calloc(stack).depth(1.0F).stencil(0);
+        VkImageSubresourceRange range = VkImageSubresourceRange.calloc(stack).aspectMask(image.aspect)
+                .baseMipLevel(0).levelCount(1).baseArrayLayer(0).layerCount(1);
+        vkCmdClearDepthStencilImage(commandBuffer, image.getId(), VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, far, range);
+        image.transitionImageLayout(stack, commandBuffer, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+    }
+
+    private static void copyDepth(MemoryStack stack, VkCommandBuffer commandBuffer,
+            VulkanImage source, VulkanImage destination) {
+        source.transitionImageLayout(stack, commandBuffer, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
+        destination.transitionImageLayout(stack, commandBuffer, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+        VkImageCopy.Buffer copy = VkImageCopy.calloc(1, stack);
+        copy.srcSubresource().aspectMask(source.aspect).mipLevel(0).baseArrayLayer(0).layerCount(1);
+        copy.dstSubresource().aspectMask(destination.aspect).mipLevel(0).baseArrayLayer(0).layerCount(1);
+        copy.extent().set(source.width, source.height, 1);
+        vkCmdCopyImage(commandBuffer, source.getId(), VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+                destination.getId(), VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, copy);
+        destination.transitionImageLayout(stack, commandBuffer, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+    }
+
+    /** The image packs sample as shadowtex1; shadowtex0 until the pack caster pass copies it. */
+    public VulkanImage opaqueDepth() {
+        if (this.shadowFramebuffer == null) return null;
+        return this.opaqueDepthCurrent ? this.opaqueDepth : this.shadowFramebuffer.getDepthAttachment();
+    }
+
+    /**
+     * shadowtex1 for a shadow program, never the attachment it draws into; as in Iris, casters read last
+     * frame's copy and the translucent layer this frame's.
+     */
+    public VulkanImage opaqueDepthCopy() {
+        return this.shadowFramebuffer == null ? null : this.opaqueDepth;
+    }
+
+    /** Publishes the previous map's matrices expressed relative to this frame's camera. */
+    void publishMapState(double cameraX, double cameraY, double cameraZ) {
+        if (!this.mapSnapshotValid) {
+            return;
+        }
+        Matrix4f view = mapViewAt(cameraX, cameraY, cameraZ);
+        PackUniformProvider.updateShadowState(view, this.mapPackProjection);
+    }
+
+    Matrix4f mapViewAt(double cameraX, double cameraY, double cameraZ) {
+        if (!this.mapSnapshotValid) {
+            return null;
+        }
+        return compensatedView(this.samplingView, this.mapLightView,
+                this.mapCameraX, this.mapCameraY, this.mapCameraZ,
+                cameraX, cameraY, cameraZ);
+    }
+
+    /** Publishes the current caster pair: while its shadow draw is active, and on frames no shadow pass draws. */
+    void publishCurrentDrawState() {
+        PackUniformProvider.updateShadowState(this.lightView, this.packLightProjection);
+    }
+
+    static Matrix4f compensatedView(
+            Matrix4f destination,
+            Matrix4f mapView,
+            double mapX, double mapY, double mapZ,
+            double currentX, double currentY, double currentZ
+    ) {
+        // subtract in double world space before narrowing the delta to float
+        return destination.set(mapView).translate(
+                (float) (currentX - mapX),
+                (float) (currentY - mapY),
+                (float) (currentZ - mapZ));
+    }
+
+    boolean hasMapSnapshot() {
+        return this.mapSnapshotValid;
+    }
+
+    long mapGeneration() {
+        return this.mapGeneration;
+    }
+
+    /** Binds the shadow map for the terrain shaders to sample. */
+    public void bindShadowTexture() {
+        if (this.shadowFramebuffer == null) return;
+        VulkanImage shadowColor = this.shadowFramebuffer.getColorAttachment();
+        VulkanImage shadowDepth = this.shadowFramebuffer.getDepthAttachment();
+        ((ChimeraVulkanImageAccessor) shadowColor).chimera$setSampler(this.shadowSampler);
+        // Iris filters each shadow depth linearly unless shadowtexNNearest (ShadowRenderer.configureSampler)
+        ((ChimeraVulkanImageAccessor) shadowDepth).chimera$setSampler(ChimeraSamplers.flat(!depthNearest(0), true));
+        ((ChimeraVulkanImageAccessor) this.opaqueDepth).chimera$setSampler(
+                ChimeraSamplers.flat(!depthNearest(1), true));
+        VTextureSelector.bindTexture(3, shadowColor); // the fixed path's shadow map
+        VTextureSelector.bindTexture(5, shadowDepth); // pack shadowtex0
+    }
+
+    /**
+     * The current side of shadowcolor{@code index}: the one the latest shadowcomp pass drew, else the
+     * drawn one; while the shadow pass draws, its copy of a target the pass has attached.
+     */
+    public VulkanImage shadowColor(int index) {
+        VulkanImage copy = this.passReadsOpen ? this.passReadCopies.get(index) : null;
+        if (copy != null) return copy;
+        return this.flippedColors.contains(index) ? this.alternateColors.get(index) : drawnColor(index);
+    }
+
+    /**
+     * Copies each attached shadowcolor target in {@code indices}, outside a render pass, for the shadow pass's
+     * programs to sample until closePassReads. Iris attaches only the targets a program draws, so the rest read
+     * as the pass opened; here every target is attached, and sampling one would be a feedback loop.
+     */
+    void snapshotPassReads(VkCommandBuffer commandBuffer, Set<Integer> indices) {
+        this.passReadsOpen = false;
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            for (int index : indices) {
+                if (index >= this.shadowColors.size()) continue;
+                VulkanImage copy = this.passReadCopies.computeIfAbsent(index, this::createLevelZeroTarget);
+                ShadowTargetDirectives.ColorTarget target = this.targets.color(index);
+                if (target.clear()) {
+                    PackTargetImages.clearImage(stack, commandBuffer, copy, target.clearColor());
+                    continue;
+                }
+                VulkanImage source = shadowColor(index);
+                PackTargetImages.copyImage(stack, commandBuffer, source, copy);
+                source.transitionImageLayout(stack, commandBuffer, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+                copy.transitionImageLayout(stack, commandBuffer, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+            }
+        }
+        this.passReadsOpen = true;
+    }
+
+    /**
+     * Called once the shadow pass's last draw is recorded, before shadowcomp: shadowcolor reads and
+     * shadowcolorimg writes go to the targets themselves again.
+     */
+    void closePassReads() {
+        this.passReadsOpen = false;
+    }
+
+    /** Another image of shadowcolor{@code index}, at its format, size and clear, with mip level 0 only. */
+    private VulkanImage createLevelZeroTarget(int index) {
+        TargetSpec spec = colorSpec(index);
+        return createColorTarget(new TargetSpec(index, spec.format(), spec.width(), spec.height(),
+                spec.clear(), spec.clearColor(), false, false, false, spec.paddedAlpha(), List.of()));
+    }
+
+    /** The side the shadow pass draws shadowcolor{@code index} on, or a compute-only target's one image. */
+    private VulkanImage drawnColor(int index) {
+        return index >= 0 && index < this.shadowColors.size() ? this.shadowColors.get(index)
+                : this.computeColors.get(index);
+    }
+
+    /**
+     * The side opposite the current one, which a shadowcomp pass draws shadowcolor{@code index} into. An
+     * alternate side has mip level 0 only and starts as its target's clear colour.
+     */
+    VulkanImage shadowcompOutput(MemoryStack stack, VkCommandBuffer commandBuffer, int index) {
+        VulkanImage drawn = drawnColor(index);
+        if (drawn == null) throw new IllegalStateException("shadowcomp draws shadowcolor" + index + ", no target");
+        if (this.flippedColors.contains(index)) return drawn;
+        VulkanImage alternate = this.alternateColors.get(index);
+        if (alternate == null) {
+            alternate = createLevelZeroTarget(index);
+            PackTargetImages.clearImage(stack, commandBuffer, alternate, this.targets.color(index).clearColor());
+            this.alternateColors.put(index, alternate);
+        }
+        return alternate;
+    }
+
+    /** A shadowcomp pass drew shadowcolor{@code index}: its other side is now the current one. */
+    void flipColor(int index) {
+        if (!this.flippedColors.remove(index)) this.flippedColors.add(index);
+    }
+
+    /** The shadow pass draws every target's main side: each reads from there until shadowcomp flips it. */
+    void resetColorSides() {
+        this.flippedColors.clear();
+    }
+
+    public List<VulkanImage> shadowColors() { return this.shadowColors; }
+
+    /** Clears every target and the opaque copy, so geometry samples defined contents in the first shadow frame. */
+    public void initializeSampling(VkCommandBuffer commandBuffer) {
+        clearPassTargets(commandBuffer, true);
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            clearComputeColors(stack, commandBuffer, true);
+            // until its first copy, the opaque copy reads as a cleared map
+            clearToFarDepth(stack, commandBuffer, this.opaqueDepth);
+        }
+        // the cleared map has no translucent casters, so shadowtex1 is shadowtex0
+        this.opaqueDepthCurrent = false;
+        this.needsInitialSamplingLayout = false;
+    }
+
+    /**
+     * Clears the map on a frame whose pack shadow pass draws nothing (Max Shadow Distance 0), as Iris clears its
+     * shadow targets before renderShadows returns early. shadowtex1 keeps the last pass's copy, as in Iris.
+     * Recorded outside a render pass.
+     */
+    void clearUndrawnFrame(VkCommandBuffer commandBuffer) {
+        clearPassTargets(commandBuffer, false);
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            this.alternateColors.forEach((index, image) -> {
+                ShadowTargetDirectives.ColorTarget target = this.targets.color(index);
+                if (target.clear()) PackTargetImages.clearImage(stack, commandBuffer, image, target.clearColor());
+            });
+        }
+    }
+
+    /**
+     * Opens and closes the shadow pass with nothing drawn, so its load ops clear shadowtex0 to the far plane and
+     * each shadowcolor target as colorClears(fullClear) says, then leaves the attachments sampleable.
+     */
+    private void clearPassTargets(VkCommandBuffer commandBuffer, boolean fullClear) {
+        VulkanImage color = this.shadowFramebuffer.getColorAttachment();
+        VulkanImage depth = this.shadowFramebuffer.getDepthAttachment();
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            color.transitionImageLayout(stack, commandBuffer, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
+            depth.transitionImageLayout(stack, commandBuffer, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL);
+        }
+        PackGeometryContext.beginShadow(this.shadowColors, depth, colorClears(fullClear));
+        try {
+            Renderer.getInstance().beginRendering(this.shadowRenderPass, this.shadowFramebuffer);
+            Renderer.getInstance().endRenderPass(commandBuffer);
+        } finally {
+            PackGeometryContext.close();
+        }
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            color.transitionImageLayout(stack, commandBuffer, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+            depth.transitionImageLayout(stack, commandBuffer, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+            for (VulkanImage target : this.shadowColors) {
+                target.transitionImageLayout(stack, commandBuffer, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+            }
+        }
+    }
+
+    /** The light projection with [0,1] clip depth, for the fixed fallback pipeline. */
+    public Matrix4f getHostLightProjection() {
+        return this.hostLightProjection;
+    }
+
+    /** The light projection with GL's [-1,1] clip depth, for converted pack shadow programs. */
+    public Matrix4f getPackLightProjection() {
+        return this.packLightProjection;
+    }
+
+    public Matrix4f getLightView() {
+        return this.lightView;
+    }
+
+    public GraphicsPipeline getShadowPipeline() {
+        return this.shadowPipeline;
+    }
+
+    public boolean isInitialized() {
+        return this.initialized;
+    }
+
+    /** F3's shadow map size and distance (Iris's half plane, ShadowRenderer.debugStringOverall): "2048px, 128 m". */
+    String debugInfo() {
+        float distance = this.shadowDistance;
+        return this.shadowMapSize + "px, " + (distance == (int) distance ? String.valueOf((int) distance)
+                : String.valueOf(distance)) + " m";
+    }
+
+    public boolean needsInitialSamplingLayout() {
+        return this.needsInitialSamplingLayout;
+    }
+
+    public void markInitialSamplingLayoutReady() {
+        this.needsInitialSamplingLayout = false;
+    }
+
+    public Framebuffer getShadowFramebuffer() {
+        return this.shadowFramebuffer;
+    }
+
+    public RenderPass getShadowRenderPass() {
+        return this.shadowRenderPass;
+    }
+
+    public void cleanUp() {
+        if (this.shadowFramebuffer != null) {
+            ChimeraDepthViewOverride.unregisterOwned(this.shadowFramebuffer.getDepthAttachment());
+        }
+        if (this.opaqueDepth != null) {
+            ChimeraDepthViewOverride.unregisterOwned(this.opaqueDepth);
+        }
+        this.depthSampleView.destroy();
+        this.opaqueDepthSampleView.destroy();
+        if (this.opaqueDepth != null) this.opaqueDepth.free();
+        this.opaqueDepth = null;
+        this.opaqueDepthCurrent = false;
+        if (this.shadowFramebuffer != null) this.shadowFramebuffer.cleanUp(true);
+        if (this.shadowRenderPass != null) this.shadowRenderPass.cleanUp();
+        if (this.shadowPipeline != null) this.shadowPipeline.cleanUp();
+        this.shadowColors.forEach(TargetFormatViews::free);
+        this.shadowColors = List.of();
+        this.computeColors.values().forEach(TargetFormatViews::free);
+        this.computeColors = Map.of();
+        this.alternateColors.values().forEach(TargetFormatViews::free);
+        this.alternateColors.clear();
+        this.flippedColors.clear();
+        this.passReadCopies.values().forEach(TargetFormatViews::free);
+        this.passReadCopies.clear();
+        this.passReadsOpen = false;
+        this.computeTargets = Map.of();
+        this.targets = ShadowTargetDirectives.defaults();
+        this.shadowFramebuffer = null;
+        this.shadowRenderPass = null;
+        this.shadowPipeline = null;
+        this.needsInitialSamplingLayout = false;
+        this.mapSnapshotValid = false;
+        this.hostReadableMap = true;
+        this.mapGeneration = 0L;
+        this.initialized = false;
+    }
+}

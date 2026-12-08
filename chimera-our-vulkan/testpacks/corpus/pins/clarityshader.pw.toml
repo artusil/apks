@@ -1,0 +1,15 @@
+filename = 'Clarity 1.1.4.zip'
+name = 'Clarity'
+side = 'client'
+x-modrinth-version-number = '1.1.4'
+x-modrinth-release-type = 'release'
+
+[download]
+hash = 'a9cf563e2b10f7a3e6a3918cfe8b6d41f11950e403a6bf089286a091ba35bbdf4619c844e4ea43aa187ed0e8900719d3dac00f43b3605a018f27cf71fdd0bfbb'
+hash-format = 'sha512'
+mode = 'url'
+url = 'https://cdn.modrinth.com/data/rinvvngy/versions/UTMV4Ofe/Clarity%201.1.4.zip'
+
+[update.modrinth]
+mod-id = 'rinvvngy'
+version = 'UTMV4Ofe'

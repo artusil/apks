@@ -1,0 +1,255 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+
+package net.chimera.command;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import net.chimera.config.ChimeraConfig;
+import net.chimera.config.ShaderpackDirectory;
+import net.chimera.render.ChimeraRenderer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+
+/** Client commands for selecting a shaderpack without restarting Minecraft. */
+public final class ChimeraCommands {
+    private ChimeraCommands() {}
+
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("chimera")
+                .then(Commands.literal("pack")
+                        .then(Commands.literal("list")
+                                .executes(ChimeraCommands::listPacks))
+                        .then(Commands.literal("load")
+                                .then(Commands.argument("nameOrPath", StringArgumentType.greedyString())
+                                        .executes(ChimeraCommands::loadPack)))
+                        .then(Commands.literal("reload")
+                                .executes(ChimeraCommands::reloadPack))
+                        .then(Commands.literal("off")
+                                .executes(ChimeraCommands::turnPackOff))
+                        .then(Commands.literal("status")
+                                .executes(ChimeraCommands::packStatus))));
+    }
+
+    private static void feedback(CommandContext<CommandSourceStack> context, Component message) {
+        context.getSource().sendSuccess(() -> message, false);
+    }
+
+    private static void failure(CommandContext<CommandSourceStack> context, Component message) {
+        context.getSource().sendFailure(message);
+    }
+
+    private static int listPacks(CommandContext<CommandSourceStack> context) {
+        Path root = shaderpacksRoot();
+        try {
+            List<String> names = listPackNames(root);
+            if (names.isEmpty()) {
+                feedback(context, Component.literal(
+                        "No shaderpacks found in " + root));
+                return 0;
+            }
+            feedback(context, Component.literal(
+                    "Shaderpacks in " + root + ": " + String.join(", ", names)));
+            return names.size();
+        } catch (IOException failure) {
+            failure(context, Component.literal(
+                    "Cannot list shaderpacks: " + failure.getMessage()));
+            return -1;
+        }
+    }
+
+    private static int loadPack(CommandContext<CommandSourceStack> context) {
+        String raw = StringArgumentType.getString(context, "nameOrPath");
+        Resolution resolution = resolvePackPath(shaderpacksRoot(), gameDirectory(), raw);
+        if (!resolution.valid()) {
+            failure(context, Component.literal(resolution.error()));
+            return -1;
+        }
+        ChimeraRenderer.PackRequestResult result = ChimeraRenderer.requestPack(resolution.path());
+        if (result != ChimeraRenderer.PackRequestResult.NOT_READY) {
+            rememberSelection(resolution.path(), true);
+        }
+        String name = resolution.path().getFileName().toString();
+        return reportRequest(context, result, "Loading " + name + ".", name + " is already loaded.");
+    }
+
+    private static int reloadPack(CommandContext<CommandSourceStack> context) {
+        ChimeraRenderer.PackRequestResult result = ChimeraRenderer.reloadPack();
+        return reportRequest(context, result, "Reloading the pack.", "Reloading the pack.");
+    }
+
+    private static int turnPackOff(CommandContext<CommandSourceStack> context) {
+        ChimeraRenderer.PackRequestResult result = ChimeraRenderer.disablePack();
+        if (result != ChimeraRenderer.PackRequestResult.NOT_READY) {
+            ChimeraConfig config = ChimeraConfig.get();
+            config.setSelection(config.shaderPack().orElse(null), false);
+        }
+        return reportRequest(context, result, "Shaders off.", "Shaders are already off.");
+    }
+
+    /** Saves the selection only for a pack in the shaderpacks folder, since the config names only those. */
+    private static void rememberSelection(Path pack, boolean enabled) {
+        Path root = shaderpacksRoot();
+        try {
+            Path parent = pack.toRealPath().getParent();
+            if (parent != null && Files.isDirectory(root) && parent.equals(root.toRealPath())) {
+                ChimeraConfig.get().setSelection(pack.getFileName().toString(), enabled);
+            }
+        } catch (IOException failure) {
+            // an unresolvable path is not in the shaderpacks folder
+        }
+    }
+
+    private static int packStatus(CommandContext<CommandSourceStack> context) {
+        feedback(context, Component.literal(ChimeraRenderer.packStatus()));
+        return 0;
+    }
+
+    private static int reportRequest(
+            CommandContext<CommandSourceStack> context,
+            ChimeraRenderer.PackRequestResult result,
+            String queued,
+            String alreadyActive
+    ) {
+        switch (result) {
+            case QUEUED -> feedback(context, Component.literal(queued));
+            case ALREADY_ACTIVE -> feedback(context, Component.literal(alreadyActive));
+            case NOT_READY -> failure(context, Component.literal("Chimera is not ready."));
+        }
+        return result == ChimeraRenderer.PackRequestResult.NOT_READY ? -1 : 0;
+    }
+
+    static Path shaderpacksRoot(Path gameDirectory) {
+        return ShaderpackDirectory.root(gameDirectory);
+    }
+
+    private static Path shaderpacksRoot() {
+        return shaderpacksRoot(gameDirectory());
+    }
+
+    private static Path gameDirectory() {
+        return Minecraft.getInstance().gameDirectory.toPath();
+    }
+
+    static List<String> listPackNames(Path root) throws IOException {
+        return ShaderpackDirectory.list(root);
+    }
+
+    static Resolution resolvePackPath(Path shaderpacksRoot, Path gameDirectory, String raw) {
+        String input = stripQuotes(raw);
+        if (input.isBlank()) {
+            return Resolution.invalid("Pack name or path is empty.");
+        }
+
+        try {
+            Path candidate;
+            if (isSimpleName(input)) {
+                List<Path> matches = namedMatches(shaderpacksRoot, input);
+                if (matches.isEmpty()) {
+                    return Resolution.invalid("Shaderpack not found in " + shaderpacksRoot + ": " + input);
+                }
+                if (matches.size() > 1) {
+                    return Resolution.invalid("Shaderpack name is ambiguous: " + input);
+                }
+                candidate = matches.get(0);
+            } else {
+                candidate = Path.of(input);
+                if (!candidate.isAbsolute()) {
+                    candidate = gameDirectory.resolve(candidate);
+                }
+            }
+
+            candidate = candidate.normalize();
+            if (candidate.toString().startsWith("\\\\")) {
+                return Resolution.invalid("Network paths are not supported: " + input);
+            }
+            if (!Files.exists(candidate)) {
+                return Resolution.invalid("Shaderpack path does not exist: " + candidate);
+            }
+            Path real = candidate.toRealPath();
+            if (!isPackPath(real)) {
+                return Resolution.invalid("Path is not a shaderpack directory or ZIP archive: " + real);
+            }
+            return Resolution.valid(real);
+        } catch (InvalidPathException failure) {
+            return Resolution.invalid("Invalid shaderpack path: " + input);
+        } catch (IOException failure) {
+            return Resolution.invalid("Cannot resolve shaderpack path: " + failure.getMessage());
+        }
+    }
+
+    private static List<Path> namedMatches(Path root, String input) throws IOException {
+        if (!Files.isDirectory(root)) {
+            return List.of();
+        }
+        String zipName = input.toLowerCase(Locale.ROOT).endsWith(".zip") ? input : input + ".zip";
+        try (var entries = Files.list(root)) {
+            return entries
+                    .filter(ChimeraCommands::isPackPath)
+                    .filter(path -> {
+                        String name = path.getFileName().toString();
+                        return name.equalsIgnoreCase(input) || name.equalsIgnoreCase(zipName);
+                    })
+                    .sorted(Comparator.comparing(path -> path.getFileName().toString(),
+                            String.CASE_INSENSITIVE_ORDER))
+                    .toList();
+        }
+    }
+
+    private static boolean isSimpleName(String input) {
+        return !input.equals(".") && !input.equals("..")
+                && input.indexOf('/') < 0 && input.indexOf('\\') < 0 && input.indexOf(':') < 0;
+    }
+
+    private static boolean isPackPath(Path path) {
+        return ShaderpackDirectory.isValidPack(path);
+    }
+
+    private static String stripQuotes(String raw) {
+        String value = raw == null ? "" : raw.trim();
+        if (value.length() >= 2 && value.startsWith("\"") && value.endsWith("\"")) {
+            return value.substring(1, value.length() - 1).trim();
+        }
+        return value;
+    }
+
+    static final class Resolution {
+        private final Path path;
+        private final String error;
+
+        private Resolution(Path path, String error) {
+            this.path = path;
+            this.error = error;
+        }
+
+        static Resolution valid(Path path) {
+            return new Resolution(path, null);
+        }
+
+        static Resolution invalid(String error) {
+            return new Resolution(null, error);
+        }
+
+        boolean valid() {
+            return path != null;
+        }
+
+        Path path() {
+            return path;
+        }
+
+        String error() {
+            return error;
+        }
+    }
+}

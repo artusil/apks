@@ -1,0 +1,15 @@
+filename = 'Just Colored Lighting (1.0.3).zip'
+name = 'Just Colored Lighting'
+side = 'client'
+x-modrinth-version-number = '1.0.3'
+x-modrinth-release-type = 'beta'
+
+[download]
+hash = '5dfbeaee69c0af0d2456ed28e0708624a75c1144ddbce44f513791922d3edfef648b9c2a99fa972788796bcfdf167f4dd12bdf89ab1fa28065ef35c4446119f0'
+hash-format = 'sha512'
+mode = 'url'
+url = 'https://cdn.modrinth.com/data/McUqXQ0J/versions/VjKGlMwl/Just%20Colored%20Lighting%20%281.0.3%29.zip'
+
+[update.modrinth]
+mod-id = 'McUqXQ0J'
+version = 'VjKGlMwl'

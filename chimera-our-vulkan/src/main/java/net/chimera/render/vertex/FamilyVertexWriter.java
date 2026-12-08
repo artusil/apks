@@ -1,0 +1,207 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+
+package net.chimera.render.vertex;
+
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+import org.lwjgl.system.MemoryUtil;
+
+import java.util.List;
+import java.util.stream.Stream;
+
+/**
+ * Fills the elements a family format adds to its host prefix, which no VertexConsumer call can reach, as Iris's
+ * extended formats carry them. Polygons are grouped from the builder's first vertex; a partial polygon keeps its
+ * defaults. Corners are offsets from the arena's base, since the arena moves when it grows.
+ */
+public final class FamilyVertexWriter {
+    private static final List<String> REQUIRED_ELEMENTS =
+            List.of("Position", "UV0", "EntityIds", "MidTexCoord", "Tangent");
+    private static final int DEFAULT_APPENDED_NORMAL = ChimeraEntityVertexData.pack(0.0f, 1.0f, 0.0f, 0.0f);
+    private static final List<Layout> LAYOUTS = Stream.concat(Stream.of(ChimeraVertexFormats.EXTENDED_BLOCK),
+                    ChimeraVertexFormats.handFormats().values().stream())
+            .filter(format -> format.getElementAttributeNames().containsAll(REQUIRED_ELEMENTS))
+            .map(Layout::new).toList();
+
+    /** A family format's offsets, found once per format. */
+    private static final class Layout {
+        final VertexFormat format;
+        final int position;
+        final int uv;
+        /** -1 on a particle layout. */
+        final int normal;
+        final int entityIds;
+        final int midTexCoord;
+        final int tangent;
+        final boolean appendsNormal;
+        final boolean levelFaceNormal;
+        final int ownElements;
+
+        Layout(VertexFormat format) {
+            this.format = format;
+            this.position = offset(format, "Position");
+            this.uv = offset(format, "UV0");
+            this.normal = offset(format, "Normal");
+            this.entityIds = offset(format, "EntityIds");
+            this.midTexCoord = offset(format, "MidTexCoord");
+            this.tangent = offset(format, "Tangent");
+            this.appendsNormal = ChimeraVertexFormats.appendsNormal(format);
+            this.levelFaceNormal = ChimeraVertexFormats.takesFaceNormal(format, true);
+            this.ownElements = mask(format, "EntityIds") | mask(format, "MidTexCoord") | mask(format, "Tangent")
+                    | (appendsNormal ? mask(format, "Normal") : 0);
+        }
+    }
+
+    private final int position;
+    private final int uv;
+    private final int normal;
+    private final int entityIds;
+    private final int midTexCoord;
+    private final int tangent;
+    private final boolean appendsNormal;
+    private final boolean levelFaceNormal;
+    private final int ownElements;
+    /** 0 in modes with no polygons to fill. */
+    private final int polygonSize;
+
+    private final long[] corners = new long[4];
+    private int cornerCount;
+    private final float[] x = new float[4];
+    private final float[] y = new float[4];
+    private final float[] z = new float[4];
+    private final float[] u = new float[4];
+    private final float[] v = new float[4];
+    private final float[] faceNormal = new float[3];
+
+    private FamilyVertexWriter(Layout layout, VertexFormat.Mode mode) {
+        this.position = layout.position;
+        this.uv = layout.uv;
+        this.normal = layout.normal;
+        this.entityIds = layout.entityIds;
+        this.midTexCoord = layout.midTexCoord;
+        this.tangent = layout.tangent;
+        this.appendsNormal = layout.appendsNormal;
+        this.levelFaceNormal = layout.levelFaceNormal;
+        this.ownElements = layout.ownElements;
+        this.polygonSize = switch (mode) {
+            case QUADS -> 4;
+            case TRIANGLES -> 3;
+            default -> 0;
+        };
+    }
+
+    /** Null unless {@code format} is a family format (by identity). */
+    public static FamilyVertexWriter forBuilder(VertexFormat format, VertexFormat.Mode mode) {
+        for (Layout layout : LAYOUTS) {
+            if (layout.format == format) return new FamilyVertexWriter(layout, mode);
+        }
+        return null;
+    }
+
+    /**
+     * Mask bits the builder must not wait for. Clear them just before it checks a vertex, since it resets its
+     * pending set after the vertex starts.
+     */
+    public int ownElements() {
+        return ownElements;
+    }
+
+    /**
+     * The reserved bytes are stale, so this writes defaults. Call {@link #fillCompletePolygon} first, so a vertex
+     * never joins a complete polygon.
+     */
+    public void startVertex(long base, long vertex, int entityId, int blockEntityId, int itemId) {
+        long ids = vertex + entityIds;
+        MemoryUtil.memPutShort(ids, (short) entityId);
+        MemoryUtil.memPutShort(ids + 2, (short) blockEntityId);
+        MemoryUtil.memPutShort(ids + 4, (short) itemId);
+        MemoryUtil.memPutShort(ids + 6, (short) 0);
+        MemoryUtil.memPutLong(vertex + midTexCoord, 0L);
+        MemoryUtil.memPutInt(vertex + tangent, ChimeraEntityVertexData.FLAT_TANGENT);
+        if (appendsNormal) MemoryUtil.memPutInt(vertex + normal, DEFAULT_APPENDED_NORMAL);
+        if (polygonSize > 0) corners[cornerCount++] = vertex - base;
+    }
+
+    /**
+     * Waits for every corner; {@code renderingLevel} decides whether a quad takes its face normal. Without
+     * {@code tangents}, no program reads the tangent, so it keeps its default.
+     */
+    public void fillCompletePolygon(long base, boolean renderingLevel, boolean tangents) {
+        if (polygonSize == 0 || cornerCount < polygonSize) return;
+        cornerCount = 0;
+        float midU = 0.0f;
+        float midV = 0.0f;
+        for (int corner = 0; corner < polygonSize; corner++) {
+            long at = base + corners[corner];
+            x[corner] = MemoryUtil.memGetFloat(at + position);
+            y[corner] = MemoryUtil.memGetFloat(at + position + 4);
+            z[corner] = MemoryUtil.memGetFloat(at + position + 8);
+            u[corner] = MemoryUtil.memGetFloat(at + uv);
+            v[corner] = MemoryUtil.memGetFloat(at + uv + 4);
+            midU += u[corner];
+            midV += v[corner];
+        }
+        midU /= polygonSize;
+        midV /= polygonSize;
+        boolean replacesNormal = normal >= 0 && renderingLevel && levelFaceNormal;
+        if (polygonSize == 4 && (tangents || replacesNormal) && ChimeraEntityVertexData.faceNormal(faceNormal,
+                x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2], x[3], y[3], z[3])) {
+            fillFlatQuad(base, midU, midV, replacesNormal, tangents);
+        } else {
+            fillPerCorner(base, midU, midV, tangents);
+        }
+    }
+
+    /** One tangent from the full-precision face normal for every corner. */
+    private void fillFlatQuad(long base, float midU, float midV, boolean replacesNormal, boolean tangents) {
+        int frame = tangents ? cornerTangent(faceNormal[0], faceNormal[1], faceNormal[2], false)
+                : ChimeraEntityVertexData.FLAT_TANGENT;
+        int faceWord = ChimeraEntityVertexData.pack(faceNormal[0], faceNormal[1], faceNormal[2], 0.0f);
+        for (int corner = 0; corner < 4; corner++) {
+            long at = base + corners[corner];
+            finishCorner(at, midU, midV, frame);
+            if (replacesNormal) MemoryUtil.memPutInt(at + normal, faceWord);
+        }
+    }
+
+    /** For a triangle or a zero-area quad, each corner's tangent follows its own written normal. */
+    private void fillPerCorner(long base, float midU, float midV, boolean tangents) {
+        for (int corner = 0; corner < polygonSize; corner++) {
+            long at = base + corners[corner];
+            int frame = ChimeraEntityVertexData.FLAT_TANGENT;
+            if (tangents && normal >= 0) {
+                int word = MemoryUtil.memGetInt(at + normal);
+                float nx = ChimeraEntityVertexData.unpack(word, 0);
+                float ny = ChimeraEntityVertexData.unpack(word, 1);
+                float nz = ChimeraEntityVertexData.unpack(word, 2);
+                frame = cornerTangent(nx, ny, nz, true);
+            }
+            finishCorner(at, midU, midV, frame);
+        }
+    }
+
+    private int cornerTangent(float nx, float ny, float nz, boolean flatten) {
+        return ChimeraEntityVertexData.tangent(nx, ny, nz, flatten,
+                x[0], y[0], z[0], u[0], v[0], x[1], y[1], z[1], u[1], v[1], x[2], y[2], z[2], u[2], v[2]);
+    }
+
+    private void finishCorner(long at, float midU, float midV, int frame) {
+        MemoryUtil.memPutFloat(at + midTexCoord, midU);
+        MemoryUtil.memPutFloat(at + midTexCoord + 4, midV);
+        MemoryUtil.memPutInt(at + tangent, frame);
+    }
+
+    private static int offset(VertexFormat format, String name) {
+        VertexFormatElement element = element(format, name);
+        return element == null ? -1 : format.getOffset(element);
+    }
+
+    private static int mask(VertexFormat format, String name) {
+        return element(format, name).mask();
+    }
+
+    private static VertexFormatElement element(VertexFormat format, String name) {
+        int index = format.getElementAttributeNames().indexOf(name);
+        return index < 0 ? null : format.getElements().get(index);
+    }
+}

@@ -1,0 +1,221 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+
+package net.chimera.shaderpack;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.LongBinaryOperator;
+import java.util.function.LongSupplier;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * A conditional directive's expression as Iris's preprocessor, JCPP 1.4.14, evaluates it. Values are C
+ * {@code long}s, so {@code 1.5e1} reads 10, and an undefined name reads 0, {@code true} included.
+ *
+ * Malformed conditions read as leniently as in JCPP: at a token no operator takes, the value so far stands, so
+ * {@code #if X = 200} holds for any nonzero X. A character literal and a malformed {@code defined} stay refused.
+ */
+final class PreprocessorExpression {
+    private static final Pattern TOKEN = Pattern.compile(
+            "\\s*(?:([A-Za-z_]\\w*)|(\\.?\\d(?:[eEpP][-+]|[\\w.])*)"
+                    + "|(&&|\\|\\||<<|>>|<=|>=|==|!=|[-+*/%<>&^|!~?:()])|(\\S))");
+    private static final Pattern DECIMAL = Pattern.compile("(\\d*)(?:\\.\\d*)?(?:[eE]([-+]?\\d+))?[uUlLfF]*");
+
+    private final List<String> tokens;
+    private int index;
+    private int depth;
+
+    private PreprocessorExpression(List<String> tokens) {
+        this.tokens = tokens;
+    }
+
+    /**
+     * An operand JCPP finds missing, or a missing ')' or ':'. The expr() call that wanted it reads 0 without
+     * consuming the token; at the top, the directive skips the rest of its line.
+     */
+    private static final class MissingOperand extends RuntimeException {
+        MissingOperand() {
+            super(null, null, false, false);
+        }
+    }
+
+    /** Whether {@code expression} holds under {@code macros}; throws where Chimera cannot match JCPP. */
+    static boolean evaluate(String expression, Map<String, String> macros) {
+        List<String> expanded = resolveDefined(lex(GlslMacroExpander.expandCondition(expression, macros)), macros);
+        PreprocessorExpression parser = new PreprocessorExpression(expanded);
+        long value;
+        try {
+            value = parser.conditional();
+        } catch (MissingOperand missing) {
+            return false;
+        }
+        // tokens left over are the ones JCPP warns of and skips with the rest of the line
+        return value != 0;
+    }
+
+    private static List<String> lex(String text) {
+        List<String> result = new ArrayList<>();
+        Matcher matcher = TOKEN.matcher(text == null ? "" : text);
+        int position = 0;
+        while (position < matcher.regionEnd()) {
+            // any other character is a token of its own that no operator takes, so a failed match leaves only blanks
+            if (!matcher.find(position) || matcher.start() != position) break;
+            if ("'".equals(matcher.group(4))) throw new IllegalArgumentException("character literal in condition");
+            result.add(matcher.group(1) != null ? matcher.group(1) : matcher.group(2) != null ? matcher.group(2)
+                    : matcher.group(3) != null ? matcher.group(3) : matcher.group(4));
+            position = matcher.end();
+        }
+        return result;
+    }
+
+    /** The expanded {@code tokens} with each {@code defined NAME} read as 1 or 0. */
+    private static List<String> resolveDefined(List<String> tokens, Map<String, String> macros) {
+        List<String> result = new ArrayList<>();
+        for (int at = 0; at < tokens.size(); at++) {
+            if (tokens.get(at).equals("defined")) {
+                at = defined(tokens, at, macros, result);
+            } else {
+                result.add(tokens.get(at));
+            }
+        }
+        return result;
+    }
+
+    /** {@code defined NAME} or {@code defined(NAME)} as 1 or 0; returns the last token it read. */
+    private static int defined(List<String> tokens, int at, Map<String, String> macros, List<String> result) {
+        int next = at + 1;
+        boolean parenthesized = next < tokens.size() && tokens.get(next).equals("(");
+        if (parenthesized) next++;
+        if (next >= tokens.size() || !identifier(tokens.get(next))) {
+            throw new IllegalArgumentException("defined needs a name");
+        }
+        result.add(macros.containsKey(tokens.get(next)) ? "1" : "0");
+        if (parenthesized && (++next >= tokens.size() || !tokens.get(next).equals(")"))) {
+            throw new IllegalArgumentException("defined needs a closing parenthesis");
+        }
+        return next;
+    }
+
+    private static boolean identifier(String token) {
+        return Character.isLetter(token.charAt(0)) || token.charAt(0) == '_';
+    }
+
+    private long conditional() {
+        long condition = binary(0);
+        if (!take("?")) return condition;
+        long whenTrue = nested(this::conditional);
+        if (!take(":")) throw new MissingOperand();
+        long whenFalse = nested(this::conditional);
+        return condition != 0 ? whenTrue : whenFalse;
+    }
+
+    /** An operand JCPP reads with its own expr() call: 0 when its first token is missing. */
+    private static long nested(LongSupplier operand) {
+        try {
+            return operand.getAsLong();
+        } catch (MissingOperand missing) {
+            return 0;
+        }
+    }
+
+    /** Operators bind tighter as the level rises, as in C; each level is left-associative. */
+    private static final List<List<String>> LEVELS = List.of(List.of("||"), List.of("&&"), List.of("|"),
+            List.of("^"), List.of("&"), List.of("==", "!="), List.of("<", ">", "<=", ">="), List.of("<<", ">>"),
+            List.of("+", "-"), List.of("*", "/", "%"));
+
+    /** Each binary operator on two longs; JCPP reports division or modulus by zero and goes on with 0. */
+    private static final Map<String, LongBinaryOperator> OPERATORS = Map.ofEntries(
+            Map.entry("||", (left, right) -> truth(left != 0 || right != 0)),
+            Map.entry("&&", (left, right) -> truth(left != 0 && right != 0)),
+            Map.entry("|", (left, right) -> left | right),
+            Map.entry("^", (left, right) -> left ^ right),
+            Map.entry("&", (left, right) -> left & right),
+            Map.entry("==", (left, right) -> truth(left == right)),
+            Map.entry("!=", (left, right) -> truth(left != right)),
+            Map.entry("<", (left, right) -> truth(left < right)),
+            Map.entry(">", (left, right) -> truth(left > right)),
+            Map.entry("<=", (left, right) -> truth(left <= right)),
+            Map.entry(">=", (left, right) -> truth(left >= right)),
+            Map.entry("<<", (left, right) -> left << right),
+            Map.entry(">>", (left, right) -> left >> right),
+            Map.entry("+", Long::sum),
+            Map.entry("-", (left, right) -> left - right),
+            Map.entry("*", (left, right) -> left * right),
+            Map.entry("/", (left, right) -> right == 0 ? 0 : left / right),
+            Map.entry("%", (left, right) -> right == 0 ? 0 : left % right));
+
+    private long binary(int level) {
+        if (level == LEVELS.size()) return unary();
+        long left = binary(level + 1);
+        while (index < tokens.size() && LEVELS.get(level).contains(tokens.get(index))) {
+            LongBinaryOperator operator = OPERATORS.get(tokens.get(index++));
+            left = operator.applyAsLong(left, nested(() -> binary(level + 1)));
+        }
+        return left;
+    }
+
+    private static long truth(boolean value) {
+        return value ? 1 : 0;
+    }
+
+    private long unary() {
+        if (index >= tokens.size() || !startsOperand(tokens.get(index))) throw new MissingOperand();
+        if (++depth > PackConditionals.MAX_EXPRESSION_DEPTH) {
+            throw new IllegalArgumentException("expression is too deep");
+        }
+        try {
+            return operand(tokens.get(index++));
+        } finally {
+            depth--;
+        }
+    }
+
+    /** Whether JCPP's expr() can begin an operand with {@code token}: a name, a number, '(' or a unary operator. */
+    private static boolean startsOperand(String token) {
+        char first = token.charAt(0);
+        return identifier(token) || Character.isDigit(first) || first == '.' || token.equals("(")
+                || token.equals("!") || token.equals("~") || token.equals("-") || token.equals("+");
+    }
+
+    private long operand(String token) {
+        return switch (token) {
+            case "!" -> nested(this::unary) == 0 ? 1 : 0;
+            case "~" -> ~nested(this::unary);
+            case "-" -> -nested(this::unary);
+            case "+" -> nested(this::unary);
+            case "(" -> {
+                long value = nested(this::conditional);
+                if (!take(")")) throw new MissingOperand();
+                yield value;
+            }
+            default -> identifier(token) ? 0 : number(token);
+        };
+    }
+
+    /** JCPP's NumericValue.longValue: the integer part in its base, scaled by a decimal exponent. */
+    static long number(String token) {
+        String text = token.toLowerCase(Locale.ROOT);
+        if (text.startsWith("0x")) {
+            return Long.parseLong(text.substring(2).replaceAll("[ul]+$", ""), 16);
+        }
+        Matcher matcher = DECIMAL.matcher(token);
+        if (!Character.isDigit(text.charAt(0)) && text.charAt(0) != '.' || !matcher.matches()) {
+            throw new IllegalArgumentException("unsupported number");
+        }
+        String integer = matcher.group(1);
+        int base = integer.length() > 1 && integer.startsWith("0") && integer.matches("[0-7]+") ? 8 : 10;
+        long value = integer.isEmpty() ? 0 : Long.parseLong(integer, base);
+        return matcher.group(2) == null ? value : (long) (value * Math.pow(10, Integer.parseInt(matcher.group(2))));
+    }
+
+    private boolean take(String token) {
+        if (index < tokens.size() && tokens.get(index).equals(token)) {
+            index++;
+            return true;
+        }
+        return false;
+    }
+}

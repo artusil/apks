@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+
+package net.chimera.render;
+
+import net.vulkanmod.vulkan.texture.VulkanImage;
+
+import java.util.Collections;
+import java.util.Set;
+import java.util.WeakHashMap;
+
+/**
+ * The images vanilla's NativeImage upload asked to clamp to their edge, which VulkanMod samples repeating; a
+ * pack draw samples them clamped, as OpenGL does for Iris.
+ */
+public final class EdgeClampedImages {
+    // render thread only: NativeImage._upload asserts it, and pack draws bind there
+    private static final Set<VulkanImage> IMAGES = Collections.newSetFromMap(new WeakHashMap<>());
+
+    private EdgeClampedImages() {}
+
+    public static void add(VulkanImage image) {
+        IMAGES.add(image);
+    }
+
+    public static boolean contains(VulkanImage image) {
+        return image != null && IMAGES.contains(image);
+    }
+}

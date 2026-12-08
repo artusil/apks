@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+
+package net.chimera.render;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
+import net.minecraft.client.resources.metadata.animation.FrameSize;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * A material map's own animation table, read with Minecraft's {@link AnimationMetadataSection} parser and
+ * frame-size rule. An invalid table rejects the map, so it stays flat instead of animating the wrong region.
+ */
+record MaterialAnimationSchedule(int frameWidth, int frameHeight, int columns,
+        List<MaterialAnimation.Frame> frames, boolean interpolate) {
+
+    /**
+     * Parses {@code mcmeta} for an image of the given size; null when it has no {@code animation} section.
+     *
+     * @throws IllegalArgumentException for an invalid table
+     */
+    static MaterialAnimationSchedule parse(String mcmeta, int imageWidth, int imageHeight) {
+        JsonElement root = JsonParser.parseString(mcmeta);
+        if (!root.isJsonObject()) {
+            throw new IllegalArgumentException("MATERIAL_MAP_ANIMATION:mcmeta is not an object");
+        }
+        JsonObject object = root.getAsJsonObject();
+        if (!object.has("animation")) return null;
+        AnimationMetadataSection section;
+        try {
+            section = AnimationMetadataSection.SERIALIZER.fromJson(object.getAsJsonObject("animation"));
+        } catch (RuntimeException invalid) {
+            throw new IllegalArgumentException("MATERIAL_MAP_ANIMATION:" + invalid.getMessage(), invalid);
+        }
+        FrameSize size = section.calculateFrameSize(imageWidth, imageHeight);
+        if (size.width() <= 0 || size.height() <= 0
+                || imageWidth % size.width() != 0 || imageHeight % size.height() != 0) {
+            throw new IllegalArgumentException("MATERIAL_MAP_ANIMATION:frame " + size.width() + "x"
+                    + size.height() + " does not divide " + imageWidth + "x" + imageHeight);
+        }
+        int columns = imageWidth / size.width();
+        int count = columns * (imageHeight / size.height());
+        List<MaterialAnimation.Frame> frames = new ArrayList<>();
+        section.forEachFrame((index, time) -> {
+            if (index < 0 || index >= count) {
+                throw new IllegalArgumentException("MATERIAL_MAP_ANIMATION:frame index "
+                        + index + " outside " + count + " frames");
+            }
+            if (time <= 0) {
+                throw new IllegalArgumentException("MATERIAL_MAP_ANIMATION:frame duration " + time);
+            }
+            frames.add(new MaterialAnimation.Frame(index, time));
+        });
+        if (frames.isEmpty()) {
+            // no frame list: every frame in order, as Minecraft's sprites play it
+            if (section.getDefaultFrameTime() <= 0) {
+                throw new IllegalArgumentException("MATERIAL_MAP_ANIMATION:frame duration "
+                        + section.getDefaultFrameTime());
+            }
+            for (int index = 0; index < count; index++) {
+                frames.add(new MaterialAnimation.Frame(index, section.getDefaultFrameTime()));
+            }
+        }
+        return new MaterialAnimationSchedule(size.width(), size.height(), columns,
+                List.copyOf(frames), section.isInterpolatedFrames());
+    }
+
+    /** False for a single entry, which is a static frame as for the game's sprites. */
+    boolean animated() {
+        return frames.size() > 1;
+    }
+
+    /** Copies one frame of the strip out of the decoded image. */
+    int[] crop(int[] image, int imageWidth, int frameIndex) {
+        int originX = (frameIndex % columns) * frameWidth;
+        int originY = (frameIndex / columns) * frameHeight;
+        int[] frame = new int[frameWidth * frameHeight];
+        for (int y = 0; y < frameHeight; y++) {
+            System.arraycopy(image, (originY + y) * imageWidth + originX, frame, y * frameWidth, frameWidth);
+        }
+        return frame;
+    }
+
+    /** Frames in the strip, whether or not the schedule shows them all. */
+    int frameCount(int imageHeight) {
+        return columns * (imageHeight / frameHeight);
+    }
+}

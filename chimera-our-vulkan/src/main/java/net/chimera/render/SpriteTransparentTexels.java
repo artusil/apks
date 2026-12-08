@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+
+package net.chimera.render;
+
+import com.mojang.blaze3d.platform.NativeImage;
+
+/**
+ * Recolours a sprite's alpha-0 texels to its alpha-weighted mean colour, as Sodium does under Iris. Packs can
+ * read them: Pegasus colours particle light from the particle atlas's transparent first texel.
+ */
+public final class SpriteTransparentTexels {
+    private SpriteTransparentTexels() {}
+
+    public static void fill(NativeImage image) {
+        if (image.format() != NativeImage.Format.RGBA) return;
+        int width = image.getWidth();
+        int[] abgr = new int[width * image.getHeight()];
+        for (int index = 0; index < abgr.length; index++) {
+            abgr[index] = image.getPixelRGBA(index % width, index / width);
+        }
+        if (!fill(abgr)) return;
+        for (int index = 0; index < abgr.length; index++) {
+            if (abgr[index] >>> 24 == 0) image.setPixelRGBA(index % width, index / width, abgr[index]);
+        }
+    }
+
+    /** Alpha stays 0; returns whether anything changed. */
+    static boolean fill(int[] abgr) {
+        double red = 0, green = 0, blue = 0, weight = 0;
+        boolean transparent = false;
+        for (int texel : abgr) {
+            int alpha = texel >>> 24;
+            if (alpha == 0) {
+                transparent = true;
+                continue;
+            }
+            red += SrgbChannels.linear(texel & 0xFF) * alpha;
+            green += SrgbChannels.linear(texel >>> 8 & 0xFF) * alpha;
+            blue += SrgbChannels.linear(texel >>> 16 & 0xFF) * alpha;
+            weight += alpha;
+        }
+        if (!transparent || weight == 0) return false;
+        int mean = SrgbChannels.encode(red / weight) | SrgbChannels.encode(green / weight) << 8
+                | SrgbChannels.encode(blue / weight) << 16;
+        for (int index = 0; index < abgr.length; index++) {
+            if (abgr[index] >>> 24 == 0) abgr[index] = mean;
+        }
+        return true;
+    }
+}

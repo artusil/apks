@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+
+package net.chimera.render;
+
+import net.chimera.shaderpack.MixinBytecode;
+import org.junit.jupiter.api.Test;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.TypeInsnNode;
+
+import java.io.IOException;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** A pack session's flags and once-only logs (PackSessionState) end with it. */
+final class PackSessionStateTest {
+    private static final String STATE = "net/chimera/render/PackSessionState";
+
+    /** Cleanup replaces the record whole, so a field added to it cannot be left out of a reset list. */
+    @Test
+    void cleanupReplacesTheSessionWhole() throws IOException {
+        var lifecycle = MixinBytecode.nativeClass("net/chimera/render/PackSessionLifecycle");
+        boolean created = false;
+        boolean stored = false;
+        boolean fieldByField = false;
+        for (AbstractInsnNode instruction : MixinBytecode.instructionsThrough(lifecycle, "cleanUpPackVariant")) {
+            created |= instruction instanceof TypeInsnNode type && type.getOpcode() == Opcodes.NEW
+                    && type.desc.equals(STATE);
+            stored |= instruction instanceof FieldInsnNode put && put.getOpcode() == Opcodes.PUTFIELD
+                    && put.owner.equals("net/chimera/render/ChimeraMainPass") && put.name.equals("session");
+            fieldByField |= instruction instanceof FieldInsnNode put && put.getOpcode() == Opcodes.PUTFIELD
+                    && put.owner.equals(STATE);
+        }
+        assertTrue(created && stored, "cleanUpPackVariant stores a new PackSessionState in the pass");
+        assertTrue(!fieldByField, "no session field is reset one by one beside the new record");
+    }
+
+    /**
+     * The pipeline load clears a rejection the post target configure set, so a target allocation that
+     * fails at load leaves the pack running without post (PackPostChain's notice).
+     */
+    @Test
+    void theLoadClearsATargetRejectionItsOwnConfigureSet() throws IOException {
+        var targets = MixinBytecode.nativeClass("net/chimera/render/MainPassTargets");
+        String order = String.join(",", MixinBytecode.instructionsThrough(targets, "createResources").stream()
+                .filter(instruction -> instruction instanceof MethodInsnNode)
+                .map(instruction -> ((MethodInsnNode) instruction).name)
+                .filter(name -> name.equals("configurePackPostTargets") || name.equals("loadPackPipelines"))
+                .toList());
+        assertTrue(order.startsWith("configurePackPostTargets,loadPackPipelines"), order);
+        var load = MixinBytecode.nativeClass("net/chimera/render/PackPipelineLoad");
+        AbstractInsnNode previous = null;
+        boolean cleared = false;
+        for (AbstractInsnNode instruction : MixinBytecode.instructionsThrough(load, "resetSessionPipelines")) {
+            cleared |= instruction instanceof FieldInsnNode put && put.getOpcode() == Opcodes.PUTFIELD
+                    && put.owner.equals(STATE) && put.name.equals("packPostChainRejected")
+                    && previous != null && previous.getOpcode() == Opcodes.ICONST_0;
+            previous = instruction;
+        }
+        assertTrue(cleared, "resetSessionPipelines sets packPostChainRejected to false");
+    }
+}

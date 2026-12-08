@@ -1,0 +1,453 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+
+package net.chimera.shaderpack;
+
+import net.chimera.render.PackResourceOwner;
+import net.chimera.render.shader.HostPipelineLayout;
+import net.chimera.testing.TestPacks;
+import net.vulkanmod.vulkan.shader.descriptor.UBO;
+import org.junit.jupiter.api.Test;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Material planning, plus target directives and entity output plans. */
+final class MaterialPlanTest {
+    /** VK_SHADER_STAGE_VERTEX_BIT; the Vulkan bindings are compile-only for main sources. */
+    private static final int VK_SHADER_STAGE_VERTEX_BIT = 1;
+
+    private static final String MATERIAL_SNIPPET = """
+            #version 120
+            uniform sampler2D normals;
+            uniform sampler2D specular;
+            void main() {
+                gl_FragColor = texture2D(normals, vec2(0.5)) + texture2D(specular, vec2(0.5));
+            }
+            """;
+
+    private static final String ELYTRA_SNIPPET = """
+            #version 130
+            uniform bool isElytraFlying;
+            void main() {
+                if (!isElytraFlying) discard;
+                gl_FragColor = vec4(1.0);
+            }
+            """;
+
+    private static final String ELYTRA_VERTEX_SNIPPET = """
+            #version 130
+            void main() {
+                gl_Position = ftransform();
+            }
+            """;
+
+    @Test
+    void materialPlan() throws Exception {
+        Path root = TestPacks.fixtures();
+        PackProbe.Analysis analysis = PackProbe.analyze(root.resolve("material_plan"));
+        verifyFixturePlan(analysis);
+        verifyManifest(analysis);
+        verifyOwnerIgnoresMaterial(analysis);
+    }
+
+    @Test
+    void selectors() {
+        assertEquals(25, SelectorNamespace.NORMALS_SLOT, "normals selector moved");
+        assertEquals(26, SelectorNamespace.SPECULAR_SLOT, "specular selector moved");
+        assertTrue(SelectorNamespace.isAddressable(25), "normals selector is not addressable");
+        assertTrue(SelectorNamespace.isAddressable(26), "specular selector is not addressable");
+        assertEquals(17, SelectorNamespace.extendedIndex(25), "normals extended index changed");
+        assertEquals(18, SelectorNamespace.extendedIndex(26), "specular extended index changed");
+        assertTrue(!SelectorNamespace.PACK_SELECTOR_SLOTS.contains(25)
+                && !SelectorNamespace.PACK_SELECTOR_SLOTS.contains(26),
+                "material selectors entered the pack texture pool");
+        assertEquals(77, SelectorNamespace.LAST_RESERVED + 1, "selector range changed");
+        assertEquals(74, SelectorNamespace.DH_DEPTH_SLOT, "the DH depth selectors follow the extended slots");
+        assertEquals(75, SelectorNamespace.DH_DEPTH1_SLOT);
+        assertEquals(76, SelectorNamespace.CENTER_DEPTH_SLOT, "the centre depth selector closes the range");
+        // the ten slots between the host's own come first, so a pack within them keeps its slots
+        assertEquals(List.of(8, 9, 10, 11, 16, 17, 18, 19, 20, 21, 42),
+                SelectorNamespace.PACK_SELECTOR_SLOTS.subList(0, 11));
+        assertEquals(42, SelectorNamespace.PACK_SELECTOR_SLOTS.size());
+        boolean[] cleared = new boolean[SelectorNamespace.LAST_RESERVED + 1];
+        SelectorNamespace.clearOwned(slot -> cleared[slot] = true);
+        assertTrue(cleared[25] && cleared[26], "material selectors are not cleared on pack change");
+    }
+
+    @Test
+    void stageGating() {
+        // Iris registers normals and specular in every gbuffers and shadow program (addLevelSamplers)
+        for (UniformRegistry.Stage stage : List.of(
+                UniformRegistry.Stage.GEOMETRY, UniformRegistry.Stage.TRANSLUCENT,
+                UniformRegistry.Stage.ENTITY, UniformRegistry.Stage.BLOCK,
+                UniformRegistry.Stage.HAND, UniformRegistry.Stage.PARTICLE, UniformRegistry.Stage.SKY,
+                UniformRegistry.Stage.CLOUD, UniformRegistry.Stage.SHADOW, UniformRegistry.Stage.SHADOW_ENTITY)) {
+            UniformRegistry.ProgramInterface plan = InterfacePlanner.plan(MATERIAL_SNIPPET, stage);
+            assertEquals(25, slotOf(plan, "normals"), "normals slot in " + stage);
+            assertEquals(26, slotOf(plan, "specular"), "specular slot in " + stage);
+            assertTrue(plan.deviations().stream().noneMatch(value ->
+                            value.contains("normals") || value.contains("specular")),
+                    "material stage rejected material names in " + stage + ": " + plan.deviations());
+        }
+        for (UniformRegistry.Stage stage : List.of(UniformRegistry.Stage.POST)) {
+            UniformRegistry.ProgramInterface plan = InterfacePlanner.plan(MATERIAL_SNIPPET, stage);
+            assertTrue(plan.samplers().stream().noneMatch(value ->
+                            value.name().equals("normals") || value.name().equals("specular")),
+                    "non-material stage kept material samplers in " + stage);
+        }
+    }
+
+    private static int slotOf(UniformRegistry.ProgramInterface plan, String name) {
+        return plan.samplers().stream().filter(value -> value.name().equals(name))
+                .map(UniformRegistry.SamplerBinding::slot).findFirst()
+                .orElseThrow(() -> new AssertionError("missing sampler " + name));
+    }
+
+    private static void verifyFixturePlan(PackProbe.Analysis analysis) {
+        PackProgramPlan terrain = analysis.plan().program("gbuffers_terrain");
+        assertTrue(terrain != null, "material fixture terrain is missing");
+        Map<String, Integer> slots = new TreeMap<>();
+        terrain.interfacePlan().effective(UniformRegistry.Stage.GEOMETRY).samplers()
+                .forEach(value -> slots.put(value.name(), value.slot()));
+        assertEquals(25, slots.get("normals"), "fixture terrain normals slot");
+        assertEquals(26, slots.get("specular"), "fixture terrain specular slot");
+
+        List<PackResourceBinding> bindings = analysis.plan().resources().bindings("gbuffers_terrain");
+        PackResourceBinding normals = binding(bindings, "normals");
+        PackResourceBinding specular = binding(bindings, "specular");
+        assertTrue(normals.kind() == PackResourceKind.MATERIAL_MAP
+                && normals.status() == PackResourceStatus.MATERIAL_MAP
+                && normals.available() && normals.slot() == 25, "terrain normals binding");
+        assertTrue(specular.kind() == PackResourceKind.MATERIAL_MAP
+                && specular.status() == PackResourceStatus.MATERIAL_MAP
+                && specular.available() && specular.slot() == 26, "terrain specular binding");
+
+        assertTrue(analysis.report().deviations().stream()
+                        .noneMatch(value -> value.startsWith("MATERIAL_MAP_DEFERRED:")),
+                "deferred material placeholder survived");
+        assertTrue(terrain.deviations().stream().noneMatch(value ->
+                        value.contains("MATERIAL_MAP_DEFERRED") || value.contains("NOT_MAPPED")),
+                "terrain material deviations: " + terrain.deviations());
+
+        PackProgramPlan composite = analysis.plan().program("composite");
+        assertTrue(composite != null, "material fixture composite is missing");
+        // Iris binds material maps only to world programs; a fullscreen pass reads colortex0 on unit 0
+        assertTrue(composite.deviations().contains("SAMPLER_UNIT0_COLORTEX0:normals")
+                        && composite.deviations().contains("SAMPLER_UNIT0_COLORTEX0:specular"),
+                "post material declarations do not read colortex0: " + composite.deviations());
+        assertTrue(analysis.plan().resources().bindings("composite").stream()
+                        .noneMatch(value -> value.kind() == PackResourceKind.MATERIAL_MAP),
+                "post program gained material descriptors");
+
+        PackProgramPlan fin = analysis.plan().program("final");
+        assertTrue(fin != null, "material fixture final is missing");
+        assertTrue(analysis.plan().resources().bindings("final").stream()
+                        .noneMatch(value -> value.kind() == PackResourceKind.MATERIAL_MAP),
+                "program without material names gained material descriptors");
+    }
+
+    private static PackResourceBinding binding(List<PackResourceBinding> bindings, String sampler) {
+        return bindings.stream().filter(value -> value.sampler().equals(sampler)).findFirst()
+                .orElseThrow(() -> new AssertionError("missing binding " + sampler));
+    }
+
+    private static void verifyManifest(PackProbe.Analysis analysis) {
+        PackProgramPlan terrain = analysis.plan().program("gbuffers_terrain");
+        var ordinary = PackDescriptorContracts.ordinaryDescriptorContract(
+                terrain, Set.of());
+        ProgramImageBindingManifest manifest =
+                ProgramImageBindingManifest.from(null, ordinary);
+        List<ProgramImageBindingManifest.Entry> material = manifest.entries().stream()
+                .filter(value -> value.kind() == ProgramImageBindingManifest.Kind.MATERIAL_MAP)
+                .toList();
+        assertEquals(2, material.size(), "material manifest entries: " + manifest.entries());
+        assertTrue(material.stream().anyMatch(value -> value.slot() == 25)
+                        && material.stream().anyMatch(value -> value.slot() == 26),
+                "material manifest slots");
+        assertTrue(material.stream().map(ProgramImageBindingManifest.Entry::binding)
+                        .distinct().count() == 2,
+                "material manifest descriptor bindings collide");
+        manifest.verify(new ArrayList<>(ordinary.descriptors()));
+    }
+
+    private static void verifyOwnerIgnoresMaterial(PackProbe.Analysis analysis) {
+        PackResourceOwner owner = PackResourceOwner.load(analysis.plan().resources(), null, () -> null);
+        try {
+            assertTrue(owner.programAvailable("gbuffers_terrain"),
+                    "material entries blocked program availability");
+        } finally {
+            owner.close();
+        }
+    }
+
+    @Test
+    void explicitGradientTranslation() {
+        String converted = GlslTokenRewriter.rewriteTextureCalls(
+                "vec4 albedo = texture2DGradARB(texture, newCoord, dcdx, dcdy);");
+        assertTrue(converted.contains("textureGrad(") && !converted.contains("texture2DGradARB"),
+                "explicit-gradient sampling was not translated: " + converted);
+    }
+
+    @Test
+    void compactDirectiveParsing() {
+        // Complementary's shape after branch resolution: the unconditional 036 route, then the
+        // guarded 0364 one that survived; the last route wins, as in Iris
+        GeometryOutputPlan reflectionsOff = GeometryOutputPlan.parse("gbuffers_entities",
+                "#version 120\n/* DRAWBUFFERS:036 */\ngl_FragData[2] = vec4(0.0);\n",
+                Map.of());
+        assertEquals(List.of(0, 3, 6), reflectionsOff.targetSlots(), "036 alone stays");
+        GeometryOutputPlan reflectionsOn = GeometryOutputPlan.parse("gbuffers_entities",
+                "#version 120\n/* DRAWBUFFERS:036 */\ngl_FragData[2] = vec4(0.0);\n"
+                        + "/* DRAWBUFFERS:0364 */\ngl_FragData[3] = vec4(0.0);\n",
+                Map.of());
+        assertEquals(List.of(0, 3, 6, 4), reflectionsOn.targetSlots(), "surviving 0364 wins");
+        // 36, 364, 367 or 1367 as a target would mean the digits were read as one number
+        for (String bad : List.of("36", "364", "367", "1367")) {
+            assertTrue(!reflectionsOn.targetSlots().contains(Integer.decode(bad)),
+                    "impossible target " + bad + " leaked into the plan");
+        }
+        // length never decides: a shorter later route replaces a longer default
+        GeometryOutputPlan narrowed = GeometryOutputPlan.parse("gbuffers_entities",
+                "#version 120\n/* DRAWBUFFERS:0364 */\n/* DRAWBUFFERS:036 */\n", Map.of());
+        assertEquals(List.of(0, 3, 6), narrowed.targetSlots(), "later route wins over longer");
+        // divergent survivors are no conflict either: Iris takes the last
+        GeometryOutputPlan divergent = GeometryOutputPlan.parse("gbuffers_entities",
+                "#version 120\n/* DRAWBUFFERS:036 */\n/* DRAWBUFFERS:05 */\n", Map.of());
+        assertEquals(List.of(0, 5), divergent.targetSlots(), "divergent latest wins");
+        assertTrue(divergent.deviations().stream().noneMatch(value -> value.startsWith("GEOMETRY_")),
+                "divergent survivors refused the program: " + divergent.deviations());
+        // the comma-separated form stays a list of targets
+        GeometryOutputPlan listed = GeometryOutputPlan.parse("gbuffers_entities",
+                "#version 120\n/* RENDERTARGETS: 0,3,6 */\n", Map.of());
+        assertEquals(List.of(0, 3, 6), listed.targetSlots(), "list targets kept");
+        // a post plan follows the same rule
+        PostTargetPlan post = PostTargetPlan.parse("composite1",
+                "/* DRAWBUFFERS:036 */\n", Map.of()).plan();
+        assertEquals(List.of(0, 3, 6), post.targetSlots(), "post compact digits");
+    }
+
+    /**
+     * The entity fixture plans servable material bindings and one target; its contract carries the host
+     * transform blocks at bindings 0 and 1, which the host fills by name.
+     */
+    @Test
+    void entityFixturePlan() throws Exception {
+        PackProbe.Analysis analysis = PackProbe.analyze(TestPacks.fixtures().resolve("entity_material"));
+        PackProgramPlan plan = analysis.plan().program("gbuffers_entities");
+        assertTrue(plan != null, "entity fixture program is missing");
+        assertTrue(plan.executable(), "entity fixture not executable: " + plan.deviations());
+        Map<String, Integer> slots = new TreeMap<>();
+        plan.interfacePlan().effective(UniformRegistry.Stage.ENTITY).samplers()
+                .forEach(value -> slots.put(value.name(), value.slot()));
+        assertEquals(25, slots.get("normals"), "entity fixture normals slot");
+        assertEquals(26, slots.get("specular"), "entity fixture specular slot");
+        List<PackResourceBinding> bindings = analysis.plan().resources().bindings("gbuffers_entities");
+        for (String sampler : List.of("normals", "specular")) {
+            PackResourceBinding material = binding(bindings, sampler);
+            assertTrue(material.kind() == PackResourceKind.MATERIAL_MAP
+                    && material.status() == PackResourceStatus.MATERIAL_MAP
+                    && material.available(), "entity binding is not servable: " + sampler);
+        }
+        assertTrue(plan.deviations().stream().noneMatch(value ->
+                        value.contains("MATERIAL_MAP_DEFERRED") || value.contains("NOT_MAPPED")),
+                "entity material deviations: " + plan.deviations());
+        assertTrue(plan.geometryOutputPlan() != null
+                        && plan.geometryOutputPlan().targetSlots().equals(List.of(0)),
+                "entity single-target plan missing");
+
+        OrdinaryDescriptorContract ordinary = PackDescriptorContracts.ordinaryDescriptorContract(plan, Set.of());
+        PackDescriptorLayout.UniformBlock dynamic = blockAt(ordinary, UniformRegistry.DYNAMIC_TRANSFORMS_BINDING);
+        PackDescriptorLayout.UniformBlock projection = blockAt(ordinary, UniformRegistry.PROJECTION_BINDING);
+        assertEquals(List.of("ModelViewMat", "ColorModulator", "LineWidth", "TextureMat"),
+                dynamic.fields().stream().map(PackDescriptorLayout.Field::name).toList(),
+                "DynamicTransforms fields");
+        assertEquals(List.of("ProjMat"),
+                projection.fields().stream().map(PackDescriptorLayout.Field::name).toList(),
+                "Projection fields");
+        assertEquals(VK_SHADER_STAGE_VERTEX_BIT, dynamic.stages(),
+                "DynamicTransforms stage");
+        assertEquals(VK_SHADER_STAGE_VERTEX_BIT, projection.stages(),
+                "Projection stage");
+
+        List<UBO> blocks = HostPipelineLayout.uniformBuffers(ordinary.layout(), (name, type) -> () -> null);
+        // the fragment block carries the per-draw host alpha-test reference
+        assertTrue(plan.interfacePlan().uniforms().stream()
+                        .anyMatch(u -> u.name().equals(UniformRegistry.ENTITY_ALPHA_REFERENCE)),
+                "entity program lacks the host alpha-test reference uniform");
+        // VulkanMod sizes a block from its declared fields; any size but the host's 160 and 64 bytes misdescribes it
+        assertEquals(160, sizeOf(blocks, UniformRegistry.DYNAMIC_TRANSFORMS_BINDING),
+                "DynamicTransforms std140 size");
+        assertEquals(64, sizeOf(blocks, UniformRegistry.PROJECTION_BINDING),
+                "Projection std140 size");
+    }
+
+    private static PackDescriptorLayout.UniformBlock blockAt(OrdinaryDescriptorContract contract, int binding) {
+        return contract.layout().uniformBlocks().stream().filter(block -> block.binding() == binding).findFirst()
+                .orElseThrow(() -> new AssertionError("no uniform block at binding " + binding));
+    }
+
+    private static int sizeOf(List<UBO> blocks, int binding) {
+        return blocks.stream().filter(block -> block.getBinding() == binding).findFirst()
+                .orElseThrow(() -> new AssertionError("no built block at binding " + binding)).getSize();
+    }
+
+    @Test
+    void entityShadowContract() throws Exception {
+        Path root = TestPacks.fixtures();
+        PackProbe.Analysis shadow = PackProbe.analyze(root.resolve("entity_material_shadow"));
+        PackProgramPlan plan = shadow.plan().program("gbuffers_entities");
+        assertTrue(plan != null, "shadow fixture program is missing");
+        Map<String, Integer> slots = new TreeMap<>();
+        plan.interfacePlan().effective(UniformRegistry.Stage.ENTITY).samplers()
+                .forEach(value -> slots.put(value.name(), value.slot()));
+        assertEquals(5, slots.get("shadowtex0"), "entity shadowtex0 slot");
+        assertEquals(15, slots.get("shadowtex1"), "entity shadowtex1 slot");
+        assertTrue(plan.interfacePlan().effective(UniformRegistry.Stage.ENTITY).deviations().stream()
+                        .noneMatch(value -> value.startsWith("SAMPLER_SLOT_CONFLICT")),
+                "entity shadow slot conflict: "
+                        + plan.interfacePlan().effective(UniformRegistry.Stage.ENTITY).deviations());
+        // two images as in Iris: shadowtex0 has every caster, shadowtex1 only those drawn before
+        // translucent terrain
+        PackResourceBinding depth0 = binding(shadow.plan().resources().bindings("gbuffers_entities"),
+                "shadowtex0");
+        PackResourceBinding depth1 = binding(shadow.plan().resources().bindings("gbuffers_entities"),
+                "shadowtex1");
+        assertTrue(depth0.slot() == 5 && depth0.resourceKey().equals("shadowtex0")
+                        && depth0.kind() == PackResourceKind.SHADOW_DEPTH && depth0.available(),
+                "shadowtex0 binding");
+        assertTrue(depth1.slot() == 15 && depth1.resourceKey().equals("shadowtex1")
+                        && depth1.kind() == PackResourceKind.SHADOW_DEPTH && depth1.available(),
+                "shadowtex1 canonical binding");
+        var ordinary = PackDescriptorContracts.ordinaryDescriptorContract(plan, Set.of());
+        ProgramImageBindingManifest manifest = ProgramImageBindingManifest.from(null, ordinary);
+        long shadowEntries = manifest.entries().stream()
+                .filter(value -> value.kind() == ProgramImageBindingManifest.Kind.SHADOW_DEPTH)
+                .count();
+        assertEquals(2L, shadowEntries, "shadow descriptor bindings: " + manifest.entries());
+        assertTrue(manifest.entries().stream().filter(value ->
+                        value.kind() == ProgramImageBindingManifest.Kind.SHADOW_DEPTH)
+                        .map(ProgramImageBindingManifest.Entry::slot).distinct().count() == 2,
+                "shadow bindings collide");
+    }
+
+    private static final String ENTITY_VERTEX_SNIPPET = """
+            #version 120
+            attribute vec4 mc_Entity;
+            attribute vec4 mc_midTexCoord;
+            attribute vec4 at_tangent;
+            uniform int worldTime;
+            uniform vec3 cameraPosition;
+            uniform mat4 gbufferModelView, gbufferModelViewInverse;
+            varying vec2 texCoord, lmCoord;
+            varying vec3 normal;
+            flat varying vec3 tangentFrame;
+            void main() {
+                texCoord = (gl_TextureMatrix[0] * gl_MultiTexCoord0).xy;
+                vec2 midCoord = (gl_TextureMatrix[0] * mc_midTexCoord).st;
+                normal = normalize(gl_NormalMatrix * gl_Normal);
+                tangentFrame = normalize(gl_NormalMatrix * at_tangent.xyz);
+                vec4 view = gl_ModelViewMatrix * gl_Vertex + gbufferModelViewInverse * vec4(1.0);
+                vec3 worldOffset = cameraPosition + vec3(float(worldTime));
+                gl_Position = gl_ModelViewProjectionMatrix * gl_Vertex + view + vec4(worldOffset, 0.0);
+            }
+            """;
+
+    private static final String ENTITY_FRAGMENT_SNIPPET = """
+            #version 120
+            uniform sampler2D texture;
+            uniform sampler2D normals;
+            uniform sampler2D specular;
+            uniform vec3 cameraPosition;
+            uniform mat4 gbufferModelView, gbufferModelViewInverse;
+            varying vec2 texCoord, lmCoord;
+            varying vec3 normal;
+            flat varying vec3 tangentFrame;
+            void main() {
+                vec4 albedo = texture2D(texture, texCoord);
+                vec3 normalSample = texture2D(normals, texCoord).rgb + tangentFrame;
+                float smoothness = texture2D(specular, texCoord).r;
+                vec3 offset = (gbufferModelView * vec4(1.0)).xyz
+                        + (gbufferModelViewInverse * vec4(1.0)).xyz;
+                gl_FragColor = vec4(albedo.rgb * normalSample * smoothness + cameraPosition * 0.0
+                        + offset * 0.0, albedo.a);
+            }
+            """;
+
+    @Test
+    void entityVertexConversion() {
+        UniformRegistry.ProgramInterfacePlan plan = InterfacePlanner.planProgram(
+                ENTITY_FRAGMENT_SNIPPET, ENTITY_VERTEX_SNIPPET,
+                UniformRegistry.Stage.ENTITY, null, true);
+        UniformRegistry.ProgramInterface fragment = plan.effective(UniformRegistry.Stage.ENTITY);
+        List<UniformRegistry.UniformDeclaration> uniforms = fragment.executableUniforms();
+        assertTrue(uniforms.stream().anyMatch(value -> value.name().equals("cameraPosition")),
+                "cameraPosition not executable for entity fixtures");
+        LegacyGlslConverter.TerrainVertexConversion vertex;
+        try {
+            vertex = EntityVertexBridge.convertEntityVertexChecked(ENTITY_VERTEX_SNIPPET, null,
+                    ENTITY_FRAGMENT_SNIPPET, Map.of(), false, uniforms);
+        } catch (IllegalArgumentException failure) {
+            throw new AssertionError("entity vertex conversion failed: " + failure.getMessage());
+        }
+        assertTrue(vertex != null, "entity vertex conversion returned null");
+        String source = vertex.source();
+        assertTrue(source.contains("out flat vec3 tangentFrame"),
+                "flat qualifier lost: " + source);
+        // the pack's world matrices stay its uniforms, as the glint lane over this entity reads them
+        assertTrue(source.contains("gbufferModelViewInverse * vec4(1.0)") && !source.contains("inverse(ModelViewMat)"),
+                "entity lane must read the pack's gbufferModelViewInverse: " + source);
+        assertTrue(!source.contains("chimeraEntityCameraPosition"),
+                "zero camera placeholder survived");
+        assertTrue(source.contains("uniform ChimeraEntityUniforms"),
+                "live uniform block missing from entity vertex");
+        assertTrue(source.contains("vec4 chimeraEntityTangentValue()"),
+                "entity tangent sanitizer missing from generated vertex source");
+        assertTrue(source.contains("chimeraEntityTangentValue().xyz"),
+                "authored tangent did not route through the sanitizer: " + source);
+        assertTrue(!source.contains("* Tangent.xyz"),
+                "authored tangent bypassed the generated sanitizer: " + source);
+        assertTrue(!source.contains("uniform vec3 cameraPosition;"),
+                "authored camera declaration collides with the block: " + source);
+        String convertedFragment = FragmentConverter.FragmentConversionRequest
+                .of(ENTITY_FRAGMENT_SNIPPET, null, true, new int[]{0, 25, 26})
+                .withTerrainLayout(vertex.layout())
+                .withInterfacePlan(fragment)
+                .convert();
+        assertTrue(convertedFragment != null, "entity fragment conversion failed");
+        assertEquals(null, PackCompileTest.compile(source, true), "entity fixture vertex");
+        assertEquals(null, PackCompileTest.compile(convertedFragment, false), "entity fixture fragment");
+    }
+
+    /** Iris 1.21.1 serves no isElytraFlying, so it reads false, as an unset GL uniform does. */
+    @Test
+    void elytraUniformIsUnset() {
+        assertTrue(UniformRegistry.descriptor("isElytraFlying") == null,
+                "isElytraFlying is not an Iris 1.21.1 uniform");
+        // the entity fragment conversion needs the paired vertex layout
+        UniformRegistry.ProgramInterfacePlan plan = InterfacePlanner.planProgram(
+                ELYTRA_SNIPPET, ELYTRA_VERTEX_SNIPPET, UniformRegistry.Stage.ENTITY, null, true);
+        UniformRegistry.ProgramInterface fragment = plan.effective(UniformRegistry.Stage.ENTITY);
+        assertTrue(fragment.executable(), "elytra interface not executable: " + fragment.deviations());
+        assertTrue(fragment.deviations().contains("UNIFORM_UNSET_ZERO:isElytraFlying"),
+                "isElytraFlying must read Iris's unset zero: " + fragment.deviations());
+        LegacyGlslConverter.TerrainVertexConversion vertex = EntityVertexBridge.convertEntityVertex(
+                ELYTRA_VERTEX_SNIPPET, null, ELYTRA_SNIPPET, Map.of());
+        assertTrue(vertex != null, "elytra vertex bridge failed");
+        String converted = FragmentConverter.FragmentConversionRequest
+                .of(ELYTRA_SNIPPET, null, true, new int[0])
+                .withTerrainLayout(vertex.layout())
+                .withInterfacePlan(fragment)
+                .convert();
+        assertTrue(converted != null, "elytra fragment conversion failed");
+        assertTrue(converted.contains("bool isElytraFlying;") && converted.contains("!isElytraFlying"),
+                "the bool field and its read must stay bool: " + converted);
+        assertEquals(null, PackCompileTest.compile(converted, false), converted);
+    }
+}

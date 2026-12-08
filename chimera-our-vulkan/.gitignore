@@ -1,0 +1,29 @@
+# Gradle
+.gradle/
+build/
+out/
+classes/
+run/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+bin/
+.classpath
+.project
+.settings/
+
+# Local development
+captures/
+scratch/
+logs/
+
+# Corpus packs are third-party and large
+testpacks/corpus/packs/
+
+# OS
+.DS_Store
+Thumbs.db

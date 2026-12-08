@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+
+package net.chimera.render.shader;
+
+import net.chimera.shaderpack.PackBlendPlan;
+import net.vulkanmod.vulkan.shader.GraphicsPipeline;
+import net.vulkanmod.vulkan.shader.Pipeline;
+import net.vulkanmod.vulkan.shader.PipelineState;
+import net.vulkanmod.vulkan.util.MappedBuffer;
+
+import java.util.Set;
+
+/**
+ * Iris's per-draw gtextureSize and blendFunc (CommonUniforms). gtextureSize is unit 0's size; blendFunc is GL
+ * factors, zero with blending off, and takes the program's {@code blend.<program>} where Iris reports it.
+ */
+final class IrisDrawState implements FrameValueSource {
+    static final Set<String> NAMES = Set.of("gtextureSize", "blendFunc");
+
+    private final int[] textureSize = new int[2];
+    private final int[] blendFunc = new int[4];
+
+    /** The blend a pack pipeline's draws report in place of the host's. */
+    static void registerProgramBlend(GraphicsPipeline pipeline, PackBlendPlan.Mode mode) {
+        if (pipeline != null && mode != null) PipelineSide.of(pipeline).programBlend = mode;
+    }
+
+    static PackBlendPlan.Mode programBlend(Pipeline pipeline) {
+        PipelineSide side = PipelineSide.ofBound(pipeline);
+        return side == null ? null : side.programBlend;
+    }
+
+    /** True when either value changed. */
+    boolean set(int width, int height, PackBlendPlan.Mode programBlend, PipelineState.BlendInfo host) {
+        boolean changed = textureSize[0] != width || textureSize[1] != height;
+        textureSize[0] = width;
+        textureSize[1] = height;
+        if (programBlend != null) {
+            return setBlend(programBlend.enabled(), programBlend.srcColor(), programBlend.dstColor(),
+                    programBlend.srcAlpha(), programBlend.dstAlpha()) || changed;
+        }
+        return setBlend(host.enabled, host.srcRgbFactor, host.dstRgbFactor, host.srcAlphaFactor,
+                host.dstAlphaFactor) || changed;
+    }
+
+    private boolean setBlend(boolean enabled, int srcColor, int dstColor, int srcAlpha, int dstAlpha) {
+        int[] factors = {srcColor, dstColor, srcAlpha, dstAlpha};
+        boolean changed = false;
+        for (int i = 0; i < 4; i++) {
+            int value = enabled ? PackBlendPlan.glFactor(factors[i]) : 0;
+            changed |= blendFunc[i] != value;
+            blendFunc[i] = value;
+        }
+        return changed;
+    }
+
+    @Override
+    public Set<String> names() {
+        return NAMES;
+    }
+
+    @Override
+    public double value(String name, int component) {
+        int c = Math.max(component, 0);
+        return switch (name) {
+            case "gtextureSize" -> c < 2 ? textureSize[c] : Double.NaN;
+            case "blendFunc" -> c < 4 ? blendFunc[c] : Double.NaN;
+            default -> Double.NaN;
+        };
+    }
+
+    @Override
+    public void write(String name, String type, MappedBuffer target) {
+        int[] values = name.equals("gtextureSize") ? textureSize : blendFunc;
+        for (int component = 0; component < values.length; component++) {
+            target.putInt(component * 4, values[component]);
+        }
+    }
+}

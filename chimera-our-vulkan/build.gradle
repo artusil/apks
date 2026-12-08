@@ -1,0 +1,253 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup 'maven.modrinth'
+        }
+    }
+}
+
+neoForge {
+    version = project.neo_version
+    parchment {
+        minecraftVersion = project.parchment_minecraft_version
+        mappingsVersion = project.parchment_mappings_version
+    }
+    mods {
+        chimera {
+            sourceSet sourceSets.main
+        }
+    }
+    // tests load Minecraft, Mixin and VulkanMod classes without starting the game
+    addModdingDependenciesTo sourceSets.test
+}
+
+// the tests load LWJGL's natives for the machine running them
+def lwjglNatives = {
+    def os = System.getProperty('os.name').toLowerCase(Locale.ROOT)
+    def platform = os.contains('win') ? 'windows' : os.contains('mac') ? 'macos' : 'linux'
+    def arm = System.getProperty('os.arch') in ['aarch64', 'arm64']
+    return "natives-$platform${arm ? '-arm64' : ''}"
+}()
+
+dependencies {
+    // host renderer, treated as GPL-3.0 and linked as a library; Chimera's LGPL-3.0 combines with it
+    implementation files("../release/vulkanmod-sable-entity-experimental.jar")
+
+    // VulkanMod bundles these at runtime
+    compileOnly "org.lwjgl:lwjgl-vulkan:3.3.3"
+    compileOnly "org.lwjgl:lwjgl-vma:3.3.3"
+    compileOnly "org.lwjgl:lwjgl-shaderc:3.3.3"
+    testImplementation "org.lwjgl:lwjgl-vulkan:3.3.3"
+    testImplementation "org.lwjgl:lwjgl-shaderc:3.3.3"
+    testRuntimeOnly "org.lwjgl:lwjgl:3.3.3:$lwjglNatives"
+    testRuntimeOnly "org.lwjgl:lwjgl-shaderc:3.3.3:$lwjglNatives"
+
+    testImplementation platform('org.junit:junit-bom:5.13.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+processResources {
+    inputs.property 'version', project.version
+
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand 'version': project.version
+    }
+}
+
+// the licences travel with the jar
+jar {
+    from('LICENSE') {
+        rename { 'LICENSE_chimera' }
+    }
+    from('NOTICE') {
+        rename { 'NOTICE_chimera' }
+    }
+    from('COPYING') {
+        rename { 'COPYING_chimera' }
+    }
+}
+
+tasks.register('packReport', JavaExec) {
+    group = 'help'
+    description = 'Prints the offline plan report and ranked blocking reasons for -PpackReportPacks=<pack>[;<pack>...].'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'net.chimera.shaderpack.PackReportTool'
+    systemProperty 'chimera.packReport.packs', project.findProperty('packReportPacks') ?: ''
+    systemProperty 'chimera.packReport.verbose', project.findProperty('packReportVerbose') ?: 'false'
+}
+
+// every chimera.* project property reaches the test JVM as a system property:
+//   -Pchimera.pack.complementary=<zip> -Pchimera.pack.bsl=<zip>  locked packs (packTest)
+//   -Pchimera.pack.extra=<pack>;<pack>                           extra packs for the corpus checks
+//   -Pchimera.gpu=true                                           headless Vulkan checks
+//   -Pchimera.printBaselines=true                                print what a baseline test would record
+//   -Pchimera.snapshot.update=true                               rewrite the converted-output baselines
+//   -Pchimera.snapshot.spirvOnly=true                            compare converted output by SPIR-V only
+def chimeraProperties = providers.gradlePropertiesPrefixedBy('chimera.')
+
+// a JVM counts only the processors its affinity allows; leave two free for the desktop
+def testProcessors = Runtime.runtime.availableProcessors()
+def testForks = Math.max(1, testProcessors - 2)
+
+tasks.withType(Test).configureEach {
+    // one JVM per class: plans read process-wide shader options and keep static caches
+    forkEvery = 1
+    maxParallelForks = testForks
+    // pack load workers per fork: a quarter of the processors, two to eight, so parallel forks
+    // oversubscribe little and a lone fork still spreads its programs
+    systemProperty 'chimera.packWorkers', Math.max(2, Math.min(8, testProcessors.intdiv(4)))
+    // no stack size override: LWJGL's default 64 KB thread stack, as in game
+    jvmArgs '-ea'
+    // keep LWJGL's extracted natives out of the working directory
+    systemProperty 'org.lwjgl.system.SharedLibraryExtractPath', layout.buildDirectory.dir('lwjgl').get().asFile.path
+    systemProperties chimeraProperties.get()
+    inputs.properties chimeraProperties.get()
+    // read from the repository, not the classpath; declared so an edit reruns the tests
+    inputs.dir('testpacks').withPropertyName('fixtures').withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir('src/main').withPropertyName('mainSources').withPathSensitivity(PathSensitivity.RELATIVE)
+    // runs that rewrite or print baselines produce output Gradle doesn't track, so never skip them
+    if (['snapshot.update', 'packCompile.updateAdmission', 'printBaselines']
+            .any { chimeraProperties.get()["chimera.$it".toString()]?.toString() == 'true' }) {
+        outputs.upToDateWhen { false }
+        outputs.cacheIf { false }
+    }
+    testLogging {
+        events 'skipped', 'failed'
+        exceptionFormat = 'full'
+    }
+}
+
+// fixture tests: everything they read is in the repository
+tasks.named('test', Test) {
+    useJUnitPlatform {
+        excludeTags 'packs', 'sweep'
+    }
+}
+
+tasks.register('packTest', Test) {
+    group = 'verification'
+    description = 'Runs the tests that read the locked packs: -Pchimera.pack.complementary, -Pchimera.pack.bsl.'
+    // a plain build, such as a fresh clone or CI, has no packs and skips these
+    onlyIf('locked packs are given') { chimeraProperties.get().containsKey('chimera.pack.complementary') }
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform {
+        includeTags 'packs'
+    }
+    shouldRunAfter tasks.named('test')
+    // track pack contents, not just paths, so a changed pack at the same path reruns the tests
+    inputs.files(chimeraProperties.get().findAll { it.key.startsWith('chimera.pack.') }
+            .collectMany { it.value.toString().split(';').collect { it.strip() }.findAll { !it.isEmpty() } })
+            .withPropertyName('packs').withPathSensitivity(PathSensitivity.NAME_ONLY)
+}
+
+// flips each settings-screen option one at a time to find options that make a program fall back or
+// fail; slow, so not part of check
+tasks.register('optionSweep', Test) {
+    group = 'verification'
+    description = 'Sweeps the locked packs\' options; writes build/option-sweep. Narrow with -Pchimera.sweep.packs.'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    maxHeapSize = '10g'
+    outputs.upToDateWhen { false }
+    useJUnitPlatform {
+        includeTags 'sweep'
+    }
+}
+
+// metrics ratchet: tools/metrics/baseline.txt lists methods over complexity 15 or 80 lines and files of
+// 2,000+ lines, each with a reason, plus duplication, inline qualified names and lines over 120
+// characters; check fails when any of these grows or an entry has no reason; metricsRecord rewrites the
+// baseline and keeps the reasons; files of 1,000+ lines only warn
+sourceSets {
+    metrics {
+        java.srcDir 'tools/metrics'
+    }
+}
+
+def metricsTask = { String name, String mode, String text ->
+    tasks.register(name, JavaExec) {
+        group = 'verification'
+        description = text
+        classpath = sourceSets.metrics.runtimeClasspath
+        mainClass = 'CodeMetrics'
+        args mode, 'tools/metrics/baseline.txt', 'src/main/java', 'src/test/java', 'tools/metrics'
+    }
+}
+metricsTask('metricsCheck', 'check', 'Fails when the sources regress past tools/metrics/baseline.txt.')
+metricsTask('metricsRecord', 'record', 'Rewrites tools/metrics/baseline.txt from the sources, keeping reasons.')
+
+// proves a change leaves the bytecode alone: bytecodeBaseline on the base commit, then bytecodeDiff; it
+// compares every method, ignoring debug info, after the moves listed in -Prules=<file>, and writes
+// build/bytecode-diff/report-main.txt and report-test.txt
+sourceSets {
+    bytecodeDiff {
+        java.srcDir 'tools/bytecode-diff'
+        compileClasspath += configurations.testCompileClasspath
+        runtimeClasspath += configurations.testRuntimeClasspath
+    }
+}
+
+tasks.register('bytecodeBaseline', Sync) {
+    group = 'verification'
+    description = 'Keeps the compiled main and test classes as the before side of bytecodeDiff.'
+    dependsOn tasks.named('compileJava'), tasks.named('compileTestJava')
+    from(layout.buildDirectory.dir('classes/java/main')) { into 'main' }
+    from(layout.buildDirectory.dir('classes/java/test')) { into 'test' }
+    into layout.buildDirectory.dir('bytecode-diff/before')
+}
+
+['main', 'test'].each { String set ->
+    tasks.register("bytecodeDiff${set.capitalize()}", JavaExec) {
+        group = 'verification'
+        description = "Compares the compiled ${set} classes with bytecodeBaseline's, method by method."
+        dependsOn tasks.named(set == 'main' ? 'compileJava' : 'compileTestJava')
+        classpath = sourceSets.bytecodeDiff.runtimeClasspath
+        mainClass = 'BytecodeDiff'
+        doFirst {
+            def out = layout.buildDirectory.dir('bytecode-diff').get().asFile
+            args = [new File(out, "before/${set}").path,
+                    layout.buildDirectory.dir("classes/java/${set}").get().asFile.path,
+                    findProperty('rules') ?: '-',
+                    new File(out, "report-${set}.txt").path]
+        }
+    }
+}
+
+tasks.register('bytecodeDiff') {
+    group = 'verification'
+    description = "Compares the compiled main and test classes with bytecodeBaseline's."
+    dependsOn tasks.named('bytecodeDiffMain'), tasks.named('bytecodeDiffTest')
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('packTest')
+    dependsOn tasks.named('metricsCheck')
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+// every lint is an error; off: classfile (gson cites error-prone annotations not on the classpath),
+// processing (Mixin's annotation processor) and serial (exceptions are never serialized)
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs += ['-Xlint:all', '-Xlint:-classfile', '-Xlint:-processing', '-Xlint:-serial', '-Werror']
+}

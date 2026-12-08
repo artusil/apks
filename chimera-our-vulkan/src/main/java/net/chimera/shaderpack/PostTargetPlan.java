@@ -1,0 +1,475 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+
+package net.chimera.shaderpack;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/** A program's render targets, read from its target directive and fragment outputs. */
+public final class PostTargetPlan {
+    /** Highest logical colortex index: Iris exposes colortex0 through colortex15. */
+    public static final int MAX_TARGET = 15;
+    /** An undeclared colortex format: Iris's RGBA, which GL allocates as RGBA8, so values clamp to [0, 1]. */
+    public static final int DEFAULT_FORMAT = 37;
+    /** The numbered pass families in Iris's run order; shadowcomp runs after the shadow pass. */
+    private static final List<String> PASS_FAMILIES =
+            List.of("setup", "begin", "shadowcomp", "prepare", "deferred", "composite");
+
+    private static final Pattern TARGET_COMMENT = Pattern.compile(
+            "(?is)/\\*\\s*(DRAWBUFFERS|RENDERTARGETS)\\s*:\\s*([^*]*?)\\*/");
+    /** The route Iris gives a shadow-pass source with no target directive: shadowcolor0 and shadowcolor1. */
+    private static final String SHADOW_DEFAULT_TARGETS = "/* DRAWBUFFERS:01 */";
+    private static final Pattern DIRECTIVE_WORD = Pattern.compile(
+            "(?i)\\b(?:DRAWBUFFERS|RENDERTARGETS)\\b");
+    private static final Pattern FRAG_DATA = Pattern.compile(
+            "gl_FragData\\s*\\[\\s*(\\d+)\\s*\\]");
+    /** 16-bit types included: some packs' NVIDIA paths write them, and GlslVendorExtensions widens them. */
+    private static final Pattern OUTPUT_TYPE = Pattern.compile(
+            "float|int|uint|[iu]?vec[234]|float16_t|u?int16_t|[fiu]16vec[234]");
+    private static final Pattern MIPMAP_DIRECTIVE_NAME = Pattern.compile(
+            "(colortex\\d+|gcolor|gdepth|gnormal|composite|gaux[1-4])MipmapEnabled");
+    private static final Pattern POST_PROGRAM = Pattern.compile("(?:prepare|deferred|composite)\\d*|final");
+
+    /** One modern fragment output; {@code start} and {@code end} span its declaration. */
+    public record ModernOutput(int start, int end, String type, String name, int location, int component) {}
+
+    /**
+     * Modern fragment outputs as GL links them: an explicit location is kept, and each unlocated output takes the
+     * lowest free location, in declaration order.
+     */
+    public static List<ModernOutput> modernOutputs(String source) {
+        String text = source == null ? "" : source;
+        GlslTree tree = GlslDeclarations.parseOrNull(text);
+        if (tree == null) return List.of();
+        List<GlslDeclarations.Variable> declared = new ArrayList<>();
+        Set<Integer> explicit = new HashSet<>();
+        for (GlslDeclarations.Variable output : GlslDeclarations.variables(tree)) {
+            List<String> qualifiers = output.qualifiers();
+            int start = tree.offset(output.declaration().range().start());
+            // a gl_ name is a redeclared built-in, such as layout(depth_greater) out float gl_FragDepth
+            if ((qualifiers.equals(List.of("out")) || qualifiers.equals(List.of("layout", "out")))
+                    && !output.name().startsWith("gl_")
+                    && OUTPUT_TYPE.matcher(output.type()).matches() && output.plain()
+                    && GlslDeclarations.indentationStart(text, start) >= 0) {
+                declared.add(output);
+                Integer location = GlslDeclarations.location(tree, output.declaration());
+                if (location != null) explicit.add(location);
+            }
+        }
+        List<ModernOutput> outputs = new ArrayList<>();
+        int next = 0;
+        for (GlslDeclarations.Variable output : declared) {
+            Integer location = GlslDeclarations.location(tree, output.declaration());
+            if (location == null) {
+                while (explicit.contains(next)) next++;
+                location = next++;
+            }
+            int start = tree.offset(output.declaration().range().start());
+            outputs.add(new ModernOutput(GlslDeclarations.indentationStart(text, start),
+                    tree.offset(output.declaration().range().end()), output.type(), output.name(), location,
+                    GlslDeclarations.component(tree, output.declaration())));
+        }
+        return List.copyOf(outputs);
+    }
+
+    private final String programName;
+    private final List<Integer> targetSlots;
+    private final List<Integer> outputLocations;
+    private final List<Integer> discardedOutputs;
+    private final List<Integer> outputFormats;
+    private final int[] outputFormatsArray;
+    private final Map<Integer, String> outputTypes;
+    private final Map<Integer, Integer> outputComponents;
+    private final List<Integer> mipmappedTargets;
+    private final List<String> deviations;
+    private final boolean writesNoOutput;
+    private final boolean shadowTargets;
+
+    private PostTargetPlan(
+            String programName,
+            List<Integer> targetSlots,
+            List<Integer> outputLocations,
+            List<Integer> discardedOutputs,
+            List<Integer> outputFormats,
+            Map<Integer, String> outputTypes,
+            Map<Integer, Integer> outputComponents,
+            List<Integer> mipmappedTargets,
+            List<String> deviations,
+            boolean writesNoOutput
+    ) {
+        this.writesNoOutput = writesNoOutput;
+        this.programName = programName;
+        this.shadowTargets = drawsShadowTargets(programName);
+        this.targetSlots = List.copyOf(targetSlots);
+        this.outputLocations = List.copyOf(outputLocations);
+        this.discardedOutputs = List.copyOf(discardedOutputs);
+        this.outputFormats = List.copyOf(outputFormats);
+        this.outputFormatsArray = outputFormats.stream().mapToInt(Integer::intValue).toArray();
+        this.outputTypes = Map.copyOf(outputTypes);
+        this.outputComponents = Map.copyOf(outputComponents);
+        this.mipmappedTargets = List.copyOf(mipmappedTargets);
+        this.deviations = deviations.stream().distinct().sorted().toList();
+    }
+
+    public static ParseResult parse(String programName, String source, Map<Integer, Integer> formats) {
+        String text = source == null ? "" : source;
+        Map<Integer, Integer> safeFormats = formats == null ? Map.of() : formats;
+        List<String> deviations = new ArrayList<>();
+        List<List<Integer>> directives = parseDirectives(text, deviations);
+
+        // Iris ignores final's draw-buffer directive: output 0 reaches the screen and any other is discarded
+        List<Integer> targetSlots = programName.equals("final") ? List.of(0) : selectDirective(directives);
+        Set<Integer> outputSet = legacyOutputs(text, deviations);
+        Map<Integer, String> outputTypes = new TreeMap<>();
+        Map<Integer, Integer> outputComponents = new TreeMap<>();
+        for (ModernOutput output : modernOutputs(text)) {
+            if (outputTypes.put(output.location(), output.type()) != null) {
+                deviations.add("POST_TARGET_DIRECTIVE_MALFORMED");
+            }
+            if (output.component() != 0) outputComponents.put(output.location(), output.component());
+            outputSet.add(output.location());
+        }
+
+        // an empty route draws depth alone in a shadow program; Iris throws for one in a fullscreen pass
+        // a gbuffers program without a colour attachment draws in Iris but is refused here
+        if (targetSlots.isEmpty() && !FamilyAdapterRegistry.isShadowFamily(programName)) {
+            deviations.add("POST_TARGET_ROUTE_EMPTY_UNSUPPORTED");
+        }
+        for (int target : targetSlots) {
+            if (target < 0 || target > MAX_TARGET) {
+                deviations.add("POST_TARGET_INDEX_UNSUPPORTED:" + target);
+            }
+        }
+        // GL discards an output with no draw buffer at its location, so an output past the route writes nothing
+        List<Integer> discardedOutputs = outputSet.stream()
+                .filter(output -> output >= targetSlots.size()).toList();
+        for (int output : discardedOutputs) {
+            deviations.add("FRAGMENT_OUTPUT_DISCARDED:" + output);
+        }
+        List<Integer> outputLocations = outputSet.stream()
+                .filter(output -> output < targetSlots.size()).toList();
+        List<Integer> outputFormats = targetSlots.stream()
+                .map(slot -> safeFormats.getOrDefault(slot, DEFAULT_FORMAT))
+                .toList();
+        PostTargetPlan plan = new PostTargetPlan(
+                programName, targetSlots, outputLocations, discardedOutputs, outputFormats,
+                outputTypes, outputComponents, parseMipmappedTargets(text), deviations,
+                writesNoOutput(text, outputSet));
+        return new ParseResult(plan, plan.deviations());
+    }
+
+    /** Whether the shader certainly writes no output: it parses and names no output variable or legacy output. */
+    private static boolean writesNoOutput(String text, Set<Integer> outputs) {
+        return outputs.isEmpty() && !text.contains("gl_FragData") && !text.contains("gl_FragColor")
+                && GlslDeclarations.parseOrNull(text) != null;
+    }
+
+    /**
+     * A shadow source as Iris draws it when its directive names a shadowcolor at or past {@code count}: Iris then
+     * draws to {0, 1} (ShadowRenderTargets.createColorFramebuffer).
+     */
+    static String withShadowTargetsWithin(String source, int count, List<String> deviations) {
+        if (source == null || !TARGET_COMMENT.matcher(source).find()) return source;
+        List<Integer> outside = parse("shadow", source).plan().targetSlots().stream()
+                .filter(target -> target < 0 || target >= count)
+                .toList();
+        if (outside.isEmpty()) return source;
+        outside.forEach(target -> deviations.add("SHADOW_DRAWBUFFERS_RESET:" + target));
+        return TARGET_COMMENT.matcher(source).replaceAll(SHADOW_DEFAULT_TARGETS);
+    }
+
+    /**
+     * The routes the target comments declare, as Iris reads them. A malformed directive, or a directive word no
+     * directive parses from, declares no route.
+     */
+    private static List<List<Integer>> parseDirectives(String text, List<String> deviations) {
+        List<List<Integer>> directives = new ArrayList<>();
+        boolean directiveSeen = false;
+
+        Matcher comment = TARGET_COMMENT.matcher(text);
+        while (comment.find()) {
+            List<Integer> parsed = parseCommentTargets(comment.group(1), comment.group(2), deviations);
+            if (parsed.isEmpty() && !emptyDrawBuffers(comment.group(1), comment.group(2))) {
+                deviations.add("POST_TARGET_DIRECTIVE_MALFORMED");
+            } else {
+                directives.add(parsed);
+            }
+            directiveSeen = true;
+        }
+
+        if (DIRECTIVE_WORD.matcher(text).find() && !directiveSeen) {
+            deviations.add("POST_TARGET_DIRECTIVE_MALFORMED");
+        }
+        return directives;
+    }
+
+    /**
+     * {@code /* DRAWBUFFERS: *}{@code /}, which Iris reads as a route with no buffers. An empty RENDERTARGETS is no
+     * route, since Iris's Integer.parseInt("") fails on it.
+     */
+    private static boolean emptyDrawBuffers(String kind, String body) {
+        return kind.equalsIgnoreCase("DRAWBUFFERS") && body.isBlank();
+    }
+
+    /** The output locations gl_FragData and gl_FragColor write. */
+    private static Set<Integer> legacyOutputs(String text, List<String> deviations) {
+        Set<Integer> outputSet = new TreeSet<>();
+        Matcher fragData = FRAG_DATA.matcher(text);
+        while (fragData.find()) {
+            try {
+                outputSet.add(Integer.parseInt(fragData.group(1)));
+            } catch (NumberFormatException e) {
+                deviations.add("POST_TARGET_DIRECTIVE_MALFORMED");
+            }
+        }
+        if (text.matches("(?s).*\\bgl_FragColor\\b.*")) {
+            outputSet.add(0);
+        }
+        return outputSet;
+    }
+
+    /**
+     * The targets this program's mipmap const directives enable, read in source order as Iris's ProgramDirectives
+     * reads them, so a later {@code false} removes an earlier {@code true}.
+     */
+    private static List<Integer> parseMipmappedTargets(String source) {
+        Set<Integer> targets = new TreeSet<>();
+        // Iris's ConstDirectiveParser reads lines, so a directive inside a block comment counts
+        for (IrisConstDirectives.Directive directive : IrisConstDirectives.find(source)) {
+            Matcher name = MIPMAP_DIRECTIVE_NAME.matcher(directive.name());
+            Integer target = name.matches() ? PackResourcePlan.targetIndex(name.group(1)) : null;
+            if (!directive.type().equals("bool") || target == null || target < 0 || target > MAX_TARGET) continue;
+            if (directive.value().equals("true")) {
+                targets.add(target);
+            } else if (directive.value().equals("false")) {
+                targets.remove(target);
+            }
+        }
+        return List.copyOf(targets);
+    }
+
+    public static ParseResult parse(String programName, String source) {
+        return parse(programName, source, Map.of());
+    }
+
+    public static boolean isPostProgramName(String name) {
+        return name != null && POST_PROGRAM.matcher(name).matches();
+    }
+
+    /** Whether the post converter converts {@code name}: a post program or a shadowcomp pass. */
+    public static boolean isFullscreenProgramName(String name) {
+        return isPostProgramName(name) || PassComputePlan.isShadowcomp(name);
+    }
+
+    /** Whether a program's target indices name shadowcolor targets: a shadowcomp pass or a shadow-pass program. */
+    private static boolean drawsShadowTargets(String name) {
+        return PassComputePlan.isShadowcomp(name) || FamilyAdapterRegistry.isShadowFamily(name);
+    }
+
+    /** A fullscreen pass's route over the colour or shadowcolor targets; null for any other program. */
+    static PostTargetPlan forFullscreenProgram(String name, String fragment, PackConfig.PackConfigData config) {
+        if (isPostProgramName(name)) {
+            return parse(name, fragment, config == null ? Map.of() : config.colortexFormats()).plan();
+        }
+        return PassComputePlan.isShadowcomp(name) ? parseShadowcomp(name, fragment, config).plan() : null;
+    }
+
+    /** A shadowcomp pass's route over the shadowcolor targets, in the pack's shadowcolor formats. */
+    static ParseResult parseShadowcomp(String programName, String source, PackConfig.PackConfigData config) {
+        List<Integer> shadowFormats = config == null ? List.of() : config.shadowSettings().colorAttachmentFormats();
+        Map<Integer, Integer> formats = new TreeMap<>();
+        for (int index = 0; index < shadowFormats.size(); index++) formats.put(index, shadowFormats.get(index));
+        return parseShadow(programName, source, formats);
+    }
+
+    /**
+     * A shadow-pass source's route over the shadowcolor targets: its directive, or {0, 1} with none, as in Iris,
+     * where a colour program's default is {0}.
+     */
+    static ParseResult parseShadow(String programName, String source, Map<Integer, Integer> formats) {
+        String text = source == null ? "" : source;
+        return parse(programName,
+                TARGET_COMMENT.matcher(text).find() ? text : text + "\n" + SHADOW_DEFAULT_TARGETS + "\n", formats);
+    }
+
+    public static Comparator<String> programComparator() {
+        return Comparator.comparingInt(PostTargetPlan::familyRank)
+                .thenComparingInt(PostTargetPlan::numericSuffix)
+                .thenComparing(Comparator.naturalOrder());
+    }
+
+    /** The family's place in PASS_FAMILIES; final and any other name rank after them. */
+    private static int familyRank(String name) {
+        for (int rank = 0; rank < PASS_FAMILIES.size(); rank++) {
+            if (name.startsWith(PASS_FAMILIES.get(rank))) return rank;
+        }
+        return PASS_FAMILIES.size();
+    }
+
+    private static int numericSuffix(String name) {
+        int rank = familyRank(name);
+        int index = rank < PASS_FAMILIES.size() ? PASS_FAMILIES.get(rank).length() : name.length();
+        if (index == name.length()) {
+            return 0;
+        }
+        try {
+            return Integer.parseInt(name.substring(index));
+        } catch (NumberFormatException e) {
+            return Integer.MAX_VALUE;
+        }
+    }
+
+    /**
+     * The last directive, as Iris takes the last one, or {0} with none. The source is already branch-resolved, and
+     * a malformed directive never stands in for a route.
+     */
+    private static List<Integer> selectDirective(List<List<Integer>> directives) {
+        return directives.isEmpty() ? List.of(0) : directives.get(directives.size() - 1);
+    }
+
+    private static List<Integer> parseDigits(String digits, List<String> deviations) {
+        List<Integer> result = new ArrayList<>();
+        for (int i = 0; i < digits.length(); i++) {
+            result.add(digits.charAt(i) - '0');
+        }
+        validateDuplicates(result, deviations);
+        return result;
+    }
+
+    /** DRAWBUFFERS contains digits; RENDERTARGETS contains comma-separated integers. */
+    static List<Integer> parseCommentTargets(String kind, String body, List<String> deviations) {
+        if (emptyDrawBuffers(kind, body)) return List.of();
+        String trimmed = body.trim();
+        if (trimmed.isEmpty() || !trimmed.matches("[0-9,\\s]+")) {
+            deviations.add("POST_TARGET_DIRECTIVE_MALFORMED");
+            return List.of();
+        }
+        List<Integer> result = new ArrayList<>();
+        if (kind.equalsIgnoreCase("DRAWBUFFERS")) {
+            if (trimmed.indexOf(',') >= 0) {
+                deviations.add("POST_TARGET_DIRECTIVE_MALFORMED");
+                return List.of();
+            }
+            return parseDigits(trimmed.replaceAll("\\s+", ""), deviations);
+        }
+        for (String token : trimmed.split(",", -1)) {
+            String value = token.trim();
+            if (!value.matches("\\d+")) {
+                deviations.add("POST_TARGET_DIRECTIVE_MALFORMED");
+                continue;
+            }
+            try {
+                result.add(Integer.parseInt(value));
+            } catch (NumberFormatException e) {
+                deviations.add("POST_TARGET_DIRECTIVE_MALFORMED");
+            }
+        }
+        validateDuplicates(result, deviations);
+        return result;
+    }
+
+    private static void validateDuplicates(List<Integer> values, List<String> deviations) {
+        Set<Integer> seen = new HashSet<>();
+        for (int value : values) {
+            if (!seen.add(value)) {
+                deviations.add("POST_TARGET_DIRECTIVE_DUPLICATE:" + value);
+            }
+        }
+    }
+
+    public String programName() {
+        return programName;
+    }
+
+    /** Whether {@link #targetSlots()} index the shadowcolor targets; readers ask this rather than decide again. */
+    public boolean shadowTargets() {
+        return shadowTargets;
+    }
+
+    /** Logical target slot for each fragment output location. */
+    public List<Integer> targetSlots() {
+        return targetSlots;
+    }
+
+    /** Fragment output locations used by the source. */
+    public List<Integer> outputLocations() {
+        return outputLocations;
+    }
+
+    /**
+     * Whether the source certainly writes no output, so the target graph leaves every directive target unwritten.
+     * An empty {@link #outputLocations()} alone may be a write the scan did not see.
+     */
+    public boolean writesNoOutput() {
+        return writesNoOutput;
+    }
+
+    /** Output locations past the route: written, and discarded as GL discards them. */
+    public List<Integer> discardedOutputs() {
+        return discardedOutputs;
+    }
+
+    /** Vulkan format for each output location, in output location order. */
+    public List<Integer> outputFormats() {
+        return outputFormats;
+    }
+
+    /** {@link #outputFormats()} as an array for the render thread; callers must not modify it. */
+    public int[] outputFormatsArray() {
+        return outputFormatsArray;
+    }
+
+    /** The declared GLSL type of an output location: a modern output's own type, else vec4. */
+    public String outputType(int outputLocation) {
+        return outputTypes.getOrDefault(outputLocation, "vec4");
+    }
+
+    /** The first component an output location's value fills: a modern output's layout component, else 0. */
+    public int outputComponent(int outputLocation) {
+        return outputComponents.getOrDefault(outputLocation, 0);
+    }
+
+    /** Targets whose mip chain Iris regenerates before this program runs. */
+    public List<Integer> mipmappedTargets() {
+        return mipmappedTargets;
+    }
+
+    public List<String> deviations() {
+        return deviations;
+    }
+
+    public boolean executable() {
+        return deviations.stream().noneMatch(value -> value.startsWith("POST_")
+                || value.startsWith("FINAL_MRT_"));
+    }
+
+    public boolean requiresMrt() {
+        return targetSlots.size() > 1;
+    }
+
+    public boolean isFinal() {
+        return programName.equals("final");
+    }
+
+    public int targetForOutput(int outputLocation) {
+        return targetSlots.get(outputLocation);
+    }
+
+    public record ParseResult(PostTargetPlan plan, List<String> deviations) {
+        public ParseResult {
+            deviations = deviations.stream().distinct().sorted().toList();
+        }
+
+        public boolean executable() {
+            return plan.executable();
+        }
+    }
+}

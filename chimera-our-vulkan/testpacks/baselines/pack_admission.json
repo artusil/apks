@@ -1,0 +1,295 @@
+{
+  "Alpha Piscium v1.10.0.zip": [
+    "dh_shadow",
+    "dh_terrain",
+    "dh_water",
+    "gbuffers_terrain_cutout",
+    "gbuffers_terrain_solid",
+    "gbuffers_textured_lit"
+  ],
+  "AstraLex_By_LexBoosT_V93.0.zip": [
+    "gbuffers_clouds",
+    "gbuffers_entities_glowing"
+  ],
+  "Auroras Shaders.zip": [
+    "gbuffers_clouds",
+    "gbuffers_entities_glowing"
+  ],
+  "BSLClassic_v10.0.zip": [
+    "dh_terrain",
+    "dh_water",
+    "gbuffers_clouds",
+    "gbuffers_entities_glowing"
+  ],
+  "BSL_v10.1.8.zip": [
+    "dh_terrain",
+    "dh_water",
+    "gbuffers_clouds",
+    "gbuffers_entities_glowing"
+  ],
+  "Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip": [
+    "dh_shadow",
+    "gbuffers_entities_glowing",
+    "gbuffers_textured_lit"
+  ],
+  "Bloop-1.8.0-Alpha-3.zip": [
+    "dh_generic",
+    "dh_shadow",
+    "dh_terrain",
+    "dh_water",
+    "gbuffers_entities_glowing",
+    "gbuffers_terrain_cutout",
+    "gbuffers_terrain_solid",
+    "physics_ocean"
+  ],
+  "Body Camera Shader - V1.6.2.zip": [
+    "dh_terrain",
+    "dh_water",
+    "gbuffers_textured_lit"
+  ],
+  "Clarity 1.1.4.zip": [
+    "dh_terrain"
+  ],
+  "ComplementaryReimagined_r5.10.1.zip": [
+    "clrwl_gbuffers",
+    "clrwl_gbuffers_damagedblock",
+    "clrwl_gbuffers_translucent",
+    "clrwl_shadow",
+    "dh_terrain",
+    "dh_water",
+    "gbuffers_clouds",
+    "gbuffers_entities_glowing"
+  ],
+  "ComplementaryUnbound_r5.10.1.zip": [
+    "clrwl_gbuffers",
+    "clrwl_gbuffers_damagedblock",
+    "clrwl_gbuffers_translucent",
+    "clrwl_shadow",
+    "dh_terrain",
+    "dh_water",
+    "gbuffers_clouds",
+    "gbuffers_entities_glowing"
+  ],
+  "Cursed Fog - V1.0.10.zip": [
+    "dh_terrain",
+    "dh_water",
+    "gbuffers_textured_lit"
+  ],
+  "DrDestens MinecraftShaders v2.1.5.zip": [
+    "dh_terrain",
+    "dh_water"
+  ],
+  "E-LITE shaders 5.1.5.zip": [
+    "dh_terrain",
+    "dh_water",
+    "gbuffers_entities_glowing"
+  ],
+  "Ebin-Resurrected-v1.5.6.zip": [],
+  "EclipseShaders.zip": [
+    "gbuffers_textured_lit"
+  ],
+  "Escheridia_V4.1.zip": [
+    "gbuffers_textured_lit"
+  ],
+  "Fantasy Shaders Reimagined v1.11.zip": [
+    "dh_terrain",
+    "dh_water",
+    "gbuffers_clouds",
+    "gbuffers_entities_glowing"
+  ],
+  "FastPBR_v2.0.zip": [
+    "dh_shadow",
+    "dh_terrain",
+    "dh_water",
+    "gbuffers_clouds",
+    "gbuffers_textured_lit"
+  ],
+  "Glimmer-v1.5.2.zip": [
+    "clrwl_gbuffers",
+    "clrwl_shadow",
+    "dh_terrain",
+    "dh_water",
+    "gbuffers_textured_lit"
+  ],
+  "Hysteria-Shaders-Universal-v1.2.1.zip": [
+    "dh_terrain",
+    "dh_water",
+    "gbuffers_clouds"
+  ],
+  "I Like Vanilla v1.5.0b.zip": [
+    "clrwl_gbuffers",
+    "clrwl_gbuffers_translucent",
+    "clrwl_shadow",
+    "dh_terrain",
+    "dh_water"
+  ],
+  "Insanity-Shader-Universal-v1.650.zip": [
+    "gbuffers_clouds",
+    "gbuffers_entities_glowing"
+  ],
+  "Just Colored Lighting (1.0.3).zip": [
+    "clrwl_gbuffers",
+    "clrwl_gbuffers_translucent",
+    "clrwl_shadow",
+    "dh_generic",
+    "dh_terrain",
+    "dh_water",
+    "gbuffers_textured_lit"
+  ],
+  "Kappa_v5.3.zip": [
+    "gbuffers_clouds",
+    "gbuffers_textured_lit",
+    "gbuffers_translucent"
+  ],
+  "Lux_v1.3.zip": [],
+  "MakeUp-UltraFast-9.6b.zip": [
+    "dh_terrain",
+    "dh_water",
+    "gbuffers_entities_glowing"
+  ],
+  "Mellow v3.5.zip": [
+    "clrwl_gbuffers",
+    "clrwl_shadow",
+    "dh_terrain",
+    "dh_water",
+    "gbuffers_clouds",
+    "gbuffers_terrain_solid",
+    "gbuffers_textured_lit"
+  ],
+  "Noble v1.9.9.zip": [
+    "dh_shadow",
+    "dh_terrain",
+    "dh_water",
+    "gbuffers_textured_lit"
+  ],
+  "Nostalgia_v5.1.zip": [
+    "gbuffers_clouds",
+    "gbuffers_textured_lit"
+  ],
+  "Pegasus (v 0.8.1).zip": [
+    "clrwl_gbuffers",
+    "clrwl_gbuffers_translucent",
+    "clrwl_shadow",
+    "dh_generic",
+    "dh_terrain",
+    "dh_water",
+    "gbuffers_textured_lit",
+    "physics_ocean"
+  ],
+  "Pixel-Perfect-1-5-2a.zip": [
+    "dh_terrain",
+    "dh_water",
+    "gbuffers_entities_glowing",
+    "gbuffers_textured_lit"
+  ],
+  "RedHat_v34.3.1.zip": [
+    "gbuffers_textured_lit"
+  ],
+  "RenderPearl v2.8.0-beta.4.zip": [
+    "clrwl_gbuffers",
+    "clrwl_gbuffers_additive",
+    "clrwl_gbuffers_damagedblock",
+    "clrwl_gbuffers_glint",
+    "clrwl_gbuffers_lightning",
+    "clrwl_gbuffers_translucent",
+    "clrwl_shadow",
+    "clrwl_shadow_additive",
+    "clrwl_shadow_glint",
+    "clrwl_shadow_lightning",
+    "clrwl_shadow_translucent",
+    "dh_shadow",
+    "dh_terrain",
+    "dh_water",
+    "gbuffers_terrain_cutout",
+    "gbuffers_terrain_solid",
+    "gbuffers_textured_lit",
+    "shadow_solid"
+  ],
+  "Reverie v1.0.zip": [
+    "dh_terrain",
+    "dh_water",
+    "gbuffers_textured_lit"
+  ],
+  "Shrimple_v0.12.zip": [
+    "dh_generic",
+    "dh_shadow",
+    "dh_terrain",
+    "dh_water",
+    "gbuffers_textured_lit",
+    "physics_ocean",
+    "physics_ocean_shadow"
+  ],
+  "Sildurs Vibrant Shaders v2.02 Extreme.zip": [
+    "dh_terrain",
+    "dh_water"
+  ],
+  "Solas Shader V3.9.zip": [
+    "clrwl_gbuffers",
+    "clrwl_gbuffers_translucent",
+    "clrwl_shadow",
+    "dh_terrain",
+    "dh_water"
+  ],
+  "Spooklementary_v2.0.4.zip": [
+    "clrwl_gbuffers",
+    "clrwl_gbuffers_translucent",
+    "clrwl_shadow",
+    "dh_terrain",
+    "dh_water",
+    "gbuffers_clouds",
+    "gbuffers_entities_glowing"
+  ],
+  "Spring v2 261019.zip": [
+    "dh_shadow",
+    "dh_terrain",
+    "dh_water",
+    "gbuffers_clouds",
+    "gbuffers_textured_lit"
+  ],
+  "VanillaPlus_v3.3.zip": [
+    "gbuffers_clouds",
+    "gbuffers_textured_lit"
+  ],
+  "Visual-Vibrance-v0.3.5a.zip": [
+    "dh_terrain",
+    "dh_water",
+    "gbuffers_textured_lit"
+  ],
+  "miniature-shader-2.19.zip": [
+    "clrwl_gbuffers",
+    "clrwl_shadow"
+  ],
+  "photon_v1.4.zip": [
+    "clrwl_gbuffers",
+    "clrwl_gbuffers_damagedblock",
+    "clrwl_gbuffers_glint",
+    "clrwl_gbuffers_translucent",
+    "clrwl_shadow",
+    "dh_terrain",
+    "dh_water",
+    "gbuffers_clouds",
+    "gbuffers_terrain_solid",
+    "gbuffers_voxels",
+    "shadow_solid",
+    "shadow_voxels"
+  ],
+  "rethinking-voxels_r0.1-beta9.zip": [
+    "dh_terrain",
+    "dh_water",
+    "gbuffers_clouds",
+    "gbuffers_entities_glowing"
+  ],
+  "superDuperVanilla.zip": [
+    "clrwl_gbuffers",
+    "clrwl_gbuffers_translucent",
+    "clrwl_shadow",
+    "clrwl_shadow_translucent",
+    "dh_generic",
+    "dh_terrain",
+    "dh_water",
+    "gbuffers_clouds",
+    "physics_ocean",
+    "physics_ocean_shadow",
+    "shadow_solid"
+  ]
+}

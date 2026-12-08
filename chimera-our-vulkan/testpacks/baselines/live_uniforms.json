@@ -1,0 +1,137 @@
+{
+  "fixtures": {
+    "live_uniforms": {
+      "reportSha256": "87073cfb5a4ca9eccc9162b4172b278454aba8a6d0b4277b5988c5a80e4cbb0f",
+      "sourceHashes": {
+        "composite.fsh": "c307e9b3f3576832132ae6829f30959eaa6ff1f896f33f35d957b1ea8d57c9fe",
+        "final.fsh": "5cb9494a788a703d7b8dfd8db593b8387def022fe3b0acd726270d748689b097",
+        "gbuffers_terrain.fsh": "ca84e05ffaae89c5e1d72fd847c0b3530342c115f9bc5613a6a6d241a1cf283b",
+        "shaders.json": "7acba5a997d27ac05442eb70105260b9795ac424717cd28596e06833c6daed58",
+        "shaders.properties": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "expectedPassInventory": [
+        "composite",
+        "final",
+        "gbuffers_terrain"
+      ],
+      "expectedStages": {
+        "composite": [
+          "fragment"
+        ],
+        "final": [
+          "fragment"
+        ],
+        "gbuffers_block": [
+          "fragment"
+        ],
+        "gbuffers_block_translucent": [
+          "fragment"
+        ],
+        "gbuffers_damagedblock": [
+          "fragment"
+        ],
+        "gbuffers_terrain": [
+          "fragment"
+        ],
+        "gbuffers_water": [
+          "fragment"
+        ]
+      },
+      "expectedDeviations": {
+        "global": [],
+        "composite": [
+          "DEPTH_INPUT_FIXED_TO_HDR",
+          "LIVE_UNIFORM_BRIDGE"
+        ],
+        "final": [],
+        "gbuffers_block": [
+          "BLOCK_VERTEX_BRIDGE_UNSUPPORTED",
+          "IRIS_DEFAULT_VERTEX_UNSUPPORTED",
+          "PROGRAM_ALIAS_RECORDED:gbuffers_block->gbuffers_terrain"
+        ],
+        "gbuffers_block_translucent": [
+          "BLOCK_VERTEX_BRIDGE_UNSUPPORTED",
+          "IRIS_DEFAULT_VERTEX_UNSUPPORTED",
+          "PROGRAM_ALIAS_RECORDED:gbuffers_block_translucent->gbuffers_terrain"
+        ],
+        "gbuffers_damagedblock": [
+          "BLOCK_VERTEX_BRIDGE_UNSUPPORTED",
+          "IRIS_DEFAULT_VERTEX_UNSUPPORTED",
+          "PROGRAM_ALIAS_RECORDED:gbuffers_damagedblock->gbuffers_terrain"
+        ],
+        "gbuffers_terrain": [],
+        "gbuffers_water": [
+          "FIXED_VERTEX_SUBSTITUTION",
+          "PROGRAM_ALIAS_RECORDED:gbuffers_water->gbuffers_terrain",
+          "TRANSLUCENT_STATE_FIXED_TO_HOST"
+        ]
+      }
+    },
+    "unsupported_uniform": {
+      "reportSha256": "dc40831419f4e7e7306ab394d8f708739ca47a04f1e0a5cc21c0d48a5d7116d3",
+      "sourceHashes": {
+        "composite.fsh": "398fcc335a0ed8520929824c9696fa04202a2573500a634ad1f0f7c5635e6b38",
+        "final.fsh": "5cb9494a788a703d7b8dfd8db593b8387def022fe3b0acd726270d748689b097",
+        "gbuffers_terrain.fsh": "ca84e05ffaae89c5e1d72fd847c0b3530342c115f9bc5613a6a6d241a1cf283b",
+        "shaders.json": "7acba5a997d27ac05442eb70105260b9795ac424717cd28596e06833c6daed58"
+      },
+      "expectedPassInventory": [
+        "composite",
+        "final",
+        "gbuffers_terrain"
+      ],
+      "expectedStages": {
+        "composite": [
+          "fragment"
+        ],
+        "final": [
+          "fragment"
+        ],
+        "gbuffers_block": [
+          "fragment"
+        ],
+        "gbuffers_block_translucent": [
+          "fragment"
+        ],
+        "gbuffers_damagedblock": [
+          "fragment"
+        ],
+        "gbuffers_terrain": [
+          "fragment"
+        ],
+        "gbuffers_water": [
+          "fragment"
+        ]
+      },
+      "expectedDeviations": {
+        "global": [],
+        "composite": [
+          "SAMPLER_DECLARATION_UNUSED:unknownTexture",
+          "UNIFORM_TYPE_UNSUPPORTED:unsupportedToggle"
+        ],
+        "final": [],
+        "gbuffers_block": [
+          "BLOCK_VERTEX_BRIDGE_UNSUPPORTED",
+          "IRIS_DEFAULT_VERTEX_UNSUPPORTED",
+          "PROGRAM_ALIAS_RECORDED:gbuffers_block->gbuffers_terrain"
+        ],
+        "gbuffers_block_translucent": [
+          "BLOCK_VERTEX_BRIDGE_UNSUPPORTED",
+          "IRIS_DEFAULT_VERTEX_UNSUPPORTED",
+          "PROGRAM_ALIAS_RECORDED:gbuffers_block_translucent->gbuffers_terrain"
+        ],
+        "gbuffers_damagedblock": [
+          "BLOCK_VERTEX_BRIDGE_UNSUPPORTED",
+          "IRIS_DEFAULT_VERTEX_UNSUPPORTED",
+          "PROGRAM_ALIAS_RECORDED:gbuffers_damagedblock->gbuffers_terrain"
+        ],
+        "gbuffers_terrain": [],
+        "gbuffers_water": [
+          "FIXED_VERTEX_SUBSTITUTION",
+          "PROGRAM_ALIAS_RECORDED:gbuffers_water->gbuffers_terrain",
+          "TRANSLUCENT_STATE_FIXED_TO_HOST"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+name: Diagnose Chimera port
+on:
+  push:
+    branches: ["arena/3bc880de-apks"]
+    paths: ["chimera-our-vulkan/**", ".github/workflows/chimera-port-check.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Compile against experimental Vulkan
+        id: compile
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -o pipefail
+          cd chimera-our-vulkan
+          ./gradlew compileJava --no-daemon --console plain > ../chimera-compile-report.txt 2>&1
+      - name: Save diagnostics to branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add chimera-compile-report.txt
+          if ! git diff --cached --quiet; then
+            git commit -m 'Record Chimera port compilation diagnostic'
+            git push origin HEAD:arena/3bc880de-apks
+          fi
+      - name: Mark failed compilation
+        if: steps.compile.outcome == 'failure'
+        run: exit 1
