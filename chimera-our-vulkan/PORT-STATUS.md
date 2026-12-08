@@ -15,3 +15,5 @@ Block context: our fork selects a TerrainBuilder inside renderBlock and can choo
 Texture integration: changed the four references from Reforged `GlTexture` to this fork's `VkGlTexture` after comparing the target JAR's methods. Checked that `glDeleteTextures(int)` skips freeing a null image, preserving the intended alias-detach sequence. Member descriptor checks were extended. This is untested in game and other texture, sampler, synchronization and rendering incompatibilities remain.
 
 The pipeline stencil-format test now uses the same two formats as the private `VulkanImage.hasStencilComponent(int)` in our target JAR (verified against its bytecode). It does not rely on inaccessible VulkanMod internals. Dynamic rendering support and the mixin injection itself remain unverified; this isolated API fix does not make the shader pipeline usable.
+
+Terrain pipeline references now use the actual public `PipelineManager.terrainVertexFormat` field (verified against target JAR). This fixes field resolution only; the terrain-buffer layout and affected DrawBuffers mixin targets still need a complete port and runtime verification.

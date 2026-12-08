@@ -25,14 +25,14 @@ public abstract class ChimeraDrawBuffersMixin {
             "lambda$getAreaBufferOrAlloc$0"}, at = @At(value = "FIELD",
             target = "Lnet/vulkanmod/render/chunk/buffer/DrawBuffers;VERTEX_SIZE:I"), require = 4)
     private static int chimera$liveStride(int loaded) {
-        return PipelineManager.TERRAIN_VERTEX_FORMAT.getVertexSize();
+        return PipelineManager.terrainVertexFormat.getVertexSize();
     }
 
     /** VulkanMod biases every compressed position, Chimera's formats included; BLOCK positions are plain. */
     @ModifyExpressionValue(method = "updateChunkAreaOrigin", at = @At(value = "FIELD",
             target = "Lnet/vulkanmod/render/chunk/buffer/DrawBuffers;POS_OFFSET:F"), require = 3)
     private static float chimera$livePositionBias(float loaded) {
-        return PipelineManager.TERRAIN_VERTEX_FORMAT == DefaultVertexFormat.BLOCK
+        return PipelineManager.terrainVertexFormat == DefaultVertexFormat.BLOCK
                 ? 0.0F : -VertexBuilder.CompressedVertexBuilder.POS_OFFSET;
     }
 

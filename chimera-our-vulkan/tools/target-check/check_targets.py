@@ -27,6 +27,10 @@ expected = {
         'setVulkanImage(int, net.vulkanmod.vulkan.texture.VulkanImage)',
         'glDeleteTextures(int)', 'getBoundTexture()', 'getVulkanImage()',
     ],
+    'net.vulkanmod.render.PipelineManager': [
+        'public static com.mojang.blaze3d.vertex.VertexFormat terrainVertexFormat;',
+        'setTerrainVertexFormat(com.mojang.blaze3d.vertex.VertexFormat)',
+    ],
     'net.vulkanmod.render.vertex.TerrainBuilder': [
         '(I)Lnet/vulkanmod/render/vertex/TerrainBufferBuilder;',
     ],

@@ -244,7 +244,7 @@ public final class ChimeraTerrainPipelines {
                 ? ChimeraVertexFormats.terrainFormat(materialPlan)
                 : CustomVertexFormat.COMPRESSED_TERRAIN;
         boolean changed = extendedMode != chimeraMode
-                || PipelineManager.TERRAIN_VERTEX_FORMAT != desiredFormat;
+                || PipelineManager.terrainVertexFormat != desiredFormat;
 
         PipelineManager.setTerrainVertexFormat(desiredFormat);
         if (chimeraMode) {
