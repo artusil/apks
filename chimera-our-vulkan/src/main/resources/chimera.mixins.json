@@ -5,6 +5,9 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [],
   "client": [
+    "ChimeraImageDescriptorAccessor",
+    "ChimeraBufferUsageAccessor",
+    "ChimeraPipelineBuffersAccessor",
     "RendererInitMixin",
     "SwapChainMixin",
     "ChimeraVOptionScreenMixin",

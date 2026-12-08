@@ -34,6 +34,15 @@ expected = {
         'static final it.unimi.dsi.fastutil.shorts.Short2LongMap SAMPLERS;',
         'getTextureSampler(byte, byte)', 'cleanUp()',
     ],
+    'net.vulkanmod.vulkan.memory.buffer.Buffer': [
+        'public final int usage;', 'createBuffer(long)', 'getBufferInfo()',
+    ],
+    'net.vulkanmod.vulkan.shader.Pipeline': [
+        'java.util.List<net.vulkanmod.vulkan.shader.descriptor.UBO> buffers;',
+    ],
+    'net.vulkanmod.vulkan.shader.descriptor.ImageDescriptor': [
+        'int imageIdx;', 'getImageView(net.vulkanmod.vulkan.texture.VulkanImage)',
+    ],
     'net.vulkanmod.render.PipelineManager': [
         'public static com.mojang.blaze3d.vertex.VertexFormat terrainVertexFormat;',
         'setTerrainVertexFormat(com.mojang.blaze3d.vertex.VertexFormat)',

@@ -2,7 +2,7 @@
 
 package net.chimera.render;
 
-import net.vulkanmod.vulkan.memory.UniformBuffer;
+import net.vulkanmod.vulkan.memory.buffer.UniformBuffer;
 import net.vulkanmod.vulkan.shader.descriptor.UBO;
 
 import static org.lwjgl.vulkan.VK10.VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
@@ -28,7 +28,7 @@ public final class PackStorageBufferDescriptor extends UBO {
     @Override
     public int getSize() {
         UniformBuffer buffer = getUniformBuffer();
-        return buffer == null ? super.getSize() : buffer.getBufferSize();
+        return buffer == null ? super.getSize() : Math.toIntExact(buffer.getBufferSize());
     }
 
     @Override

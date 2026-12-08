@@ -3,6 +3,7 @@
 package net.chimera.render;
 
 import net.chimera.ChimeraMod;
+import net.chimera.mixin.ChimeraPipelineBuffersAccessor;
 import net.chimera.shaderpack.BetweenStages;
 import net.chimera.shaderpack.PackAdvancedResourcePlan;
 import net.vulkanmod.vulkan.device.DeviceManager;
@@ -362,7 +363,7 @@ public final class PackStorageBufferOwner implements AutoCloseable {
         for (PackAdvancedResourcePlan.StorageBufferBinding binding : plan.storageBuffers(program)) {
             PackStorageBuffer storage = buffers.get(binding.logicalIndex());
             if (storage == null) return false;
-            PackStorageBufferDescriptor descriptor = pipeline.getBuffers().stream()
+            PackStorageBufferDescriptor descriptor = ((ChimeraPipelineBuffersAccessor) pipeline).chimera$getBuffers().stream()
                     .filter(buffer -> buffer.getBinding() == binding.rewrittenBinding())
                     .filter(PackStorageBufferDescriptor.class::isInstance)
                     .map(PackStorageBufferDescriptor.class::cast)

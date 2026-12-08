@@ -3,7 +3,8 @@
 package net.chimera.render;
 
 import net.vulkanmod.vulkan.memory.MemoryTypes;
-import net.vulkanmod.vulkan.memory.UniformBuffer;
+import net.vulkanmod.vulkan.memory.buffer.UniformBuffer;
+import net.chimera.mixin.ChimeraBufferUsageAccessor;
 
 import static org.lwjgl.vulkan.VK10.VK_BUFFER_USAGE_INDIRECT_BUFFER_BIT;
 import static org.lwjgl.vulkan.VK10.VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
@@ -18,21 +19,21 @@ public final class PackStorageBuffer extends UniformBuffer {
         super(size, MemoryTypes.GPU_MEM);
     }
 
-    /** Runs from the superclass constructor, before any field of this class is set. */
+    /** The host constructor calls this virtual method after initializing the base usage field. */
     @Override
-    protected void createBuffer(int size) {
-        this.usage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT
-                | VK_BUFFER_USAGE_INDIRECT_BUFFER_BIT;
+    public void createBuffer(long size) {
+        ((ChimeraBufferUsageAccessor) (Object) this).chimera$setUsage(VK_BUFFER_USAGE_STORAGE_BUFFER_BIT
+                | VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_INDIRECT_BUFFER_BIT);
         super.createBuffer(size);
     }
 
+    /** Capacity is fixed: an implicit resize would discard pack-owned GPU data. */
     @Override
-    public void checkCapacity(int size) {}
+    public void checkCapacity(long size) {
+        // VulkanMod asks for alignment-rounded capacity even though this descriptor uses offset zero.
+    }
 
-    /**
-     * Replaces the device buffer with an empty one. The new one is allocated first, so a failure keeps the old
-     * one; freeing first, as VulkanMod does, would free the old handle twice.
-     */
+    /** Allocate first, then defer retirement of the old buffer using the host's frame queue. */
     public void recreate(int size) {
         PackStorageBuffer replacement = new PackStorageBuffer(size);
         freeBuffer();
@@ -40,5 +41,7 @@ public final class PackStorageBuffer extends UniformBuffer {
         this.allocation = replacement.allocation;
         this.bufferSize = replacement.bufferSize;
         this.data = replacement.data;
+        this.usedBytes = 0;
+        this.offset = 0;
     }
 }
