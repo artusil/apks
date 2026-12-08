@@ -1,0 +1,66 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Creating Minecraft artifacts without recompilation.
+
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :processResources
+> Task :classes
+
+> Task :compileTestJava
+/home/runner/work/apks/apks/chimera-our-vulkan/src/test/java/net/chimera/shaderpack/SkyWeatherTest.java:11: error: cannot find symbol
+import net.vulkanmod.vulkan.memory.AutoIndexBuffer;
+                                  ^
+  symbol:   class AutoIndexBuffer
+  location: package net.vulkanmod.vulkan.memory
+/home/runner/work/apks/apks/chimera-our-vulkan/src/test/java/net/chimera/shaderpack/SkyWeatherTest.java:204: error: package AutoIndexBuffer does not exist
+        assertEquals(2076, AutoIndexBuffer.DrawType.getQuadIndexCount(ChimeraHorizonRenderer.VERTEX_COUNT),
+                                          ^
+/home/runner/work/apks/apks/chimera-our-vulkan/src/test/java/net/chimera/render/shader/HostPipelineLayoutImagesTest.java:33: error: invalid method reference
+        return images.stream().map(ImageDescriptor::usesVanillaTextureBinding).toList();
+                                   ^
+  cannot find symbol
+    symbol:   method usesVanillaTextureBinding()
+    location: class ImageDescriptor
+3 errors
+
+> Task :compileTestJava FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/tests-compile-1796740961415.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/apks/apks/chimera-our-vulkan/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileTestJava'.
+> Compilation failed; see the compiler output below.
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/test/java/net/chimera/render/shader/HostPipelineLayoutImagesTest.java:33: error: invalid method reference
+          return images.stream().map(ImageDescriptor::usesVanillaTextureBinding).toList();
+                                     ^
+    cannot find symbol
+      symbol:   method usesVanillaTextureBinding()
+      location: class ImageDescriptor
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/test/java/net/chimera/shaderpack/SkyWeatherTest.java:11: error: cannot find symbol
+  import net.vulkanmod.vulkan.memory.AutoIndexBuffer;
+                                    ^
+    symbol:   class AutoIndexBuffer
+    location: package net.vulkanmod.vulkan.memory
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/test/java/net/chimera/shaderpack/SkyWeatherTest.java:204: error: package AutoIndexBuffer does not exist
+          assertEquals(2076, AutoIndexBuffer.DrawType.getQuadIndexCount(ChimeraHorizonRenderer.VERTEX_COUNT),
+                                            ^
+  3 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to generate a Build Scan (powered by Develocity).
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 10s
+4 actionable tasks: 2 executed, 2 up-to-date
