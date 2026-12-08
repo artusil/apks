@@ -7,6 +7,11 @@ Creating Minecraft artifacts without recompilation.
 > Task :createMinecraftArtifacts UP-TO-DATE
 
 > Task :compileJava
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MainPassTargets.java:13: error: cannot find symbol
+import net.vulkanmod.vulkan.framebuffer.MainDepthSnapshot;
+                                       ^
+  symbol:   class MainDepthSnapshot
+  location: package net.vulkanmod.vulkan.framebuffer
 /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:13: error: cannot find symbol
 import net.vulkanmod.config.gui.ModSettingsEntry;
                                ^
@@ -22,39 +27,19 @@ import net.vulkanmod.config.option.PerformanceImpact;
                                   ^
   symbol:   class PerformanceImpact
   location: package net.vulkanmod.config.option
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MainPassTargets.java:13: error: cannot find symbol
-import net.vulkanmod.vulkan.framebuffer.MainDepthSnapshot;
-                                       ^
-  symbol:   class MainDepthSnapshot
-  location: package net.vulkanmod.vulkan.framebuffer
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackAtlasMipmaps.java:10: error: cannot find symbol
-import net.vulkanmod.render.texture.SpriteUtil;
-                                   ^
-  symbol:   class SpriteUtil
-  location: package net.vulkanmod.render.texture
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraBulkNormalMixin.java:7: error: cannot find symbol
-import net.vulkanmod.render.vertex.VertexUtil;
-                                  ^
-  symbol:   class VertexUtil
-  location: package net.vulkanmod.render.vertex
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraVOptionScreenMixin.java:10: error: package net.vulkanmod.config.gui.util does not exist
+import net.vulkanmod.config.gui.util.VGuiConstants;
+                                    ^
 /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraBlockSeparateAoMixin.java:11: error: cannot find symbol
 import net.vulkanmod.render.chunk.build.BlockRenderer;
                                        ^
   symbol:   class BlockRenderer
   location: package net.vulkanmod.render.chunk.build
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraModelCubeColorMixin.java:10: error: cannot find symbol
-import net.vulkanmod.render.vertex.VertexUtil;
-                                  ^
-  symbol:   class VertexUtil
-  location: package net.vulkanmod.render.vertex
 /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraLevelRendererMixin.java:37: error: cannot find symbol
 import net.vulkanmod.render.chunk.TerrainRenderState;
                                  ^
   symbol:   class TerrainRenderState
   location: package net.vulkanmod.render.chunk
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraVOptionScreenMixin.java:10: error: package net.vulkanmod.config.gui.util does not exist
-import net.vulkanmod.config.gui.util.VGuiConstants;
-                                    ^
 /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraEntityCullingMixin.java:9: error: package net.vulkanmod.render.culling does not exist
 import net.vulkanmod.render.culling.EntityCulling;
                                    ^
@@ -66,47 +51,6 @@ import net.vulkanmod.render.culling.EntityCulling;
 @Mixin(value = EntityCulling.class, remap = false)
                ^
   symbol: class EntityCulling
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:34: error: cannot find symbol
-        ModSettingsRegistry.INSTANCE.addModEntry(new ModSettingsEntry(name, () -> ICON,
-                                                     ^
-  symbol:   class ModSettingsEntry
-  location: class ChimeraSettingsPage
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:34: error: package ModSettingsRegistry does not exist
-        ModSettingsRegistry.INSTANCE.addModEntry(new ModSettingsEntry(name, () -> ICON,
-                           ^
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:61: error: cannot find symbol
-        option.setActivationFn(() -> !locked);
-              ^
-  symbol:   method setActivationFn(()->!locked)
-  location: variable option of type RangeOption
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:62: error: incompatible types: Component is not a functional interface
-        option.setTooltip(chunks -> locked
-              ^
-    multiple non-overriding abstract methods found in interface Component
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:66: error: cannot find symbol
-        option.setImpact(PerformanceImpact.HIGH);
-                         ^
-  symbol:   variable PerformanceImpact
-  location: class ChimeraSettingsPage
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:81: error: cannot find symbol
-        option.setImpact(PerformanceImpact.LOW);
-                         ^
-  symbol:   variable PerformanceImpact
-  location: class ChimeraSettingsPage
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/LockableRangeOption.java:25: error: method does not override or implement a method from a supertype
-    @Override
-    ^
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/LockableRangeOption.java:27: error: constructor RangeOptionWidget in class RangeOptionWidget cannot be applied to given types;
-        return new RangeOptionWidget(this, this.name) {
-               ^
-  required: RangeOption,int,int,int,int,Component
-  found:    LockableRangeOption,Component
-  reason: actual and formal argument lists differ in length
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraRenderer.java:110: error: cannot find symbol
-            hostPass.onResize();
-                    ^
-  symbol:   method onResize()
-  location: variable hostPass of type MainPass
 /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraMainPass.java:107: error: cannot find symbol
             Renderer.applyScissor();
                     ^
@@ -127,67 +71,26 @@ import net.vulkanmod.render.culling.EntityCulling;
 /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraMainPass.java:776: error: method does not override or implement a method from a supertype
     @Override
     ^
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MainPassTargets.java:291: error: cannot find symbol
-                MainDepthSnapshot.depthAttachmentUsage(), false, true);
-                ^
-  symbol:   variable MainDepthSnapshot
-  location: class MainPassTargets
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackFinalUpscale.java:115: error: cannot find symbol
-            DlssFeature.Image depthView = new DlssFeature.Image(depth.getSampledImageView(), depth.getId(),
-                                                                     ^
-  symbol:   method getSampledImageView()
-  location: variable depth of type VulkanImage
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackPassComputes.java:437: error: cannot find symbol
-                    && (image.getUsage() & VK_IMAGE_USAGE_STORAGE_BIT) == 0) {
-                             ^
-  symbol:   method getUsage()
-  location: variable image of type VulkanImage
 /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ComputeKernel.java:126: error: cannot find symbol
         return Math.max(Math.max(1, framesInFlight), Config.MAX_FRAME_QUEUE_SIZE);
                                                            ^
   symbol:   variable MAX_FRAME_QUEUE_SIZE
   location: class Config
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MainPassTargets.java:291: error: cannot find symbol
+                MainDepthSnapshot.depthAttachmentUsage(), false, true);
+                ^
+  symbol:   variable MainDepthSnapshot
+  location: class MainPassTargets
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraRenderer.java:110: error: cannot find symbol
+            hostPass.onResize();
+                    ^
+  symbol:   method onResize()
+  location: variable hostPass of type MainPass
 /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PostTargetStorage.java:38: error: cannot find symbol
                 | (DeviceManager.isTessellationEnabled() ? VK_PIPELINE_STAGE_TESSELLATION_CONTROL_SHADER_BIT
                                 ^
   symbol:   method isTessellationEnabled()
   location: class DeviceManager
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/dlss/Dlss.java:132: error: cannot find symbol
-        VkCommandBuffer command = Vulkan.beginImmediateCmd();
-                                        ^
-  symbol:   method beginImmediateCmd()
-  location: class Vulkan
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/dlss/Dlss.java:137: error: cannot find symbol
-            Vulkan.endImmediateCmd();
-                  ^
-  symbol:   method endImmediateCmd()
-  location: class Vulkan
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/CameraMotion.java:119: error: cannot find symbol
-        kernel.writeImage(frame, 0, depth.getSampledImageView(), sampler, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
-                                         ^
-  symbol:   method getSampledImageView()
-  location: variable depth of type VulkanImage
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/TextureUploadBatch.java:32: error: cannot find symbol
-            DeviceManager.getGraphicsQueue().startRecording();
-                                            ^
-  symbol:   method startRecording()
-  location: class GraphicsQueue
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/TextureUploadBatch.java:39: error: cannot find symbol
-                VkCommandBuffer commands = queue.getCommandBuffer().getHandle();
-                                                ^
-  symbol:   method getCommandBuffer()
-  location: variable queue of type GraphicsQueue
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/TextureUploadBatch.java:42: error: cannot find symbol
-                queue.endRecordingAndSubmit();
-                     ^
-  symbol:   method endRecordingAndSubmit()
-  location: variable queue of type GraphicsQueue
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/TextureLevelReadback.java:65: error: method copyImageToBuffer in class ImageUtil cannot be applied to given types;
-        ImageUtil.copyImageToBuffer(commands.getHandle(), buffer, image.getId(), level, width, height,
-                 ^
-  required: VulkanImage,Buffer,int,int,int,int,int,int,int,int
-  found:    VkCommandBuffer,long,long,int,int,int,int,int,int,int,int,int
-  reason: actual and formal argument lists differ in length
 /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/shader/HostPipelineLayout.java:110: error: cannot find symbol
             builder.setTessellationSPIRVs(compiled.get(1), compiled.get(2), BetweenStages.PATCH_VERTICES);
                    ^
@@ -222,24 +125,6 @@ import net.vulkanmod.render.culling.EntityCulling;
       (actual and formal argument lists differ in length)
     method Drawer.draw(VertexBuffer,int) is not applicable
       (actual and formal argument lists differ in length)
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackAtlasMipmaps.java:99: error: cannot find symbol
-        boolean gate = SpriteUtil.shouldUpload();
-                       ^
-  symbol:   variable SpriteUtil
-  location: class PackAtlasMipmaps
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackAtlasMipmaps.java:100: error: cannot find symbol
-        SpriteUtil.setDoUpload(true);
-        ^
-  symbol:   variable SpriteUtil
-  location: class PackAtlasMipmaps
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackAtlasMipmaps.java:109: error: cannot find symbol
-            SpriteUtil.setDoUpload(gate);
-            ^
-  symbol:   variable SpriteUtil
-  location: class PackAtlasMipmaps
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackImageDescriptor.java:17: error: method does not override or implement a method from a supertype
-    @Override
-    ^
 /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/WorldViewportScale.java:45: error: cannot find symbol
         Renderer.setViewportScale(output.getWidth(), output.getHeight());
                 ^
@@ -320,16 +205,45 @@ import net.vulkanmod.render.culling.EntityCulling;
                                                             ^
   symbol:   method getViewportLogicalHeight()
   location: variable renderer of type Renderer
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackRawTexture.java:193: error: cannot find symbol
-        CommandPool.CommandBuffer commands = DeviceManager.getGraphicsQueue().getCommandBuffer();
-                                                                             ^
-  symbol:   method getCommandBuffer()
-  location: class GraphicsQueue
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackRawTexture.java:206: error: cannot find symbol
-        if (DeviceManager.getGraphicsQueue().endIfNeeded(commands) != VK_NULL_HANDLE) {
-                                            ^
-  symbol:   method endIfNeeded(CommandBuffer)
-  location: class GraphicsQueue
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackImageDescriptor.java:17: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:34: error: cannot find symbol
+        ModSettingsRegistry.INSTANCE.addModEntry(new ModSettingsEntry(name, () -> ICON,
+                                                     ^
+  symbol:   class ModSettingsEntry
+  location: class ChimeraSettingsPage
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:34: error: package ModSettingsRegistry does not exist
+        ModSettingsRegistry.INSTANCE.addModEntry(new ModSettingsEntry(name, () -> ICON,
+                           ^
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:61: error: cannot find symbol
+        option.setActivationFn(() -> !locked);
+              ^
+  symbol:   method setActivationFn(()->!locked)
+  location: variable option of type RangeOption
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:62: error: incompatible types: Component is not a functional interface
+        option.setTooltip(chunks -> locked
+              ^
+    multiple non-overriding abstract methods found in interface Component
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:66: error: cannot find symbol
+        option.setImpact(PerformanceImpact.HIGH);
+                         ^
+  symbol:   variable PerformanceImpact
+  location: class ChimeraSettingsPage
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:81: error: cannot find symbol
+        option.setImpact(PerformanceImpact.LOW);
+                         ^
+  symbol:   variable PerformanceImpact
+  location: class ChimeraSettingsPage
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/LockableRangeOption.java:25: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/LockableRangeOption.java:27: error: constructor RangeOptionWidget in class RangeOptionWidget cannot be applied to given types;
+        return new RangeOptionWidget(this, this.name) {
+               ^
+  required: RangeOption,int,int,int,int,Component
+  found:    LockableRangeOption,Component
+  reason: actual and formal argument lists differ in length
 /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraDeviceFeaturesMixin.java:93: error: cannot find symbol
         } else if (DeviceManager.supportsFastIndirectDraw()) {
                                 ^
@@ -340,31 +254,6 @@ import net.vulkanmod.render.culling.EntityCulling;
                 ^
   symbol:   method applyScissor()
   location: class Renderer
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraBulkNormalMixin.java:28: error: cannot find symbol
-            return VertexUtil.packNormal(normal.x, normal.y, normal.z);
-                   ^
-  symbol:   variable VertexUtil
-  location: class ChimeraBulkNormalMixin
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraBulkNormalMixin.java:30: error: cannot find symbol
-        return VertexUtil.packNormal(x, y, z);
-               ^
-  symbol:   variable VertexUtil
-  location: class ChimeraBulkNormalMixin
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraModelCubeColorMixin.java:33: error: cannot find symbol
-                VertexUtil.packNormal(normalX, normalY, normalZ));
-                ^
-  symbol:   variable VertexUtil
-  location: class ChimeraModelCubeColorMixin
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraViewportStateMixin.java:62: error: cannot find symbol
-            int height = Renderer.getBoundFramebufferHeight();
-                                 ^
-  symbol:   method getBoundFramebufferHeight()
-  location: class Renderer
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraLevelRendererMixin.java:131: error: cannot find symbol
-            TerrainRenderState.prepareWorldTerrainState();
-            ^
-  symbol:   variable TerrainRenderState
-  location: class ChimeraLevelRendererMixin
 /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraVOptionScreenMixin.java:37: error: cannot find symbol
         VButtonWidget shaderPacks = new VButtonWidget(VOptionScreen.MARGIN,
                                                                    ^
@@ -385,11 +274,21 @@ import net.vulkanmod.render.culling.EntityCulling;
                 ^
   symbol:   variable VGuiConstants
   location: class ChimeraVOptionScreenMixin
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraLevelRendererMixin.java:131: error: cannot find symbol
+            TerrainRenderState.prepareWorldTerrainState();
+            ^
+  symbol:   variable TerrainRenderState
+  location: class ChimeraLevelRendererMixin
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraViewportStateMixin.java:62: error: cannot find symbol
+            int height = Renderer.getBoundFramebufferHeight();
+                                 ^
+  symbol:   method getBoundFramebufferHeight()
+  location: class Renderer
 Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
-79 errors
+59 errors
 
 > Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compile-1796739274119.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compile-1796739498669.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/apks/apks/chimera-our-vulkan/build/reports/problems/problems-report.html
 
@@ -404,12 +303,6 @@ Execution failed for task ':compileJava'.
     required: RangeOption,int,int,int,int,Component
     found:    LockableRangeOption,Component
     reason: actual and formal argument lists differ in length
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/TextureLevelReadback.java:65: error: method copyImageToBuffer in class ImageUtil cannot be applied to given types;
-          ImageUtil.copyImageToBuffer(commands.getHandle(), buffer, image.getId(), level, width, height,
-                   ^
-    required: VulkanImage,Buffer,int,int,int,int,int,int,int,int
-    found:    VkCommandBuffer,long,long,int,int,int,int,int,int,int,int,int
-    reason: actual and formal argument lists differ in length
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/shader/PatchDraws.java:39: error: no suitable method found for draw(ByteBuffer,DrawState,ByteBuffer)
               Renderer.getDrawer().draw(mesh.vertexBuffer(), state, mesh.indexBuffer());
                                   ^
@@ -423,6 +316,11 @@ Execution failed for task ':compileJava'.
           option.setTooltip(chunks -> locked
                 ^
       multiple non-overriding abstract methods found in interface Component
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MainPassTargets.java:13: error: cannot find symbol
+  import net.vulkanmod.vulkan.framebuffer.MainDepthSnapshot;
+                                         ^
+    symbol:   class MainDepthSnapshot
+    location: package net.vulkanmod.vulkan.framebuffer
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:13: error: cannot find symbol
   import net.vulkanmod.config.gui.ModSettingsEntry;
                                  ^
@@ -438,36 +336,26 @@ Execution failed for task ':compileJava'.
                                     ^
     symbol:   class PerformanceImpact
     location: package net.vulkanmod.config.option
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MainPassTargets.java:13: error: cannot find symbol
-  import net.vulkanmod.vulkan.framebuffer.MainDepthSnapshot;
-                                         ^
-    symbol:   class MainDepthSnapshot
-    location: package net.vulkanmod.vulkan.framebuffer
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackAtlasMipmaps.java:10: error: cannot find symbol
-  import net.vulkanmod.render.texture.SpriteUtil;
-                                     ^
-    symbol:   class SpriteUtil
-    location: package net.vulkanmod.render.texture
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraBulkNormalMixin.java:7: error: cannot find symbol
-  import net.vulkanmod.render.vertex.VertexUtil;
-                                    ^
-    symbol:   class VertexUtil
-    location: package net.vulkanmod.render.vertex
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraBlockSeparateAoMixin.java:11: error: cannot find symbol
   import net.vulkanmod.render.chunk.build.BlockRenderer;
                                          ^
     symbol:   class BlockRenderer
     location: package net.vulkanmod.render.chunk.build
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraModelCubeColorMixin.java:10: error: cannot find symbol
-  import net.vulkanmod.render.vertex.VertexUtil;
-                                    ^
-    symbol:   class VertexUtil
-    location: package net.vulkanmod.render.vertex
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraLevelRendererMixin.java:37: error: cannot find symbol
   import net.vulkanmod.render.chunk.TerrainRenderState;
                                    ^
     symbol:   class TerrainRenderState
     location: package net.vulkanmod.render.chunk
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ComputeKernel.java:126: error: cannot find symbol
+          return Math.max(Math.max(1, framesInFlight), Config.MAX_FRAME_QUEUE_SIZE);
+                                                             ^
+    symbol:   variable MAX_FRAME_QUEUE_SIZE
+    location: class Config
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MainPassTargets.java:291: error: cannot find symbol
+                  MainDepthSnapshot.depthAttachmentUsage(), false, true);
+                  ^
+    symbol:   variable MainDepthSnapshot
+    location: class MainPassTargets
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:34: error: cannot find symbol
           ModSettingsRegistry.INSTANCE.addModEntry(new ModSettingsEntry(name, () -> ICON,
                                                        ^
@@ -483,51 +371,6 @@ Execution failed for task ':compileJava'.
                            ^
     symbol:   variable PerformanceImpact
     location: class ChimeraSettingsPage
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MainPassTargets.java:291: error: cannot find symbol
-                  MainDepthSnapshot.depthAttachmentUsage(), false, true);
-                  ^
-    symbol:   variable MainDepthSnapshot
-    location: class MainPassTargets
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ComputeKernel.java:126: error: cannot find symbol
-          return Math.max(Math.max(1, framesInFlight), Config.MAX_FRAME_QUEUE_SIZE);
-                                                             ^
-    symbol:   variable MAX_FRAME_QUEUE_SIZE
-    location: class Config
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackAtlasMipmaps.java:99: error: cannot find symbol
-          boolean gate = SpriteUtil.shouldUpload();
-                         ^
-    symbol:   variable SpriteUtil
-    location: class PackAtlasMipmaps
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackAtlasMipmaps.java:100: error: cannot find symbol
-          SpriteUtil.setDoUpload(true);
-          ^
-    symbol:   variable SpriteUtil
-    location: class PackAtlasMipmaps
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackAtlasMipmaps.java:109: error: cannot find symbol
-              SpriteUtil.setDoUpload(gate);
-              ^
-    symbol:   variable SpriteUtil
-    location: class PackAtlasMipmaps
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraBulkNormalMixin.java:28: error: cannot find symbol
-              return VertexUtil.packNormal(normal.x, normal.y, normal.z);
-                     ^
-    symbol:   variable VertexUtil
-    location: class ChimeraBulkNormalMixin
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraBulkNormalMixin.java:30: error: cannot find symbol
-          return VertexUtil.packNormal(x, y, z);
-                 ^
-    symbol:   variable VertexUtil
-    location: class ChimeraBulkNormalMixin
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraModelCubeColorMixin.java:33: error: cannot find symbol
-                  VertexUtil.packNormal(normalX, normalY, normalZ));
-                  ^
-    symbol:   variable VertexUtil
-    location: class ChimeraModelCubeColorMixin
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraLevelRendererMixin.java:131: error: cannot find symbol
-              TerrainRenderState.prepareWorldTerrainState();
-              ^
-    symbol:   variable TerrainRenderState
-    location: class ChimeraLevelRendererMixin
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraVOptionScreenMixin.java:37: error: cannot find symbol
           VButtonWidget shaderPacks = new VButtonWidget(VOptionScreen.MARGIN,
                                                                      ^
@@ -548,9 +391,11 @@ Execution failed for task ':compileJava'.
                   ^
     symbol:   variable VGuiConstants
     location: class ChimeraVOptionScreenMixin
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/LockableRangeOption.java:25: error: method does not override or implement a method from a supertype
-      @Override
-      ^
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraLevelRendererMixin.java:131: error: cannot find symbol
+              TerrainRenderState.prepareWorldTerrainState();
+              ^
+    symbol:   variable TerrainRenderState
+    location: class ChimeraLevelRendererMixin
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraMainPass.java:664: error: method does not override or implement a method from a supertype
       @Override
       ^
@@ -569,6 +414,9 @@ Execution failed for task ':compileJava'.
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackImageDescriptor.java:17: error: method does not override or implement a method from a supertype
       @Override
       ^
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/LockableRangeOption.java:25: error: method does not override or implement a method from a supertype
+      @Override
+      ^
   Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraBlockSeparateAoMixin.java:20: error: cannot find symbol
   @Mixin(value = BlockRenderer.class, remap = false)
@@ -578,66 +426,21 @@ Execution failed for task ':compileJava'.
   @Mixin(value = EntityCulling.class, remap = false)
                  ^
     symbol: class EntityCulling
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:61: error: cannot find symbol
-          option.setActivationFn(() -> !locked);
-                ^
-    symbol:   method setActivationFn(()->!locked)
-    location: variable option of type RangeOption
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraRenderer.java:110: error: cannot find symbol
-              hostPass.onResize();
-                      ^
-    symbol:   method onResize()
-    location: variable hostPass of type MainPass
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraMainPass.java:107: error: cannot find symbol
               Renderer.applyScissor();
                       ^
     symbol:   method applyScissor()
     location: class Renderer
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackFinalUpscale.java:115: error: cannot find symbol
-              DlssFeature.Image depthView = new DlssFeature.Image(depth.getSampledImageView(), depth.getId(),
-                                                                       ^
-    symbol:   method getSampledImageView()
-    location: variable depth of type VulkanImage
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackPassComputes.java:437: error: cannot find symbol
-                      && (image.getUsage() & VK_IMAGE_USAGE_STORAGE_BIT) == 0) {
-                               ^
-    symbol:   method getUsage()
-    location: variable image of type VulkanImage
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraRenderer.java:110: error: cannot find symbol
+              hostPass.onResize();
+                      ^
+    symbol:   method onResize()
+    location: variable hostPass of type MainPass
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PostTargetStorage.java:38: error: cannot find symbol
                   | (DeviceManager.isTessellationEnabled() ? VK_PIPELINE_STAGE_TESSELLATION_CONTROL_SHADER_BIT
                                   ^
     symbol:   method isTessellationEnabled()
     location: class DeviceManager
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/dlss/Dlss.java:132: error: cannot find symbol
-          VkCommandBuffer command = Vulkan.beginImmediateCmd();
-                                          ^
-    symbol:   method beginImmediateCmd()
-    location: class Vulkan
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/dlss/Dlss.java:137: error: cannot find symbol
-              Vulkan.endImmediateCmd();
-                    ^
-    symbol:   method endImmediateCmd()
-    location: class Vulkan
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/CameraMotion.java:119: error: cannot find symbol
-          kernel.writeImage(frame, 0, depth.getSampledImageView(), sampler, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
-                                           ^
-    symbol:   method getSampledImageView()
-    location: variable depth of type VulkanImage
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/TextureUploadBatch.java:32: error: cannot find symbol
-              DeviceManager.getGraphicsQueue().startRecording();
-                                              ^
-    symbol:   method startRecording()
-    location: class GraphicsQueue
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/TextureUploadBatch.java:39: error: cannot find symbol
-                  VkCommandBuffer commands = queue.getCommandBuffer().getHandle();
-                                                  ^
-    symbol:   method getCommandBuffer()
-    location: variable queue of type GraphicsQueue
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/TextureUploadBatch.java:42: error: cannot find symbol
-                  queue.endRecordingAndSubmit();
-                       ^
-    symbol:   method endRecordingAndSubmit()
-    location: variable queue of type GraphicsQueue
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/shader/HostPipelineLayout.java:110: error: cannot find symbol
               builder.setTessellationSPIRVs(compiled.get(1), compiled.get(2), BetweenStages.PATCH_VERTICES);
                      ^
@@ -743,16 +546,11 @@ Execution failed for task ':compileJava'.
                                                               ^
     symbol:   method getViewportLogicalHeight()
     location: variable renderer of type Renderer
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackRawTexture.java:193: error: cannot find symbol
-          CommandPool.CommandBuffer commands = DeviceManager.getGraphicsQueue().getCommandBuffer();
-                                                                               ^
-    symbol:   method getCommandBuffer()
-    location: class GraphicsQueue
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackRawTexture.java:206: error: cannot find symbol
-          if (DeviceManager.getGraphicsQueue().endIfNeeded(commands) != VK_NULL_HANDLE) {
-                                              ^
-    symbol:   method endIfNeeded(CommandBuffer)
-    location: class GraphicsQueue
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:61: error: cannot find symbol
+          option.setActivationFn(() -> !locked);
+                ^
+    symbol:   method setActivationFn(()->!locked)
+    location: variable option of type RangeOption
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraDeviceFeaturesMixin.java:93: error: cannot find symbol
           } else if (DeviceManager.supportsFastIndirectDraw()) {
                                   ^
@@ -777,11 +575,11 @@ Execution failed for task ':compileJava'.
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:34: error: package ModSettingsRegistry does not exist
           ModSettingsRegistry.INSTANCE.addModEntry(new ModSettingsEntry(name, () -> ICON,
                              ^
-  79 errors
+  59 errors
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
 > Run with --scan to generate a Build Scan (powered by Develocity).
 
-BUILD FAILED in 11s
+BUILD FAILED in 9s
 2 actionable tasks: 1 executed, 1 up-to-date
