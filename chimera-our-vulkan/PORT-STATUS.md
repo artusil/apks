@@ -27,3 +27,5 @@ Raw textures and custom storage images now call the target VulkanImage construct
 Pack storage buffers now adapt to the host's buffer package and descriptor list. A mutable accessor sets storage usage before allocation; resizing replaces the handle and queues the previous allocation for deferred retirement. Sampler descriptor hooks target the actual VulkanImage.getSampler calls in both descriptor paths. These hooks and resource lifetime are **not yet tested in game**; compilation and descriptor checks do not prove correctness.
 
 Texture uploads now use the target ImageUploadHelper command buffer and submission path; mip readback records its own Vulkan copy and synchronously waits. The atlas upload gate and packed-normal hook target the host implementations. DLSS feature creation uses the host graphics queue and waits for its fence. None of these GPU or injection paths has been exercised in-game.
+
+Settings page now integrates through the target VOptionScreen's page list and button builder rather than the absent Reforged registry. The locked shadow distance uses the target option's active flag. Button layout and screen behavior have not been tested in Minecraft.

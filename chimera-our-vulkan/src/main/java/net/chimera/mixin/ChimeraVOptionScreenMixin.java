@@ -3,11 +3,12 @@
 package net.chimera.mixin;
 
 import net.chimera.gui.ShaderPackScreen;
+import net.chimera.gui.ChimeraSettingsPage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.vulkanmod.config.gui.VOptionScreen;
-import net.vulkanmod.config.gui.util.VGuiConstants;
+import net.vulkanmod.config.option.OptionPage;
 import net.vulkanmod.config.gui.widget.VButtonWidget;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -28,15 +29,22 @@ public abstract class ChimeraVOptionScreenMixin extends Screen {
     @Final
     private List<VButtonWidget> buttons;
 
+    @Shadow @Final
+    private List<OptionPage> optionPages;
+
+    @Inject(method = "addPages", at = @At("TAIL"), require = 1)
+    private void chimera$addSettingsPage(CallbackInfo callback) {
+        this.optionPages.addAll(ChimeraSettingsPage.pages());
+    }
+
     protected ChimeraVOptionScreenMixin(Component title) {
         super(title);
     }
 
-    @Inject(method = "addButtonsWithSearchBar", at = @At("TAIL"), require = 1)
+    @Inject(method = "addButtons", at = @At("TAIL"), require = 1)
     private void chimera$addShaderPackButton(CallbackInfo callback) {
-        VButtonWidget shaderPacks = new VButtonWidget(VOptionScreen.MARGIN,
-                this.height - VGuiConstants.WIDGET_HEIGHT - 7, VGuiConstants.PAGE_BUTTON_WIDTH,
-                VGuiConstants.WIDGET_HEIGHT, Component.translatable("options.chimera.shaderPackSelection"),
+        VButtonWidget shaderPacks = new VButtonWidget(20,
+                this.height - 27, 120, 20, Component.translatable("options.chimera.shaderPackSelection"),
                 button -> Minecraft.getInstance().setScreen(new ShaderPackScreen(this)));
         this.buttons.add(shaderPacks);
         this.addWidget(shaderPacks);

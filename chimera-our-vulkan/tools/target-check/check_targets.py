@@ -50,6 +50,10 @@ expected = {
         'doUploadFrame()', 'setDoUpload(boolean)',
     ],
     'net.vulkanmod.render.vertex.format.I32_SNorm': ['packNormal(float, float, float)'],
+    'net.vulkanmod.config.gui.VOptionScreen': [
+        'private void addPages()', 'private void addButtons()',
+        'private final java.util.List<net.vulkanmod.config.option.OptionPage> optionPages;',
+    ],
     'net.vulkanmod.render.PipelineManager': [
         'public static com.mojang.blaze3d.vertex.VertexFormat terrainVertexFormat;',
         'setTerrainVertexFormat(com.mojang.blaze3d.vertex.VertexFormat)',
