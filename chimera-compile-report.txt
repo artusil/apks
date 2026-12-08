@@ -27,20 +27,6 @@ import net.vulkanmod.vulkan.framebuffer.MainDepthSnapshot;
                                        ^
   symbol:   class MainDepthSnapshot
   location: package net.vulkanmod.vulkan.framebuffer
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:6: error: cannot find symbol
-import net.vulkanmod.vulkan.memory.UniformBuffer;
-                                  ^
-  symbol:   class UniformBuffer
-  location: package net.vulkanmod.vulkan.memory
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:16: error: cannot find symbol
-public final class PackStorageBuffer extends UniformBuffer {
-                                             ^
-  symbol: class UniformBuffer
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferDescriptor.java:5: error: cannot find symbol
-import net.vulkanmod.vulkan.memory.UniformBuffer;
-                                  ^
-  symbol:   class UniformBuffer
-  location: package net.vulkanmod.vulkan.memory
 /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackAtlasMipmaps.java:10: error: cannot find symbol
 import net.vulkanmod.render.texture.SpriteUtil;
                                    ^
@@ -151,60 +137,6 @@ import net.vulkanmod.render.culling.EntityCulling;
                                                                      ^
   symbol:   method getSampledImageView()
   location: variable depth of type VulkanImage
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferOwner.java:161: error: cannot find symbol
-                vkCmdFillBuffer(commandBuffer, entry.getValue().getId(), 0L, VK_WHOLE_SIZE, 0);
-                                                               ^
-  symbol:   method getId()
-  location: class PackStorageBuffer
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferOwner.java:275: error: invalid method reference
-        return buffers.values().stream().mapToLong(PackStorageBuffer::getBufferSize).sum();
-                                                   ^
-  cannot find symbol
-    symbol:   method getBufferSize(T)
-    location: class PackStorageBuffer
-  where T is a type-variable:
-    T extends Object declared in interface Stream
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferOwner.java:315: error: cannot find symbol
-            vkCmdFillBuffer(commandBuffer, entry.getValue().getId(), 0L, VK_WHOLE_SIZE, 0);
-                                                           ^
-  symbol:   method getId()
-  location: class PackStorageBuffer
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferOwner.java:365: error: cannot find symbol
-            PackStorageBufferDescriptor descriptor = pipeline.getBuffers().stream()
-                                                             ^
-  symbol:   method getBuffers()
-  location: variable pipeline of type GraphicsPipeline
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferOwner.java:371: error: incompatible types: PackStorageBuffer cannot be converted to UniformBuffer
-            descriptor.setUniformBuffer(storage);
-                                        ^
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferOwner.java:446: error: invalid method reference
-        buffers.values().forEach(PackStorageBuffer::freeBuffer);
-                                 ^
-  cannot find symbol
-    symbol:   method freeBuffer(T)
-    location: class PackStorageBuffer
-  where T is a type-variable:
-    T extends Object declared in interface Iterable
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackPassComputes.java:246: error: cannot find symbol
-                    indirect == null ? 0L : buffers.buffer(indirect.buffer()).getBufferSize());
-                                                                             ^
-  symbol:   method getBufferSize()
-  location: class PackStorageBuffer
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackPassComputes.java:334: error: cannot find symbol
-                compute.kernel().writeBuffer(frame, binding.binding(), buffer.getId(), buffer.getBufferSize());
-                                                                             ^
-  symbol:   method getId()
-  location: variable buffer of type PackStorageBuffer
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackPassComputes.java:334: error: cannot find symbol
-                compute.kernel().writeBuffer(frame, binding.binding(), buffer.getId(), buffer.getBufferSize());
-                                                                                             ^
-  symbol:   method getBufferSize()
-  location: variable buffer of type PackStorageBuffer
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackPassComputes.java:406: error: cannot find symbol
-        vkCmdDispatchIndirect(commandBuffer, buffers.buffer(indirect.buffer()).getId(), indirect.offset());
-                                                                              ^
-  symbol:   method getId()
-  location: class PackStorageBuffer
 /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackPassComputes.java:437: error: cannot find symbol
                     && (image.getUsage() & VK_IMAGE_USAGE_STORAGE_BIT) == 0) {
                              ^
@@ -215,62 +147,6 @@ import net.vulkanmod.render.culling.EntityCulling;
                                                            ^
   symbol:   variable MAX_FRAME_QUEUE_SIZE
   location: class Config
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:22: error: method does not override or implement a method from a supertype
-    @Override
-    ^
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:24: error: cannot find symbol
-        this.usage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT
-            ^
-  symbol: variable usage
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:26: error: cannot find symbol
-        super.createBuffer(size);
-        ^
-  symbol:   variable super
-  location: class PackStorageBuffer
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:29: error: method does not override or implement a method from a supertype
-    @Override
-    ^
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:38: error: cannot find symbol
-        freeBuffer();
-        ^
-  symbol:   method freeBuffer()
-  location: class PackStorageBuffer
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:39: error: cannot find symbol
-        this.id = replacement.id;
-            ^
-  symbol: variable id
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:39: error: cannot find symbol
-        this.id = replacement.id;
-                             ^
-  symbol:   variable id
-  location: variable replacement of type PackStorageBuffer
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:40: error: cannot find symbol
-        this.allocation = replacement.allocation;
-            ^
-  symbol: variable allocation
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:40: error: cannot find symbol
-        this.allocation = replacement.allocation;
-                                     ^
-  symbol:   variable allocation
-  location: variable replacement of type PackStorageBuffer
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:41: error: cannot find symbol
-        this.bufferSize = replacement.bufferSize;
-            ^
-  symbol: variable bufferSize
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:41: error: cannot find symbol
-        this.bufferSize = replacement.bufferSize;
-                                     ^
-  symbol:   variable bufferSize
-  location: variable replacement of type PackStorageBuffer
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:42: error: cannot find symbol
-        this.data = replacement.data;
-            ^
-  symbol: variable data
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:42: error: cannot find symbol
-        this.data = replacement.data;
-                               ^
-  symbol:   variable data
-  location: variable replacement of type PackStorageBuffer
 /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PostTargetStorage.java:38: error: cannot find symbol
                 | (DeviceManager.isTessellationEnabled() ? VK_PIPELINE_STAGE_TESSELLATION_CONTROL_SHADER_BIT
                                 ^
@@ -306,21 +182,6 @@ import net.vulkanmod.render.culling.EntityCulling;
                      ^
   symbol:   method endRecordingAndSubmit()
   location: variable queue of type GraphicsQueue
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferDescriptor.java:30: error: cannot find symbol
-        UniformBuffer buffer = getUniformBuffer();
-        ^
-  symbol:   class UniformBuffer
-  location: class PackStorageBufferDescriptor
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackVulkanBarriers.java:68: error: cannot find symbol
-                        .buffer(buffer.getId())
-                                      ^
-  symbol:   method getId()
-  location: variable buffer of type PackStorageBuffer
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackVulkanBarriers.java:70: error: cannot find symbol
-                        .size(buffer.getBufferSize());
-                                    ^
-  symbol:   method getBufferSize()
-  location: variable buffer of type PackStorageBuffer
 /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/TextureLevelReadback.java:65: error: method copyImageToBuffer in class ImageUtil cannot be applied to given types;
         ImageUtil.copyImageToBuffer(commands.getHandle(), buffer, image.getId(), level, width, height,
                  ^
@@ -524,16 +385,11 @@ import net.vulkanmod.render.culling.EntityCulling;
                 ^
   symbol:   variable VGuiConstants
   location: class ChimeraVOptionScreenMixin
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraDescriptorSetsMixin.java:21: error: cannot find symbol
-        return ChimeraTextureBindingState.samplerForDescriptor(descriptor.getTextureUnit(), image,
-                                                                         ^
-  symbol:   method getTextureUnit()
-  location: variable descriptor of type ImageDescriptor
 Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
-109 errors
+79 errors
 
 > Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compile-1796736457647.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compile-1796739274119.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/apks/apks/chimera-our-vulkan/build/reports/problems/problems-report.html
 
@@ -563,29 +419,10 @@ Execution failed for task ':compileJava'.
         (actual and formal argument lists differ in length)
       method Drawer.draw(VertexBuffer,int) is not applicable
         (actual and formal argument lists differ in length)
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferOwner.java:275: error: invalid method reference
-          return buffers.values().stream().mapToLong(PackStorageBuffer::getBufferSize).sum();
-                                                     ^
-    cannot find symbol
-      symbol:   method getBufferSize(T)
-      location: class PackStorageBuffer
-    where T is a type-variable:
-      T extends Object declared in interface Stream
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferOwner.java:446: error: invalid method reference
-          buffers.values().forEach(PackStorageBuffer::freeBuffer);
-                                   ^
-    cannot find symbol
-      symbol:   method freeBuffer(T)
-      location: class PackStorageBuffer
-    where T is a type-variable:
-      T extends Object declared in interface Iterable
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:62: error: incompatible types: Component is not a functional interface
           option.setTooltip(chunks -> locked
                 ^
       multiple non-overriding abstract methods found in interface Component
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferOwner.java:371: error: incompatible types: PackStorageBuffer cannot be converted to UniformBuffer
-              descriptor.setUniformBuffer(storage);
-                                          ^
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:13: error: cannot find symbol
   import net.vulkanmod.config.gui.ModSettingsEntry;
                                  ^
@@ -606,16 +443,6 @@ Execution failed for task ':compileJava'.
                                          ^
     symbol:   class MainDepthSnapshot
     location: package net.vulkanmod.vulkan.framebuffer
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:6: error: cannot find symbol
-  import net.vulkanmod.vulkan.memory.UniformBuffer;
-                                    ^
-    symbol:   class UniformBuffer
-    location: package net.vulkanmod.vulkan.memory
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferDescriptor.java:5: error: cannot find symbol
-  import net.vulkanmod.vulkan.memory.UniformBuffer;
-                                    ^
-    symbol:   class UniformBuffer
-    location: package net.vulkanmod.vulkan.memory
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackAtlasMipmaps.java:10: error: cannot find symbol
   import net.vulkanmod.render.texture.SpriteUtil;
                                      ^
@@ -666,36 +493,6 @@ Execution failed for task ':compileJava'.
                                                              ^
     symbol:   variable MAX_FRAME_QUEUE_SIZE
     location: class Config
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:26: error: cannot find symbol
-          super.createBuffer(size);
-          ^
-    symbol:   variable super
-    location: class PackStorageBuffer
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:39: error: cannot find symbol
-          this.id = replacement.id;
-                               ^
-    symbol:   variable id
-    location: variable replacement of type PackStorageBuffer
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:40: error: cannot find symbol
-          this.allocation = replacement.allocation;
-                                       ^
-    symbol:   variable allocation
-    location: variable replacement of type PackStorageBuffer
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:41: error: cannot find symbol
-          this.bufferSize = replacement.bufferSize;
-                                       ^
-    symbol:   variable bufferSize
-    location: variable replacement of type PackStorageBuffer
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:42: error: cannot find symbol
-          this.data = replacement.data;
-                                 ^
-    symbol:   variable data
-    location: variable replacement of type PackStorageBuffer
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferDescriptor.java:30: error: cannot find symbol
-          UniformBuffer buffer = getUniformBuffer();
-          ^
-    symbol:   class UniformBuffer
-    location: class PackStorageBufferDescriptor
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackAtlasMipmaps.java:99: error: cannot find symbol
           boolean gate = SpriteUtil.shouldUpload();
                          ^
@@ -769,20 +566,10 @@ Execution failed for task ':compileJava'.
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraMainPass.java:776: error: method does not override or implement a method from a supertype
       @Override
       ^
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:22: error: method does not override or implement a method from a supertype
-      @Override
-      ^
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:29: error: method does not override or implement a method from a supertype
-      @Override
-      ^
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackImageDescriptor.java:17: error: method does not override or implement a method from a supertype
       @Override
       ^
   Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:16: error: cannot find symbol
-  public final class PackStorageBuffer extends UniformBuffer {
-                                               ^
-    symbol: class UniformBuffer
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraBlockSeparateAoMixin.java:20: error: cannot find symbol
   @Mixin(value = BlockRenderer.class, remap = false)
                  ^
@@ -791,26 +578,6 @@ Execution failed for task ':compileJava'.
   @Mixin(value = EntityCulling.class, remap = false)
                  ^
     symbol: class EntityCulling
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:24: error: cannot find symbol
-          this.usage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT
-              ^
-    symbol: variable usage
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:39: error: cannot find symbol
-          this.id = replacement.id;
-              ^
-    symbol: variable id
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:40: error: cannot find symbol
-          this.allocation = replacement.allocation;
-              ^
-    symbol: variable allocation
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:41: error: cannot find symbol
-          this.bufferSize = replacement.bufferSize;
-              ^
-    symbol: variable bufferSize
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:42: error: cannot find symbol
-          this.data = replacement.data;
-              ^
-    symbol: variable data
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:61: error: cannot find symbol
           option.setActivationFn(() -> !locked);
                 ^
@@ -831,51 +598,11 @@ Execution failed for task ':compileJava'.
                                                                        ^
     symbol:   method getSampledImageView()
     location: variable depth of type VulkanImage
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferOwner.java:161: error: cannot find symbol
-                  vkCmdFillBuffer(commandBuffer, entry.getValue().getId(), 0L, VK_WHOLE_SIZE, 0);
-                                                                 ^
-    symbol:   method getId()
-    location: class PackStorageBuffer
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferOwner.java:315: error: cannot find symbol
-              vkCmdFillBuffer(commandBuffer, entry.getValue().getId(), 0L, VK_WHOLE_SIZE, 0);
-                                                             ^
-    symbol:   method getId()
-    location: class PackStorageBuffer
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferOwner.java:365: error: cannot find symbol
-              PackStorageBufferDescriptor descriptor = pipeline.getBuffers().stream()
-                                                               ^
-    symbol:   method getBuffers()
-    location: variable pipeline of type GraphicsPipeline
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackPassComputes.java:246: error: cannot find symbol
-                      indirect == null ? 0L : buffers.buffer(indirect.buffer()).getBufferSize());
-                                                                               ^
-    symbol:   method getBufferSize()
-    location: class PackStorageBuffer
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackPassComputes.java:334: error: cannot find symbol
-                  compute.kernel().writeBuffer(frame, binding.binding(), buffer.getId(), buffer.getBufferSize());
-                                                                               ^
-    symbol:   method getId()
-    location: variable buffer of type PackStorageBuffer
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackPassComputes.java:334: error: cannot find symbol
-                  compute.kernel().writeBuffer(frame, binding.binding(), buffer.getId(), buffer.getBufferSize());
-                                                                                               ^
-    symbol:   method getBufferSize()
-    location: variable buffer of type PackStorageBuffer
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackPassComputes.java:406: error: cannot find symbol
-          vkCmdDispatchIndirect(commandBuffer, buffers.buffer(indirect.buffer()).getId(), indirect.offset());
-                                                                                ^
-    symbol:   method getId()
-    location: class PackStorageBuffer
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackPassComputes.java:437: error: cannot find symbol
                       && (image.getUsage() & VK_IMAGE_USAGE_STORAGE_BIT) == 0) {
                                ^
     symbol:   method getUsage()
     location: variable image of type VulkanImage
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:38: error: cannot find symbol
-          freeBuffer();
-          ^
-    symbol:   method freeBuffer()
-    location: class PackStorageBuffer
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PostTargetStorage.java:38: error: cannot find symbol
                   | (DeviceManager.isTessellationEnabled() ? VK_PIPELINE_STAGE_TESSELLATION_CONTROL_SHADER_BIT
                                   ^
@@ -911,16 +638,6 @@ Execution failed for task ':compileJava'.
                        ^
     symbol:   method endRecordingAndSubmit()
     location: variable queue of type GraphicsQueue
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackVulkanBarriers.java:68: error: cannot find symbol
-                          .buffer(buffer.getId())
-                                        ^
-    symbol:   method getId()
-    location: variable buffer of type PackStorageBuffer
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackVulkanBarriers.java:70: error: cannot find symbol
-                          .size(buffer.getBufferSize());
-                                      ^
-    symbol:   method getBufferSize()
-    location: variable buffer of type PackStorageBuffer
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/shader/HostPipelineLayout.java:110: error: cannot find symbol
               builder.setTessellationSPIRVs(compiled.get(1), compiled.get(2), BetweenStages.PATCH_VERTICES);
                      ^
@@ -1051,11 +768,6 @@ Execution failed for task ':compileJava'.
                                    ^
     symbol:   method getBoundFramebufferHeight()
     location: class Renderer
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraDescriptorSetsMixin.java:21: error: cannot find symbol
-          return ChimeraTextureBindingState.samplerForDescriptor(descriptor.getTextureUnit(), image,
-                                                                           ^
-    symbol:   method getTextureUnit()
-    location: variable descriptor of type ImageDescriptor
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraVOptionScreenMixin.java:10: error: package net.vulkanmod.config.gui.util does not exist
   import net.vulkanmod.config.gui.util.VGuiConstants;
                                       ^
@@ -1065,11 +777,11 @@ Execution failed for task ':compileJava'.
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:34: error: package ModSettingsRegistry does not exist
           ModSettingsRegistry.INSTANCE.addModEntry(new ModSettingsEntry(name, () -> ICON,
                              ^
-  109 errors
+  79 errors
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
 > Run with --scan to generate a Build Scan (powered by Develocity).
 
-BUILD FAILED in 15s
+BUILD FAILED in 11s
 2 actionable tasks: 1 executed, 1 up-to-date

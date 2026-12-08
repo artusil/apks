@@ -21,45 +21,45 @@ Loaded 131 artifacts from /home/runner/work/apks/apks/chimera-our-vulkan/build/t
 [1m*** Started working on [4mdownloadJson[23;0m[23;0m
   ↓ https://piston-meta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/3db6737517608bbcc32910cb67f8c0db02d3e688/1.21.1.json
- [1m[92m✓[23;0m Completed [4mdownloadJson[23;0m in 0.47s
-[1m*** Started working on [4mdownloadServer[23;0m[23;0m
+ [1m[92m✓[23;0m Completed [4mdownloadJson[23;0m in 0.36s
 [1m*** Started working on [4mdownloadClientMappings[23;0m[23;0m
 [1m*** Started working on [4mdownloadClient[23;0m[23;0m
-  ↓ https://piston-data.mojang.com/v1/objects/59353fb40c36d304f2035d51e7d6e6baa98dc05c/server.jar
+[1m*** Started working on [4mdownloadServer[23;0m[23;0m
   ↓ https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar
+  ↓ https://piston-data.mojang.com/v1/objects/59353fb40c36d304f2035d51e7d6e6baa98dc05c/server.jar
   ↓ https://piston-data.mojang.com/v1/objects/2244b6f072256667bcd9a73df124d6c58de77992/client.txt
- [1m[92m✓[23;0m Completed [4mdownloadClientMappings[23;0m in 0.49s
+ [1m[92m✓[23;0m Completed [4mdownloadClientMappings[23;0m in 0.36s
 [1m*** Started working on [4mmergeMappings[23;0m[23;0m
  ↳ Running external tool net.neoforged.installertools:installertools:2.1.2:fatjar
- [1m[92m✓[23;0m Completed [4mdownloadClient[23;0m in 0.90s
+ [1m[92m✓[23;0m Completed [4mdownloadClient[23;0m in 0.69s
 [1m*** Started working on [4mstripClient[23;0m[23;0m
- [1m[92m✓[23;0m Completed [4mdownloadServer[23;0m in 1.28s
+ [1m[92m✓[23;0m Completed [4mdownloadServer[23;0m in 1.11s
 [1m*** Started working on [4mextractServer[23;0m[23;0m
  ↳ Running external tool net.neoforged.installertools:installertools:2.1.2:fatjar
- [1m[92m✓[23;0m Completed [4mextractServer[23;0m in 0.93s
+ [1m[92m✓[23;0m Completed [4mextractServer[23;0m in 0.69s
 [1m*** Started working on [4mstripServer[23;0m[23;0m
- [1m[92m✓[23;0m Completed [4mstripServer[23;0m in 2.21s
- [1m[92m✓[23;0m Completed [4mstripClient[23;0m in 3.66s
+ [1m[92m✓[23;0m Completed [4mstripClient[23;0m in 2.82s
+ [1m[92m✓[23;0m Completed [4mmergeMappings[23;0m in 3.30s
+ [1m[92m✓[23;0m Completed [4mstripServer[23;0m in 1.87s
 [1m*** Started working on [4mmerge[23;0m[23;0m
  ↳ Running external tool net.neoforged:mergetool:2.0.3:fatjar
- [1m[92m✓[23;0m Completed [4mmergeMappings[23;0m in 4.18s
- [1m[92m✓[23;0m Completed [4mmerge[23;0m in 3.65s
+ [1m[92m✓[23;0m Completed [4mmerge[23;0m in 2.67s
 [1m*** Started working on [4mrename[23;0m[23;0m
  ↳ Running external tool net.neoforged:AutoRenamingTool:2.0.3:all
- [1m[92m✓[23;0m Completed [4mrename[23;0m in 7.18s
+ [1m[92m✓[23;0m Completed [4mrename[23;0m in 5.56s
 [1m*** Started working on [4mbinaryPatch[23;0m[23;0m
   [33mWARNING: [23;0mnet.neoforged.installertools:binarypatcher:2.1.2:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/2.1.2/binarypatcher-2.1.2-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:2.1.2:fatjar
- [1m[92m✓[23;0m Completed [4mbinaryPatch[23;0m in 4.27s
+ [1m[92m✓[23;0m Completed [4mbinaryPatch[23;0m in 5.17s
 [1m*** Started working on [4mcopyUnpatchedClasses[23;0m[23;0m
- [1m[92m✓[23;0m Completed [4mcopyUnpatchedClasses[23;0m in 1.70s
+ [1m[92m✓[23;0m Completed [4mcopyUnpatchedClasses[23;0m in 1.34s
 [1m*** Started working on [4mapplyDevTransforms[23;0m[23;0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[23;0m Completed [4mapplyDevTransforms[23;0m in 2.22s
+ [1m[92m✓[23;0m Completed [4mapplyDevTransforms[23;0m in 1.72s
 [1m*** Started working on [4mbinaryWithNeoForge[23;0m[23;0m
- [1m[92m✓[23;0m Completed [4mbinaryWithNeoForge[23;0m in 5.39s
-Total runtime: 30.50s
+ [1m[92m✓[23;0m Completed [4mbinaryWithNeoForge[23;0m in 5.05s
+Total runtime: 26.51s
 
 
 > Task :compilePortSamplerJava
@@ -69,8 +69,8 @@ Total runtime: 30.50s
 > Task :processPortSamplerTestResources NO-SOURCE
 > Task :portSamplerTestClasses
 > Task :portSamplerTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/sampler-test-1796736381783.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/sampler-test-1796739204183.json
 
-BUILD SUCCESSFUL in 1m 23s
+BUILD SUCCESSFUL in 1m 15s
 4 actionable tasks: 4 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.2.1/userguide/configuration_cache_enabling.html
