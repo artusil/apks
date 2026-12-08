@@ -690,6 +690,40 @@ public final class com.maxim.resolutionscaler.render.FramePacer {
   static {};
 }
 
+--- all OpenGL / Vulkan class references ---
+OpenGL-referencing classes: 29
+com/maxim/resolutionscaler/compat/DhLodCompat.class
+com/maxim/resolutionscaler/compat/PhotonicsCompat.class
+com/maxim/resolutionscaler/mixin/client/FrameStartClearMixin.class
+com/maxim/resolutionscaler/mixin/client/PhotonicsColorFramebufferMixin.class
+com/maxim/resolutionscaler/render/AsyncPresenter.class
+com/maxim/resolutionscaler/render/CompositionLayers.class
+com/maxim/resolutionscaler/render/FrameGenHandDiagnostics.class
+com/maxim/resolutionscaler/render/FramePresentHook.class
+com/maxim/resolutionscaler/render/FramePresenter.class
+com/maxim/resolutionscaler/render/FrameThrottle$GlSync.class
+com/maxim/resolutionscaler/render/GenDump.class
+com/maxim/resolutionscaler/render/GpuCompat$1.class
+com/maxim/resolutionscaler/render/GpuCompat$FenceHandle.class
+com/maxim/resolutionscaler/render/GpuCompat$FrameState.class
+com/maxim/resolutionscaler/render/GpuCompat$PassHandle.class
+com/maxim/resolutionscaler/render/GpuCompat.class
+com/maxim/resolutionscaler/render/GpuTimer.class
+com/maxim/resolutionscaler/render/IrisColorReconstruction.class
+com/maxim/resolutionscaler/render/IrisTargetMigration$BlitState.class
+com/maxim/resolutionscaler/render/IrisTargetMigration$Entry.class
+com/maxim/resolutionscaler/render/IrisTargetMigration.class
+com/maxim/resolutionscaler/render/MipBias.class
+com/maxim/resolutionscaler/render/PassTimeline$GlStamps.class
+com/maxim/resolutionscaler/render/PipelineCompat$GlProgram.class
+com/maxim/resolutionscaler/render/PixelPack.class
+com/maxim/resolutionscaler/render/PresentClock$GlStamps.class
+com/maxim/resolutionscaler/render/VoxyDepth.class
+com/maxim/resolutionscaler/render/VramMonitor.class
+com/maxim/resolutionscaler/render/WglShare.class
+Vulkan/VulkanMod-referencing classes: 0
+
+
 --- graphics dependencies (constant pool) ---
 com.maxim.resolutionscaler.TemporalUpscalerConfig$FrameGenMode org/lwjgl/opengl/ 0
 com.maxim.resolutionscaler.TemporalUpscalerConfig$FrameGenMode org/lwjgl/vulkan/ 0
