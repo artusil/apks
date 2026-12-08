@@ -16,7 +16,6 @@ import net.chimera.shaderpack.PackWorkers;
 import net.chimera.shaderpack.SpirvLocalInitializer;
 import net.chimera.shaderpack.SpirvOutputWrites;
 import net.chimera.shaderpack.SpirvTrigPrecision;
-import net.vulkanmod.vulkan.device.DeviceManager;
 import net.vulkanmod.vulkan.shader.GraphicsPipeline;
 import net.vulkanmod.vulkan.shader.Pipeline;
 import net.vulkanmod.vulkan.shader.SPIRVUtils;
@@ -106,9 +105,6 @@ public final class HostPipelineLayout {
         List<SPIRVUtils.SPIRV> compiled = PackWorkers.map(stages, stage -> compile(stage, packModules));
         SPIRVUtils.SPIRV fragment = compiled.get(compiled.size() - 1);
         builder.setSPIRVs(compiled.get(0), fragment);
-        if (between.tessellated()) {
-            builder.setTessellationSPIRVs(compiled.get(1), compiled.get(2), BetweenStages.PATCH_VERTICES);
-        }
         GraphicsPipeline pipeline = between.geometry() == null ? builder.createGraphicsPipeline()
                 : GeometryStageModules.construct(compiled.get(compiled.size() - 2).bytecode(),
                         builder::createGraphicsPipeline);
@@ -134,8 +130,8 @@ public final class HostPipelineLayout {
         if (between.geometry() != null && !ChimeraDevice.geometryShader()) {
             throw new LayoutFailure("the device has no geometryShader for " + name + ".gsh");
         }
-        if (between.tessellated() && !DeviceManager.isTessellationEnabled()) {
-            throw new LayoutFailure("the device has no tessellationShader for " + name + ".tcs");
+        if (between.tessellated()) {
+            throw new LayoutFailure("target VulkanMod pipeline does not support tessellation for " + name + ".tcs");
         }
     }
 
@@ -268,7 +264,7 @@ public final class HostPipelineLayout {
         byte[] module = CompiledStages.module(stage.kind(), packModule, stage.source(),
                 () -> compileModule(stage, packModule));
         ByteBuffer bytecode = ByteBuffer.allocateDirect(module.length).put(module).flip();
-        return SPIRVUtils.SPIRV.ownedBuffer(bytecode, () -> {});
+        return new SPIRVUtils.SPIRV(0L, bytecode);
     }
 
     private static byte[] compileModule(Stage stage, boolean packModule) {

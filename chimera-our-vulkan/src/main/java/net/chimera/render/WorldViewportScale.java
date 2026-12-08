@@ -34,62 +34,69 @@ public final class WorldViewportScale {
         return !chimeraPassDraws || worldTarget;
     }
 
-    /**
-     * After a bind of the world target below the window's size: viewports are in window pixels until the pass
-     * ends, so the bind's full viewport and scissor are reissued in them.
-     */
-    public static void afterBind(Framebuffer framebuffer) {
+    // The host has no viewport/scissor snapshot API. These values track calls made on its render thread.
+    private static boolean scissorEnabled;
+    private static int scissorX, scissorY, scissorWidth, scissorHeight;
+
+    public static void recordScissor(int x, int y, int width, int height) {
+        scissorEnabled = true;
+        scissorX = x;
+        scissorY = y;
+        scissorWidth = width;
+        scissorHeight = height;
+    }
+
+    public static void clearScissor() { scissorEnabled = false; }
+
+    public static void applyScissor() {
+        if (scissorEnabled) Renderer.setScissor(scissorX, scissorY, scissorWidth, scissorHeight);
+        else Renderer.resetScissor();
+    }
+
+    private static Framebuffer logicalTarget(Framebuffer framebuffer) {
         ChimeraMainPass pass = ChimeraRenderer.getMainPass();
-        if (pass == null || !pass.targets.rendersBelowOutput(framebuffer)) return;
-        Framebuffer output = pass.targets.compositeFramebuffer;
-        Renderer.setViewportScale(output.getWidth(), output.getHeight());
+        return pass != null && pass.targets.rendersBelowOutput(framebuffer)
+                ? pass.targets.compositeFramebuffer : framebuffer;
+    }
+
+    public static void afterBind(Framebuffer framebuffer) {
+        if (logicalTarget(framebuffer) == framebuffer) return;
         try (MemoryStack stack = MemoryStack.stackPush()) {
             setFullViewport(framebuffer, stack);
         }
-        Renderer.applyScissor();
+        // A framebuffer bind starts with its full scissor in the target implementation.
+        Renderer.resetScissor();
     }
 
-    /** A viewport over all of the bound {@code framebuffer}, in the units VulkanMod scales from. */
     public static void setFullViewport(Framebuffer framebuffer, MemoryStack stack) {
-        Renderer renderer = Renderer.getInstance();
-        if (scalesOnto(framebuffer)) {
-            Renderer.setViewport(0, 0, renderer.getViewportLogicalWidth(), renderer.getViewportLogicalHeight(), stack);
-        } else {
-            Renderer.setViewport(0, 0, framebuffer.getWidth(), framebuffer.getHeight(), stack);
-        }
+        Framebuffer logical = logicalTarget(framebuffer);
+        Renderer.setViewport(0, 0, logical.getWidth(), logical.getHeight(), stack);
     }
 
-    /** Scales a window-pixel viewport VulkanMod leaves unscaled, such as its reset after a post chain. */
+    /** Scale the host's already inverted viewport, preserving its row orientation. */
     public static void scaleViewport(VkViewport viewport) {
         Framebuffer bound = ChimeraMainPass.boundFramebuffer();
-        if (!scalesOnto(bound)) return;
-        Renderer renderer = Renderer.getInstance();
-        int logicalWidth = renderer.getViewportLogicalWidth();
-        int logicalHeight = renderer.getViewportLogicalHeight();
-        viewport.x(scale(Math.round(viewport.x()), logicalWidth, bound.getWidth()))
-                .y(scale(Math.round(viewport.y()), logicalHeight, bound.getHeight()))
-                .width(scale(Math.round(viewport.width()), logicalWidth, bound.getWidth()))
-                .height(scale(Math.round(viewport.height()), logicalHeight, bound.getHeight()));
+        if (bound == null) return;
+        Framebuffer logical = logicalTarget(bound);
+        if (logical == bound || !scales(bound.getWidth(), bound.getHeight(), logical.getWidth(), logical.getHeight())) {
+            return;
+        }
+        viewport.x(scale(Math.round(viewport.x()), logical.getWidth(), bound.getWidth()))
+                .y(scale(Math.round(viewport.y()), logical.getHeight(), bound.getHeight()))
+                .width(scale(Math.round(viewport.width()), logical.getWidth(), bound.getWidth()))
+                .height(scale(Math.round(viewport.height()), logical.getHeight(), bound.getHeight()));
     }
 
-    /** Rebuilds VulkanMod's scissor from the window-pixel GL box while viewports scale to the world target. */
-    public static void scaleScissor(VkRect2D scissor) {
-        if (!Renderer.isScissorEnabled()) return;
+    /** Rebuild a host scissor from the original GL rectangle, scaled only for the world target. */
+    public static void scaleScissor(VkRect2D target, int x, int y, int width, int height, boolean glOriented) {
         Framebuffer bound = ChimeraMainPass.boundFramebuffer();
-        if (!scalesOnto(bound)) return;
-        Renderer renderer = Renderer.getInstance();
-        int[] rect = scissor(Renderer.getScissorBox(0), Renderer.getScissorBox(1), Renderer.getScissorBox(2),
-                Renderer.getScissorBox(3), renderer.getViewportLogicalWidth(), renderer.getViewportLogicalHeight(),
-                bound.getWidth(), bound.getHeight(), Renderer.isRasterRowsBottomUp());
-        scissor.offset().set(rect[0], rect[1]);
-        scissor.extent().set(rect[2], rect[3]);
-    }
-
-    /** Whether VulkanMod scales viewports onto {@code framebuffer} now, as limited to the world target. */
-    private static boolean scalesOnto(Framebuffer framebuffer) {
-        Renderer renderer = Renderer.getInstance();
-        return isWorldTarget(framebuffer) && scales(framebuffer.getWidth(), framebuffer.getHeight(),
-                renderer.getViewportLogicalWidth(), renderer.getViewportLogicalHeight());
+        if (bound == null) return;
+        Framebuffer logical = logicalTarget(bound);
+        if (logical == bound && !glOriented) return;
+        int[] rect = scissor(x, y, width, height, logical.getWidth(), logical.getHeight(),
+                bound.getWidth(), bound.getHeight(), glOriented);
+        target.offset().set(rect[0], rect[1]);
+        target.extent().set(rect[2], rect[3]);
     }
 
     /** VulkanMod's test for scaling viewports from a logical size onto a framebuffer. */

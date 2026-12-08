@@ -8,7 +8,6 @@ import net.chimera.shaderpack.ComputeValueBlock;
 import net.chimera.shaderpack.SpirvLocalInitializer;
 import net.chimera.shaderpack.SpirvLocalSize;
 import net.chimera.shaderpack.UniformRegistry;
-import net.vulkanmod.config.Config;
 import net.vulkanmod.vulkan.Renderer;
 import net.vulkanmod.vulkan.Vulkan;
 import net.vulkanmod.vulkan.device.DeviceManager;
@@ -123,7 +122,7 @@ final class ComputeKernel implements AutoCloseable {
      * while the kernel lives.
      */
     static int slotCount(int framesInFlight) {
-        return Math.max(Math.max(1, framesInFlight), Config.MAX_FRAME_QUEUE_SIZE);
+        return Math.max(Math.max(1, framesInFlight), 5);
     }
 
     private boolean build(MemoryStack stack, ByteBuffer code) {

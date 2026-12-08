@@ -91,7 +91,7 @@ public final class ChimeraRenderer {
         // before the main pass and the terrain pipelines build the terrain and shadow configs
         TerrainVertexUniforms.register();
         chimeraPass = new ChimeraMainPass();
-        renderer.addOnResizeCallback(ChimeraRenderer::refreshIdleHostPass);
+        renderer.addOnResizeCallback(chimeraPass::onResize);
         ready = true;
 
         ChimeraTerrainPipelines.init();
@@ -102,24 +102,12 @@ public final class ChimeraRenderer {
     }
 
     /**
-     * Resizes the host pass while Chimera's is current, since VulkanMod resizes only the current main pass; a
-     * stale host depth texture would let the hand clip into the world after shaders turn off.
-     */
-    private static void refreshIdleHostPass() {
-        if (hostPass != null && Renderer.getInstance().getMainPass() != hostPass) {
-            hostPass.onResize();
-        }
-    }
-
-    /**
-     * Cleans Chimera's pass at VulkanMod's final teardown unless it is installed, since VulkanMod cleans only
-     * the installed pass. Any failure, an Error included, is logged so the rest of the teardown runs.
+     * Cleans Chimera's pass at VulkanMod's final teardown; the target host does not clean main passes. Any failure, an Error included, is logged so the rest of the teardown runs.
      */
     public static void beforeHostCleanup() {
         ChimeraMainPass pass = chimeraPass;
-        boolean installedPass = pass != null && Renderer.getInstance().getMainPass() == pass;
         ready = false;
-        if (pass == null || installedPass) {
+        if (pass == null) {
             return;
         }
         try {

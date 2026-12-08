@@ -3,6 +3,11 @@
 package net.chimera.mixin;
 
 import net.chimera.shaderpack.SelectorNamespace;
+import net.chimera.render.PackImageDescriptor;
+import net.vulkanmod.vulkan.shader.descriptor.ImageDescriptor;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import net.vulkanmod.vulkan.texture.VTextureSelector;
 import net.vulkanmod.vulkan.texture.VulkanImage;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,6 +23,22 @@ public abstract class VTextureSelectorMixin {
     @Unique
     private static final VulkanImage[] chimera$extendedTextures =
             new VulkanImage[SelectorNamespace.EXTENDED_CAPACITY];
+
+    /** Pack-bound slots must not be overwritten by vanilla shader texture units. */
+    @WrapOperation(method = "bindShaderTextures", at = @At(value = "INVOKE",
+            target = "Lcom/mojang/blaze3d/systems/RenderSystem;getShaderTexture(I)I"), require = 1)
+    private static int chimera$packTextureLookup(int index, Operation<Integer> original,
+                                                  @Local ImageDescriptor descriptor) {
+        return descriptor instanceof PackImageDescriptor ? 0 : original.call(index);
+    }
+
+    @WrapOperation(method = "bindShaderTextures", at = @At(value = "INVOKE",
+            target = "Lnet/vulkanmod/vulkan/texture/VTextureSelector;bindTexture(ILnet/vulkanmod/vulkan/texture/VulkanImage;)V"),
+            require = 2)
+    private static void chimera$keepPackTexture(int index, VulkanImage image, Operation<Void> original,
+                                                @Local ImageDescriptor descriptor) {
+        if (!(descriptor instanceof PackImageDescriptor)) original.call(index, image);
+    }
 
     @Inject(method = "getTextureIdx", at = @At("HEAD"), cancellable = true)
     private static void chimera$extendedSampler(String name, CallbackInfoReturnable<Integer> cir) {

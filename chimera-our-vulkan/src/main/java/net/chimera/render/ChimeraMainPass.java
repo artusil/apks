@@ -104,7 +104,7 @@ public final class ChimeraMainPass implements MainPass {
         if (state.viewportWidth() > 0 && state.viewportHeight() > 0) {
             Renderer.setViewport(0, 0, state.viewportWidth(), state.viewportHeight());
             // pack passes set the Vulkan scissor directly; the host's scissor box is GL state, so reapply it
-            Renderer.applyScissor();
+            WorldViewportScale.applyScissor();
         }
     }
 
@@ -323,7 +323,16 @@ public final class ChimeraMainPass implements MainPass {
      */
     public void drawPackHorizon(Matrix4f modelView, Matrix4f projection) {
         if (this.levelPhase && this.skyDirectives != null && this.skyDirectives.sky()) {
-            this.horizonRenderer.draw(modelView, projection);
+            HostPipelineState previous = HostPipelineState.capture();
+            try {
+                VRenderSystem.enableDepthTest();
+                VRenderSystem.depthMask(true);
+                VRenderSystem.enableCull();
+                VRenderSystem.disableBlend();
+                this.horizonRenderer.draw(modelView, projection);
+            } finally {
+                previous.restore();
+            }
         }
     }
 
@@ -661,7 +670,6 @@ public final class ChimeraMainPass implements MainPass {
         return currentFramebuffer().getColorAttachment();
     }
 
-    @Override
     public VulkanImage getDepthAttachment() {
         return currentFramebuffer().getDepthAttachment();
     }
@@ -674,14 +682,12 @@ public final class ChimeraMainPass implements MainPass {
                 : this.targets.compositeColorGlId;
     }
 
-    @Override
     public int getDepthAttachmentGlId() {
         return this.currentFramebuffer == this.targets.hdrFramebuffer
                 ? this.targets.hdrDepthGlId
                 : this.targets.compositeDepthGlId;
     }
 
-    @Override
     public RenderPass resumeRenderPass(RenderPass renderPass) {
         return this.targets.resumePass(renderPass);
     }
@@ -712,7 +718,6 @@ public final class ChimeraMainPass implements MainPass {
         return ((ChimeraRendererAccessor) Renderer.getInstance()).chimera$boundFramebuffer();
     }
 
-    @Override
     public void cleanUp() {
         stopRenderWorkForCleanup();
         sessions.waitForImmediateDestruction("final pack cleanup", this::releaseAfterIdle);
@@ -773,7 +778,6 @@ public final class ChimeraMainPass implements MainPass {
         sessions.onLevelChanged(dimension);
     }
 
-    @Override
     public void onResize() {
         if (targets.serveSwapchain()) return;
         targets.createResources();

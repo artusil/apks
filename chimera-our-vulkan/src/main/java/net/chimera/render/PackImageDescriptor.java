@@ -14,8 +14,4 @@ public class PackImageDescriptor extends ImageDescriptor {
         super(binding, type, name, textureSlot, storage);
     }
 
-    @Override
-    public boolean usesVanillaTextureBinding() {
-        return false;
-    }
 }

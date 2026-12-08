@@ -58,6 +58,13 @@ expected = {
         'private void addPages()', 'private void addButtons()',
         'private final java.util.List<net.vulkanmod.config.option.OptionPage> optionPages;',
     ],
+    'net.vulkanmod.vulkan.Renderer': [
+        'setViewport(int, int, int, int, org.lwjgl.system.MemoryStack)',
+        'setScissor(int, int, int, int)', 'resetScissor()', 'addOnResizeCallback(java.lang.Runnable)',
+    ],
+    'net.vulkanmod.vulkan.shader.GraphicsPipeline': [
+        'createShaderModules(net.vulkanmod.vulkan.shader.SPIRVUtils$SPIRV, net.vulkanmod.vulkan.shader.SPIRVUtils$SPIRV)',
+    ],
     'net.vulkanmod.render.PipelineManager': [
         'public static com.mojang.blaze3d.vertex.VertexFormat terrainVertexFormat;',
         'setTerrainVertexFormat(com.mojang.blaze3d.vertex.VertexFormat)',

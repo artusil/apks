@@ -20,8 +20,7 @@ public abstract class RendererInitMixin {
     }
 
     /**
-     * cleanUpResources cleans only the installed main pass, so an idle Chimera pass is cleaned here first,
-     * while the device and the host pass are still alive.
+     * The target cleanUpResources does not clean main passes; clean Chimera here while the device is alive.
      */
     @Inject(method = "cleanUpResources", at = @At("HEAD"))
     private void chimera$beforeCleanUpResources(CallbackInfo ci) {

@@ -34,7 +34,6 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import net.vulkanmod.render.chunk.TerrainRenderState;
 import net.vulkanmod.render.chunk.WorldRenderer;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
@@ -127,8 +126,6 @@ public abstract class ChimeraLevelRendererMixin {
         var previous = PackUniformProvider.setRenderingPhase(PackRenderingPhase.SKY);
         ChimeraSkyBridge.beginSky();
         try {
-            // the state VulkanMod sets for the world at the head of renderSky
-            TerrainRenderState.prepareWorldTerrainState();
             pass.rebindMainTarget();
             pass.drawPackHorizon(modelView, projection);
         } finally {

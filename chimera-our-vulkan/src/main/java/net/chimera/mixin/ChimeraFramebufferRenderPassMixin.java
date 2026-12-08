@@ -39,7 +39,7 @@ public abstract class ChimeraFramebufferRenderPassMixin {
         renderer.setBoundFramebuffer((Framebuffer) (Object) this);
         // as the replaced beginRenderPass does: the scissor box is GL state, so reapply it
         Renderer.setViewport(0, 0, getWidth(), getHeight());
-        Renderer.applyScissor();
+        Renderer.setScissor(0, 0, getWidth(), getHeight());
         WorldViewportScale.afterBind((Framebuffer) (Object) this);
         callback.cancel();
     }

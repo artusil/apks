@@ -90,7 +90,7 @@ public abstract class ChimeraDeviceFeaturesMixin {
         if (available.drawIndirectFirstInstance()) enabled.drawIndirectFirstInstance(true);
         if (enabled.drawIndirectFirstInstance()) {
             chimera$features.add("drawIndirectFirstInstance");
-        } else if (DeviceManager.supportsFastIndirectDraw()) {
+        } else if (DeviceManager.supportsDrawIndirectCount) {
             // without fast indirect draw VulkanMod draws terrain directly, where firstInstance needs no feature
             LOGGER.warn("[chimera] no drawIndirectFirstInstance; with Indirect Draw on, terrain may draw out of place");
         }

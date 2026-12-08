@@ -19,8 +19,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = GraphicsPipeline.class, remap = false)
 public abstract class GraphicsPipelineGeometryStageMixin {
     @Inject(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/vulkanmod/vulkan/shader/GraphicsPipeline;"
-            + "createShaderModules(Lnet/vulkanmod/vulkan/shader/Pipeline$Builder;)"
-            + "Lnet/vulkanmod/vulkan/shader/GraphicsShaderStages;", shift = At.Shift.AFTER), require = 1)
+            + "createShaderModules(Lnet/vulkanmod/vulkan/shader/SPIRVUtils$SPIRV;"
+            + "Lnet/vulkanmod/vulkan/shader/SPIRVUtils$SPIRV;)V", shift = At.Shift.AFTER), require = 1)
     private void chimera$attachGeometryStage(Pipeline.Builder builder, CallbackInfo callback) {
         GeometryStageModules.attach((GraphicsPipeline) (Object) this);
     }
