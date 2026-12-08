@@ -47,16 +47,16 @@ final class WorldMipBias {
 
     /** {@code sampler} at this frame's bias when it is a known mipmapped sampler, else as is. */
     static long apply(long sampler) {
-        return apply(sampler, SamplerProfile::keyOf, SamplerManager::getTextureSampler);
+        return apply(sampler, SamplerProfile::keyOf, PackSamplerCache::get);
     }
 
     /** {@link #apply(long)} with the key lookup and sampler cache given. */
-    static long apply(long sampler, LongFunction<SamplerManager.SamplerKey> keys,
-            ToLongFunction<SamplerManager.SamplerKey> samplers) {
+    static long apply(long sampler, LongFunction<SamplerKey> keys,
+            ToLongFunction<SamplerKey> samplers) {
         if (bias == 0.0F || sampler == 0L) return sampler;
         long known = biased.get(sampler);
         if (known != 0L) return known;
-        SamplerManager.SamplerKey key = biasedKey(keys.apply(sampler), bias);
+        SamplerKey key = biasedKey(keys.apply(sampler), bias);
         long result = key == null ? sampler : samplers.applyAsLong(key);
         biased.put(sampler, result);
         return result;
@@ -65,18 +65,18 @@ final class WorldMipBias {
     /** {@code profile} at this frame's bias, as {@link #apply(long)}. */
     static SamplerProfile apply(SamplerProfile profile) {
         if (bias == 0.0F) return profile;
-        SamplerManager.SamplerKey key = biasedKey(profile.key() != null ? profile.key()
+        SamplerKey key = biasedKey(profile.key() != null ? profile.key()
                 : SamplerProfile.keyOf(profile.id()), bias);
-        return key == null ? profile : new SamplerProfile(SamplerManager.getTextureSampler(key), key);
+        return key == null ? profile : new SamplerProfile(PackSamplerCache.get(key), key);
     }
 
     /**
      * {@code key} with its LOD bias set to {@code bias}, replacing any earlier one; null when the key is unknown,
      * reads one level or the bias is zero. OpenGL samplers carry no bias of their own under Iris.
      */
-    static SamplerManager.SamplerKey biasedKey(SamplerManager.SamplerKey key, float bias) {
+    static SamplerKey biasedKey(SamplerKey key, float bias) {
         if (key == null || bias == 0.0F || key.maxLod() <= key.minLod() || !mipmapped(key.minFilter())) return null;
-        return new SamplerManager.SamplerKey(key.minFilter(), key.magFilter(), key.wrapS(), key.wrapT(), key.wrapR(),
+        return new SamplerKey(key.minFilter(), key.magFilter(), key.wrapS(), key.wrapT(), key.wrapR(),
                 key.minLod(), key.maxLod(), bias, key.compareMode(), key.compareFunc());
     }
 

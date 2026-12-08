@@ -26,19 +26,19 @@ final class SamplerProfileTest {
     /** The block atlas as VulkanMod samples it: trilinear, repeating, four levels below the base. */
     @Test
     void aMipmappedFlagSamplerLosesOnlyVulkanModsBias() {
-        int atlas = 4 << 8 | SamplerManager.LINEAR_FILTERING_BIT | SamplerManager.USE_MIPMAPS_BIT
-                | SamplerManager.MIPMAP_LINEAR_FILTERING_BIT;
+        int atlas = 4 | (SamplerManager.LINEAR_FILTERING_BIT | SamplerManager.USE_MIPMAPS_BIT
+                | SamplerManager.MIPMAP_LINEAR_FILTERING_BIT) << 8;
         assertEquals(SamplerProfile.HOST_MIP_BIAS, SamplerProfile.legacyKey((short) atlas).lodBias());
-        assertEquals(new SamplerManager.SamplerKey(GL_LINEAR_MIPMAP_LINEAR, GL_LINEAR, GL_REPEAT, GL_REPEAT,
+        assertEquals(new SamplerKey(GL_LINEAR_MIPMAP_LINEAR, GL_LINEAR, GL_REPEAT, GL_REPEAT,
                 GL_REPEAT, 0.0F, 4.0F, 0.0F, GL_NONE, GL_LEQUAL), SamplerProfile.glKey(atlas, false));
     }
 
     /** misc/shadow.png as VulkanMod samples it, nearest and repeating, after vanilla asked to clamp it. */
     @Test
     void aTextureVanillaClampedClampsToItsEdge() {
-        assertEquals(new SamplerManager.SamplerKey(GL_NEAREST, GL_NEAREST, GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE,
-                GL_CLAMP_TO_EDGE, 0.0F, 0.0F, 0.0F, GL_NONE, GL_LEQUAL), SamplerProfile.glKey(1 << 8, true));
-        assertNull(SamplerProfile.glKey(1 << 8 | SamplerManager.CLAMP_BIT, true), "already clamped");
+        assertEquals(new SamplerKey(GL_NEAREST, GL_NEAREST, GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE,
+                GL_CLAMP_TO_EDGE, 0.0F, 0.0F, 0.0F, GL_NONE, GL_LEQUAL), SamplerProfile.glKey(1, true));
+        assertNull(SamplerProfile.glKey(1 | SamplerManager.CLAMP_BIT << 8, true), "already clamped");
     }
 
     /**
@@ -57,9 +57,9 @@ final class SamplerProfileTest {
 
     @Test
     void anyOtherSamplerIsKept() {
-        assertNull(SamplerProfile.glKey(SamplerManager.LINEAR_FILTERING_BIT, false), "unmipped, repeating");
+        assertNull(SamplerProfile.glKey(SamplerManager.LINEAR_FILTERING_BIT << 8, false), "unmipped, repeating");
         assertNull(SamplerProfile.glKey(-1, true), "not a flag sampler");
-        assertNull(SamplerProfile.glKey(SamplerManager.REDUCTION_MIN_BIT | SamplerManager.USE_MIPMAPS_BIT, false),
+        assertNull(SamplerProfile.glKey((SamplerManager.REDUCTION_MIN_BIT | SamplerManager.USE_MIPMAPS_BIT) << 8, false),
                 "a min/max reduction sampler has no OpenGL form");
     }
 }

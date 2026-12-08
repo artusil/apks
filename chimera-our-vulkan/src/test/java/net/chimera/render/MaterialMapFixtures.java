@@ -100,8 +100,8 @@ final class MaterialMapFixtures {
      * A repeating, trilinear key with mip ceiling {@code maxLod}, as VulkanMod builds a mipmapped
      * texture's sampler (biased by -0.5).
      */
-    static SamplerManager.SamplerKey trilinearKey(float maxLod) {
-        return new SamplerManager.SamplerKey(GL_LINEAR_MIPMAP_LINEAR, GL_LINEAR, GL_REPEAT, GL_REPEAT, GL_REPEAT,
+    static SamplerKey trilinearKey(float maxLod) {
+        return new SamplerKey(GL_LINEAR_MIPMAP_LINEAR, GL_LINEAR, GL_REPEAT, GL_REPEAT, GL_REPEAT,
                 0.0F, maxLod, -0.5F, GL_NONE, GL_LEQUAL);
     }
 
@@ -175,12 +175,12 @@ final class MaterialMapFixtures {
 
     /** SamplerManager's sampler cache: one sampler per distinct key, recorded in creation order. */
     static final class FakeSamplers implements MaterialMapOwner.MaterialSamplerFactory {
-        final List<SamplerManager.SamplerKey> requests = new ArrayList<>();
-        private final Map<SamplerManager.SamplerKey, Long> samplers = new LinkedHashMap<>();
+        final List<SamplerKey> requests = new ArrayList<>();
+        private final Map<SamplerKey, Long> samplers = new LinkedHashMap<>();
         long nextId = 0x9E450L;
 
         @Override
-        public long sampler(SamplerManager.SamplerKey key) {
+        public long sampler(SamplerKey key) {
             return samplers.computeIfAbsent(key, created -> {
                 requests.add(created);
                 return nextId++;

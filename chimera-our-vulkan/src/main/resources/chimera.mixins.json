@@ -80,6 +80,7 @@
     "ChimeraAtlasMaterialMixin",
     "ChimeraTextureManagerAccessor",
     "ChimeraSamplerManagerAccessor",
+    "ChimeraSamplerCleanupMixin",
     "ChimeraOptionsCloudsMixin",
     "ChimeraViewportStateMixin",
     "ChimeraPipelineFrontFaceMixin",

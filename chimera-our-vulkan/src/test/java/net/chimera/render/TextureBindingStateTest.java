@@ -48,7 +48,7 @@ final class TextureBindingStateTest {
                 "plain sampler2D requested the compare sampler");
         assertTrue(!PackShadowDepth.requiresCompareSampler(null),
                 "undeclared sampler type requested the compare sampler");
-        SamplerManager.SamplerKey compare = ChimeraSamplers.depthCompareKey();
+        SamplerKey compare = ChimeraSamplers.depthCompareKey();
         assertEquals(GL_COMPARE_R_TO_TEXTURE, compare.compareMode(), "shadow sampler is not compare-enabled");
         assertEquals(GL_LEQUAL, compare.compareFunc(), "shadow sampler comparison operator");
         assertEquals(GL_CLAMP_TO_EDGE, compare.wrapS(), "shadow sampler wrap");

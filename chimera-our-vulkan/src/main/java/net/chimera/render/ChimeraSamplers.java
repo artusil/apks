@@ -3,7 +3,7 @@
 package net.chimera.render;
 
 import net.vulkanmod.vulkan.texture.SamplerManager;
-import net.vulkanmod.vulkan.texture.SamplerManager.SamplerKey;
+import net.chimera.render.SamplerKey;
 
 import static org.lwjgl.opengl.GL11.GL_LEQUAL;
 import static org.lwjgl.opengl.GL11.GL_LINEAR;
@@ -23,7 +23,7 @@ public final class ChimeraSamplers {
 
     /** Linear or nearest filtering on one level, clamped to the edge or repeating. */
     public static long flat(boolean linear, boolean clamp) {
-        return SamplerManager.getTextureSampler(flatKey(linear, clamp));
+        return PackSamplerCache.get(flatKey(linear, clamp));
     }
 
     /**
@@ -31,7 +31,7 @@ public final class ChimeraSamplers {
      * nearest texel of the nearest level (Iris's GL_NEAREST_MIPMAP_NEAREST for integer targets).
      */
     public static long mipmapped(int maxLevel, boolean linear) {
-        return SamplerManager.getTextureSampler(linear ? linearMipmappedKey(maxLevel) : nearestMipmappedKey(maxLevel));
+        return PackSamplerCache.get(linear ? linearMipmappedKey(maxLevel) : nearestMipmappedKey(maxLevel));
     }
 
     /**
@@ -44,7 +44,7 @@ public final class ChimeraSamplers {
 
     /** {@link #depthCompare()}, or its nearest variant (Iris GlSampler.NEAREST_HW for shadowtexNNearest). */
     public static long depthCompare(boolean linear) {
-        return SamplerManager.getTextureSampler(linear ? depthCompareKey() : nearestDepthCompareKey());
+        return PackSamplerCache.get(linear ? depthCompareKey() : nearestDepthCompareKey());
     }
 
     static SamplerKey flatKey(boolean linear, boolean clamp) {

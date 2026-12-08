@@ -26,7 +26,7 @@ import static org.lwjgl.opengl.GL11.GL_REPEAT;
 /** World textures take NVIDIA's LOD bias while DLSS upscales: log2(render / output) - 1. */
 final class WorldMipBiasTest {
     /** The block atlas as OpenGL samples it under Iris: four levels, no bias. */
-    private static final SamplerManager.SamplerKey ATLAS = key(GL_NEAREST_MIPMAP_LINEAR, 0.0F, 4.0F, 0.0F);
+    private static final SamplerKey ATLAS = key(GL_NEAREST_MIPMAP_LINEAR, 0.0F, 4.0F, 0.0F);
 
     @AfterEach
     void off() {
@@ -72,7 +72,7 @@ final class WorldMipBiasTest {
     /** Each sampler is looked up once per bias; a new bias makes its samplers afresh. */
     @Test
     void samplersAreMadeOncePerBias() {
-        List<SamplerManager.SamplerKey> made = new ArrayList<>();
+        List<SamplerKey> made = new ArrayList<>();
         WorldMipBias.set(-2.0F);
         assertEquals(100L, apply(7L, made));
         assertEquals(100L, apply(7L, made));
@@ -84,7 +84,7 @@ final class WorldMipBiasTest {
 
     @Test
     void withoutABiasOrAKnownKeyTheSamplerIsKept() {
-        List<SamplerManager.SamplerKey> made = new ArrayList<>();
+        List<SamplerKey> made = new ArrayList<>();
         assertEquals(7L, apply(7L, made), "DLSS off");
         WorldMipBias.set(-2.0F);
         assertEquals(8L, WorldMipBias.apply(8L, sampler -> null, key -> 100L), "unknown key");
@@ -117,15 +117,15 @@ final class WorldMipBiasTest {
     }
 
     /** Sampler 7 is the atlas; each made sampler gets the next id from 100. */
-    private static long apply(long sampler, List<SamplerManager.SamplerKey> made) {
+    private static long apply(long sampler, List<SamplerKey> made) {
         return WorldMipBias.apply(sampler, id -> id == 7L ? ATLAS : null, key -> {
             made.add(key);
             return 99L + made.size();
         });
     }
 
-    private static SamplerManager.SamplerKey key(int minFilter, float minLod, float maxLod, float lodBias) {
-        return new SamplerManager.SamplerKey(minFilter, GL_NEAREST, GL_REPEAT, GL_REPEAT, GL_REPEAT, minLod, maxLod,
+    private static SamplerKey key(int minFilter, float minLod, float maxLod, float lodBias) {
+        return new SamplerKey(minFilter, GL_NEAREST, GL_REPEAT, GL_REPEAT, GL_REPEAT, minLod, maxLod,
                 lodBias, GL_NONE, GL_LEQUAL);
     }
 }

@@ -190,7 +190,7 @@ public final class MaterialMapOwner implements AutoCloseable {
 
     /** The Vulkan sampler for a derived sampler key; in game, VulkanMod's cached sampler for the key. */
     public interface MaterialSamplerFactory {
-        long sampler(SamplerManager.SamplerKey key);
+        long sampler(SamplerKey key);
     }
 
     private MaterialMapOwner(DynamicTexture normalsTexture, VulkanImage normalsImage,
@@ -241,7 +241,7 @@ public final class MaterialMapOwner implements AutoCloseable {
                 normals.image().getId(), specular.image().getId());
         return new MaterialMapOwner(normals.texture(), normals.image(),
                 specular.texture(), specular.image(), MaterialCompanionPixels::buildGpuCompanions,
-                SamplerManager::getTextureSampler);
+                PackSamplerCache::get);
     }
 
     private record FlatImage(DynamicTexture texture, VulkanImage image) {}
@@ -479,7 +479,7 @@ public final class MaterialMapOwner implements AutoCloseable {
         }
         // labPBR specular reads the nearest texel of the nearest level, keeping the draw's mip ceiling;
         // a simple-texture map keeps the draw's filter and wrap but clamps to the base level
-        SamplerManager.SamplerKey key = profile.derive(labSpecular, match.simple());
+        SamplerKey key = profile.derive(labSpecular, match.simple());
         if (key == null) {
             // the profile's fields are unknown, but its sampler id is still the draw's
             return drawSampler(profile, base, match);

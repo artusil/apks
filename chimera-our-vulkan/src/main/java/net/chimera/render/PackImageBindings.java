@@ -9,7 +9,6 @@ import net.chimera.shaderpack.PostTargetPlan;
 import net.chimera.shaderpack.ProgramImageBindingManifest;
 import net.chimera.shaderpack.TargetImages;
 import net.chimera.shaderpack.WorldJitter;
-import net.vulkanmod.gl.GlSampler;
 import net.vulkanmod.gl.VkGlTexture;
 import net.vulkanmod.vulkan.Renderer;
 import net.vulkanmod.vulkan.shader.GraphicsPipeline;
@@ -146,7 +145,7 @@ final class PackImageBindings {
             boolean world) {
         if (bound == null || bound.image() == null) return bound;
         long sampler = bound.samplerOverride() != null ? bound.samplerOverride()
-                : GlSampler.resolveSampler(slot, bound.image());
+                : bound.image().getSampler();
         long gl = SamplerProfile.ofId(sampler).asGl(bound.image()).id();
         if (world) gl = WorldMipBias.apply(gl);
         return gl == sampler ? bound : new ChimeraTextureBindingState.Snapshot(bound.image(), gl);

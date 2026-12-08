@@ -132,7 +132,7 @@ final class MaterialMapDrawTest {
             var specular4 = owner.resolveDrawMaterial(lod4, "specular");
             var specular8 = owner.resolveDrawMaterial(lod8, "specular");
             assertEquals(2, samplers.requests.size(), "max-LOD variants aliased in the cache");
-            SamplerManager.SamplerKey first = samplers.requests.get(0);
+            SamplerKey first = samplers.requests.get(0);
             assertEquals(GL_NEAREST_MIPMAP_NEAREST, first.minFilter(), "labPBR min filter");
             assertEquals(GL_NEAREST, first.magFilter(), "labPBR mag filter");
             assertEquals(GL_REPEAT, first.wrapS(), "labPBR wrap S");
@@ -185,12 +185,12 @@ final class MaterialMapDrawTest {
             // simple labPBR specular filters NEAREST and clamps to LOD zero
             var specular = owner.resolveDrawMaterial(context, "specular");
             assertEquals(2, samplers.requests.size(), "simple maps did not derive two samplers");
-            SamplerManager.SamplerKey normalRequest = samplers.requests.get(0);
+            SamplerKey normalRequest = samplers.requests.get(0);
             assertEquals(GL_LINEAR_MIPMAP_LINEAR, normalRequest.minFilter(), "simple normals min filter");
             assertEquals(GL_LINEAR, normalRequest.magFilter(), "simple normals mag filter");
             assertEquals(GL_REPEAT, normalRequest.wrapS(), "simple normals wrap");
             assertEquals(0.0f, normalRequest.maxLod(), "simple normals LOD not clamped");
-            SamplerManager.SamplerKey specularRequest = samplers.requests.get(1);
+            SamplerKey specularRequest = samplers.requests.get(1);
             assertEquals(GL_NEAREST_MIPMAP_NEAREST, specularRequest.minFilter(), "simple specular min filter");
             assertEquals(GL_NEAREST, specularRequest.magFilter(), "simple specular mag filter");
             assertEquals(0.0f, specularRequest.maxLod(), "simple specular LOD not clamped");
