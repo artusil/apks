@@ -14,7 +14,6 @@ import net.chimera.shaderpack.SpirvOutputWrites;
 import net.vulkanmod.vulkan.framebuffer.RenderPass;
 import net.vulkanmod.vulkan.shader.GraphicsPipeline;
 import net.vulkanmod.vulkan.shader.PipelineState;
-import net.vulkanmod.vulkan.texture.VulkanImage;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VkGraphicsPipelineCreateInfo;
 import org.lwjgl.vulkan.VkPipelineColorBlendAttachmentState;
@@ -30,6 +29,8 @@ import java.util.Arrays;
 import static org.lwjgl.system.MemoryStack.stackGet;
 import static org.lwjgl.vulkan.KHRDynamicRendering.VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO_KHR;
 import static org.lwjgl.vulkan.VK10.VK_FORMAT_UNDEFINED;
+import static org.lwjgl.vulkan.VK10.VK_FORMAT_D32_SFLOAT_S8_UINT;
+import static org.lwjgl.vulkan.VK10.VK_FORMAT_D24_UNORM_S8_UINT;
 import static org.lwjgl.vulkan.VK10.VK_NULL_HANDLE;
 
 /**
@@ -132,7 +133,7 @@ public abstract class GraphicsPipelineMrtMixin {
                 .sType(VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO_KHR)
                 .pColorAttachmentFormats(stack.ints(this.chimera$window.colorFormats()))
                 .depthAttachmentFormat(depth == 0 ? VK_FORMAT_UNDEFINED : depth)
-                .stencilAttachmentFormat(VulkanImage.hasStencilComponent(depth) ? depth : VK_FORMAT_UNDEFINED);
+                .stencilAttachmentFormat((depth == VK_FORMAT_D32_SFLOAT_S8_UINT || depth == VK_FORMAT_D24_UNORM_S8_UINT) ? depth : VK_FORMAT_UNDEFINED);
         infos.get(0).pNext(rendering.address());
         return infos;
     }
