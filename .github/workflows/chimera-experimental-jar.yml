@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: ["arena/3bc880de-apks"]
-    paths: [".github/workflows/chimera-experimental-jar.yml"]
+    paths: [".github/workflows/chimera-experimental-jar.yml", "chimera-our-vulkan/src/main/resources/META-INF/neoforge.mods.toml"]
 permissions:
   contents: write
 jobs:
