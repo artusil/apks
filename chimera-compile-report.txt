@@ -6,8 +6,8 @@ Creating Minecraft artifacts without recompilation.
 
 > Task :createMinecraftArtifacts UP-TO-DATE
 > Task :compileJava
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compile-1796740949261.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compile-1796741142290.json
 
-BUILD SUCCESSFUL in 12s
+BUILD SUCCESSFUL in 18s
 2 actionable tasks: 1 executed, 1 up-to-date
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.2.1/userguide/configuration_cache_enabling.html

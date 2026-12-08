@@ -1,0 +1,123 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Creating Minecraft artifacts without recompilation.
+
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :compileTestJava UP-TO-DATE
+> Task :processTestResources
+> Task :testClasses
+
+> Task :test
+
+HostFixesTest > aRenderTargetBlitsByItsRecordedRowOrder() FAILED
+    java.io.IOException: missing native class net/vulkanmod/render/RenderTargetBlit$Call
+        at net.chimera.shaderpack.MixinBytecode.nativeClass(MixinBytecode.java:29)
+        at net.chimera.HostFixesTest.hostMethod(HostFixesTest.java:44)
+        at net.chimera.HostFixesTest.aRenderTargetBlitsByItsRecordedRowOrder(HostFixesTest.java:26)
+
+HostFixesTest > descriptorPoolEntriesTakeTheirDescriptorsType() FAILED
+    org.opentest4j.AssertionFailedError: expected: <true> but was: <false>
+        at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+        at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+        at app//org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+        at app//org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+        at app//org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:31)
+        at app//org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:183)
+        at app//net.chimera.HostFixesTest.descriptorPoolEntriesTakeTheirDescriptorsType(HostFixesTest.java:39)
+
+DlssConventionTest > jitterIsTheContentsShift(Path) SKIPPED
+
+DlssConventionTest > motionPointsToLastFrame(Path) SKIPPED
+
+NgxProbeTest > dlssUpscalesThePackImageToTheWindow(Path) SKIPPED
+
+NgxProbeTest > adaptersNameTheRegistrysCore() SKIPPED
+
+CameraMotionTest > motionMatchesTheFormulaAndPointsBack() SKIPPED
+
+HostScissorTest > chimeraReappliesTheHostScissorBox() FAILED
+    org.opentest4j.AssertionFailedError: chimera$beginPackGeometry reapplies the box ==> expected: <true> but was: <false>
+        at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+        at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+        at app//org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+        at app//org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+        at app//org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+        at app//net.chimera.render.HostScissorTest.chimeraReappliesTheHostScissorBox(HostScissorTest.java:30)
+
+PackMipChainTest > headlessBlitChain() SKIPPED
+
+ShadowDepthViewTest > shadowDepthSamplesAsRedRedRedOne() SKIPPED
+
+EntityDrawWindowTest > anOpenDrawClosesAsTheCasterPassAndTheNextFrameBegin() FAILED
+    java.lang.NoClassDefFoundError: org/lwjgl/util/vma/VmaAllocationCreateInfo
+        at net.vulkanmod.vulkan.memory.MemoryManager.createImage(MemoryManager.java:170)
+        at net.vulkanmod.vulkan.texture.VulkanImage.createImage(VulkanImage.java:135)
+        at net.vulkanmod.vulkan.texture.VulkanImage.createTextureImage(VulkanImage.java:82)
+        at net.vulkanmod.vulkan.texture.VulkanImage$Builder.createVulkanImage(VulkanImage.java:515)
+        at net.vulkanmod.vulkan.texture.VulkanImage.createWhiteTexture(VulkanImage.java:121)
+        at net.vulkanmod.vulkan.texture.VTextureSelector.<clinit>(VTextureSelector.java:19)
+        at net.chimera.render.shader.ChimeraEntityBridge.restoreTextures(ChimeraEntityBridge.java:624)
+        at net.chimera.render.shader.ChimeraEntityBridge.endDraw(ChimeraEntityBridge.java:511)
+        at net.chimera.render.shader.ChimeraEntityBridge.closeOpenDraw(ChimeraEntityBridge.java:196)
+        at net.chimera.render.shader.ChimeraEntityBridge.endShadowCasters(ChimeraEntityBridge.java:224)
+        at net.chimera.render.shader.EntityDrawWindowTest.anOpenDrawClosesAsTheCasterPassAndTheNextFrameBegin(EntityDrawWindowTest.java:22)
+
+        Caused by:
+        java.lang.ClassNotFoundException: org.lwjgl.util.vma.VmaAllocationCreateInfo
+            at java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:641)
+            at java.base/jdk.internal.loader.ClassLoaders$AppClassLoader.loadClass(ClassLoaders.java:188)
+            at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:526)
+            ... 11 more
+
+MixinTargetAuditTest > everyMixinResolvesAgainstItsTarget() FAILED
+    org.opentest4j.AssertionFailedError: 8 unresolved mixin targets:
+    WorldRendererMixin.chimera$keepBackFacesCulled in renderSectionLayer: INVOKE Lcom/mojang/blaze3d/systems/RenderSystem;disableCull()V not found
+    ChimeraDrawBuffersMixin.chimera$liveStride: method stageUpload is not in net/vulkanmod/render/chunk/buffer/DrawBuffers
+    ChimeraDrawBuffersMixin.chimera$liveStride: method initialVertexBufferElementCount is not in net/vulkanmod/render/chunk/buffer/DrawBuffers
+    ChimeraLiquidRendererMixin.chimera$setFluidMaterial: handler (Ljava/lang/Object;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/FluidState;Lnet/minecraft/core/BlockPos;Lnet/vulkanmod/render/vertex/TerrainBufferBuilder;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V fits no render(Lnet/fabricmc/fabric/api/client/render/fluid/v1/FluidRenderHandler;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/FluidState;Lnet/minecraft/core/BlockPos;Lnet/vulkanmod/render/vertex/TerrainBufferBuilder;)V [(Lnet/fabricmc/fabric/api/client/render/fluid/v1/FluidRenderHandler;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/FluidState;Lnet/minecraft/core/BlockPos;Lnet/vulkanmod/render/vertex/TerrainBufferBuilder;)V]
+    ChimeraShadowProjectionMixin: shadow field projectionFloatView Ljava/nio/FloatBuffer; is not in net/vulkanmod/vulkan/VRenderSystem
+    ChimeraVertexBufferMixin: shadow field format Lcom/mojang/blaze3d/vertex/VertexFormat; is not in net/vulkanmod/render/VBO
+    ChimeraShaderPipelineMixin.chimera$packPipeline: method getPipeline(Lcom/mojang/blaze3d/vertex/VertexFormat;)Lnet/vulkanmod/vulkan/shader/GraphicsPipeline; is not in net/minecraft/client/renderer/ShaderInstance
+    ChimeraEmitterOcclusionMixin: shadow field world Lnet/minecraft/world/level/BlockAndTintGetter; is not in net/vulkanmod/render/chunk/build/light/data/LightDataAccess ==> expected: <true> but was: <false>
+        at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+        at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+        at app//org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+        at app//org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+        at app//org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+        at app//net.chimera.shaderpack.MixinTargetAuditTest.everyMixinResolvesAgainstItsTarget(MixinTargetAuditTest.java:88)
+
+StorageBufferPlanTest > extendedSelectorRouting() FAILED
+    java.lang.NoClassDefFoundError: com/llamalad7/mixinextras/injector/wrapoperation/Operation
+        at java.base/java.lang.Class.getDeclaredMethods0(Native Method)
+        at java.base/java.lang.Class.privateGetDeclaredMethods(Class.java:3580)
+        at java.base/java.lang.Class.getDeclaredMethod(Class.java:2848)
+        at net.chimera.shaderpack.StorageBufferPlanTest.extendedSelectorRouting(StorageBufferPlanTest.java:319)
+
+        Caused by:
+        java.lang.ClassNotFoundException: com.llamalad7.mixinextras.injector.wrapoperation.Operation
+            at java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:641)
+            at java.base/jdk.internal.loader.ClassLoaders$AppClassLoader.loadClass(ClassLoaders.java:188)
+            at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:526)
+            ... 4 more
+
+1173 tests completed, 6 failed, 7 skipped
+
+> Task :test FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/tests-1796741178618.json
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':test'.
+> There were failing tests. See the report at: file:///home/runner/work/apks/apks/chimera-our-vulkan/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to generate a Build Scan (powered by Develocity).
+
+BUILD FAILED in 5m 17s
+6 actionable tasks: 2 executed, 4 up-to-date
