@@ -112,6 +112,7 @@ public final class ChimeraEntityBridge {
     private static float activeAlphaReference;
     private static PackRenderingPhase activePhase = PackRenderingPhase.NONE;
     private static final VulkanImage[] previousTextures = new VulkanImage[VTextureSelector.SIZE];
+    private static boolean textureSnapshotCaptured;
 
     private ChimeraEntityBridge() {}
 
@@ -502,6 +503,7 @@ public final class ChimeraEntityBridge {
         for (int index = 0; index < VTextureSelector.SIZE; index++) {
             previousTextures[index] = VTextureSelector.getBoundTexture(index);
         }
+        textureSnapshotCaptured = true;
         drawActive = true;
         noteDraw(family, shader, format);
         return true;
@@ -618,7 +620,8 @@ public final class ChimeraEntityBridge {
     }
 
     private static void restoreTextures() {
-        if (!drawActive) return;
+        if (!textureSnapshotCaptured) return;
+        textureSnapshotCaptured = false;
         for (int index = 0; index < VTextureSelector.SIZE; index++) {
             ChimeraTextureBindingState.clearPackBinding(index);
             VTextureSelector.bindTexture(index, previousTextures[index]);

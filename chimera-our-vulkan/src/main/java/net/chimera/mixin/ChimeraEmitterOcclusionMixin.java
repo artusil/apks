@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = LightDataAccess.class, remap = false)
 public abstract class ChimeraEmitterOcclusionMixin {
     @Shadow @Final private BlockPos.MutableBlockPos pos;
-    @Shadow protected BlockAndTintGetter world;
+    @Shadow protected BlockAndTintGetter region;
 
     @Inject(method = "compute", at = @At("RETURN"), cancellable = true, require = 1)
     private void chimera$emitterOcclusion(int x, int y, int z, CallbackInfoReturnable<Integer> result,
@@ -32,6 +32,6 @@ public abstract class ChimeraEmitterOcclusionMixin {
         // the emission VulkanMod tests (LightDataAccess's lu)
         if (LightEmission.of(state) == 0 || !ChimeraTerrainPipelines.vanillaSectionCompile()) return;
         result.setReturnValue(EmitterOcclusion.occluding(result.getReturnValueI(),
-                state.getShadeBrightness(this.world, this.pos)));
+                state.getShadeBrightness(this.region, this.pos)));
     }
 }

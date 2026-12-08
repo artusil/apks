@@ -2,7 +2,6 @@
 
 package net.chimera.mixin;
 
-import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.chimera.render.ChimeraMainPass;
@@ -80,16 +79,6 @@ public abstract class WorldRendererMixin {
                                    Operation<Void> original) {
         if (PreSkyPasses.consumeSetupRanEarly()) return;
         original.call(camera, frustum, capturedFrustum, spectator);
-    }
-
-    /**
-     * Keeps back faces culled on every layer, as vanilla and upstream VulkanMod do; Reforged draws translucent
-     * terrain unculled, so water's reversed copy overwrites the surface lit from below.
-     */
-    @WrapWithCondition(method = "renderSectionLayer", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/systems/RenderSystem;disableCull()V"), require = 1)
-    private boolean chimera$keepBackFacesCulled() {
-        return !ChimeraRenderer.segmentsActive();
     }
 
     @Inject(method = "renderSectionLayer",

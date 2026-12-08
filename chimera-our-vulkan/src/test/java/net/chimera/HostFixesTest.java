@@ -36,8 +36,13 @@ final class HostFixesTest {
     void descriptorPoolEntriesTakeTheirDescriptorsType() throws IOException {
         List<AbstractInsnNode> pool = hostMethod("net/vulkanmod/vulkan/shader/Pipeline$DescriptorSets",
                 "createDescriptorPool");
-        assertTrue(calls(pool, "net/vulkanmod/vulkan/shader/descriptor/UBO", "getType")
-                && calls(pool, "net/vulkanmod/vulkan/shader/descriptor/ImageDescriptor", "getType"));
+        assertTrue(calls(pool, "org/lwjgl/vulkan/VkDescriptorPoolSize", "type"));
+        List<AbstractInsnNode> buffer = MixinBytecode.instructionsThrough(
+                MixinBytecode.nativeClass("net/chimera/mixin/ChimeraDescriptorSetsMixin"), "chimera$bufferPoolType");
+        List<AbstractInsnNode> image = MixinBytecode.instructionsThrough(
+                MixinBytecode.nativeClass("net/chimera/mixin/ChimeraDescriptorSetsMixin"), "chimera$imagePoolType");
+        assertTrue(calls(buffer, "net/vulkanmod/vulkan/shader/descriptor/UBO", "getType")
+                && calls(image, "net/vulkanmod/vulkan/shader/descriptor/ImageDescriptor", "getType"));
     }
 
     private static List<AbstractInsnNode> hostMethod(String owner, String method) throws IOException {

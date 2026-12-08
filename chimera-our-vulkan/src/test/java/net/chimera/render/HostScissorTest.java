@@ -10,7 +10,6 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import java.io.IOException;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -21,15 +20,15 @@ final class HostScissorTest {
     private static final String RENDERER = "net/vulkanmod/vulkan/Renderer";
 
     @Test
-    void chimeraReappliesTheHostScissorBox() throws IOException {
-        for (String[] seam : new String[][] {
-                {"net/chimera/mixin/ChimeraFramebufferRenderPassMixin", "chimera$beginPackGeometry"},
-                {"net/chimera/render/ChimeraMainPass", "restorePackRenderState"}}) {
-            List<AbstractInsnNode> instructions =
-                    MixinBytecode.instructionsThrough(MixinBytecode.nativeClass(seam[0]), seam[1]);
-            assertTrue(calls(instructions, "applyScissor"), seam[1] + " reapplies the box");
-            assertFalse(calls(instructions, "setScissor"), seam[1] + " leaves the box as the game set it");
-        }
+    void chimeraReappliesTrackedScissorAndInitializesNewPass() throws IOException {
+        var restore = MixinBytecode.instructionsThrough(
+                MixinBytecode.nativeClass("net/chimera/render/ChimeraMainPass"), "restorePackRenderState");
+        assertTrue(restore.stream().anyMatch(i -> i instanceof MethodInsnNode call
+                && call.owner.equals("net/chimera/render/WorldViewportScale") && call.name.equals("applyScissor")));
+        var begin = MixinBytecode.instructionsThrough(
+                MixinBytecode.nativeClass("net/chimera/mixin/ChimeraFramebufferRenderPassMixin"),
+                "chimera$beginPackGeometry");
+        assertTrue(calls(begin, "setScissor"), "new pass begins with full framebuffer scissor like the host");
     }
 
     private static boolean calls(List<AbstractInsnNode> instructions, String name) {

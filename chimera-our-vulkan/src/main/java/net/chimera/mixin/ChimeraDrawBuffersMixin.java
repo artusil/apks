@@ -21,9 +21,9 @@ import org.spongepowered.asm.mixin.injection.At;
  */
 @Mixin(value = DrawBuffers.class, remap = false)
 public abstract class ChimeraDrawBuffersMixin {
-    @ModifyExpressionValue(method = {"stageUpload", "initialVertexBufferElementCount",
+    @ModifyExpressionValue(method = {"upload",
             "lambda$getAreaBufferOrAlloc$0"}, at = @At(value = "FIELD",
-            target = "Lnet/vulkanmod/render/chunk/buffer/DrawBuffers;VERTEX_SIZE:I"), require = 4)
+            target = "Lnet/vulkanmod/render/chunk/buffer/DrawBuffers;VERTEX_SIZE:I"), require = 3)
     private static int chimera$liveStride(int loaded) {
         return PipelineManager.terrainVertexFormat.getVertexSize();
     }

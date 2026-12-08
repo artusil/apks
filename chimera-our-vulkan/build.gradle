@@ -52,8 +52,11 @@ dependencies {
     compileOnly "org.lwjgl:lwjgl-vma:3.3.3"
     compileOnly "org.lwjgl:lwjgl-shaderc:3.3.3"
     testImplementation "org.lwjgl:lwjgl-vulkan:3.3.3"
+    testImplementation "org.lwjgl:lwjgl-vma:3.3.3"
+    testRuntimeOnly "io.github.llamalad7:mixinextras-common:0.4.1"
     testImplementation "org.lwjgl:lwjgl-shaderc:3.3.3"
     testRuntimeOnly "org.lwjgl:lwjgl:3.3.3:$lwjglNatives"
+    testRuntimeOnly "org.lwjgl:lwjgl-vma:3.3.3:$lwjglNatives"
     testRuntimeOnly "org.lwjgl:lwjgl-shaderc:3.3.3:$lwjglNatives"
 
     testImplementation platform('org.junit:junit-bom:5.13.4')

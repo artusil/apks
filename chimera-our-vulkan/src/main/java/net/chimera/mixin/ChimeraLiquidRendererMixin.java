@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Coerce;
+import com.llamalad7.mixinextras.sugar.Local;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -38,8 +38,10 @@ public abstract class ChimeraLiquidRendererMixin {
             + "Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/FluidState;"
             + "Lnet/minecraft/core/BlockPos;Lnet/vulkanmod/render/vertex/TerrainBufferBuilder;)V",
             at = @At("HEAD"), remap = false)
-    private void chimera$setFluidMaterial(@Coerce Object handler, BlockState blockState, FluidState fluidState,
-                                          BlockPos blockPos, TerrainBufferBuilder builder, CallbackInfo ci) {
+    private void chimera$setFluidMaterial(CallbackInfo ci, @Local(argsOnly = true) BlockState blockState,
+                                          @Local(argsOnly = true) FluidState fluidState,
+                                          @Local(argsOnly = true) BlockPos blockPos,
+                                          @Local(argsOnly = true) TerrainBufferBuilder builder) {
         if (builder instanceof ChimeraExtTerrainBuilder extended) {
             // fluid vertices are section-local, as VulkanMod's fluid renderer places them
             extended.setFluidBlockAttributes(blockState, fluidState,

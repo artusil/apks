@@ -50,7 +50,6 @@
     "ChimeraPipelineBuilderAccessor",
     "ChimeraVulkanImageAccessor",
     "ChimeraRenderPassAccessor",
-    "ChimeraShadowProjectionMixin",
     "ChimeraRendererAccessor",
     "ChimeraDeviceFeaturesMixin",
     "ChimeraDlssMixin",

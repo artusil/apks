@@ -1,31 +1,30 @@
 // SPDX-License-Identifier: LGPL-3.0-only
-
 package net.chimera.mixin;
 
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.chimera.render.shader.ChimeraEntityBridge;
 import net.chimera.render.shader.ChimeraSkyBridge;
-import net.chimera.render.vertex.ChimeraVertexFormats;
 import net.minecraft.client.renderer.ShaderInstance;
+import net.vulkanmod.vulkan.Renderer;
 import net.vulkanmod.vulkan.shader.GraphicsPipeline;
+import net.vulkanmod.vulkan.texture.VTextureSelector;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * VulkanMod asks every draw's ShaderInstance for its pipeline; an open pack draw answers with its pack
- * pipeline, so only the program changes. A family mesh with no open draw is skipped, since no host program
- * reads its layout.
- */
-@Mixin(ShaderInstance.class)
+/** Replace the target VulkanMod's merged ShaderInstance bindPipeline while a pack draw is active. */
+@Mixin(value = ShaderInstance.class, priority = 1100)
 public abstract class ChimeraShaderPipelineMixin {
-    @Inject(method = "getPipeline(Lcom/mojang/blaze3d/vertex/VertexFormat;)"
-            + "Lnet/vulkanmod/vulkan/shader/GraphicsPipeline;",
-            at = @At("HEAD"), cancellable = true, remap = false, require = 1)
-    private void chimera$packPipeline(VertexFormat format, CallbackInfoReturnable<GraphicsPipeline> callback) {
+    @WrapMethod(method = "bindPipeline()V", remap = false)
+    private void chimera$packPipeline(Operation<Void> original) {
         GraphicsPipeline pack = ChimeraEntityBridge.pipeline();
         if (pack == null) pack = ChimeraSkyBridge.pipeline();
-        if (pack != null || ChimeraVertexFormats.isFamilyFormat(format)) callback.setReturnValue(pack);
+        if (pack == null) {
+            original.call();
+            return;
+        }
+        Renderer renderer = Renderer.getInstance();
+        renderer.bindGraphicsPipeline(pack);
+        VTextureSelector.bindShaderTextures(pack);
+        renderer.uploadAndBindUBOs(pack);
     }
 }
