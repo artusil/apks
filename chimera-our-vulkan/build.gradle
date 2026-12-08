@@ -254,3 +254,30 @@ tasks.withType(JavaCompile).configureEach {
 
 // Port diagnostics: javac defaults to 100 errors, hiding further incompatibilities.
 tasks.withType(JavaCompile).configureEach { options.compilerArgs += ["-Xmaxerrs", "1000"] }
+
+// Small isolated tests can run while the rest of the target fork is still being ported.
+sourceSets {
+    portSampler {
+        java {
+            srcDir 'src/main/java'
+            include 'net/chimera/render/SamplerKey.java', 'net/chimera/render/PackSamplerCache.java'
+        }
+        compileClasspath += sourceSets.main.compileClasspath
+        runtimeClasspath += compileClasspath
+    }
+    portSamplerTest {
+        java {
+            srcDir 'src/test/java'
+            include 'net/chimera/render/PackSamplerCacheTest.java'
+        }
+        compileClasspath += sourceSets.portSampler.output + sourceSets.main.compileClasspath + configurations.testCompileClasspath
+        runtimeClasspath += output + sourceSets.portSampler.output + sourceSets.main.compileClasspath + configurations.testRuntimeClasspath
+    }
+}
+tasks.register('portSamplerTest', Test) {
+    group = 'verification'
+    description = 'Tests sampler parameter conversion without compiling the incomplete rest of the port.'
+    testClassesDirs = sourceSets.portSamplerTest.output.classesDirs
+    classpath = sourceSets.portSamplerTest.runtimeClasspath
+    useJUnitPlatform()
+}

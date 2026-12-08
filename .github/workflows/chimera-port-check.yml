@@ -18,6 +18,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Check port target descriptors
         run: python chimera-our-vulkan/tools/target-check/check_targets.py release/vulkanmod-sable-entity-experimental.jar
+      - name: Test sampler conversion independently
+        id: sampler-test
+        continue-on-error: true
+        shell: bash
+        run: |
+          cd chimera-our-vulkan
+          ./gradlew portSamplerTest --no-daemon --console plain > ../chimera-sampler-test-report.txt 2>&1
       - name: Compile against experimental Vulkan
         id: compile
         continue-on-error: true
@@ -30,11 +37,11 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add chimera-compile-report.txt
+          git add chimera-compile-report.txt chimera-sampler-test-report.txt
           if ! git diff --cached --quiet; then
             git commit -m 'Record Chimera port compilation diagnostic'
             git push origin HEAD:arena/3bc880de-apks
           fi
       - name: Mark failed compilation
-        if: steps.compile.outcome == 'failure'
+        if: steps.compile.outcome == 'failure' || steps.sampler-test.outcome == 'failure'
         run: exit 1
