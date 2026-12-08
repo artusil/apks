@@ -48,6 +48,20 @@ class PatchTest(unittest.TestCase):
                 self.assertEqual(z.namelist().count('folder/'), 2)
                 self.assertEqual(z.namelist().count('same.class'), 2)
 
+    def test_distinct_index_entries_preserved_in_order(self):
+        with tempfile.TemporaryDirectory() as d:
+            source, result = Path(d)/'in.jar', Path(d)/'out.jar'
+            with warnings.catch_warnings():
+                warnings.simplefilter('ignore', UserWarning)
+                with zipfile.ZipFile(source, 'w') as z:
+                    z.writestr(patcher.META, META)
+                    z.writestr('META-INF/INDEX.LIST', b'index one')
+                    z.writestr('META-INF/INDEX.LIST', b'index two')
+            patcher.patch(source, result)
+            with zipfile.ZipFile(result) as z:
+                entries = [i for i in z.infolist() if i.filename == 'META-INF/INDEX.LIST']
+                self.assertEqual([z.read(i) for i in entries], [b'index one', b'index two'])
+
     def test_reject_different_duplicate_files(self):
         with tempfile.TemporaryDirectory() as d:
             source, result = Path(d)/'in.jar', Path(d)/'out.jar'

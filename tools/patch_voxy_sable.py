@@ -63,10 +63,10 @@ def patch(source: Path, dest: Path) -> None:
         duplicates = collections.defaultdict(list)
         for info in infos:
             duplicates[info.filename].append(info)
-        # Some Voxy archives repeat entries. Preserve duplicates only when contents match exactly;
-        # otherwise different ZIP readers could choose different class bytes.
+        # Preserve the original JAR index entries byte-for-byte even when they differ.
+        # Other duplicate entries must match so class/resource resolution is not ambiguous.
         for name, entries in duplicates.items():
-            if len(entries) > 1:
+            if len(entries) > 1 and name != 'META-INF/INDEX.LIST':
                 first = src.read(entries[0])
                 if any(src.read(entry) != first for entry in entries[1:]):
                     raise ValueError(f'Duplicate entries have different contents: {name}')
