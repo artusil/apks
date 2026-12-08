@@ -8,13 +8,14 @@ import net.chimera.render.vertex.SeparateAoColor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
-import net.vulkanmod.render.chunk.build.LiquidRenderer;
+import net.vulkanmod.render.chunk.build.renderer.FluidRenderer;
 import net.vulkanmod.render.chunk.build.thread.BuilderResources;
 import net.vulkanmod.render.vertex.TerrainBufferBuilder;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -22,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * Writes the fluid's block attributes before the host fluid renderer emits vertices, and applies Iris's
  * separateAo to its vertex colours.
  */
-@Mixin(value = LiquidRenderer.class, remap = false)
+@Mixin(value = FluidRenderer.class, remap = false)
 public abstract class ChimeraLiquidRendererMixin {
     @Shadow
     BuilderResources resources;
@@ -31,9 +32,14 @@ public abstract class ChimeraLiquidRendererMixin {
     @Final
     private int[] quadColors;
 
-    @Inject(method = "renderLiquid", at = @At("HEAD"))
-    private void chimera$setFluidMaterial(BlockState blockState, FluidState fluidState, BlockPos blockPos,
-                                          TerrainBufferBuilder builder, CallbackInfo ci) {
+    // Our Vulkan obtains its builder inside renderLiquid and passes it to this default-renderer overload.
+    // Other Fabric fluid handlers may not call this overload, so their attributes remain unsupported.
+    @Inject(method = "render(Lnet/fabricmc/fabric/api/client/render/fluid/v1/FluidRenderHandler;"
+            + "Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/FluidState;"
+            + "Lnet/minecraft/core/BlockPos;Lnet/vulkanmod/render/vertex/TerrainBufferBuilder;)V",
+            at = @At("HEAD"), remap = false)
+    private void chimera$setFluidMaterial(@Coerce Object handler, BlockState blockState, FluidState fluidState,
+                                          BlockPos blockPos, TerrainBufferBuilder builder, CallbackInfo ci) {
         if (builder instanceof ChimeraExtTerrainBuilder extended) {
             // fluid vertices are section-local, as VulkanMod's fluid renderer places them
             extended.setFluidBlockAttributes(blockState, fluidState,
