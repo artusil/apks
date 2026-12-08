@@ -251,3 +251,6 @@ java {
 tasks.withType(JavaCompile).configureEach {
     options.compilerArgs += ['-Xlint:all', '-Xlint:-classfile', '-Xlint:-processing', '-Xlint:-serial', '-Werror']
 }
+
+// Port diagnostics: javac defaults to 100 errors, hiding further incompatibilities.
+tasks.withType(JavaCompile).configureEach { options.compilerArgs += ["-Xmaxerrs", "1000"] }

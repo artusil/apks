@@ -1,3 +1,9 @@
 # Work in progress: Chimera against our NeoVulkanMod
 
 This is source from https://github.com/shayangohar/chimera-shaders at commit `8d03ef30dd60a200986859f4bf618bbf2941fe13`, LGPL-3.0-only, with build dependency replaced by the experimental NeoVulkanMod from this repository. Chimera itself is not Iris; it implements support for Iris/OptiFine shaderpacks. This is **not a working port**. The two Vulkan forks have incompatible APIs. `compileJava` is the first diagnostic step, not proof of runtime compatibility. Do not install any JAR from this work until the API, mixins, GPU execution, Sable and Aeronautics compatibility have been addressed and tested. Shader packs and original Iris are not included.
+
+## Initial API adaptation
+
+`PackRawTexture` now imports the actual `net.vulkanmod.vulkan.memory.buffer.StagingBuffer` provided by the target JAR. Verified that `Vulkan.getStagingBuffer()` returns this class and that it has `align(int)` and `copyBuffer(int, ByteBuffer)`. This alone does not establish correct Vulkan synchronization or runtime behavior.
+
+The chunk renderer is not a simple package rename: target `BlockRenderer.renderBlock` takes `(BlockState, BlockPos, Vector3f)`, not Chimera's seven arguments; `FluidRenderer.renderLiquid` also differs and obtains its builder separately. Their mixins need redesigned injection points rather than substituting names. UniformBuffer moved package but has `long` buffer sizes and different APIs; its consumers and descriptor code require adaptation.
