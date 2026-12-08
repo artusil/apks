@@ -31,7 +31,7 @@ expected = {
         '(Ljava/lang/String;JIIIIIIJ)V', 'getImageView()', 'getSampler()',
     ],
     'net.vulkanmod.vulkan.texture.SamplerManager': [
-        'private static final it.unimi.dsi.fastutil.shorts.Short2LongMap SAMPLERS;',
+        'static final it.unimi.dsi.fastutil.shorts.Short2LongMap SAMPLERS;',
         'getTextureSampler(byte, byte)', 'cleanUp()',
     ],
     'net.vulkanmod.render.PipelineManager': [
