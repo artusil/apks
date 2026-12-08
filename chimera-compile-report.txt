@@ -12,11 +12,6 @@ import net.vulkanmod.vulkan.framebuffer.MainDepthSnapshot;
                                        ^
   symbol:   class MainDepthSnapshot
   location: package net.vulkanmod.vulkan.framebuffer
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraBlockSeparateAoMixin.java:11: error: cannot find symbol
-import net.vulkanmod.render.chunk.build.BlockRenderer;
-                                       ^
-  symbol:   class BlockRenderer
-  location: package net.vulkanmod.render.chunk.build
 /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraLevelRendererMixin.java:37: error: cannot find symbol
 import net.vulkanmod.render.chunk.TerrainRenderState;
                                  ^
@@ -25,10 +20,6 @@ import net.vulkanmod.render.chunk.TerrainRenderState;
 /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraEntityCullingMixin.java:9: error: package net.vulkanmod.render.culling does not exist
 import net.vulkanmod.render.culling.EntityCulling;
                                    ^
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraBlockSeparateAoMixin.java:20: error: cannot find symbol
-@Mixin(value = BlockRenderer.class, remap = false)
-               ^
-  symbol: class BlockRenderer
 /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraEntityCullingMixin.java:19: error: cannot find symbol
 @Mixin(value = EntityCulling.class, remap = false)
                ^
@@ -210,10 +201,10 @@ import net.vulkanmod.render.culling.EntityCulling;
             ^
   symbol:   variable TerrainRenderState
   location: class ChimeraLevelRendererMixin
-43 errors
+41 errors
 
 > Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compile-1796739640175.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compile-1796739857018.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/apks/apks/chimera-our-vulkan/build/reports/problems/problems-report.html
 
@@ -236,11 +227,6 @@ Execution failed for task ':compileJava'.
                                          ^
     symbol:   class MainDepthSnapshot
     location: package net.vulkanmod.vulkan.framebuffer
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraBlockSeparateAoMixin.java:11: error: cannot find symbol
-  import net.vulkanmod.render.chunk.build.BlockRenderer;
-                                         ^
-    symbol:   class BlockRenderer
-    location: package net.vulkanmod.render.chunk.build
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraLevelRendererMixin.java:37: error: cannot find symbol
   import net.vulkanmod.render.chunk.TerrainRenderState;
                                    ^
@@ -279,10 +265,6 @@ Execution failed for task ':compileJava'.
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackImageDescriptor.java:17: error: method does not override or implement a method from a supertype
       @Override
       ^
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraBlockSeparateAoMixin.java:20: error: cannot find symbol
-  @Mixin(value = BlockRenderer.class, remap = false)
-                 ^
-    symbol: class BlockRenderer
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraEntityCullingMixin.java:19: error: cannot find symbol
   @Mixin(value = EntityCulling.class, remap = false)
                  ^
@@ -425,11 +407,11 @@ Execution failed for task ':compileJava'.
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraEntityCullingMixin.java:9: error: package net.vulkanmod.render.culling does not exist
   import net.vulkanmod.render.culling.EntityCulling;
                                      ^
-  43 errors
+  41 errors
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
 > Run with --scan to generate a Build Scan (powered by Develocity).
 
-BUILD FAILED in 8s
+BUILD FAILED in 11s
 2 actionable tasks: 1 executed, 1 up-to-date
