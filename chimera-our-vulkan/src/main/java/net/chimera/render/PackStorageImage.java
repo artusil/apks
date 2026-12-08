@@ -90,6 +90,7 @@ final class PackStorageImage extends VulkanImage {
     private boolean initialized;
 
     private PackStorageImage(
+            String name,
             long image,
             long allocation,
             int format,
@@ -101,7 +102,7 @@ final class PackStorageImage extends VulkanImage {
             int formatSize,
             long sampler
     ) {
-        super(image, format, 1, width, height, formatSize, usage, view);
+        super(name, image, format, 1, width, height, formatSize, usage, view);
         this.allocation = allocation;
         this.view = view;
         this.ownFormat = format;
@@ -165,7 +166,7 @@ final class PackStorageImage extends VulkanImage {
                 vmaDestroyImage(Vulkan.getAllocator(), imageId, allocation.get(0));
                 throw new IllegalStateException("advanced image sampler allocation failed");
             }
-            PackStorageImage created = new PackStorageImage(imageId,
+            PackStorageImage created = new PackStorageImage(spec.name(), imageId,
                     allocation.get(0), format, extent[0], extent[1], extent[2],
                     usage, imageView, spec.format().bytes(), sampler.get(0));
             try {

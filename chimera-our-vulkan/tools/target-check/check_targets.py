@@ -27,6 +27,13 @@ expected = {
         'setVulkanImage(int, net.vulkanmod.vulkan.texture.VulkanImage)',
         'glDeleteTextures(int)', 'getBoundTexture()', 'getVulkanImage()',
     ],
+    'net.vulkanmod.vulkan.texture.VulkanImage': [
+        '(Ljava/lang/String;JIIIIIIJ)V', 'getImageView()', 'getSampler()',
+    ],
+    'net.vulkanmod.vulkan.texture.SamplerManager': [
+        'private static final it.unimi.dsi.fastutil.shorts.Short2LongMap SAMPLERS;',
+        'getTextureSampler(byte, byte)', 'cleanUp()',
+    ],
     'net.vulkanmod.render.PipelineManager': [
         'public static com.mojang.blaze3d.vertex.VertexFormat terrainVertexFormat;',
         'setTerrainVertexFormat(com.mojang.blaze3d.vertex.VertexFormat)',

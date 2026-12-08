@@ -61,9 +61,9 @@ final class PackRawTexture extends VulkanImage implements PackResourceOwner.Load
     private long sampler;
     private boolean freed;
 
-    private PackRawTexture(long image, long allocation, int format, int width, int height,
+    private PackRawTexture(String name, long image, long allocation, int format, int width, int height,
                            int texelBytes, long view, long sampler) {
-        super(image, format, 1, width, height, texelBytes, VK_IMAGE_USAGE_SAMPLED_BIT
+        super(name, image, format, 1, width, height, texelBytes, VK_IMAGE_USAGE_SAMPLED_BIT
                 | VK_IMAGE_USAGE_TRANSFER_DST_BIT, view);
         this.allocation = allocation;
         this.view = view;
@@ -180,7 +180,7 @@ final class PackRawTexture extends VulkanImage implements PackResourceOwner.Load
                 vmaDestroyImage(Vulkan.getAllocator(), image.get(0), allocation.get(0));
                 throw new IllegalStateException("raw texture sampler allocation failed: " + name);
             }
-            return new PackRawTexture(image.get(0), allocation.get(0), format, spec.width(), spec.extentHeight(),
+            return new PackRawTexture(name, image.get(0), allocation.get(0), format, spec.width(), spec.extentHeight(),
                     storage.uploadedChannels() * storage.bits() / 8, view, sampler.get(0));
         }
     }
