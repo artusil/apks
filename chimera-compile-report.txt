@@ -1,0 +1,1035 @@
+Downloading https://services.gradle.org/distributions/gradle-9.2.1-bin.zip
+............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
+
+Welcome to Gradle 9.2.1!
+
+Here are the highlights of this release:
+ - Windows ARM support
+ - Improved publishing APIs
+ - Better guidance for dependency verification failures
+
+For more details see https://docs.gradle.org/9.2.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Creating Minecraft artifacts without recompilation.
+
+> Task :createMinecraftArtifacts
+Loaded 131 artifacts from /home/runner/work/apks/apks/chimera-our-vulkan/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
+[1m*** Started working on [4mdownloadJson[23;0m[23;0m
+  ↓ https://piston-meta.mojang.com/mc/game/version_manifest_v2.json
+  ↓ https://piston-meta.mojang.com/v1/packages/3db6737517608bbcc32910cb67f8c0db02d3e688/1.21.1.json
+ [1m[92m✓[23;0m Completed [4mdownloadJson[23;0m in 0.36s
+[1m*** Started working on [4mdownloadClientMappings[23;0m[23;0m
+[1m*** Started working on [4mdownloadClient[23;0m[23;0m
+[1m*** Started working on [4mdownloadServer[23;0m[23;0m
+  ↓ https://piston-data.mojang.com/v1/objects/2244b6f072256667bcd9a73df124d6c58de77992/client.txt
+  ↓ https://piston-data.mojang.com/v1/objects/59353fb40c36d304f2035d51e7d6e6baa98dc05c/server.jar
+  ↓ https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar
+ [1m[92m✓[23;0m Completed [4mdownloadClientMappings[23;0m in 0.55s
+[1m*** Started working on [4mmergeMappings[23;0m[23;0m
+ ↳ Running external tool net.neoforged.installertools:installertools:2.1.2:fatjar
+ [1m[92m✓[23;0m Completed [4mdownloadClient[23;0m in 0.99s
+[1m*** Started working on [4mstripClient[23;0m[23;0m
+ [1m[92m✓[23;0m Completed [4mdownloadServer[23;0m in 1.35s
+[1m*** Started working on [4mextractServer[23;0m[23;0m
+ ↳ Running external tool net.neoforged.installertools:installertools:2.1.2:fatjar
+ [1m[92m✓[23;0m Completed [4mextractServer[23;0m in 0.82s
+[1m*** Started working on [4mstripServer[23;0m[23;0m
+ [1m[92m✓[23;0m Completed [4mstripClient[23;0m in 3.63s
+ [1m[92m✓[23;0m Completed [4mstripServer[23;0m in 2.48s
+[1m*** Started working on [4mmerge[23;0m[23;0m
+ ↳ Running external tool net.neoforged:mergetool:2.0.3:fatjar
+ [1m[92m✓[23;0m Completed [4mmergeMappings[23;0m in 4.24s
+ [1m[92m✓[23;0m Completed [4mmerge[23;0m in 3.33s
+[1m*** Started working on [4mrename[23;0m[23;0m
+ ↳ Running external tool net.neoforged:AutoRenamingTool:2.0.3:all
+ [1m[92m✓[23;0m Completed [4mrename[23;0m in 6.30s
+[1m*** Started working on [4mbinaryPatch[23;0m[23;0m
+  [33mWARNING: [23;0mnet.neoforged.installertools:binarypatcher:2.1.2:fatjar is not present in the artifact manifest
+  ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/2.1.2/binarypatcher-2.1.2-fatjar.jar
+ ↳ Running external tool net.neoforged.installertools:binarypatcher:2.1.2:fatjar
+ [1m[92m✓[23;0m Completed [4mbinaryPatch[23;0m in 5.35s
+[1m*** Started working on [4mcopyUnpatchedClasses[23;0m[23;0m
+ [1m[92m✓[23;0m Completed [4mcopyUnpatchedClasses[23;0m in 1.65s
+[1m*** Started working on [4mapplyDevTransforms[23;0m[23;0m
+ ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
+ [1m[92m✓[23;0m Completed [4mapplyDevTransforms[23;0m in 2.22s
+[1m*** Started working on [4mbinaryWithNeoForge[23;0m[23;0m
+ [1m[92m✓[23;0m Completed [4mbinaryWithNeoForge[23;0m in 5.25s
+Total runtime: 30.12s
+
+
+> Task :compileJava
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:13: error: cannot find symbol
+import net.vulkanmod.config.gui.ModSettingsEntry;
+                               ^
+  symbol:   class ModSettingsEntry
+  location: package net.vulkanmod.config.gui
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:14: error: cannot find symbol
+import net.vulkanmod.config.gui.ModSettingsRegistry;
+                               ^
+  symbol:   class ModSettingsRegistry
+  location: package net.vulkanmod.config.gui
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:19: error: cannot find symbol
+import net.vulkanmod.config.option.PerformanceImpact;
+                                  ^
+  symbol:   class PerformanceImpact
+  location: package net.vulkanmod.config.option
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MainPassTargets.java:9: error: cannot find symbol
+import net.vulkanmod.gl.GlTexture;
+                       ^
+  symbol:   class GlTexture
+  location: package net.vulkanmod.gl
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MainPassTargets.java:13: error: cannot find symbol
+import net.vulkanmod.vulkan.framebuffer.MainDepthSnapshot;
+                                       ^
+  symbol:   class MainDepthSnapshot
+  location: package net.vulkanmod.vulkan.framebuffer
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackImageBindings.java:12: error: cannot find symbol
+import net.vulkanmod.gl.GlSampler;
+                       ^
+  symbol:   class GlSampler
+  location: package net.vulkanmod.gl
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackImageBindings.java:13: error: cannot find symbol
+import net.vulkanmod.gl.GlTexture;
+                       ^
+  symbol:   class GlTexture
+  location: package net.vulkanmod.gl
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/SamplerProfile.java:26: error: cannot find symbol
+public record SamplerProfile(long id, SamplerManager.SamplerKey key) {
+                                                    ^
+  symbol:   class SamplerKey
+  location: class SamplerManager
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/SamplerProfile.java:54: error: cannot find symbol
+    public SamplerManager.SamplerKey derive(boolean nearest, boolean baseLevelOnly) {
+                         ^
+  symbol:   class SamplerKey
+  location: class SamplerManager
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/SamplerProfile.java:70: error: cannot find symbol
+    static SamplerManager.SamplerKey keyOf(long sampler) {
+                         ^
+  symbol:   class SamplerKey
+  location: class SamplerManager
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/SamplerProfile.java:96: error: cannot find symbol
+    static SamplerManager.SamplerKey glKey(int packed, boolean clampToEdge) {
+                         ^
+  symbol:   class SamplerKey
+  location: class SamplerManager
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/SamplerProfile.java:110: error: cannot find symbol
+    static SamplerManager.SamplerKey legacyKey(short packed) {
+                         ^
+  symbol:   class SamplerKey
+  location: class SamplerManager
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MaterialMapOwner.java:193: error: cannot find symbol
+        long sampler(SamplerManager.SamplerKey key);
+                                   ^
+  symbol:   class SamplerKey
+  location: class SamplerManager
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:6: error: cannot find symbol
+import net.vulkanmod.vulkan.memory.UniformBuffer;
+                                  ^
+  symbol:   class UniformBuffer
+  location: package net.vulkanmod.vulkan.memory
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:16: error: cannot find symbol
+public final class PackStorageBuffer extends UniformBuffer {
+                                             ^
+  symbol: class UniformBuffer
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferDescriptor.java:5: error: cannot find symbol
+import net.vulkanmod.vulkan.memory.UniformBuffer;
+                                  ^
+  symbol:   class UniformBuffer
+  location: package net.vulkanmod.vulkan.memory
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/WorldMipBias.java:54: error: cannot find symbol
+    static long apply(long sampler, LongFunction<SamplerManager.SamplerKey> keys,
+                                                               ^
+  symbol:   class SamplerKey
+  location: class SamplerManager
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/WorldMipBias.java:55: error: cannot find symbol
+            ToLongFunction<SamplerManager.SamplerKey> samplers) {
+                                         ^
+  symbol:   class SamplerKey
+  location: class SamplerManager
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/WorldMipBias.java:77: error: cannot find symbol
+    static SamplerManager.SamplerKey biasedKey(SamplerManager.SamplerKey key, float bias) {
+                                                             ^
+  symbol:   class SamplerKey
+  location: class SamplerManager
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/WorldMipBias.java:77: error: cannot find symbol
+    static SamplerManager.SamplerKey biasedKey(SamplerManager.SamplerKey key, float bias) {
+                         ^
+  symbol:   class SamplerKey
+  location: class SamplerManager
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraSamplers.java:6: error: cannot find symbol
+import net.vulkanmod.vulkan.texture.SamplerManager.SamplerKey;
+                                                  ^
+  symbol:   class SamplerKey
+  location: class SamplerManager
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraSamplers.java:50: error: cannot find symbol
+    static SamplerKey flatKey(boolean linear, boolean clamp) {
+           ^
+  symbol:   class SamplerKey
+  location: class ChimeraSamplers
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraSamplers.java:56: error: cannot find symbol
+    static SamplerKey linearMipmappedKey(int maxLevel) {
+           ^
+  symbol:   class SamplerKey
+  location: class ChimeraSamplers
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraSamplers.java:62: error: cannot find symbol
+    static SamplerKey nearestMipmappedKey(int maxLevel) {
+           ^
+  symbol:   class SamplerKey
+  location: class ChimeraSamplers
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraSamplers.java:68: error: cannot find symbol
+    static SamplerKey depthCompareKey() {
+           ^
+  symbol:   class SamplerKey
+  location: class ChimeraSamplers
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraSamplers.java:73: error: cannot find symbol
+    static SamplerKey nearestDepthCompareKey() {
+           ^
+  symbol:   class SamplerKey
+  location: class ChimeraSamplers
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackAtlasMipmaps.java:10: error: cannot find symbol
+import net.vulkanmod.render.texture.SpriteUtil;
+                                   ^
+  symbol:   class SpriteUtil
+  location: package net.vulkanmod.render.texture
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraTextures.java:6: error: cannot find symbol
+import net.vulkanmod.gl.GlTexture;
+                       ^
+  symbol:   class GlTexture
+  location: package net.vulkanmod.gl
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackRawTexture.java:9: error: cannot find symbol
+import net.vulkanmod.vulkan.memory.StagingBuffer;
+                                  ^
+  symbol:   class StagingBuffer
+  location: package net.vulkanmod.vulkan.memory
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraLiquidRendererMixin.java:11: error: cannot find symbol
+import net.vulkanmod.render.chunk.build.LiquidRenderer;
+                                       ^
+  symbol:   class LiquidRenderer
+  location: package net.vulkanmod.render.chunk.build
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraBulkNormalMixin.java:7: error: cannot find symbol
+import net.vulkanmod.render.vertex.VertexUtil;
+                                  ^
+  symbol:   class VertexUtil
+  location: package net.vulkanmod.render.vertex
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraBlockSeparateAoMixin.java:11: error: cannot find symbol
+import net.vulkanmod.render.chunk.build.BlockRenderer;
+                                       ^
+  symbol:   class BlockRenderer
+  location: package net.vulkanmod.render.chunk.build
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraModelCubeColorMixin.java:10: error: cannot find symbol
+import net.vulkanmod.render.vertex.VertexUtil;
+                                  ^
+  symbol:   class VertexUtil
+  location: package net.vulkanmod.render.vertex
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraLevelRendererMixin.java:37: error: cannot find symbol
+import net.vulkanmod.render.chunk.TerrainRenderState;
+                                 ^
+  symbol:   class TerrainRenderState
+  location: package net.vulkanmod.render.chunk
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraSamplerManagerAccessor.java:26: error: cannot find symbol
+    static Map<SamplerManager.SamplerKey, Long> chimera$glSamplers() {
+                             ^
+  symbol:   class SamplerKey
+  location: class SamplerManager
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraVOptionScreenMixin.java:10: error: package net.vulkanmod.config.gui.util does not exist
+import net.vulkanmod.config.gui.util.VGuiConstants;
+                                    ^
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraEntityCullingMixin.java:9: error: package net.vulkanmod.render.culling does not exist
+import net.vulkanmod.render.culling.EntityCulling;
+                                   ^
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraBlockRendererMixin.java:11: error: cannot find symbol
+import net.vulkanmod.render.chunk.build.BlockRenderer;
+                                       ^
+  symbol:   class BlockRenderer
+  location: package net.vulkanmod.render.chunk.build
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraNativeImageClampMixin.java:7: error: cannot find symbol
+import net.vulkanmod.gl.GlTexture;
+                       ^
+  symbol:   class GlTexture
+  location: package net.vulkanmod.gl
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraLiquidRendererMixin.java:25: error: cannot find symbol
+@Mixin(value = LiquidRenderer.class, remap = false)
+               ^
+  symbol: class LiquidRenderer
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraBlockSeparateAoMixin.java:20: error: cannot find symbol
+@Mixin(value = BlockRenderer.class, remap = false)
+               ^
+  symbol: class BlockRenderer
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraEntityCullingMixin.java:19: error: cannot find symbol
+@Mixin(value = EntityCulling.class, remap = false)
+               ^
+  symbol: class EntityCulling
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraBlockRendererMixin.java:20: error: cannot find symbol
+@Mixin(value = BlockRenderer.class, remap = false)
+               ^
+  symbol: class BlockRenderer
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:34: error: cannot find symbol
+        ModSettingsRegistry.INSTANCE.addModEntry(new ModSettingsEntry(name, () -> ICON,
+                                                     ^
+  symbol:   class ModSettingsEntry
+  location: class ChimeraSettingsPage
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:34: error: package ModSettingsRegistry does not exist
+        ModSettingsRegistry.INSTANCE.addModEntry(new ModSettingsEntry(name, () -> ICON,
+                           ^
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:61: error: cannot find symbol
+        option.setActivationFn(() -> !locked);
+              ^
+  symbol:   method setActivationFn(()->!locked)
+  location: variable option of type RangeOption
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:62: error: incompatible types: Component is not a functional interface
+        option.setTooltip(chunks -> locked
+              ^
+    multiple non-overriding abstract methods found in interface Component
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:66: error: cannot find symbol
+        option.setImpact(PerformanceImpact.HIGH);
+                         ^
+  symbol:   variable PerformanceImpact
+  location: class ChimeraSettingsPage
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:81: error: cannot find symbol
+        option.setImpact(PerformanceImpact.LOW);
+                         ^
+  symbol:   variable PerformanceImpact
+  location: class ChimeraSettingsPage
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/LockableRangeOption.java:25: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/LockableRangeOption.java:27: error: constructor RangeOptionWidget in class RangeOptionWidget cannot be applied to given types;
+        return new RangeOptionWidget(this, this.name) {
+               ^
+  required: RangeOption,int,int,int,int,Component
+  found:    LockableRangeOption,Component
+  reason: actual and formal argument lists differ in length
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraRenderer.java:110: error: cannot find symbol
+            hostPass.onResize();
+                    ^
+  symbol:   method onResize()
+  location: variable hostPass of type MainPass
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraMainPass.java:107: error: cannot find symbol
+            Renderer.applyScissor();
+                    ^
+  symbol:   method applyScissor()
+  location: class Renderer
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraMainPass.java:664: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraMainPass.java:677: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraMainPass.java:684: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraMainPass.java:715: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraMainPass.java:776: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MainPassTargets.java:291: error: cannot find symbol
+                MainDepthSnapshot.depthAttachmentUsage(), false, true);
+                ^
+  symbol:   variable MainDepthSnapshot
+  location: class MainPassTargets
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MainPassTargets.java:432: error: cannot find symbol
+        int id = GlTexture.genTextureId();
+                 ^
+  symbol:   variable GlTexture
+  location: class MainPassTargets
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MainPassTargets.java:433: error: cannot find symbol
+        GlTexture.bindIdToImage(id, image);
+        ^
+  symbol:   variable GlTexture
+  location: class MainPassTargets
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MainPassTargets.java:439: error: cannot find symbol
+        if (id == 0 || GlTexture.getTexture(id) == null) return;
+                       ^
+  symbol:   variable GlTexture
+  location: class MainPassTargets
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MainPassTargets.java:440: error: cannot find symbol
+        GlTexture.setVulkanImage(id, null);
+        ^
+  symbol:   variable GlTexture
+  location: class MainPassTargets
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MainPassTargets.java:441: error: cannot find symbol
+        GlTexture.glDeleteTextures(id);
+        ^
+  symbol:   variable GlTexture
+  location: class MainPassTargets
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackImageBindings.java:101: error: cannot find symbol
+        GlTexture texture = GlTexture.getTexture(RenderSystem.getShaderTexture(unit));
+        ^
+  symbol:   class GlTexture
+  location: class PackImageBindings
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackImageBindings.java:101: error: cannot find symbol
+        GlTexture texture = GlTexture.getTexture(RenderSystem.getShaderTexture(unit));
+                            ^
+  symbol:   variable GlTexture
+  location: class PackImageBindings
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackImageBindings.java:149: error: cannot find symbol
+                : GlSampler.resolveSampler(slot, bound.image());
+                  ^
+  symbol:   variable GlSampler
+  location: class PackImageBindings
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackFinalUpscale.java:115: error: cannot find symbol
+            DlssFeature.Image depthView = new DlssFeature.Image(depth.getSampledImageView(), depth.getId(),
+                                                                     ^
+  symbol:   method getSampledImageView()
+  location: variable depth of type VulkanImage
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferOwner.java:161: error: cannot find symbol
+                vkCmdFillBuffer(commandBuffer, entry.getValue().getId(), 0L, VK_WHOLE_SIZE, 0);
+                                                               ^
+  symbol:   method getId()
+  location: class PackStorageBuffer
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferOwner.java:275: error: invalid method reference
+        return buffers.values().stream().mapToLong(PackStorageBuffer::getBufferSize).sum();
+                                                   ^
+  cannot find symbol
+    symbol:   method getBufferSize(T)
+    location: class PackStorageBuffer
+  where T is a type-variable:
+    T extends Object declared in interface Stream
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferOwner.java:315: error: cannot find symbol
+            vkCmdFillBuffer(commandBuffer, entry.getValue().getId(), 0L, VK_WHOLE_SIZE, 0);
+                                                           ^
+  symbol:   method getId()
+  location: class PackStorageBuffer
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferOwner.java:365: error: cannot find symbol
+            PackStorageBufferDescriptor descriptor = pipeline.getBuffers().stream()
+                                                             ^
+  symbol:   method getBuffers()
+  location: variable pipeline of type GraphicsPipeline
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferOwner.java:371: error: incompatible types: PackStorageBuffer cannot be converted to UniformBuffer
+            descriptor.setUniformBuffer(storage);
+                                        ^
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferOwner.java:446: error: invalid method reference
+        buffers.values().forEach(PackStorageBuffer::freeBuffer);
+                                 ^
+  cannot find symbol
+    symbol:   method freeBuffer(T)
+    location: class PackStorageBuffer
+  where T is a type-variable:
+    T extends Object declared in interface Iterable
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackPassComputes.java:246: error: cannot find symbol
+                    indirect == null ? 0L : buffers.buffer(indirect.buffer()).getBufferSize());
+                                                                             ^
+  symbol:   method getBufferSize()
+  location: class PackStorageBuffer
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackPassComputes.java:334: error: cannot find symbol
+                compute.kernel().writeBuffer(frame, binding.binding(), buffer.getId(), buffer.getBufferSize());
+                                                                             ^
+  symbol:   method getId()
+  location: variable buffer of type PackStorageBuffer
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackPassComputes.java:334: error: cannot find symbol
+                compute.kernel().writeBuffer(frame, binding.binding(), buffer.getId(), buffer.getBufferSize());
+                                                                                             ^
+  symbol:   method getBufferSize()
+  location: variable buffer of type PackStorageBuffer
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackPassComputes.java:406: error: cannot find symbol
+        vkCmdDispatchIndirect(commandBuffer, buffers.buffer(indirect.buffer()).getId(), indirect.offset());
+                                                                              ^
+  symbol:   method getId()
+  location: class PackStorageBuffer
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackPassComputes.java:437: error: cannot find symbol
+                    && (image.getUsage() & VK_IMAGE_USAGE_STORAGE_BIT) == 0) {
+                             ^
+  symbol:   method getUsage()
+  location: variable image of type VulkanImage
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MaterialMapOwner.java:244: error: incompatible types: invalid method reference
+                SamplerManager::getTextureSampler);
+                ^
+    method getTextureSampler in class SamplerManager cannot be applied to given types
+      required: byte,byte
+      found:    SamplerKey
+      reason: actual and formal argument lists differ in length
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MaterialMapOwner.java:482: error: cannot find symbol
+        SamplerManager.SamplerKey key = profile.derive(labSpecular, match.simple());
+                      ^
+  symbol:   class SamplerKey
+  location: class SamplerManager
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/SamplerProfile.java:45: error: cannot find symbol
+        SamplerManager.SamplerKey gl = glKey(flagKey(id), EdgeClampedImages.contains(image));
+                      ^
+  symbol:   class SamplerKey
+  location: class SamplerManager
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/SamplerProfile.java:59: error: cannot find symbol
+        return new SamplerManager.SamplerKey(min, mag, key.wrapS(), key.wrapT(), key.wrapR(),
+                                 ^
+  symbol:   class SamplerKey
+  location: class SamplerManager
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/SamplerProfile.java:72: error: cannot find symbol
+        for (Map.Entry<SamplerManager.SamplerKey, Long> entry
+                                     ^
+  symbol:   class SamplerKey
+  location: class SamplerManager
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/SamplerProfile.java:97: error: cannot find symbol
+        SamplerManager.SamplerKey host = packed < 0 ? null : legacyKey((short) packed);
+                      ^
+  symbol:   class SamplerKey
+  location: class SamplerManager
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/SamplerProfile.java:101: error: cannot find symbol
+        return new SamplerManager.SamplerKey(host.minFilter(), host.magFilter(), wrap, wrap, wrap,
+                                 ^
+  symbol:   class SamplerKey
+  location: class SamplerManager
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/SamplerProfile.java:123: error: cannot find symbol
+        return new SamplerManager.SamplerKey(min, mag, wrap, wrap, wrap, 0.0F, maxLod,
+                                 ^
+  symbol:   class SamplerKey
+  location: class SamplerManager
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ComputeKernel.java:126: error: cannot find symbol
+        return Math.max(Math.max(1, framesInFlight), Config.MAX_FRAME_QUEUE_SIZE);
+                                                           ^
+  symbol:   variable MAX_FRAME_QUEUE_SIZE
+  location: class Config
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:22: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:24: error: cannot find symbol
+        this.usage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT
+            ^
+  symbol: variable usage
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:26: error: cannot find symbol
+        super.createBuffer(size);
+        ^
+  symbol:   variable super
+  location: class PackStorageBuffer
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:29: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:38: error: cannot find symbol
+        freeBuffer();
+        ^
+  symbol:   method freeBuffer()
+  location: class PackStorageBuffer
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:39: error: cannot find symbol
+        this.id = replacement.id;
+            ^
+  symbol: variable id
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:39: error: cannot find symbol
+        this.id = replacement.id;
+                             ^
+  symbol:   variable id
+  location: variable replacement of type PackStorageBuffer
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:40: error: cannot find symbol
+        this.allocation = replacement.allocation;
+            ^
+  symbol: variable allocation
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:40: error: cannot find symbol
+        this.allocation = replacement.allocation;
+                                     ^
+  symbol:   variable allocation
+  location: variable replacement of type PackStorageBuffer
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:41: error: cannot find symbol
+        this.bufferSize = replacement.bufferSize;
+            ^
+  symbol: variable bufferSize
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:41: error: cannot find symbol
+        this.bufferSize = replacement.bufferSize;
+                                     ^
+  symbol:   variable bufferSize
+  location: variable replacement of type PackStorageBuffer
+/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:42: error: cannot find symbol
+        this.data = replacement.data;
+            ^
+  symbol: variable data
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+100 errors
+
+> Task :compileJava FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compile-1796732625938.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/apks/apks/chimera-our-vulkan/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler output below.
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/LockableRangeOption.java:27: error: constructor RangeOptionWidget in class RangeOptionWidget cannot be applied to given types;
+          return new RangeOptionWidget(this, this.name) {
+                 ^
+    required: RangeOption,int,int,int,int,Component
+    found:    LockableRangeOption,Component
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferOwner.java:275: error: invalid method reference
+          return buffers.values().stream().mapToLong(PackStorageBuffer::getBufferSize).sum();
+                                                     ^
+    cannot find symbol
+      symbol:   method getBufferSize(T)
+      location: class PackStorageBuffer
+    where T is a type-variable:
+      T extends Object declared in interface Stream
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferOwner.java:446: error: invalid method reference
+          buffers.values().forEach(PackStorageBuffer::freeBuffer);
+                                   ^
+    cannot find symbol
+      symbol:   method freeBuffer(T)
+      location: class PackStorageBuffer
+    where T is a type-variable:
+      T extends Object declared in interface Iterable
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:62: error: incompatible types: Component is not a functional interface
+          option.setTooltip(chunks -> locked
+                ^
+      multiple non-overriding abstract methods found in interface Component
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferOwner.java:371: error: incompatible types: PackStorageBuffer cannot be converted to UniformBuffer
+              descriptor.setUniformBuffer(storage);
+                                          ^
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MaterialMapOwner.java:244: error: incompatible types: invalid method reference
+                  SamplerManager::getTextureSampler);
+                  ^
+      method getTextureSampler in class SamplerManager cannot be applied to given types
+        required: byte,byte
+        found:    SamplerKey
+        reason: actual and formal argument lists differ in length
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:13: error: cannot find symbol
+  import net.vulkanmod.config.gui.ModSettingsEntry;
+                                 ^
+    symbol:   class ModSettingsEntry
+    location: package net.vulkanmod.config.gui
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:14: error: cannot find symbol
+  import net.vulkanmod.config.gui.ModSettingsRegistry;
+                                 ^
+    symbol:   class ModSettingsRegistry
+    location: package net.vulkanmod.config.gui
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:19: error: cannot find symbol
+  import net.vulkanmod.config.option.PerformanceImpact;
+                                    ^
+    symbol:   class PerformanceImpact
+    location: package net.vulkanmod.config.option
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MainPassTargets.java:9: error: cannot find symbol
+  import net.vulkanmod.gl.GlTexture;
+                         ^
+    symbol:   class GlTexture
+    location: package net.vulkanmod.gl
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MainPassTargets.java:13: error: cannot find symbol
+  import net.vulkanmod.vulkan.framebuffer.MainDepthSnapshot;
+                                         ^
+    symbol:   class MainDepthSnapshot
+    location: package net.vulkanmod.vulkan.framebuffer
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackImageBindings.java:12: error: cannot find symbol
+  import net.vulkanmod.gl.GlSampler;
+                         ^
+    symbol:   class GlSampler
+    location: package net.vulkanmod.gl
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackImageBindings.java:13: error: cannot find symbol
+  import net.vulkanmod.gl.GlTexture;
+                         ^
+    symbol:   class GlTexture
+    location: package net.vulkanmod.gl
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/SamplerProfile.java:26: error: cannot find symbol
+  public record SamplerProfile(long id, SamplerManager.SamplerKey key) {
+                                                      ^
+    symbol:   class SamplerKey
+    location: class SamplerManager
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/SamplerProfile.java:54: error: cannot find symbol
+      public SamplerManager.SamplerKey derive(boolean nearest, boolean baseLevelOnly) {
+                           ^
+    symbol:   class SamplerKey
+    location: class SamplerManager
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/SamplerProfile.java:70: error: cannot find symbol
+      static SamplerManager.SamplerKey keyOf(long sampler) {
+                           ^
+    symbol:   class SamplerKey
+    location: class SamplerManager
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/SamplerProfile.java:96: error: cannot find symbol
+      static SamplerManager.SamplerKey glKey(int packed, boolean clampToEdge) {
+                           ^
+    symbol:   class SamplerKey
+    location: class SamplerManager
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/SamplerProfile.java:110: error: cannot find symbol
+      static SamplerManager.SamplerKey legacyKey(short packed) {
+                           ^
+    symbol:   class SamplerKey
+    location: class SamplerManager
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MaterialMapOwner.java:193: error: cannot find symbol
+          long sampler(SamplerManager.SamplerKey key);
+                                     ^
+    symbol:   class SamplerKey
+    location: class SamplerManager
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:6: error: cannot find symbol
+  import net.vulkanmod.vulkan.memory.UniformBuffer;
+                                    ^
+    symbol:   class UniformBuffer
+    location: package net.vulkanmod.vulkan.memory
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferDescriptor.java:5: error: cannot find symbol
+  import net.vulkanmod.vulkan.memory.UniformBuffer;
+                                    ^
+    symbol:   class UniformBuffer
+    location: package net.vulkanmod.vulkan.memory
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/WorldMipBias.java:54: error: cannot find symbol
+      static long apply(long sampler, LongFunction<SamplerManager.SamplerKey> keys,
+                                                                 ^
+    symbol:   class SamplerKey
+    location: class SamplerManager
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/WorldMipBias.java:55: error: cannot find symbol
+              ToLongFunction<SamplerManager.SamplerKey> samplers) {
+                                           ^
+    symbol:   class SamplerKey
+    location: class SamplerManager
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/WorldMipBias.java:77: error: cannot find symbol
+      static SamplerManager.SamplerKey biasedKey(SamplerManager.SamplerKey key, float bias) {
+                                                               ^
+    symbol:   class SamplerKey
+    location: class SamplerManager
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/WorldMipBias.java:77: error: cannot find symbol
+      static SamplerManager.SamplerKey biasedKey(SamplerManager.SamplerKey key, float bias) {
+                           ^
+    symbol:   class SamplerKey
+    location: class SamplerManager
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraSamplers.java:6: error: cannot find symbol
+  import net.vulkanmod.vulkan.texture.SamplerManager.SamplerKey;
+                                                    ^
+    symbol:   class SamplerKey
+    location: class SamplerManager
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraSamplers.java:50: error: cannot find symbol
+      static SamplerKey flatKey(boolean linear, boolean clamp) {
+             ^
+    symbol:   class SamplerKey
+    location: class ChimeraSamplers
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraSamplers.java:56: error: cannot find symbol
+      static SamplerKey linearMipmappedKey(int maxLevel) {
+             ^
+    symbol:   class SamplerKey
+    location: class ChimeraSamplers
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraSamplers.java:62: error: cannot find symbol
+      static SamplerKey nearestMipmappedKey(int maxLevel) {
+             ^
+    symbol:   class SamplerKey
+    location: class ChimeraSamplers
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraSamplers.java:68: error: cannot find symbol
+      static SamplerKey depthCompareKey() {
+             ^
+    symbol:   class SamplerKey
+    location: class ChimeraSamplers
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraSamplers.java:73: error: cannot find symbol
+      static SamplerKey nearestDepthCompareKey() {
+             ^
+    symbol:   class SamplerKey
+    location: class ChimeraSamplers
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackAtlasMipmaps.java:10: error: cannot find symbol
+  import net.vulkanmod.render.texture.SpriteUtil;
+                                     ^
+    symbol:   class SpriteUtil
+    location: package net.vulkanmod.render.texture
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraTextures.java:6: error: cannot find symbol
+  import net.vulkanmod.gl.GlTexture;
+                         ^
+    symbol:   class GlTexture
+    location: package net.vulkanmod.gl
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackRawTexture.java:9: error: cannot find symbol
+  import net.vulkanmod.vulkan.memory.StagingBuffer;
+                                    ^
+    symbol:   class StagingBuffer
+    location: package net.vulkanmod.vulkan.memory
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraLiquidRendererMixin.java:11: error: cannot find symbol
+  import net.vulkanmod.render.chunk.build.LiquidRenderer;
+                                         ^
+    symbol:   class LiquidRenderer
+    location: package net.vulkanmod.render.chunk.build
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraBulkNormalMixin.java:7: error: cannot find symbol
+  import net.vulkanmod.render.vertex.VertexUtil;
+                                    ^
+    symbol:   class VertexUtil
+    location: package net.vulkanmod.render.vertex
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraBlockSeparateAoMixin.java:11: error: cannot find symbol
+  import net.vulkanmod.render.chunk.build.BlockRenderer;
+                                         ^
+    symbol:   class BlockRenderer
+    location: package net.vulkanmod.render.chunk.build
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraModelCubeColorMixin.java:10: error: cannot find symbol
+  import net.vulkanmod.render.vertex.VertexUtil;
+                                    ^
+    symbol:   class VertexUtil
+    location: package net.vulkanmod.render.vertex
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraLevelRendererMixin.java:37: error: cannot find symbol
+  import net.vulkanmod.render.chunk.TerrainRenderState;
+                                   ^
+    symbol:   class TerrainRenderState
+    location: package net.vulkanmod.render.chunk
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraSamplerManagerAccessor.java:26: error: cannot find symbol
+      static Map<SamplerManager.SamplerKey, Long> chimera$glSamplers() {
+                               ^
+    symbol:   class SamplerKey
+    location: class SamplerManager
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraBlockRendererMixin.java:11: error: cannot find symbol
+  import net.vulkanmod.render.chunk.build.BlockRenderer;
+                                         ^
+    symbol:   class BlockRenderer
+    location: package net.vulkanmod.render.chunk.build
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraNativeImageClampMixin.java:7: error: cannot find symbol
+  import net.vulkanmod.gl.GlTexture;
+                         ^
+    symbol:   class GlTexture
+    location: package net.vulkanmod.gl
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:34: error: cannot find symbol
+          ModSettingsRegistry.INSTANCE.addModEntry(new ModSettingsEntry(name, () -> ICON,
+                                                       ^
+    symbol:   class ModSettingsEntry
+    location: class ChimeraSettingsPage
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:66: error: cannot find symbol
+          option.setImpact(PerformanceImpact.HIGH);
+                           ^
+    symbol:   variable PerformanceImpact
+    location: class ChimeraSettingsPage
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:81: error: cannot find symbol
+          option.setImpact(PerformanceImpact.LOW);
+                           ^
+    symbol:   variable PerformanceImpact
+    location: class ChimeraSettingsPage
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MainPassTargets.java:291: error: cannot find symbol
+                  MainDepthSnapshot.depthAttachmentUsage(), false, true);
+                  ^
+    symbol:   variable MainDepthSnapshot
+    location: class MainPassTargets
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MainPassTargets.java:432: error: cannot find symbol
+          int id = GlTexture.genTextureId();
+                   ^
+    symbol:   variable GlTexture
+    location: class MainPassTargets
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MainPassTargets.java:433: error: cannot find symbol
+          GlTexture.bindIdToImage(id, image);
+          ^
+    symbol:   variable GlTexture
+    location: class MainPassTargets
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MainPassTargets.java:439: error: cannot find symbol
+          if (id == 0 || GlTexture.getTexture(id) == null) return;
+                         ^
+    symbol:   variable GlTexture
+    location: class MainPassTargets
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MainPassTargets.java:440: error: cannot find symbol
+          GlTexture.setVulkanImage(id, null);
+          ^
+    symbol:   variable GlTexture
+    location: class MainPassTargets
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MainPassTargets.java:441: error: cannot find symbol
+          GlTexture.glDeleteTextures(id);
+          ^
+    symbol:   variable GlTexture
+    location: class MainPassTargets
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackImageBindings.java:101: error: cannot find symbol
+          GlTexture texture = GlTexture.getTexture(RenderSystem.getShaderTexture(unit));
+          ^
+    symbol:   class GlTexture
+    location: class PackImageBindings
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackImageBindings.java:101: error: cannot find symbol
+          GlTexture texture = GlTexture.getTexture(RenderSystem.getShaderTexture(unit));
+                              ^
+    symbol:   variable GlTexture
+    location: class PackImageBindings
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackImageBindings.java:149: error: cannot find symbol
+                  : GlSampler.resolveSampler(slot, bound.image());
+                    ^
+    symbol:   variable GlSampler
+    location: class PackImageBindings
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/MaterialMapOwner.java:482: error: cannot find symbol
+          SamplerManager.SamplerKey key = profile.derive(labSpecular, match.simple());
+                        ^
+    symbol:   class SamplerKey
+    location: class SamplerManager
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/SamplerProfile.java:45: error: cannot find symbol
+          SamplerManager.SamplerKey gl = glKey(flagKey(id), EdgeClampedImages.contains(image));
+                        ^
+    symbol:   class SamplerKey
+    location: class SamplerManager
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/SamplerProfile.java:59: error: cannot find symbol
+          return new SamplerManager.SamplerKey(min, mag, key.wrapS(), key.wrapT(), key.wrapR(),
+                                   ^
+    symbol:   class SamplerKey
+    location: class SamplerManager
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/SamplerProfile.java:72: error: cannot find symbol
+          for (Map.Entry<SamplerManager.SamplerKey, Long> entry
+                                       ^
+    symbol:   class SamplerKey
+    location: class SamplerManager
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/SamplerProfile.java:97: error: cannot find symbol
+          SamplerManager.SamplerKey host = packed < 0 ? null : legacyKey((short) packed);
+                        ^
+    symbol:   class SamplerKey
+    location: class SamplerManager
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/SamplerProfile.java:101: error: cannot find symbol
+          return new SamplerManager.SamplerKey(host.minFilter(), host.magFilter(), wrap, wrap, wrap,
+                                   ^
+    symbol:   class SamplerKey
+    location: class SamplerManager
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/SamplerProfile.java:123: error: cannot find symbol
+          return new SamplerManager.SamplerKey(min, mag, wrap, wrap, wrap, 0.0F, maxLod,
+                                   ^
+    symbol:   class SamplerKey
+    location: class SamplerManager
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ComputeKernel.java:126: error: cannot find symbol
+          return Math.max(Math.max(1, framesInFlight), Config.MAX_FRAME_QUEUE_SIZE);
+                                                             ^
+    symbol:   variable MAX_FRAME_QUEUE_SIZE
+    location: class Config
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:26: error: cannot find symbol
+          super.createBuffer(size);
+          ^
+    symbol:   variable super
+    location: class PackStorageBuffer
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:39: error: cannot find symbol
+          this.id = replacement.id;
+                               ^
+    symbol:   variable id
+    location: variable replacement of type PackStorageBuffer
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:40: error: cannot find symbol
+          this.allocation = replacement.allocation;
+                                       ^
+    symbol:   variable allocation
+    location: variable replacement of type PackStorageBuffer
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:41: error: cannot find symbol
+          this.bufferSize = replacement.bufferSize;
+                                       ^
+    symbol:   variable bufferSize
+    location: variable replacement of type PackStorageBuffer
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/LockableRangeOption.java:25: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraMainPass.java:664: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraMainPass.java:677: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraMainPass.java:684: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraMainPass.java:715: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraMainPass.java:776: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:22: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:29: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:16: error: cannot find symbol
+  public final class PackStorageBuffer extends UniformBuffer {
+                                               ^
+    symbol: class UniformBuffer
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraLiquidRendererMixin.java:25: error: cannot find symbol
+  @Mixin(value = LiquidRenderer.class, remap = false)
+                 ^
+    symbol: class LiquidRenderer
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraBlockSeparateAoMixin.java:20: error: cannot find symbol
+  @Mixin(value = BlockRenderer.class, remap = false)
+                 ^
+    symbol: class BlockRenderer
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraEntityCullingMixin.java:19: error: cannot find symbol
+  @Mixin(value = EntityCulling.class, remap = false)
+                 ^
+    symbol: class EntityCulling
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraBlockRendererMixin.java:20: error: cannot find symbol
+  @Mixin(value = BlockRenderer.class, remap = false)
+                 ^
+    symbol: class BlockRenderer
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:24: error: cannot find symbol
+          this.usage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT
+              ^
+    symbol: variable usage
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:39: error: cannot find symbol
+          this.id = replacement.id;
+              ^
+    symbol: variable id
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:40: error: cannot find symbol
+          this.allocation = replacement.allocation;
+              ^
+    symbol: variable allocation
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:41: error: cannot find symbol
+          this.bufferSize = replacement.bufferSize;
+              ^
+    symbol: variable bufferSize
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:42: error: cannot find symbol
+          this.data = replacement.data;
+              ^
+    symbol: variable data
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:61: error: cannot find symbol
+          option.setActivationFn(() -> !locked);
+                ^
+    symbol:   method setActivationFn(()->!locked)
+    location: variable option of type RangeOption
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraRenderer.java:110: error: cannot find symbol
+              hostPass.onResize();
+                      ^
+    symbol:   method onResize()
+    location: variable hostPass of type MainPass
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/ChimeraMainPass.java:107: error: cannot find symbol
+              Renderer.applyScissor();
+                      ^
+    symbol:   method applyScissor()
+    location: class Renderer
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackFinalUpscale.java:115: error: cannot find symbol
+              DlssFeature.Image depthView = new DlssFeature.Image(depth.getSampledImageView(), depth.getId(),
+                                                                       ^
+    symbol:   method getSampledImageView()
+    location: variable depth of type VulkanImage
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferOwner.java:161: error: cannot find symbol
+                  vkCmdFillBuffer(commandBuffer, entry.getValue().getId(), 0L, VK_WHOLE_SIZE, 0);
+                                                                 ^
+    symbol:   method getId()
+    location: class PackStorageBuffer
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferOwner.java:315: error: cannot find symbol
+              vkCmdFillBuffer(commandBuffer, entry.getValue().getId(), 0L, VK_WHOLE_SIZE, 0);
+                                                             ^
+    symbol:   method getId()
+    location: class PackStorageBuffer
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferOwner.java:365: error: cannot find symbol
+              PackStorageBufferDescriptor descriptor = pipeline.getBuffers().stream()
+                                                               ^
+    symbol:   method getBuffers()
+    location: variable pipeline of type GraphicsPipeline
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackPassComputes.java:246: error: cannot find symbol
+                      indirect == null ? 0L : buffers.buffer(indirect.buffer()).getBufferSize());
+                                                                               ^
+    symbol:   method getBufferSize()
+    location: class PackStorageBuffer
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackPassComputes.java:334: error: cannot find symbol
+                  compute.kernel().writeBuffer(frame, binding.binding(), buffer.getId(), buffer.getBufferSize());
+                                                                               ^
+    symbol:   method getId()
+    location: variable buffer of type PackStorageBuffer
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackPassComputes.java:334: error: cannot find symbol
+                  compute.kernel().writeBuffer(frame, binding.binding(), buffer.getId(), buffer.getBufferSize());
+                                                                                               ^
+    symbol:   method getBufferSize()
+    location: variable buffer of type PackStorageBuffer
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackPassComputes.java:406: error: cannot find symbol
+          vkCmdDispatchIndirect(commandBuffer, buffers.buffer(indirect.buffer()).getId(), indirect.offset());
+                                                                                ^
+    symbol:   method getId()
+    location: class PackStorageBuffer
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackPassComputes.java:437: error: cannot find symbol
+                      && (image.getUsage() & VK_IMAGE_USAGE_STORAGE_BIT) == 0) {
+                               ^
+    symbol:   method getUsage()
+    location: variable image of type VulkanImage
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBuffer.java:38: error: cannot find symbol
+          freeBuffer();
+          ^
+    symbol:   method freeBuffer()
+    location: class PackStorageBuffer
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraVOptionScreenMixin.java:10: error: package net.vulkanmod.config.gui.util does not exist
+  import net.vulkanmod.config.gui.util.VGuiConstants;
+                                      ^
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/mixin/ChimeraEntityCullingMixin.java:9: error: package net.vulkanmod.render.culling does not exist
+  import net.vulkanmod.render.culling.EntityCulling;
+                                     ^
+  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:34: error: package ModSettingsRegistry does not exist
+          ModSettingsRegistry.INSTANCE.addModEntry(new ModSettingsEntry(name, () -> ICON,
+                             ^
+  100 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to generate a Build Scan (powered by Develocity).
+
+BUILD FAILED in 1m 6s
+2 actionable tasks: 2 executed
