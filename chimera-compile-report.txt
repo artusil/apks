@@ -21,45 +21,45 @@ Loaded 131 artifacts from /home/runner/work/apks/apks/chimera-our-vulkan/build/t
 [1m*** Started working on [4mdownloadJson[23;0m[23;0m
   ↓ https://piston-meta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/3db6737517608bbcc32910cb67f8c0db02d3e688/1.21.1.json
- [1m[92m✓[23;0m Completed [4mdownloadJson[23;0m in 0.38s
-[1m*** Started working on [4mdownloadServer[23;0m[23;0m
-[1m*** Started working on [4mdownloadClient[23;0m[23;0m
+ [1m[92m✓[23;0m Completed [4mdownloadJson[23;0m in 0.30s
 [1m*** Started working on [4mdownloadClientMappings[23;0m[23;0m
-  ↓ https://piston-data.mojang.com/v1/objects/59353fb40c36d304f2035d51e7d6e6baa98dc05c/server.jar
+[1m*** Started working on [4mdownloadClient[23;0m[23;0m
+[1m*** Started working on [4mdownloadServer[23;0m[23;0m
   ↓ https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar
   ↓ https://piston-data.mojang.com/v1/objects/2244b6f072256667bcd9a73df124d6c58de77992/client.txt
- [1m[92m✓[23;0m Completed [4mdownloadClientMappings[23;0m in 0.36s
+  ↓ https://piston-data.mojang.com/v1/objects/59353fb40c36d304f2035d51e7d6e6baa98dc05c/server.jar
+ [1m[92m✓[23;0m Completed [4mdownloadClientMappings[23;0m in 0.37s
 [1m*** Started working on [4mmergeMappings[23;0m[23;0m
  ↳ Running external tool net.neoforged.installertools:installertools:2.1.2:fatjar
- [1m[92m✓[23;0m Completed [4mdownloadClient[23;0m in 0.68s
+ [1m[92m✓[23;0m Completed [4mdownloadClient[23;0m in 0.55s
 [1m*** Started working on [4mstripClient[23;0m[23;0m
- [1m[92m✓[23;0m Completed [4mdownloadServer[23;0m in 0.90s
+ [1m[92m✓[23;0m Completed [4mdownloadServer[23;0m in 0.77s
 [1m*** Started working on [4mextractServer[23;0m[23;0m
  ↳ Running external tool net.neoforged.installertools:installertools:2.1.2:fatjar
- [1m[92m✓[23;0m Completed [4mextractServer[23;0m in 0.64s
+ [1m[92m✓[23;0m Completed [4mextractServer[23;0m in 0.57s
 [1m*** Started working on [4mstripServer[23;0m[23;0m
- [1m[92m✓[23;0m Completed [4mstripClient[23;0m in 2.78s
- [1m[92m✓[23;0m Completed [4mstripServer[23;0m in 1.93s
+ [1m[92m✓[23;0m Completed [4mstripServer[23;0m in 1.66s
+ [1m[92m✓[23;0m Completed [4mstripClient[23;0m in 2.59s
 [1m*** Started working on [4mmerge[23;0m[23;0m
  ↳ Running external tool net.neoforged:mergetool:2.0.3:fatjar
- [1m[92m✓[23;0m Completed [4mmergeMappings[23;0m in 3.38s
- [1m[92m✓[23;0m Completed [4mmerge[23;0m in 2.73s
+ [1m[92m✓[23;0m Completed [4mmergeMappings[23;0m in 2.92s
+ [1m[92m✓[23;0m Completed [4mmerge[23;0m in 2.56s
 [1m*** Started working on [4mrename[23;0m[23;0m
  ↳ Running external tool net.neoforged:AutoRenamingTool:2.0.3:all
- [1m[92m✓[23;0m Completed [4mrename[23;0m in 5.30s
+ [1m[92m✓[23;0m Completed [4mrename[23;0m in 5.23s
 [1m*** Started working on [4mbinaryPatch[23;0m[23;0m
   [33mWARNING: [23;0mnet.neoforged.installertools:binarypatcher:2.1.2:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/2.1.2/binarypatcher-2.1.2-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:2.1.2:fatjar
- [1m[92m✓[23;0m Completed [4mbinaryPatch[23;0m in 4.18s
+ [1m[92m✓[23;0m Completed [4mbinaryPatch[23;0m in 2.84s
 [1m*** Started working on [4mcopyUnpatchedClasses[23;0m[23;0m
- [1m[92m✓[23;0m Completed [4mcopyUnpatchedClasses[23;0m in 1.34s
+ [1m[92m✓[23;0m Completed [4mcopyUnpatchedClasses[23;0m in 1.51s
 [1m*** Started working on [4mapplyDevTransforms[23;0m[23;0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[23;0m Completed [4mapplyDevTransforms[23;0m in 1.72s
+ [1m[92m✓[23;0m Completed [4mapplyDevTransforms[23;0m in 1.63s
 [1m*** Started working on [4mbinaryWithNeoForge[23;0m[23;0m
- [1m[92m✓[23;0m Completed [4mbinaryWithNeoForge[23;0m in 3.70s
-Total runtime: 23.67s
+ [1m[92m✓[23;0m Completed [4mbinaryWithNeoForge[23;0m in 3.06s
+Total runtime: 21.07s
 
 
 > Task :compileJava
@@ -327,13 +327,6 @@ import net.vulkanmod.render.culling.EntityCulling;
                                ^
   symbol:   variable data
   location: variable replacement of type PackStorageBuffer
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageImage.java:104: error: no suitable constructor found for VulkanImage(long,int,int,int,int,int,int,long)
-        super(image, format, 1, width, height, formatSize, usage, view);
-        ^
-    constructor VulkanImage.VulkanImage(String,long,int,int,int,int,int,int,long) is not applicable
-      (actual and formal argument lists differ in length)
-    constructor VulkanImage.VulkanImage(Builder) is not applicable
-      (actual and formal argument lists differ in length)
 /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PostTargetStorage.java:38: error: cannot find symbol
                 | (DeviceManager.isTessellationEnabled() ? VK_PIPELINE_STAGE_TESSELLATION_CONTROL_SHADER_BIT
                                 ^
@@ -522,13 +515,6 @@ import net.vulkanmod.render.culling.EntityCulling;
                                                             ^
   symbol:   method getViewportLogicalHeight()
   location: variable renderer of type Renderer
-/home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackRawTexture.java:66: error: no suitable constructor found for VulkanImage(long,int,int,int,int,int,int,long)
-        super(image, format, 1, width, height, texelBytes, VK_IMAGE_USAGE_SAMPLED_BIT
-        ^
-    constructor VulkanImage.VulkanImage(String,long,int,int,int,int,int,int,long) is not applicable
-      (actual and formal argument lists differ in length)
-    constructor VulkanImage.VulkanImage(Builder) is not applicable
-      (actual and formal argument lists differ in length)
 /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackRawTexture.java:193: error: cannot find symbol
         CommandPool.CommandBuffer commands = DeviceManager.getGraphicsQueue().getCommandBuffer();
                                                                              ^
@@ -600,10 +586,10 @@ import net.vulkanmod.render.culling.EntityCulling;
   symbol:   method getTextureUnit()
   location: variable descriptor of type ImageDescriptor
 Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
-111 errors
+109 errors
 
 > Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compile-1796736118471.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compile-1796736266220.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/apks/apks/chimera-our-vulkan/build/reports/problems/problems-report.html
 
@@ -624,13 +610,6 @@ Execution failed for task ':compileJava'.
     required: VulkanImage,Buffer,int,int,int,int,int,int,int,int
     found:    VkCommandBuffer,long,long,int,int,int,int,int,int,int,int,int
     reason: actual and formal argument lists differ in length
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageImage.java:104: error: no suitable constructor found for VulkanImage(long,int,int,int,int,int,int,long)
-          super(image, format, 1, width, height, formatSize, usage, view);
-          ^
-      constructor VulkanImage.VulkanImage(String,long,int,int,int,int,int,int,long) is not applicable
-        (actual and formal argument lists differ in length)
-      constructor VulkanImage.VulkanImage(Builder) is not applicable
-        (actual and formal argument lists differ in length)
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/shader/PatchDraws.java:39: error: no suitable method found for draw(ByteBuffer,DrawState,ByteBuffer)
               Renderer.getDrawer().draw(mesh.vertexBuffer(), state, mesh.indexBuffer());
                                   ^
@@ -639,13 +618,6 @@ Execution failed for task ':compileJava'.
       method Drawer.draw(ByteBuffer,ByteBuffer,Mode,VertexFormat,int) is not applicable
         (actual and formal argument lists differ in length)
       method Drawer.draw(VertexBuffer,int) is not applicable
-        (actual and formal argument lists differ in length)
-  /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackRawTexture.java:66: error: no suitable constructor found for VulkanImage(long,int,int,int,int,int,int,long)
-          super(image, format, 1, width, height, texelBytes, VK_IMAGE_USAGE_SAMPLED_BIT
-          ^
-      constructor VulkanImage.VulkanImage(String,long,int,int,int,int,int,int,long) is not applicable
-        (actual and formal argument lists differ in length)
-      constructor VulkanImage.VulkanImage(Builder) is not applicable
         (actual and formal argument lists differ in length)
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/render/PackStorageBufferOwner.java:275: error: invalid method reference
           return buffers.values().stream().mapToLong(PackStorageBuffer::getBufferSize).sum();
@@ -1149,11 +1121,11 @@ Execution failed for task ':compileJava'.
   /home/runner/work/apks/apks/chimera-our-vulkan/src/main/java/net/chimera/gui/ChimeraSettingsPage.java:34: error: package ModSettingsRegistry does not exist
           ModSettingsRegistry.INSTANCE.addModEntry(new ModSettingsEntry(name, () -> ICON,
                              ^
-  111 errors
+  109 errors
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
 > Run with --scan to generate a Build Scan (powered by Develocity).
 
-BUILD FAILED in 1m
+BUILD FAILED in 1m 2s
 2 actionable tasks: 2 executed
