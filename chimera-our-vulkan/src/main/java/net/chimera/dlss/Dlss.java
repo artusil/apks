@@ -7,6 +7,8 @@ import net.chimera.render.ChimeraDevice;
 import net.neoforged.fml.loading.FMLPaths;
 import net.vulkanmod.vulkan.Renderer;
 import net.vulkanmod.vulkan.Vulkan;
+import net.vulkanmod.vulkan.device.DeviceManager;
+import net.vulkanmod.vulkan.queue.CommandPool;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.Platform;
 import org.lwjgl.vulkan.VkCommandBuffer;
@@ -26,6 +28,8 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 import static org.lwjgl.vulkan.VK10.vkEnumerateInstanceExtensionProperties;
+import static org.lwjgl.vulkan.VK10.vkWaitForFences;
+import static org.lwjgl.vulkan.VK10.VK_SUCCESS;
 
 /**
  * DLSS on VulkanMod's device. NGX's extensions go on whenever the NGX core and the DLSS library in chimera/dlss
@@ -129,12 +133,14 @@ public final class Dlss {
     /** A DLSS instance for {@code upscale}, created on VulkanMod's immediate command buffer, which this waits on. */
     public static DlssFeature createFeature(Upscale upscale, int displayWidth, int displayHeight) {
         if (ngx == null) throw new IllegalStateException("NGX is not up");
-        VkCommandBuffer command = Vulkan.beginImmediateCmd();
+        CommandPool.CommandBuffer commands = DeviceManager.getGraphicsQueue().beginCommands();
         try {
-            return DlssFeature.create(ngx, command, upscale.width(), upscale.height(), displayWidth, displayHeight,
-                    upscale.quality(), DlssUpscale.FEATURE_FLAGS);
+            return DlssFeature.create(ngx, commands.getHandle(), upscale.width(), upscale.height(), displayWidth,
+                    displayHeight, upscale.quality(), DlssUpscale.FEATURE_FLAGS);
         } finally {
-            Vulkan.endImmediateCmd();
+            long fence = DeviceManager.getGraphicsQueue().submitCommands(commands);
+            int result = vkWaitForFences(DeviceManager.vkDevice, fence, true, -1L);
+            if (result != VK_SUCCESS) throw new IllegalStateException("DLSS initialization wait failed: " + result);
         }
     }
 

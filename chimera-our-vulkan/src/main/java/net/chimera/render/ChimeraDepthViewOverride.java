@@ -49,6 +49,16 @@ public final class ChimeraDepthViewOverride {
         return owned == null ? 0L : owned;
     }
 
+    /** Prefer a registered depth-only view; plain depth images can use their normal view. */
+    public static long sampledView(VulkanImage image) {
+        long view = viewFor(image);
+        if (view != 0L) return view;
+        if ((image.aspect & org.lwjgl.vulkan.VK10.VK_IMAGE_ASPECT_STENCIL_BIT) != 0) {
+            throw new IllegalStateException("Depth-stencil image has no registered depth-only view");
+        }
+        return image.getImageView();
+    }
+
     private static final class State {
         private VulkanImage image;
         private long view;

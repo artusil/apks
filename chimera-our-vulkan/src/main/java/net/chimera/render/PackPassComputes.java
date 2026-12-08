@@ -434,7 +434,7 @@ final class PackPassComputes implements AutoCloseable {
             }
             VulkanImage image = image(binding, sources);
             if (image != null && writesTarget(binding)
-                    && (image.getUsage() & VK_IMAGE_USAGE_STORAGE_BIT) == 0) {
+                    && (((net.chimera.mixin.ChimeraVulkanImageAccessor) image).chimera$getUsage() & VK_IMAGE_USAGE_STORAGE_BIT) == 0) {
                 throw new IllegalStateException(binding.symbol() + " image was not created for storage");
             }
             images.add(image);

@@ -12,6 +12,9 @@ import org.spongepowered.asm.mixin.gen.Accessor;
  */
 @Mixin(value = VulkanImage.class, remap = false)
 public interface ChimeraVulkanImageAccessor {
+    @Accessor("usage")
+    int chimera$getUsage();
+
     @Accessor("sampler")
     void chimera$setSampler(long sampler);
 

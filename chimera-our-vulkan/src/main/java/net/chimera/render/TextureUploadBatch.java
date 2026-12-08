@@ -2,8 +2,7 @@
 
 package net.chimera.render;
 
-import net.vulkanmod.vulkan.device.DeviceManager;
-import net.vulkanmod.vulkan.queue.GraphicsQueue;
+import net.vulkanmod.render.texture.ImageUploadHelper;
 import net.vulkanmod.vulkan.texture.VulkanImage;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VkCommandBuffer;
@@ -29,17 +28,17 @@ final class TextureUploadBatch<I> {
     static final Recorder<VulkanImage> GRAPHICS_QUEUE = new Recorder<>() {
         @Override
         public void begin() {
-            DeviceManager.getGraphicsQueue().startRecording();
+            ImageUploadHelper.INSTANCE.getOrStartCommandBuffer();
         }
 
         @Override
         public void submit(List<VulkanImage> written) {
-            GraphicsQueue queue = DeviceManager.getGraphicsQueue();
+            ImageUploadHelper uploads = ImageUploadHelper.INSTANCE;
             try (MemoryStack stack = MemoryStack.stackPush()) {
-                VkCommandBuffer commands = queue.getCommandBuffer().getHandle();
+                VkCommandBuffer commands = uploads.getOrStartCommandBuffer().getHandle();
                 for (VulkanImage image : written) image.readOnlyLayout(stack, commands);
             } finally {
-                queue.endRecordingAndSubmit();
+                uploads.submitCommands();
             }
         }
     };

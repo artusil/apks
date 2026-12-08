@@ -116,7 +116,7 @@ final class CameraMotion implements AutoCloseable {
                 VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_TRANSFER_WRITE_BIT,
                 VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, VK_ACCESS_SHADER_WRITE_BIT);
         ComputeKernel.FrameSlot frame = kernel.currentFrame();
-        kernel.writeImage(frame, 0, depth.getSampledImageView(), sampler, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+        kernel.writeImage(frame, 0, ChimeraDepthViewOverride.sampledView(depth), sampler, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
         kernel.writeImage(frame, 1, motion.getImageView(), 0L, VK_IMAGE_LAYOUT_GENERAL);
         PackVulkanBarriers.beforeCompute(command, stack);
         kernel.bind(command, stack, frame, VALUES);

@@ -7,7 +7,7 @@ import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.vulkanmod.render.texture.SpriteUtil;
+import net.vulkanmod.render.texture.SpriteUpdateUtil;
 import net.vulkanmod.vulkan.texture.VulkanImage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -96,8 +96,8 @@ public final class PackAtlasMipmaps {
     private static void upload() {
         VulkanImage image = ChimeraTextures.image(atlas);
         if (image == null) return;
-        boolean gate = SpriteUtil.shouldUpload();
-        SpriteUtil.setDoUpload(true);
+        boolean gate = SpriteUpdateUtil.doUploadFrame();
+        SpriteUpdateUtil.setDoUpload(true);
         TextureUploadBatch<VulkanImage> batch = new TextureUploadBatch<>(TextureUploadBatch.GRAPHICS_QUEUE);
         batch.open();
         try {
@@ -106,7 +106,7 @@ public final class PackAtlasMipmaps {
             for (TextureAtlasSprite sprite : atlas.getTextures().values()) sprite.uploadFirstFrame();
         } finally {
             batch.close();
-            SpriteUtil.setDoUpload(gate);
+            SpriteUpdateUtil.setDoUpload(gate);
         }
     }
 

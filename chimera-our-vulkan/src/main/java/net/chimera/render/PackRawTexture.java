@@ -3,7 +3,7 @@
 package net.chimera.render;
 
 import net.chimera.shaderpack.RawTextureSpec;
-import net.vulkanmod.vulkan.Synchronization;
+import net.vulkanmod.render.texture.ImageUploadHelper;
 import net.vulkanmod.vulkan.Vulkan;
 import net.vulkanmod.vulkan.device.DeviceManager;
 import net.vulkanmod.vulkan.memory.buffer.StagingBuffer;
@@ -190,7 +190,7 @@ final class PackRawTexture extends VulkanImage implements PackResourceOwner.Load
         StagingBuffer staging = Vulkan.getStagingBuffer();
         staging.align(texelBytes);
         staging.copyBuffer(pixels.remaining(), pixels);
-        CommandPool.CommandBuffer commands = DeviceManager.getGraphicsQueue().getCommandBuffer();
+        CommandPool.CommandBuffer commands = ImageUploadHelper.INSTANCE.getOrStartCommandBuffer();
         VkCommandBuffer commandBuffer = commands.getHandle();
         try (MemoryStack stack = stackPush()) {
             transitionImageLayout(stack, commandBuffer, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
@@ -203,9 +203,7 @@ final class PackRawTexture extends VulkanImage implements PackResourceOwner.Load
                     VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, region);
             transitionImageLayout(stack, commandBuffer, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
         }
-        if (DeviceManager.getGraphicsQueue().endIfNeeded(commands) != VK_NULL_HANDLE) {
-            Synchronization.INSTANCE.addCommandBuffer(commands);
-        }
+        ImageUploadHelper.INSTANCE.submitCommands();
     }
 
     private static void verifySampled(int format, String name) {

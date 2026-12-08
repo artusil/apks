@@ -43,6 +43,13 @@ expected = {
     'net.vulkanmod.vulkan.shader.descriptor.ImageDescriptor': [
         'int imageIdx;', 'getImageView(net.vulkanmod.vulkan.texture.VulkanImage)',
     ],
+    'net.vulkanmod.render.texture.ImageUploadHelper': [
+        'getOrStartCommandBuffer()', 'submitCommands()',
+    ],
+    'net.vulkanmod.render.texture.SpriteUpdateUtil': [
+        'doUploadFrame()', 'setDoUpload(boolean)',
+    ],
+    'net.vulkanmod.render.vertex.format.I32_SNorm': ['packNormal(float, float, float)'],
     'net.vulkanmod.render.PipelineManager': [
         'public static com.mojang.blaze3d.vertex.VertexFormat terrainVertexFormat;',
         'setTerrainVertexFormat(com.mojang.blaze3d.vertex.VertexFormat)',

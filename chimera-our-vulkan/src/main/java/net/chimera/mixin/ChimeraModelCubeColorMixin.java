@@ -7,7 +7,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.geom.ModelPart;
 import net.vulkanmod.interfaces.ExtendedVertexBuilder;
-import net.vulkanmod.render.vertex.VertexUtil;
+import net.vulkanmod.render.vertex.format.I32_SNorm;
 import net.vulkanmod.vulkan.util.ColorUtil;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -30,6 +30,6 @@ public abstract class ChimeraModelCubeColorMixin {
             return;
         }
         fast.vertex(x, y, z, ColorUtil.RGBA.fromArgb32(color), u, v, overlay, light,
-                VertexUtil.packNormal(normalX, normalY, normalZ));
+                I32_SNorm.packNormal(normalX, normalY, normalZ));
     }
 }

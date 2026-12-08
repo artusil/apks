@@ -112,7 +112,7 @@ final class PackFinalUpscale {
             CameraMotion camera = cameraMotion();
             if (camera != null) camera.record(stack, command, depth, this.motion);
             DlssFeature.Image colour = colour(source);
-            DlssFeature.Image depthView = new DlssFeature.Image(depth.getSampledImageView(), depth.getId(),
+            DlssFeature.Image depthView = new DlssFeature.Image(ChimeraDepthViewOverride.sampledView(depth), depth.getId(),
                     depth.format, depth.width, depth.height, VK_IMAGE_ASPECT_DEPTH_BIT);
             int outputLayout = this.output.getCurrentLayout();
             // the record leaves the output sampled, even when DLSS fails
