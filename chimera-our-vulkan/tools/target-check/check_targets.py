@@ -11,6 +11,10 @@ from zipfile import ZipFile
 
 jar = Path(sys.argv[1]) if len(sys.argv) == 2 else Path('../release/vulkanmod-sable-entity-experimental.jar')
 expected = {
+    'net.vulkanmod.render.chunk.build.frapi.render.AbstractBlockRenderContext': [
+        'shadeQuad(net.vulkanmod.render.chunk.build.frapi.mesh.MutableQuadViewImpl, net.vulkanmod.render.chunk.build.light.LightPipeline, boolean, boolean)',
+    ],
+    'net.vulkanmod.render.chunk.build.frapi.helper.ColorHelper': ['multiplyRGB(int, float)'],
     'net.vulkanmod.render.chunk.build.renderer.BlockRenderer': [
         'renderBlock(net.minecraft.world.level.block.state.BlockState, net.minecraft.core.BlockPos, org.joml.Vector3f)',
         '(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lorg/joml/Vector3f;)V',

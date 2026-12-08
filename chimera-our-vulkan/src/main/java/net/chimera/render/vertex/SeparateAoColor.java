@@ -8,6 +8,12 @@ import net.vulkanmod.vulkan.util.ColorUtil;
 public final class SeparateAoColor {
     private SeparateAoColor() {}
 
+    /** Keeps the host quad's ARGB tint, replacing alpha with the light pipeline's brightness. */
+    public static int argb(int argb, float brightness) {
+        int alpha = (int) (Math.max(0.0F, Math.min(1.0F, brightness)) * 255.0F);
+        return (argb & 0x00ffffff) | (alpha << 24);
+    }
+
     /** Clamped, since VulkanMod masks each channel to eight bits and a value just above 1 would wrap to black. */
     public static int rgba(float red, float green, float blue, float brightness) {
         return ColorUtil.RGBA.pack(red, green, blue, Math.max(0.0F, Math.min(1.0F, brightness)));

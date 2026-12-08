@@ -260,7 +260,8 @@ sourceSets {
     portSampler {
         java {
             srcDir 'src/main/java'
-            include 'net/chimera/render/SamplerKey.java', 'net/chimera/render/PackSamplerCache.java'
+            include 'net/chimera/render/SamplerKey.java', 'net/chimera/render/PackSamplerCache.java',
+                    'net/chimera/render/vertex/SeparateAoColor.java'
         }
         compileClasspath += sourceSets.main.compileClasspath
         runtimeClasspath += compileClasspath
@@ -268,7 +269,7 @@ sourceSets {
     portSamplerTest {
         java {
             srcDir 'src/test/java'
-            include 'net/chimera/render/PackSamplerCacheTest.java'
+            include 'net/chimera/render/PackSamplerCacheTest.java', 'net/chimera/render/vertex/SeparateAoColorTest.java'
         }
         compileClasspath += sourceSets.portSampler.output + sourceSets.main.compileClasspath + configurations.testCompileClasspath
         runtimeClasspath += output + sourceSets.portSampler.output + sourceSets.main.compileClasspath + configurations.testRuntimeClasspath

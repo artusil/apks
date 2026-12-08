@@ -29,3 +29,5 @@ Pack storage buffers now adapt to the host's buffer package and descriptor list.
 Texture uploads now use the target ImageUploadHelper command buffer and submission path; mip readback records its own Vulkan copy and synchronously waits. The atlas upload gate and packed-normal hook target the host implementations. DLSS feature creation uses the host graphics queue and waits for its fence. None of these GPU or injection paths has been exercised in-game.
 
 Settings page now integrates through the target VOptionScreen's page list and button builder rather than the absent Reforged registry. The locked shadow distance uses the target option's active flag. Button layout and screen behavior have not been tested in Minecraft.
+
+Separate AO now targets both calls to the host light pipeline's ARGB multiplyRGB in shadeQuad, instead of a nonexistent Reforged quad method. Only BlockRenderer receives brightness in alpha; other subclasses keep host behavior. The injection and visual results remain untested.
