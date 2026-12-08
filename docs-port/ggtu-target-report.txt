@@ -1,0 +1,725 @@
+Official CurseForge file 10033694; SHA256: 852d086cd8d16233d3b9d1e6ac3254dfd377f0777fce1932d9525c21756b225a
+
+--- metadata ---
+ # NeoForgeGGTU -- the NeoForge 1.21.1 line of GGTU.
+#
+# Templated by neoforge/build.gradle's processResources; keep the placeholders and
+# the tokens map in step, because a missing key makes the template engine throw
+# during the build, which is the failure mode you want here.
+#
+# THE FILE NAME IS NEOFORGE'S: since 20.5 it reads META-INF/neoforge.mods.toml and
+# ignores mods.toml. A jar carrying only the latter is not a mod on this loader.
+
+modLoader="javafml"
+loaderVersion="[4,)"
+license="GPL-3.0-only"
+issueTrackerURL="https://t.me/GGTU_help"
+
+[[mods]]
+modId="resolutionscaler"
+version="1.2.4+mc1.21.1"
+displayName="NeoForgeGGTU"
+logoFile="assets/resolutionscaler/icon.png"
+authors="Lakussik"
+description='''
+More FPS with shaders, without losing sharpness. The world is drawn at a lower resolution and the mod rebuilds a full-size frame using detail from previous frames. Frame generation (x2-x6 or Auto) adds frames between the real ones for smoother motion. Works with Iris.
+'''
+
+# THE MIXIN CONFIG IS DECLARED HERE, not in the jar manifest -- NeoForge reads
+# [[mixins]] out of this file.
+#
+# ITS NAME DIFFERS FROM THE FABRIC ONE ON PURPOSE. The shared resources tree ships
+# resolutionscaler.mixins.json for the Fabric lines; two files with one name in
+# two source dirs is a coin toss decided by Gradle's duplicate handling, and the
+# build drops the Fabric one from this jar anyway.
+[[mixins]]
+config="resolutionscaler.neoforge.mixins.json"
+
+# CLIENT ONLY. side="CLIENT" on every dependency, and the entry point is
+# @Mod(dist = CLIENT); a server neither loads the class nor checks the version.
+[[dependencies.resolutionscaler]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1.230,)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.resolutionscaler]]
+    modId="minecraft"
+    type="required"
+    versionRange="[1.21.1,1.21.2)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.resolutionscaler]]
+    modId="cloth_config"
+    type="required"
+    versionRange="[15.0,)"
+    ordering="AFTER"
+    side="CLIENT"
+
+
+--- resolutionscaler.neoforge.mixins.json ---
+ {
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.maxim.resolutionscaler.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "client.IrisHandResolutionMixin",
+    "client.IrisHandUniformsMixin",
+    "client.IrisLayersMixin",
+    "client.VanillaLayersMixin",
+    "client.GeometryFrameMixin",
+    "client.ModelMotionMixin",
+    "client.EntityMotionMixin",
+    "client.ParticleMotionMixin",
+    "client.AbstractConfigScreenAccessor",
+    "client.ClothConfigScreenMixin",
+    "client.DhRenderParamsMixin",
+    "client.FabulousTargetMixin",
+    "client.FpsCounterAccessor",
+    "client.DebugFpsLineMixin",
+    "client.FrameGenMixin",
+    "client.FrameStartClearMixin",
+    "client.FrameSwapMixin",
+    "client.GameRendererMixin",
+    "client.HandPoseMixin",
+    "client.IrisDhResizeMixin",
+    "client.IrisPackViewMixin",
+    "client.LimiterPollMixin",
+    "client.LevelViewportMixin",
+    "client.MidFrameMixin",
+    "client.MinecraftAccessor",
+    "client.OptionsScreenMixin",
+    "client.PhotonicsColorFramebufferMixin",
+    "client.PhotonicsImageMixin",
+    "client.PostChainAccessor",
+    "client.RenderLevelStageEventMixin",
+    "client.ScreenChildrenAccessor",
+    "client.TaczScopeLensMixin",
+    "client.TaczScopeThermalMixin",
+    "client.VideoSettingsScreenMixin",
+    "client.VortexScreenSizeMixin",
+    "client.VignetteMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
+
+
+--- target classes ---
+
+--- com.maxim.resolutionscaler.TemporalUpscalerConfig$FrameGenMode ---
+Compiled from "TemporalUpscalerConfig.java"
+public final class com.maxim.resolutionscaler.TemporalUpscalerConfig$FrameGenMode extends java.lang.Enum<com.maxim.resolutionscaler.TemporalUpscalerConfig$FrameGenMode> {
+  public static final com.maxim.resolutionscaler.TemporalUpscalerConfig$FrameGenMode OFF;
+  public static final com.maxim.resolutionscaler.TemporalUpscalerConfig$FrameGenMode AUTO;
+  public static final com.maxim.resolutionscaler.TemporalUpscalerConfig$FrameGenMode AUTO_RESPONSIVE;
+  public static final com.maxim.resolutionscaler.TemporalUpscalerConfig$FrameGenMode X1_5;
+  public static final com.maxim.resolutionscaler.TemporalUpscalerConfig$FrameGenMode X2;
+  public static final com.maxim.resolutionscaler.TemporalUpscalerConfig$FrameGenMode X3;
+  public static final com.maxim.resolutionscaler.TemporalUpscalerConfig$FrameGenMode X4;
+  public static final com.maxim.resolutionscaler.TemporalUpscalerConfig$FrameGenMode X5;
+  public static final com.maxim.resolutionscaler.TemporalUpscalerConfig$FrameGenMode X6;
+  private final int multiplier;
+  private static final com.maxim.resolutionscaler.TemporalUpscalerConfig$FrameGenMode[] $VALUES;
+  public static com.maxim.resolutionscaler.TemporalUpscalerConfig$FrameGenMode[] values();
+  public static com.maxim.resolutionscaler.TemporalUpscalerConfig$FrameGenMode valueOf(java.lang.String);
+  private com.maxim.resolutionscaler.TemporalUpscalerConfig$FrameGenMode(int);
+  public int multiplier();
+  public boolean isAuto();
+  private static com.maxim.resolutionscaler.TemporalUpscalerConfig$FrameGenMode[] $values();
+  static {};
+}
+
+--- com.maxim.resolutionscaler.mixin.client.FrameGenMixin ---
+Compiled from "FrameGenMixin.java"
+public abstract class com.maxim.resolutionscaler.mixin.client.FrameGenMixin {
+  public com.maxim.resolutionscaler.mixin.client.FrameGenMixin();
+  private void resolutionScaler$present(com.mojang.blaze3d.pipeline.RenderTarget, int, int);
+  private static void lambda$resolutionScaler$present$0(com.mojang.blaze3d.pipeline.RenderTarget, int, int);
+}
+
+--- com.maxim.resolutionscaler.mixin.client.FrameStartClearMixin ---
+Compiled from "FrameStartClearMixin.java"
+public abstract class com.maxim.resolutionscaler.mixin.client.FrameStartClearMixin {
+  public com.maxim.resolutionscaler.mixin.client.FrameStartClearMixin();
+  private void resolutionScaler$keepClearOffWindow(int, boolean);
+}
+
+--- com.maxim.resolutionscaler.mixin.client.FrameSwapMixin ---
+Compiled from "FrameSwapMixin.java"
+public class com.maxim.resolutionscaler.mixin.client.FrameSwapMixin {
+  public com.maxim.resolutionscaler.mixin.client.FrameSwapMixin();
+  private static void resolutionScaler$skipRedundantSwap(long);
+}
+
+--- com.maxim.resolutionscaler.render.FrameGenerator ---
+Compiled from "FrameGenerator.java"
+public final class com.maxim.resolutionscaler.render.FrameGenerator {
+  private static final int INFO_BYTES;
+  private static final int UI_MASK_INFO_BYTES;
+  private static final int SIMPLE_MASK_INFO_BYTES;
+  private static final float HUD_EPSILON;
+  private static final float IRIS_HAND_DEPTH_MAX;
+  private static com.maxim.resolutionscaler.render.Tex worldA;
+  private static com.maxim.resolutionscaler.render.TexView worldAView;
+  private static com.maxim.resolutionscaler.render.Tex worldB;
+  private static com.maxim.resolutionscaler.render.TexView worldBView;
+  private static com.maxim.resolutionscaler.render.Tex handMaskA;
+  private static com.maxim.resolutionscaler.render.TexView handMaskAView;
+  private static com.maxim.resolutionscaler.render.Tex handMaskB;
+  private static com.maxim.resolutionscaler.render.TexView handMaskBView;
+  private static boolean maskToA;
+  private static com.maxim.resolutionscaler.render.TexView currMaskView;
+  private static com.maxim.resolutionscaler.render.TexView prevMaskView;
+  private static int handDepthWidth;
+  private static int handDepthHeight;
+  private static com.maxim.resolutionscaler.render.UboRing maskInfoBuffer;
+  private static com.maxim.resolutionscaler.render.Tex uiMask;
+  private static com.maxim.resolutionscaler.render.TexView uiMaskView;
+  private static com.maxim.resolutionscaler.render.UboRing uiMaskInfoBuffer;
+  private static com.maxim.resolutionscaler.render.Tex uiNearby;
+  private static com.maxim.resolutionscaler.render.TexView uiNearbyView;
+  private static com.maxim.resolutionscaler.render.Tex rejectMask;
+  private static com.maxim.resolutionscaler.render.TexView rejectMaskView;
+  private static int halfWidth;
+  private static final org.joml.Matrix4f handDelta;
+  private static final org.joml.Matrix4f rightArmDelta;
+  private static final org.joml.Matrix4f leftArmDelta;
+  private static boolean handValid;
+  private static int halfHeight;
+  private static com.mojang.blaze3d.pipeline.TextureTarget synthTarget;
+  private static final int MAX_PHASES;
+  private static final com.mojang.blaze3d.pipeline.TextureTarget[] extraTargets;
+  private static final com.maxim.resolutionscaler.render.Tex[] extraRejectMasks;
+  private static final com.maxim.resolutionscaler.render.TexView[] extraRejectViews;
+  private static final com.maxim.resolutionscaler.render.UboRing[] extraInfoBuffers;
+  private static int syntheticThisCycle;
+  private static com.mojang.blaze3d.pipeline.TextureTarget heldTarget;
+  private static boolean heldValid;
+  private static int width;
+  private static int height;
+  private static boolean handMaskValid;
+  private static boolean prevMaskFresh;
+  private static boolean writeToA;
+  private static com.maxim.resolutionscaler.render.TexView currWorldView;
+  private static com.maxim.resolutionscaler.render.TexView prevWorldView;
+  private static boolean hasPrevWorld;
+  private static boolean shipFrame;
+  private static boolean shipColorCaptured;
+  private static float cockpitRange;
+  private static float cockpitDepthCutoff;
+  private static boolean capturedThisFrame;
+  private static final org.joml.Matrix4f invViewProjCurr;
+  private static final org.joml.Matrix4f viewProjPrev;
+  private static final org.joml.Matrix4f projPrevKept;
+  private static final org.joml.Matrix4f viewPrevKept;
+  private static final org.joml.Matrix4f projCurrKept;
+  private static final org.joml.Matrix4f viewCurrKept;
+  private static final org.joml.Matrix4f viewProjMid;
+  private static final org.joml.Quaternionf rotPrev;
+  private static final org.joml.Quaternionf rotCurr;
+  private static float deltaX;
+  private static float deltaY;
+  private static float deltaZ;
+  private static float jitterX;
+  private static float jitterY;
+  private static float jitterRotM00;
+  private static float jitterRotM11;
+  private static float prevJitterRotM00;
+  private static float prevJitterRotM11;
+  private static boolean hasMotion;
+  private static com.maxim.resolutionscaler.render.TexView depthView;
+  private static com.maxim.resolutionscaler.render.TexView entityVelView;
+  private static com.maxim.resolutionscaler.render.Tex handFrame;
+  private static com.maxim.resolutionscaler.render.TexView handFrameView;
+  private static boolean handFrameValid;
+  private static final com.maxim.resolutionscaler.render.Tex[] depthPair;
+  private static final com.maxim.resolutionscaler.render.TexView[] depthPairView;
+  private static int depthPairWidth;
+  private static int depthPairHeight;
+  private static int depthSlot;
+  private static boolean depthPairHasPrev;
+  private static com.maxim.resolutionscaler.render.TexView prevDepthView;
+  private static boolean prevDepthValid;
+  private static float prevJitterX;
+  private static float prevJitterY;
+  private static final org.joml.Matrix4f invViewProjPrev;
+  private static final org.joml.Matrix4f viewProjCurr;
+  private static final org.joml.Matrix4f midFromCurr;
+  private static final org.joml.Matrix4f midFromPrev;
+  private static final org.joml.Matrix4f currFromMid;
+  private static final org.joml.Matrix4f prevFromMid;
+  private static final org.joml.Matrix4f invViewProjMid;
+  private static final org.joml.Matrix4f prevFromCurr;
+  private static com.maxim.resolutionscaler.render.Tex depthSnapshot;
+  private static com.maxim.resolutionscaler.render.TexView depthSnapshotView;
+  private static int depthSnapshotWidth;
+  private static int depthSnapshotHeight;
+  private static com.maxim.resolutionscaler.render.UboRing infoBuffer;
+  private static boolean loggedActive;
+  private static com.maxim.resolutionscaler.render.Tex handDepth;
+  private static final float[] voxyMap;
+  private static boolean loggedVoxy;
+  private static final com.maxim.resolutionscaler.render.UboRing[] blendInfoBuffers;
+  private static final int BLEND_INFO_BYTES;
+  private static com.maxim.resolutionscaler.render.UboRing simpleMaskInfoBuffer;
+  private static boolean loggedSimple;
+  private static com.maxim.resolutionscaler.render.Tex levelSnap;
+  private static com.maxim.resolutionscaler.render.TexView levelSnapView;
+  private static com.maxim.resolutionscaler.render.Tex simpleMaskA;
+  private static com.maxim.resolutionscaler.render.TexView simpleMaskAView;
+  private static com.maxim.resolutionscaler.render.Tex simpleMaskB;
+  private static com.maxim.resolutionscaler.render.TexView simpleMaskBView;
+  private static com.maxim.resolutionscaler.render.Tex simpleHand;
+  private static com.maxim.resolutionscaler.render.TexView simpleHandView;
+  private static com.maxim.resolutionscaler.render.UboRing simpleHandInfoBuffer;
+  private static boolean simpleMaskToA;
+  private static boolean simplePrevMaskValid;
+  private static boolean simpleCaptured;
+  private static boolean simpleHasCamera;
+  private static boolean simpleHasPrevCamera;
+  private static final org.joml.Matrix4f simpleProjPrev;
+  private static final org.joml.Matrix4f simpleViewPrev;
+  private static final org.joml.Matrix4f simpleProjCurr;
+  private static final org.joml.Matrix4f simpleViewCurr;
+  private static final org.joml.Quaternionf turnPrev;
+  private static final org.joml.Quaternionf turnCurr;
+  private static final org.joml.Quaternionf turnAt;
+  private static final org.joml.Matrix4f turnInvProjAt;
+  private static final org.joml.Matrix4f turnCurrFromT;
+  private static final org.joml.Matrix4f turnPrevFromT;
+  private static final org.joml.Quaternionf conjugated;
+  private static final org.joml.Matrix4f restPrev;
+  private static final org.joml.Matrix4f restCurr;
+  private static final org.joml.Matrix4f restMid;
+  private static long viewRestLoggedAt;
+  private com.maxim.resolutionscaler.render.FrameGenerator();
+  static boolean isShipFrame();
+  static void beginShipFrame(boolean, float);
+  private static float cockpitDepth(org.joml.Matrix4f);
+  private static void discardShipHistory();
+  static void captureShipColor(com.mojang.blaze3d.pipeline.RenderTarget);
+  public static void captureWorld(com.mojang.blaze3d.pipeline.RenderTarget, com.mojang.blaze3d.pipeline.RenderTarget, com.maxim.resolutionscaler.render.TexView, org.joml.Matrix4f, org.joml.Matrix4f, org.joml.Matrix4f, org.joml.Matrix4f, org.joml.Matrix4f, org.joml.Matrix4f, float, float, float, float, float, boolean, boolean, com.maxim.resolutionscaler.render.TexView);
+  private static com.maxim.resolutionscaler.render.TexView keepDepth(com.mojang.blaze3d.pipeline.RenderTarget, boolean);
+  static com.maxim.resolutionscaler.render.TexView lastCapturedDepth();
+  private static void releaseDepthPair();
+  private static com.maxim.resolutionscaler.render.TexView snapshotDepth(com.mojang.blaze3d.pipeline.RenderTarget, com.maxim.resolutionscaler.render.TexView);
+  private static boolean ensureDepthSnapshot(int, int);
+  private static void releaseDepthSnapshot();
+  public static void handDepthFrom(com.maxim.resolutionscaler.render.Tex);
+  public static void captureHandMask(com.mojang.blaze3d.pipeline.RenderTarget);
+  private static void captureHandFrame(com.maxim.resolutionscaler.render.Encoder, com.mojang.blaze3d.pipeline.RenderTarget);
+  private static void releaseHandFrame();
+  public static com.mojang.blaze3d.pipeline.RenderTarget generate(com.mojang.blaze3d.pipeline.RenderTarget, int);
+  private static void bindVoxy(com.maxim.resolutionscaler.render.Pass, com.maxim.resolutionscaler.render.TexView, com.maxim.resolutionscaler.render.TexView, com.maxim.resolutionscaler.render.Sampler);
+  static int[] diagTextures();
+  public static boolean isSimple();
+  public static void captureSimple(com.mojang.blaze3d.pipeline.RenderTarget, com.maxim.resolutionscaler.render.TexView, int, int, org.joml.Matrix4f, org.joml.Matrix4f, float);
+  private static void captureForegroundMask(com.maxim.resolutionscaler.render.Encoder, com.maxim.resolutionscaler.render.TexView, com.maxim.resolutionscaler.render.TexView, com.maxim.resolutionscaler.render.TexView, float, boolean, com.maxim.resolutionscaler.render.TexView);
+  private static boolean ensureSimple();
+  private static void releaseSimple();
+  private static com.mojang.blaze3d.pipeline.RenderTarget generateSimple(com.mojang.blaze3d.pipeline.RenderTarget, int);
+  private static org.joml.Matrix4f viewProjAt(float);
+  private static void restOf(org.joml.Matrix4f, org.joml.Quaternionf, org.joml.Matrix4f);
+  private static void noteViewRest();
+  private static float edgeFlags();
+  public static int syntheticThisCycle();
+  public static com.mojang.blaze3d.pipeline.RenderTarget pendingFrame(int);
+  public static void holdRealFrame(com.mojang.blaze3d.pipeline.RenderTarget);
+  public static com.mojang.blaze3d.pipeline.RenderTarget getHeldFrame();
+  public static void invalidate();
+  private static boolean ensureExtraPhase(int);
+  private static void releaseExtraPhase(int);
+  private static void releaseExtraPhases();
+  static void releaseInactiveQualityTargets();
+  public static void releaseBuffers();
+  private static void releaseQualityTargets();
+  private static void closeTexture(com.maxim.resolutionscaler.render.TexView, com.maxim.resolutionscaler.render.Tex);
+  private static void releasePresentTargets();
+  private static boolean ensurePresentTargets(int, int);
+  private static void allocateQualityTargets();
+  private static void createQualityTextures();
+  private static void ensureBuffer();
+  private static void ensureMaskBuffer();
+  private static java.lang.String lambda$ensureMaskBuffer$29();
+  private static java.lang.String lambda$ensureBuffer$28();
+  private static java.lang.String lambda$ensureBuffer$27();
+  private static java.lang.String lambda$createQualityTextures$26();
+  private static java.lang.String lambda$createQualityTextures$25();
+  private static java.lang.String lambda$createQualityTextures$24();
+  private static java.lang.String lambda$createQualityTextures$23();
+  private static java.lang.String lambda$createQualityTextures$22();
+  private static java.lang.String lambda$createQualityTextures$21();
+  private static java.lang.String lambda$createQualityTextures$20();
+  private static java.lang.String lambda$ensureExtraPhase$19(int);
+  private static java.lang.String lambda$ensureExtraPhase$18(int);
+  private static java.lang.String lambda$generateSimple$17();
+  private static java.lang.String lambda$generateSimple$16(int);
+  private static java.lang.String lambda$generateSimple$15();
+  private static java.lang.String lambda$generateSimple$14();
+  private static java.lang.String lambda$ensureSimple$13();
+  private static java.lang.String lambda$ensureSimple$12();
+  private static java.lang.String lambda$ensureSimple$11();
+  private static java.lang.String lambda$ensureSimple$10();
+  private static java.lang.String lambda$captureForegroundMask$9();
+  private static java.lang.String lambda$captureForegroundMask$8();
+  private static java.lang.String lambda$generate$7();
+  private static java.lang.String lambda$generate$6();
+  private static java.lang.String lambda$generate$5();
+  private static java.lang.String lambda$generate$4();
+  private static java.lang.String lambda$captureHandFrame$3();
+  private static java.lang.String lambda$captureHandMask$2();
+  private static java.lang.String lambda$ensureDepthSnapshot$1();
+  private static java.lang.String lambda$keepDepth$0(int);
+  static {};
+}
+
+--- com.maxim.resolutionscaler.render.FramePacer$Plan ---
+Compiled from "FramePacer.java"
+final class com.maxim.resolutionscaler.render.FramePacer$Plan extends java.lang.Enum<com.maxim.resolutionscaler.render.FramePacer$Plan> {
+  public static final com.maxim.resolutionscaler.render.FramePacer$Plan LEGACY;
+  public static final com.maxim.resolutionscaler.render.FramePacer$Plan FIXED;
+  public static final com.maxim.resolutionscaler.render.FramePacer$Plan VRR;
+  private static final com.maxim.resolutionscaler.render.FramePacer$Plan[] $VALUES;
+  public static com.maxim.resolutionscaler.render.FramePacer$Plan[] values();
+  public static com.maxim.resolutionscaler.render.FramePacer$Plan valueOf(java.lang.String);
+  private com.maxim.resolutionscaler.render.FramePacer$Plan();
+  private static com.maxim.resolutionscaler.render.FramePacer$Plan[] $values();
+  static {};
+}
+
+--- com.maxim.resolutionscaler.render.FramePacer$SortedRing ---
+Compiled from "FramePacer.java"
+final class com.maxim.resolutionscaler.render.FramePacer$SortedRing {
+  private static final com.maxim.resolutionscaler.render.FramePacer$SortedRing[] ALL;
+  final long[] ring;
+  final long[] buf;
+  int count;
+  private com.maxim.resolutionscaler.render.FramePacer$SortedRing(long[]);
+  static void invalidateAll();
+  static com.maxim.resolutionscaler.render.FramePacer$SortedRing of(long[]);
+  static {};
+}
+
+--- com.maxim.resolutionscaler.render.FramePacer ---
+Compiled from "FramePacer.java"
+public final class com.maxim.resolutionscaler.render.FramePacer {
+  private static final int MIN_REFRESH_HZ;
+  private static final double WORK_EMA_ALPHA;
+  private static final long MAX_PLAUSIBLE_PERIOD_NANOS;
+  private static final double BYPASS_ENTER;
+  private static final double BYPASS_LEAVE;
+  private static final int FLIP_COOLDOWN_FRAMES;
+  private static long bypassEnteredAt;
+  private static double bypassBackoffSeconds;
+  private static long bypassBlockedUntil;
+  private static final long SPIN_MARGIN_NANOS;
+  private static final com.maxim.resolutionscaler.render.SpinMargin SPIN;
+  private static final com.maxim.resolutionscaler.render.PreciseSleep SLEEP;
+  private static final long SPIN_LOG_INTERVAL_NANOS;
+  private static long spinLogNanos;
+  private static final long GRID_RESYNC_NANOS;
+  private static final long LATENCY_GUARD_NANOS;
+  private static final long CUSHION_MARGIN_NANOS;
+  private static final double CUSHION_HALF_LIFE_NANOS;
+  private static double overshootPeakNanos;
+  private static long overshootPeakAtNanos;
+  private static final long MIN_SLACK_NANOS;
+  private static final double SLACK_USE;
+  private static final long SLACK_GUARD_NANOS;
+  private static final double END_HOLD_SHARE;
+  private static long refreshIntervalNanos;
+  private static com.maxim.resolutionscaler.hardware.DisplayResolutionDetector$DisplayMode displayMode;
+  private static boolean loggedGrid;
+  private static boolean loggedExtraImageAdvice;
+  private static long lastMeasureNanos;
+  private static long parkedNanos;
+  private static double parkedMsEma;
+  private static double workEma;
+  private static double slackEma;
+  private static long slackParkedNanos;
+  private static long presentTargetNanos;
+  private static long slotNanos;
+  private static boolean gridBinding;
+  private static final int STAB_SAMPLES;
+  private static final long[] stabWork;
+  private static final long[] stabBusy;
+  private static int stabWorkCount;
+  private static int stabBusyCount;
+  private static long stabPeriodNanos;
+  private static long stabUpdatedAt;
+  private static int stabMultiplier;
+  private static final double STAB_PERCENTILE;
+  private static final double STAB_DEADBAND;
+  private static final long STAB_UPDATE_NANOS;
+  private static final int STAB_MIN_SAMPLES;
+  private static boolean cycleEndOnPresentThread;
+  private static long frameDoneAtNanos;
+  private static long drainIdleNanos;
+  private static int multiplier;
+  private static int loggedMultiplier;
+  private static int loggedMode;
+  static final int MAX_MULTIPLIER;
+  private static final long[] midTargetNanos;
+  private static int midCount;
+  private static int midFired;
+  private static long limiterEnterNanos;
+  private static double limiterSpanEma;
+  private static final long LIMITER_GUARD_NANOS;
+  private static boolean bypassing;
+  private static int cooldown;
+  private static boolean generating;
+  private static final int MAX_BOUNDARIES;
+  private static final long[] boundaryAt;
+  private static final long[] prevBoundaryAt;
+  private static int boundaryCount;
+  private static int prevBoundaryCount;
+  private static int framesSinceArm;
+  private static double endShownDelayNanos;
+  private static long cycleAnchorNanos;
+  private static long prevCycleNanos;
+  private static final double MIN_PROGRESS_NANOS;
+  private static final double SPEED_MIN;
+  private static final double SPEED_MAX;
+  private static int autoCurrent;
+  private static int autoFrames;
+  private static final double AUTO_UP_MARGIN;
+  private static final double AUTO_DOWN_MARGIN;
+  private static final double AUTO_UP_SECONDS;
+  private static final double AUTO_DOWN_SECONDS;
+  private static final double AUTO_FLAP_WINDOW_SECONDS;
+  private static final double AUTO_BACKOFF_FIRST_SECONDS;
+  private static final double AUTO_BACKOFF_MAX_SECONDS;
+  private static final long[] autoDownIntoAt;
+  private static final double[] autoBackoffSeconds;
+  private static final long[] autoDownBlockedUntil;
+  private static final int CYCLE_STARTS;
+  private static final long[] cycleStartAt;
+  private static int cycleStarts;
+  private static long lastEndShownNanos;
+  private static long lastEndIssuedNanos;
+  private static double gpuBusyEma;
+  private static long generatedAtNanos;
+  private static long generatingAtNanos;
+  private static double genPerImageEma;
+  private static int windowLimit;
+  private static final long WINDOW_TIGHTEN_NANOS;
+  private static final long WINDOW_LOOSEN_NANOS;
+  private static long windowTightenSince;
+  private static int windowTightenTo;
+  private static long windowLoosenSince;
+  private static int windowLoosenTo;
+  private static final long AUTO_HOLD_GRACE_NANOS;
+  private static long autoHoldUntil;
+  private static final long[] stabGpuFrame;
+  private static final long[] stabFrameElapsed;
+  private static int stabGpuFrameCount;
+  private static long frameStartGpuNanos;
+  private static final long[] stabCpuOwn;
+  private static final long[] stabRealElapsed;
+  private static int stabCpuOwnCount;
+  private static com.maxim.resolutionscaler.render.FramePacer$Plan plan;
+  private static com.maxim.resolutionscaler.render.FramePacer$Plan loggedPlan;
+  private static long planLoggedAt;
+  private static int perImage;
+  private static int loggedPerImage;
+  private static boolean halfStep;
+  private static boolean halfCycleWithReal;
+  private static boolean halfWanted;
+  private static boolean fixedHalf;
+  private static long lastCycleStartAt;
+  private static int fixedSlots;
+  private static long fixedUpSince;
+  private static long fixedDownSince;
+  private static long fixedUpAt;
+  private static long fixedUpBlockedUntil;
+  private static final double FIXED_PERCENTILE;
+  private static final long FIXED_UP_NANOS;
+  private static final long FIXED_DOWN_NANOS;
+  private static final double FIXED_LATE_ALLOW;
+  private static final double FIXED_UP_HOLD;
+  private static final double FIXED_DOWN_HOLD;
+  private static final double FIXED_UP_BLOCK_SECONDS;
+  private static long vrrChangeSince;
+  private static int vrrWanted;
+  private static int cycleRefreshes;
+  private static double lastDirectPrice;
+  private static long fixedEnteredAt;
+  private static long fixedFreshUntil;
+  private static final double HALF_REFRESHES;
+  private static final int RESPONSIVE_MAX_MULTIPLIER;
+  private static final int JIT_WINDOW;
+  private static final long JIT_MARGIN_NANOS;
+  private static final long JIT_MARGIN_RESPONSIVE_NANOS;
+  private static final long JIT_MAX_NANOS;
+  private static final long JIT_FREEZE_NANOS;
+  private static final long JIT_FREEZE_MAX_NANOS;
+  private static final long JIT_BACKOFF_RESET_NANOS;
+  private static long jitFreezeNanos;
+  private static long jitLastLateAt;
+  private static long jitSleepNanos;
+  private static long jitFrozenUntil;
+  private static long lastDrainNanos;
+  private static final long[] jitDrain;
+  private static final long[] jitDue;
+  private static int jitDrainCount;
+  private static int jitDueCount;
+  private static final long[] jitFresh;
+  private static long jitLogP10Drain;
+  private static long jitLogP10Due;
+  private static int jitLates;
+  private static long realFrameParkedAtStart;
+  private static long startMeasureUntil;
+  private static double noGenCostNanos;
+  private static final double[] overheadLearned;
+  private static long overheadLearnAt;
+  private static double overheadLearnFrom;
+  private static long bypassDebugAt;
+  private static boolean foreignPresent;
+  private com.maxim.resolutionscaler.render.FramePacer();
+  public static void reset();
+  public static void onFrameBoundary();
+  public static int multiplier();
+  public static boolean isHalfStep();
+  public static int shownImages();
+  public static boolean cycleShowsRealFrame();
+  public static float halfStepPhase();
+  public static java.lang.String modeLabel();
+  public static void awaitHalfStep();
+  static boolean wantsThrottle();
+  static boolean wantsTimeline();
+  public static long slotNanos();
+  public static long refreshNanos();
+  public static boolean isExtraImagePointless();
+  public static int enoughMultiplier();
+  public static int syntheticCount();
+  public static double parkedMillis();
+  public static double slackMillis();
+  private static int effectiveMultiplier();
+  private static int avoidHeavyPass(int);
+  private static boolean autoHeld(long);
+  private static int autoMultiplier();
+  public static void awaitPresentSlot();
+  public static void drainMidPresents();
+  private static void parkThroughMids(long);
+  public static void awaitNextCycle();
+  private static void awaitLastGapBelowGrid();
+  private static long belowGridBudgetNanos();
+  private static void placeBelowGrid();
+  private static void park(long);
+  private static void logSpinIfDue(long);
+  public static void armMidPresents(int);
+  private static void rotateTimeline();
+  public static boolean isMidDue();
+  static void onDisplayed(int, long, long);
+  private static void noteGpuBusy(long, long);
+  static double[] autoInputsMillis();
+  static void onGenerated(long);
+  static void onGenerating(long);
+  static void onFrameDone(long, long);
+  static double[] frameSplitMillis();
+  static void onFrameStartGpu(long);
+  public static void noteCycleEndOnPresentThread(boolean);
+  public static boolean isCycleEndOnPresentThread();
+  public static long stabilizerPeriodNanos();
+  public static long stabilizerFloorNanos();
+  private static long stabilizerPeriod(long);
+  private static long percentile(long[], int, double);
+  private static com.maxim.resolutionscaler.render.FramePacer$Plan decidePlan();
+  static boolean lockToRefresh();
+  public static boolean presentVsyncWanted();
+  public static int perImageRefreshes();
+  public static int cycleRefreshes();
+  private static int fixedCycleRefreshes(int);
+  public static long minSlotNanos();
+  static long vrrMinSlotNanos();
+  private static double framePrice();
+  private static boolean directPriceReady();
+  private static double slotPercentile();
+  private static double naturalPrice();
+  private static int imagesFor(double);
+  private static double gameCapNanos();
+  private static int fixedImagesNeeded();
+  private static void setFixedSlots(int, long);
+  private static boolean halfAllowed();
+  private static void setFixedHalf(boolean, long);
+  private static int autoFixed();
+  private static int autoCap();
+  private static boolean smoothAuto();
+  private static int manualFixed(int);
+  private static int autoVrr();
+  private static void logPlanIfChanged();
+  public static void noteDrainWait(long);
+  public static void awaitJustInTime();
+  private static long lowPercentile(long[], int);
+  public static java.lang.String describeJustInTime();
+  public static void noteCycleStart();
+  static long realFrameStartNanos();
+  public static void noteRealFrameDone();
+  private static double timelineAt(int);
+  static void noteTimelineBoundary();
+  static boolean isMidDueOnTimeline(int);
+  public static void onLimiterEnter();
+  public static void onLimiterExit();
+  public static double limiterSleepMillis();
+  public static boolean isMidBadlyLate();
+  public static boolean isMidPending();
+  public static int pendingMidCount();
+  public static int midIndex();
+  public static void clearMidPending();
+  public static void handOffMids();
+  public static void noteParked(long);
+  private static long computeSlot();
+  private static void noteOvershoot(double, long);
+  private static long cushionNanos();
+  public static double cushionMillis();
+  public static boolean generationWorthwhile();
+  private static double overheadFor(int);
+  private static void learnOverhead(long, double);
+  private static int plannedImagesWithoutGeneration(double);
+  private static boolean isAutoMode();
+  public static boolean bypassAllowed();
+  public static boolean isGenerationActive();
+  public static boolean isForeignPresent();
+  public static void setForeignPresent(boolean);
+  private static void updateRefreshInterval();
+  static {};
+}
+
+--- graphics dependencies (constant pool) ---
+com.maxim.resolutionscaler.TemporalUpscalerConfig$FrameGenMode org/lwjgl/opengl/ 0
+com.maxim.resolutionscaler.TemporalUpscalerConfig$FrameGenMode org/lwjgl/vulkan/ 0
+com.maxim.resolutionscaler.TemporalUpscalerConfig$FrameGenMode com/mojang/blaze3d/ 0
+com.maxim.resolutionscaler.TemporalUpscalerConfig$FrameGenMode net/vulkanmod/ 0
+com.maxim.resolutionscaler.mixin.client.FrameGenMixin org/lwjgl/opengl/ 0
+com.maxim.resolutionscaler.mixin.client.FrameGenMixin org/lwjgl/vulkan/ 0
+com.maxim.resolutionscaler.mixin.client.FrameGenMixin com/mojang/blaze3d/ 7
+com.maxim.resolutionscaler.mixin.client.FrameGenMixin net/vulkanmod/ 0
+com.maxim.resolutionscaler.mixin.client.FrameStartClearMixin org/lwjgl/opengl/ 2
+com.maxim.resolutionscaler.mixin.client.FrameStartClearMixin org/lwjgl/vulkan/ 0
+com.maxim.resolutionscaler.mixin.client.FrameStartClearMixin com/mojang/blaze3d/ 2
+com.maxim.resolutionscaler.mixin.client.FrameStartClearMixin net/vulkanmod/ 0
+com.maxim.resolutionscaler.mixin.client.FrameSwapMixin org/lwjgl/opengl/ 0
+com.maxim.resolutionscaler.mixin.client.FrameSwapMixin org/lwjgl/vulkan/ 0
+com.maxim.resolutionscaler.mixin.client.FrameSwapMixin com/mojang/blaze3d/ 1
+com.maxim.resolutionscaler.mixin.client.FrameSwapMixin net/vulkanmod/ 0
+com.maxim.resolutionscaler.render.FrameGenerator org/lwjgl/opengl/ 0
+com.maxim.resolutionscaler.render.FrameGenerator org/lwjgl/vulkan/ 0
+com.maxim.resolutionscaler.render.FrameGenerator com/mojang/blaze3d/ 19
+com.maxim.resolutionscaler.render.FrameGenerator net/vulkanmod/ 0
+com.maxim.resolutionscaler.render.FramePacer$Plan org/lwjgl/opengl/ 0
+com.maxim.resolutionscaler.render.FramePacer$Plan org/lwjgl/vulkan/ 0
+com.maxim.resolutionscaler.render.FramePacer$Plan com/mojang/blaze3d/ 0
+com.maxim.resolutionscaler.render.FramePacer$Plan net/vulkanmod/ 0
+com.maxim.resolutionscaler.render.FramePacer$SortedRing org/lwjgl/opengl/ 0
+com.maxim.resolutionscaler.render.FramePacer$SortedRing org/lwjgl/vulkan/ 0
+com.maxim.resolutionscaler.render.FramePacer$SortedRing com/mojang/blaze3d/ 0
+com.maxim.resolutionscaler.render.FramePacer$SortedRing net/vulkanmod/ 0
+com.maxim.resolutionscaler.render.FramePacer org/lwjgl/opengl/ 0
+com.maxim.resolutionscaler.render.FramePacer org/lwjgl/vulkan/ 0
+com.maxim.resolutionscaler.render.FramePacer com/mojang/blaze3d/ 0
+com.maxim.resolutionscaler.render.FramePacer net/vulkanmod/ 0
