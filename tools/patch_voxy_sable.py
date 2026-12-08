@@ -2,6 +2,8 @@
 """Remove only Voxy's declared Sable incompatibility, locally. Python 3.11+."""
 import hashlib
 import copy
+import collections
+import warnings
 import re
 import sys
 import tomllib
@@ -51,23 +53,39 @@ def patch(source: Path, dest: Path) -> None:
     if source.resolve() == dest.resolve() or dest.exists():
         raise ValueError('Output must be a new file different from the input.')
     with zipfile.ZipFile(source) as src:
-        names = src.namelist()
-        if len(names) != len(set(names)) or names.count(META) != 1 or src.testzip() is not None:
-            raise ValueError('Archive has duplicate entries or is corrupt.')
+        infos = src.infolist()
+        names = [info.filename for info in infos]
+        if names.count(META) != 1:
+            raise ValueError(f'Expected one {META}, found {names.count(META)}.')
+        bad = src.testzip()
+        if bad is not None:
+            raise ValueError(f'Corrupt archive entry: {bad}')
+        duplicates = collections.defaultdict(list)
+        for info in infos:
+            duplicates[info.filename].append(info)
+        # Some Voxy archives repeat entries. Preserve duplicates only when contents match exactly;
+        # otherwise different ZIP readers could choose different class bytes.
+        for name, entries in duplicates.items():
+            if len(entries) > 1:
+                first = src.read(entries[0])
+                if any(src.read(entry) != first for entry in entries[1:]):
+                    raise ValueError(f'Duplicate entries have different contents: {name}')
         if any(SIGNATURE.fullmatch(n) for n in names):
             raise ValueError('Signed JAR: refusing to invalidate signatures.')
         replacement = patch_metadata(src.read(META))
         try:
             with zipfile.ZipFile(dest, 'x') as output:
                 output.comment = src.comment
-                for info in src.infolist():
-                    output.writestr(copy.copy(info), replacement if info.filename == META else src.read(info))
+                with warnings.catch_warnings():
+                    warnings.filterwarnings('ignore', message=r'Duplicate name:.*', category=UserWarning)
+                    for info in infos:
+                        output.writestr(copy.copy(info), replacement if info.filename == META else src.read(info))
             with zipfile.ZipFile(dest) as output:
                 if output.testzip() is not None or output.namelist() != names:
                     raise ValueError('Output verification failed.')
-                for name in names:
-                    if name != META and src.read(name) != output.read(name):
-                        raise ValueError('Unexpected modification: ' + name)
+                for input_info, output_info in zip(infos, output.infolist()):
+                    if input_info.filename != META and src.read(input_info) != output.read(output_info):
+                        raise ValueError('Unexpected modification: ' + input_info.filename)
         except BaseException:
             dest.unlink(missing_ok=True)
             raise

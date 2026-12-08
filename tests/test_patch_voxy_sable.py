@@ -1,6 +1,7 @@
 import importlib.util
 import tempfile
 import unittest
+import warnings
 import zipfile
 from pathlib import Path
 
@@ -30,6 +31,35 @@ class PatchTest(unittest.TestCase):
             patcher.patch(source, result)
             with zipfile.ZipFile(result) as z: self.assertEqual(z.read('test.class'), b'unchanged')
             with self.assertRaises(ValueError): patcher.patch(source, result)
+
+    def test_duplicate_entries(self):
+        with tempfile.TemporaryDirectory() as d:
+            source, result = Path(d)/'in.jar', Path(d)/'out.jar'
+            with warnings.catch_warnings():
+                warnings.simplefilter('ignore', UserWarning)
+                with zipfile.ZipFile(source, 'w') as z:
+                    z.writestr(patcher.META, META)
+                    z.writestr('folder/', b'')
+                    z.writestr('folder/', b'')
+                    z.writestr('same.class', b'bytes')
+                    z.writestr('same.class', b'bytes')
+            patcher.patch(source, result)
+            with zipfile.ZipFile(result) as z:
+                self.assertEqual(z.namelist().count('folder/'), 2)
+                self.assertEqual(z.namelist().count('same.class'), 2)
+
+    def test_reject_different_duplicate_files(self):
+        with tempfile.TemporaryDirectory() as d:
+            source, result = Path(d)/'in.jar', Path(d)/'out.jar'
+            with warnings.catch_warnings():
+                warnings.simplefilter('ignore', UserWarning)
+                with zipfile.ZipFile(source, 'w') as z:
+                    z.writestr(patcher.META, META)
+                    z.writestr('same.class', b'one')
+                    z.writestr('same.class', b'two')
+            with self.assertRaisesRegex(ValueError, 'same.class'):
+                patcher.patch(source, result)
+            self.assertFalse(result.exists())
 
     def test_reject_signed_archive(self):
         with tempfile.TemporaryDirectory() as d:
