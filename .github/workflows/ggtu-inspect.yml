@@ -1,6 +1,9 @@
 name: Inspect NeoForge GGTU target
 on:
   workflow_dispatch:
+  push:
+    branches: ["arena/3bc880de-apks"]
+    paths: [".github/workflows/ggtu-inspect.yml", "tools/inspect_neoggtu.py"]
 permissions:
   contents: write
 jobs:
