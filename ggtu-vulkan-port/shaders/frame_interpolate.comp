@@ -1,0 +1,52 @@
+#version 450
+// SPDX-License-Identifier: GPL-3.0-only
+// Experimental Vulkan frame synthesis kernel; NOT connected to Minecraft or presentation yet.
+// The UV motion convention follows GGTU's framegen.fsh (current UV minus previous UV).
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
+layout(set = 0, binding = 0) uniform sampler2D previousWorld;
+layout(set = 0, binding = 1) uniform sampler2D currentWorld;
+layout(set = 0, binding = 2) uniform sampler2D currentFull;
+layout(set = 0, binding = 3) uniform sampler2D uiMask;
+// RG = current-minus-previous UV displacement; B = confidence [0,1]; A > 0.5 = valid.
+layout(set = 0, binding = 4) uniform sampler2D motion;
+layout(set = 0, binding = 5, rgba8) uniform writeonly image2D outputFrame;
+layout(push_constant) uniform Params {
+    float phase;
+    float colorRejectLow;
+    float colorRejectHigh;
+    float maxMotion;
+} params;
+
+bool insideImage(vec2 uv, vec2 halfTexel) {
+    return all(greaterThanEqual(uv, halfTexel)) && all(lessThanEqual(uv, vec2(1.0) - halfTexel));
+}
+
+void main() {
+    ivec2 coord = ivec2(gl_GlobalInvocationID.xy);
+    ivec2 dimensions = imageSize(outputFrame);
+    if (any(greaterThanEqual(coord, dimensions))) return;
+    vec2 uv = (vec2(coord) + 0.5) / vec2(dimensions);
+    vec4 complete = textureLod(currentFull, uv, 0.0);
+    // Never warp HUD, hands or other overlays: producer supplies a conservative union mask.
+    if (textureLod(uiMask, uv, 0.0).r > 0.0) {
+        imageStore(outputFrame, coord, complete);
+        return;
+    }
+    vec4 m = textureLod(motion, uv, 0.0);
+    float phase = clamp(params.phase, 0.0, 1.0);
+    vec2 texel = 0.5 / vec2(dimensions);
+    vec2 prevUv = uv - phase * m.xy;
+    vec2 currUv = uv + (1.0 - phase) * m.xy;
+    if (m.a <= 0.5 || m.b <= 0.0 || length(m.xy) > params.maxMotion
+            || !insideImage(prevUv, texel) || !insideImage(currUv, texel)) {
+        imageStore(outputFrame, coord, complete);
+        return;
+    }
+    vec4 prev = textureLod(previousWorld, prevUv, 0.0);
+    vec4 curr = textureLod(currentWorld, currUv, 0.0);
+    float disagreement = max(max(abs(prev.r - curr.r), abs(prev.g - curr.g)), abs(prev.b - curr.b));
+    float reject = smoothstep(params.colorRejectLow, params.colorRejectHigh, disagreement);
+    vec4 synthesized = mix(prev, curr, phase);
+    float weight = clamp(m.b, 0.0, 1.0) * (1.0 - reject);
+    imageStore(outputFrame, coord, mix(complete, synthesized, weight));
+}

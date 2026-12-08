@@ -1,0 +1,21 @@
+name: Validate experimental GGTU Vulkan kernel
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/3bc880de-apks"]
+    paths: ["ggtu-vulkan-port/**", ".github/workflows/ggtu-vulkan-kernel.yml"]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: CPU reference tests
+        run: PYTHONPATH=ggtu-vulkan-port python -m unittest discover -s ggtu-vulkan-port/tests -v
+      - name: Compile and validate Vulkan shader
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y glslang-tools spirv-tools
+          glslangValidator -V --target-env vulkan1.1 -S comp ggtu-vulkan-port/shaders/frame_interpolate.comp -o /tmp/frame_interpolate.spv
+          spirv-val --target-env vulkan1.1 /tmp/frame_interpolate.spv
