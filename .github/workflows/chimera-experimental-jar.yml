@@ -1,6 +1,9 @@
 name: Build experimental Chimera JAR
 on:
   workflow_dispatch:
+  push:
+    branches: ["arena/3bc880de-apks"]
+    paths: [".github/workflows/chimera-experimental-jar.yml"]
 permissions:
   contents: write
 jobs:
