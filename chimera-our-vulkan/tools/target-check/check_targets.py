@@ -33,6 +33,12 @@ expected = {
     ],
     'net.vulkanmod.render.vertex.TerrainBuilder': [
         '(I)Lnet/vulkanmod/render/vertex/TerrainBufferBuilder;',
+        'private final net.vulkanmod.render.vertex.TerrainBufferBuilder[] bufferBuilders;',
+        'setBlockAttributes(net.minecraft.world.level.block.state.BlockState)',
+    ],
+    'net.vulkanmod.render.vertex.TerrainBufferBuilder': [
+        '(IILnet/vulkanmod/render/vertex/VertexBuilder;)V',
+        'getNextElementByte()', 'getPtr()', 'ensureCapacity()', 'free()',
     ],
 }
 with ZipFile(jar) as z:

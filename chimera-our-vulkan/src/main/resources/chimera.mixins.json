@@ -30,7 +30,7 @@
     "WorldRendererLevelMixin",
     "ChimeraLiquidRendererMixin",
     "ChimeraItemBlockRenderTypesMixin",
-    "ChimeraTerrainBufferBuilderAccessor",
+    "ChimeraTerrainBuilderAccessor",
     "ChimeraBlockRendererMixin",
     "ChimeraBuildTaskMixin",
     "ChimeraBlockSeparateAoMixin",

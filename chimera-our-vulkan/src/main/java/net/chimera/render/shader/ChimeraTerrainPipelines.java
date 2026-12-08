@@ -4,7 +4,7 @@ package net.chimera.render.shader;
 
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.chimera.ChimeraMod;
-import net.chimera.render.vertex.ChimeraExtTerrainBuilder;
+import net.chimera.render.vertex.ChimeraTerrainBuilder;
 import net.chimera.render.vertex.ChimeraVertexFormats;
 import net.chimera.shaderpack.PackMaterialResolver;
 import net.chimera.shaderpack.TerrainMaterialPlan;
@@ -249,7 +249,7 @@ public final class ChimeraTerrainPipelines {
         PipelineManager.setTerrainVertexFormat(desiredFormat);
         if (chimeraMode) {
             ThreadBuilderPack.setTerrainBuilderConstructor(renderType -> {
-                return new ChimeraExtTerrainBuilder(TerrainRenderType.getRenderType(renderType).bufferSize(),
+                return new ChimeraTerrainBuilder(TerrainRenderType.getRenderType(renderType).bufferSize(),
                         materialResolver, materialPlan);
             });
             PipelineManager.setShaderGetter(ChimeraTerrainPipelines::getTerrainPipeline);

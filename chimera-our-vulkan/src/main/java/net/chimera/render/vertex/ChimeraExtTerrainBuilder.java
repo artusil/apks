@@ -2,13 +2,11 @@
 
 package net.chimera.render.vertex;
 
-import net.chimera.mixin.ChimeraTerrainBufferBuilderAccessor;
 import net.chimera.render.LightEmission;
 import net.chimera.shaderpack.PackMaterialResolver;
 import net.chimera.shaderpack.TerrainMaterialPlan;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
-import net.vulkanmod.render.vertex.CustomVertexFormat;
 import net.vulkanmod.render.vertex.TerrainBufferBuilder;
 
 /** VulkanMod's terrain builder, writing the current block's or fluid's material identity into each vertex. */
@@ -16,16 +14,23 @@ public final class ChimeraExtTerrainBuilder extends TerrainBufferBuilder {
     private final PackMaterialResolver materialResolver;
     private final ChimeraExtVertexBuilder extendedVertexBuilder;
 
-    /** The host builder accepts only its own formats, so it starts on COMPRESSED_TERRAIN, a shared prefix. */
+    /** One face buffer with its own quad writer and the extended vertex stride. */
     public ChimeraExtTerrainBuilder(int size, PackMaterialResolver materialResolver,
                                     TerrainMaterialPlan materialPlan) {
-        super(size, CustomVertexFormat.COMPRESSED_TERRAIN);
-        TerrainMaterialPlan plan = materialPlan == null ? TerrainMaterialPlan.legacy() : materialPlan;
-        var builder = (ChimeraTerrainBufferBuilderAccessor) (Object) this;
-        builder.chimera$setFormat(ChimeraVertexFormats.terrainFormat(plan));
+        this(size, materialResolver, materialPlan == null ? TerrainMaterialPlan.legacy() : materialPlan,
+                true);
+    }
+
+    private ChimeraExtTerrainBuilder(int size, PackMaterialResolver materialResolver,
+                                     TerrainMaterialPlan plan, boolean ignored) {
+        this(size, materialResolver, plan, new ChimeraExtVertexBuilder(plan));
+    }
+
+    private ChimeraExtTerrainBuilder(int size, PackMaterialResolver materialResolver,
+                                     TerrainMaterialPlan plan, ChimeraExtVertexBuilder writer) {
+        super(size, plan.stride(), writer);
         this.materialResolver = materialResolver == null ? PackMaterialResolver.empty() : materialResolver;
-        this.extendedVertexBuilder = new ChimeraExtVertexBuilder(plan);
-        this.vertexBuilder = this.extendedVertexBuilder;
+        this.extendedVertexBuilder = writer;
     }
 
     /** Called after the host's setBlockAttributes, which passes the state only. */
@@ -36,14 +41,13 @@ public final class ChimeraExtTerrainBuilder extends TerrainBufferBuilder {
     /** Iris's voxelizeLightBlocks quad ({@link ChimeraExtVertexBuilder#lightBlockQuad}). */
     public void lightBlockQuad(BlockState blockState, int localX, int localY, int localZ) {
         ensureCapacity();
-        extendedVertexBuilder.lightBlockQuad(getPtr(), materialResolver.resolve(blockState),
+        extendedVertexBuilder.lightBlockQuad(getPtr() + getNextElementByte(), materialResolver.resolve(blockState),
                 LightEmission.of(blockState), localX, localY, localZ);
         for (int corner = 0; corner < 4; corner++) {
             endVertex();
         }
     }
 
-    @Override
     public void setBlockAttributes(BlockState blockState) {
         extendedVertexBuilder.setBlockData(materialResolver.resolve(blockState),
                 ChimeraExtVertexBuilder.BLOCK_RENDER_TYPE, LightEmission.of(blockState));

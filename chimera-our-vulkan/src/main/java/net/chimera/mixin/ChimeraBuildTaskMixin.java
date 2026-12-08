@@ -13,6 +13,7 @@ import net.vulkanmod.render.chunk.build.task.CompileResult;
 import net.vulkanmod.render.chunk.build.thread.BuilderResources;
 import net.vulkanmod.render.chunk.build.thread.ThreadBuilderPack;
 import net.vulkanmod.render.vertex.TerrainRenderType;
+import net.vulkanmod.render.chunk.cull.QuadFacing;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -34,7 +35,7 @@ public abstract class ChimeraBuildTaskMixin {
                                         @Local ThreadBuilderPack bufferBuilders) {
         if (!(blockState.getBlock() instanceof LightBlock) || !ChimeraTerrainPipelines.voxelizeLightBlocks()) return;
         // pack meshes only; the host builder has no block-data words
-        if (bufferBuilders.builder(TerrainRenderType.CUTOUT_MIPPED) instanceof ChimeraExtTerrainBuilder extended) {
+        if (bufferBuilders.builder(TerrainRenderType.CUTOUT_MIPPED).getBufferBuilder(QuadFacing.UNDEFINED.ordinal()) instanceof ChimeraExtTerrainBuilder extended) {
             extended.lightBlockQuad(blockState, blockPos.getX() & 15, blockPos.getY() & 15, blockPos.getZ() & 15);
         }
     }

@@ -17,3 +17,5 @@ Texture integration: changed the four references from Reforged `GlTexture` to th
 The pipeline stencil-format test now uses the same two formats as the private `VulkanImage.hasStencilComponent(int)` in our target JAR (verified against its bytecode). It does not rely on inaccessible VulkanMod internals. Dynamic rendering support and the mixin injection itself remain unverified; this isolated API fix does not make the shader pipeline usable.
 
 Terrain pipeline references now use the actual public `PipelineManager.terrainVertexFormat` field (verified against target JAR). This fixes field resolution only; the terrain-buffer layout and affected DrawBuffers mixin targets still need a complete port and runtime verification.
+
+Terrain adaptation in progress: create a parent `TerrainBuilder` with per-face extended `TerrainBufferBuilder`s, with separate vertex writers per face. Use target's current byte offset when emitting a light-block quad. Constructor, field and methods are checked against target JAR; pack rendering, sorting, mixin targets, concurrency and memory lifetimes are **not** tested and the port is not ready for use.
