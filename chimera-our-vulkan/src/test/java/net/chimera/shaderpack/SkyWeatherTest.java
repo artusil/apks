@@ -8,7 +8,7 @@ import net.chimera.render.ChimeraHorizonRenderer;
 import net.chimera.render.shader.ChimeraSkyBridge;
 import net.chimera.render.shader.PackUniformProvider;
 import net.minecraft.client.CloudStatus;
-import net.vulkanmod.vulkan.memory.AutoIndexBuffer;
+import net.vulkanmod.vulkan.memory.buffer.index.AutoIndexBuffer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.objectweb.asm.tree.ClassNode;

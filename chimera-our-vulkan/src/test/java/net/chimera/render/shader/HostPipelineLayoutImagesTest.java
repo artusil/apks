@@ -3,6 +3,7 @@
 package net.chimera.render.shader;
 
 import net.chimera.shaderpack.PackDescriptorLayout;
+import net.chimera.render.PackImageDescriptor;
 import net.vulkanmod.vulkan.shader.descriptor.ImageDescriptor;
 import org.junit.jupiter.api.Test;
 
@@ -30,6 +31,6 @@ final class HostPipelineLayoutImagesTest {
     }
 
     private static List<Boolean> vanillaBinding(List<ImageDescriptor> images) {
-        return images.stream().map(ImageDescriptor::usesVanillaTextureBinding).toList();
+        return images.stream().map(image -> !(image instanceof PackImageDescriptor)).toList();
     }
 }

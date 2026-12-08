@@ -40,15 +40,22 @@ jobs:
         run: |
           cd chimera-our-vulkan
           ./gradlew compileTestJava --no-daemon --console plain > ../chimera-test-compile-report.txt 2>&1
+      - name: Run offline port tests
+        id: tests
+        continue-on-error: true
+        shell: bash
+        run: |
+          cd chimera-our-vulkan
+          ./gradlew test --no-daemon --max-workers=2 --console plain > ../chimera-test-report.txt 2>&1
       - name: Save diagnostics to branch
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add chimera-compile-report.txt chimera-sampler-test-report.txt chimera-test-compile-report.txt
+          git add chimera-compile-report.txt chimera-sampler-test-report.txt chimera-test-compile-report.txt chimera-test-report.txt
           if ! git diff --cached --quiet; then
             git commit -m 'Record Chimera port compilation diagnostic'
             git push origin HEAD:arena/3bc880de-apks
           fi
       - name: Mark failed compilation
-        if: steps.compile.outcome == 'failure' || steps.sampler-test.outcome == 'failure' || steps.tests-compile.outcome == 'failure'
+        if: steps.compile.outcome == 'failure' || steps.sampler-test.outcome == 'failure' || steps.tests-compile.outcome == 'failure' || steps.tests.outcome == 'failure'
         run: exit 1

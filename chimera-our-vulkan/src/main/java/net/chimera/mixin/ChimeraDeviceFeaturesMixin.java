@@ -12,6 +12,7 @@ import org.lwjgl.PointerBuffer;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VkDeviceCreateInfo;
 import org.lwjgl.vulkan.VkPhysicalDeviceFeatures;
+import org.lwjgl.vulkan.VkPhysicalDeviceDynamicRenderingFeaturesKHR;
 import org.lwjgl.vulkan.VkPhysicalDeviceFeatures2;
 import org.lwjgl.vulkan.VkPhysicalDeviceVulkan11Features;
 import org.lwjgl.vulkan.VkPhysicalDeviceVulkan12Features;
@@ -50,6 +51,8 @@ public abstract class ChimeraDeviceFeaturesMixin {
     /** Whether the device offers bufferDeviceAddress, which NGX needs. */
     @Unique
     private static boolean chimera$offersBufferDeviceAddress;
+    @Unique
+    private static boolean chimera$offersDynamicRendering;
 
     @ModifyArg(
             method = "createLogicalDevice",
@@ -80,6 +83,11 @@ public abstract class ChimeraDeviceFeaturesMixin {
             ChimeraDevice.VULKAN12_FEATURES.stream().filter(feature -> feature.read().test(vulkan12))
                     .forEach(feature -> chimera$offered.add(feature.name()));
             chimera$offersBufferDeviceAddress = vulkan12.bufferDeviceAddress();
+            VkPhysicalDeviceDynamicRenderingFeaturesKHR dynamic =
+                    VkPhysicalDeviceDynamicRenderingFeaturesKHR.calloc(stack).sType$Default();
+            vkGetPhysicalDeviceFeatures2(DeviceManager.physicalDevice,
+                    VkPhysicalDeviceFeatures2.calloc(stack).sType$Default().pNext(dynamic.address()));
+            chimera$offersDynamicRendering = dynamic.dynamicRendering();
         }
         for (ChimeraDevice.Feature<VkPhysicalDeviceFeatures> feature : ChimeraDevice.CORE_FEATURES) {
             if (feature.read().test(available)) feature.write().accept(enabled, true);
@@ -111,15 +119,14 @@ public abstract class ChimeraDeviceFeaturesMixin {
     @Redirect(
             method = "createLogicalDevice",
             at = @At(value = "INVOKE", target =
-                    "Lorg/lwjgl/vulkan/VkDeviceCreateInfo;pNext("
-                            + "Lorg/lwjgl/vulkan/VkPhysicalDeviceVulkan11Features;)"
-                            + "Lorg/lwjgl/vulkan/VkDeviceCreateInfo;"),
+                    "Lorg/lwjgl/vulkan/VkPhysicalDeviceVulkan12Features;pNext(J)"
+                            + "Lorg/lwjgl/vulkan/VkPhysicalDeviceVulkan12Features;"),
             require = 1
     )
-    private static VkDeviceCreateInfo chimera$enableVulkan11(
-            VkDeviceCreateInfo info, VkPhysicalDeviceVulkan11Features vulkan11
+    private static VkPhysicalDeviceVulkan12Features chimera$enableVulkan11(
+            VkPhysicalDeviceVulkan12Features vulkan12, long vulkan11Address
     ) {
-        info.pNext(vulkan11);
+        VkPhysicalDeviceVulkan11Features vulkan11 = VkPhysicalDeviceVulkan11Features.create(vulkan11Address);
         for (ChimeraDevice.Feature<VkPhysicalDeviceVulkan11Features> feature : ChimeraDevice.VULKAN11_FEATURES) {
             if (chimera$offered.contains(feature.name())) feature.write().accept(vulkan11, true);
             if (feature.read().test(vulkan11)) chimera$features.add(feature.name());
@@ -127,14 +134,14 @@ public abstract class ChimeraDeviceFeaturesMixin {
         if (vulkan11.shaderDrawParameters()) chimera$features.add("shaderDrawParameters");
         ChimeraDevice.VULKAN12_FEATURES.stream().map(ChimeraDevice.Feature::name)
                 .filter(chimera$offered::contains).forEach(chimera$features::add);
-        boolean supported = ChimeraDevice.supportsExtension(DeviceManager.physicalDevice,
-                VK_KHR_DYNAMIC_RENDERING_EXTENSION_NAME);
+        boolean supported = chimera$offersDynamicRendering && ChimeraDevice.supportsExtension(
+                DeviceManager.physicalDevice, VK_KHR_DYNAMIC_RENDERING_EXTENSION_NAME);
         ChimeraDevice.setDynamicRendering(supported);
         if (!supported) {
             LOGGER.error("[chimera] the device lacks {}; shader packs cannot run",
                     VK_KHR_DYNAMIC_RENDERING_EXTENSION_NAME);
         }
-        return info;
+        return vulkan12.pNext(vulkan11Address);
     }
 
     /**
