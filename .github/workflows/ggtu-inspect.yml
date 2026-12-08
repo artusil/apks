@@ -17,7 +17,7 @@ jobs:
           java-version: '21'
       - name: Fetch official NeoForge GGTU 1.2.4 for analysis
         run: |
-          curl --fail --location --retry 2 -o /tmp/ggtu.jar 'https://mediafilez.forgecdn.net/files/10033/694/NeoForgeGGTU-1.2.4%2Bmc1.21.1.jar'
+          curl --fail --location --retry 2 -o /tmp/ggtu.jar 'https://mediafilez.forgecdn.net/files/10033/694/NeoForgeGGTU-1.2.4-mc1.21.1.jar'
           unzip -t /tmp/ggtu.jar >/dev/null
       - name: Inspect target and record diagnostics
         run: |
