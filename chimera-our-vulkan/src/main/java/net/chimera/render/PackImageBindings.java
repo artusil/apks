@@ -10,7 +10,7 @@ import net.chimera.shaderpack.ProgramImageBindingManifest;
 import net.chimera.shaderpack.TargetImages;
 import net.chimera.shaderpack.WorldJitter;
 import net.vulkanmod.gl.GlSampler;
-import net.vulkanmod.gl.GlTexture;
+import net.vulkanmod.gl.VkGlTexture;
 import net.vulkanmod.vulkan.Renderer;
 import net.vulkanmod.vulkan.shader.GraphicsPipeline;
 import net.vulkanmod.vulkan.texture.VTextureSelector;
@@ -98,7 +98,7 @@ final class PackImageBindings {
      * the empty unit, so entityColor comes out zero.
      */
     private static ChimeraTextureBindingState.Snapshot overlay(int unit) {
-        GlTexture texture = GlTexture.getTexture(RenderSystem.getShaderTexture(unit));
+        VkGlTexture texture = VkGlTexture.getTexture(RenderSystem.getShaderTexture(unit));
         VulkanImage image = texture == null ? null : texture.getVulkanImage();
         return new ChimeraTextureBindingState.Snapshot(image != null ? image : VTextureSelector.getWhiteTexture(),
                 null);

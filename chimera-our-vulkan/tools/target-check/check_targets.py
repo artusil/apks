@@ -21,6 +21,12 @@ expected = {
         'updateColor(float, float, float, float)', '(FFFF)V',
         'Lnet/vulkanmod/render/chunk/build/thread/BuilderResources;', '[I',
     ],
+    'net.vulkanmod.gl.VkGlTexture': [
+        'genTextureId()', '(I)Lnet/vulkanmod/gl/VkGlTexture;',
+        'bindIdToImage(int, net.vulkanmod.vulkan.texture.VulkanImage)',
+        'setVulkanImage(int, net.vulkanmod.vulkan.texture.VulkanImage)',
+        'glDeleteTextures(int)', 'getBoundTexture()', 'getVulkanImage()',
+    ],
     'net.vulkanmod.render.vertex.TerrainBuilder': [
         '(I)Lnet/vulkanmod/render/vertex/TerrainBufferBuilder;',
     ],

@@ -6,7 +6,7 @@ import net.chimera.dlss.Dlss;
 import net.chimera.mixin.ChimeraRenderPassAccessor;
 import net.chimera.render.shader.PackGeometryContext;
 import net.chimera.shaderpack.PackConfig;
-import net.vulkanmod.gl.GlTexture;
+import net.vulkanmod.gl.VkGlTexture;
 import net.vulkanmod.vulkan.Renderer;
 import net.vulkanmod.vulkan.Vulkan;
 import net.vulkanmod.vulkan.framebuffer.Framebuffer;
@@ -429,15 +429,15 @@ final class MainPassTargets {
     // OpenGL names for Chimera's images, since VulkanMod binds sampled images from GL texture units
 
     private static int createGlAlias(VulkanImage image) {
-        int id = GlTexture.genTextureId();
-        GlTexture.bindIdToImage(id, image);
+        int id = VkGlTexture.genTextureId();
+        VkGlTexture.bindIdToImage(id, image);
         return id;
     }
 
     /** Deletes an alias name without freeing its image, which its owner frees. */
     private static void retireGlAlias(int id) {
-        if (id == 0 || GlTexture.getTexture(id) == null) return;
-        GlTexture.setVulkanImage(id, null);
-        GlTexture.glDeleteTextures(id);
+        if (id == 0 || VkGlTexture.getTexture(id) == null) return;
+        VkGlTexture.setVulkanImage(id, null);
+        VkGlTexture.glDeleteTextures(id);
     }
 }
