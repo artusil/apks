@@ -66,6 +66,7 @@
     "VbTextureInspector_ArrayStorage",
     "VbNecromancerRenderDispatcher",
     "VbDynamicBuffer",
+    "VbVeilRenderSystemCapabilities",
     "VbDynamicBufferManager",
     "VbAdvancedFboImpl",
     "VbAdvancedFboMutableTextureAttachment",
