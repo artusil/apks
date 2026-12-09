@@ -23,3 +23,11 @@ requires analysis of its downstream consumers. The existing physics GL bridge
 is an unintegrated prototype and does not implement this Veil pipeline.
 No new JAR or runtime test was made for this issue. Keep backups before opening
 existing worlds with experimental builds.
+
+Static follow-up: Veil's five formats are ALBEDO RGBA8, NORMAL RGB8_SNORM,
+LIGHT_UV RG8, LIGHT_COLOR RGB8, and DEBUG RGBA16F. Its dynamic framebuffer
+and post-processing paths consume these textures, and shader processors use
+the active buffer mask. `veil-vulkan-prototype/` now contains an untested,
+unintegrated Vulkan image allocation primitive; it is not a crash fix. Exact
+three-component format support must be queried, not assumed. Vulkan images
+cannot be returned as OpenGL texture IDs to existing consumers.
