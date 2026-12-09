@@ -119,8 +119,43 @@ GL call.
   step that turns "first GL call faults" into "here is the next unsupported
   call", and the log it produces is what the next step needs.
 
+## Second attempt: redirects on Veil's own classes
+
+The first JAR injected into `org.lwjgl.opengl.GLxxC`. That cannot work: those
+methods are `native`, so there is no instruction list to inject into
+(`Injector.addTargetNode` -> `NullPointerException`), and `glTexImage2D` is
+declared in `GL11C`, not `GL12C`. Even where Mixin "applied", the JVM then died
+with `EXCEPTION_ACCESS_VIOLATION` inside `lwjgl_opengl.dll`.
+
+The second JAR abandons that. Veil and Sable are ordinary mod classes, so they
+are transformable. From the embedded `veil-neoforge-1.21.1-4.3.2.jar` and the
+Sable jar, every `invoke*` of `org/lwjgl/opengl/*` was extracted per enclosing
+class and method: 661 call sites, 386 distinct `(owner, name, descriptor)`
+triples in 130 classes. For each triple that has a real VulkanMod counterpart,
+a `@Redirect` mixin is generated against that Veil/Sable class:
+
+- generated: 72 mixin classes in `src/veil/java/veilbridge/veil`, one per Veil
+  class, each `@Mixin(targets = ...)` with `remap = false`;
+- handlers forward to `VeilGlShim`, which is still the only class that knows
+  VulkanMod's API (`VkGlTexture`, `VkGlFramebuffer`, `VkGlRenderbuffer`,
+  `VkGlBuffer`, `VkGlProgram`);
+- covered: textures (gen/bind/delete/parameter/upload/sub-upload), framebuffers
+  and renderbuffers (gen/bind/attach/storage/blit/status), buffers
+  (gen/bind/data/map/delete), `glUseProgram`, `glActiveTexture`,
+  `glPixelStorei`;
+- not covered, left calling the empty OpenGL function table: all `glGet*`
+  queries (44 `glGetInteger` sites alone), `getCapabilities`, uniform queries,
+  samplers, `glBlitNamedFramebuffer` and the rest of direct state access.
+
+Compiled with `-proc:none`: the Mixin annotation processor tries to resolve
+every target on the compile classpath and fails, since the Veil jars are not
+there. Packaging stays a plain javac build; CI guard verifies with `javap` that
+all 72 classes carry a real class-level `@Mixin`.
+
 ## Status
 
-- Prototype: compiled only, no game hook, no mod metadata, never executed.
-- Working JAR: still not available. Layer 1 alone will not make Veil render and
-  may not even let it finish initialising.
+- Second JAR published (112 087 bytes, 72 mixins). Compiles and packages; the
+  mixins have never been applied in a running client.
+- Layer 1 alone will not make Veil render. The value of this build is that the
+  next run reports either a working `DynamicBufferManager` or the exact
+  unsupported call that comes after it.
