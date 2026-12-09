@@ -193,10 +193,64 @@ bytes so allocation can finish. That is a diagnostic degradation, not a
 translation: integer data is not stored, and any shader that samples these
 buffers as integers still needs a real Vulkan path.
 
+## What the 0.2.1 JAR proved, and what it broke on
+
+The fourth build did what it promised: three `[veil_gl_bridge]` lines appear,
+
+```
+glTexImage2D format=6408/6407/33319 type=5125 size=925x530 has no VulkanMod
+mapping; uploading as RGBA8 bytes
+```
+
+`DynamicBufferManager$DynamicBuffer` is constructed, no mixin fails to apply,
+and the client gets past the dynamic-buffer allocation it used to die in. The
+next barrier is a different kind of problem:
+
+```
+IllegalStateException: No GLCapabilities instance set for the current thread
+  org.lwjgl.opengl.GL.checkCapabilities(GL.java:231)
+  org.lwjgl.opengl.GL.getCapabilities(GL.java:226)
+  foundry.veil.api.client.render.VeilRenderSystem$1.getAsBoolean(VeilRenderSystem.java:279)
+  foundry.veil.api.client.render.VeilRenderSystem.computeSupported(566)
+  foundry.veil.api.client.render.ShaderFeature.isSupported(62)
+  foundry.veil.api.client.shaders.ShaderManager.<init>(125)
+  foundry.veil.api.client.render.VeilRenderer.<init>(76)
+  foundry.veil.api.client.render.VeilRenderSystem.init(1190)
+  foundry.veil.integration.VeilForgeClient.registerListeners(35)
+```
+
+This one is not a missing OpenGL function that VulkanMod could have redirected.
+`computeSupported` asks each `ShaderFeature` whether the driver can support it,
+and the probe reads `GLCapabilities` — an object LWJGL only creates when a real
+GL context is made current. A Vulkan window (`GLFW_NO_API`) has none, and
+fabricating one would mean inventing extension and limit strings for a driver
+that speaks Vulkan, so every later limit check would be a lie.
+
+## The 0.3.0 build
+
+The 0.3.0 JAR replaces the probe instead of the capability object: a mixin on
+the anonymous `VeilRenderSystem$1` overwrites `getAsBoolean()` to return
+`false`. Veil therefore treats every `ShaderFeature` as unsupported and skips
+the GL-specific ones rather than asking a context that does not exist.
+
+That is deliberately conservative. Some features that VulkanMod *could* have
+handled through its GL emulation will now be disabled too, so post-processing
+and shader options in Veil may be reduced. The point of the build is to trade
+"crash during renderer init" for "renderer initialises with a reduced feature
+set", so the next log tells us which feature actually matters. If Veil then
+renders partially, the fix direction is to make the overwrite selective per
+feature enum value rather than blanket `false` — but that needs the identity of
+the failing feature from a run, which we do not have yet.
+
 ## Status
 
-- Second JAR published (112 087 bytes, 72 mixins). Compiles and packages; the
-  mixins have never been applied in a running client.
+- Third JAR published (113 517 bytes, 72 mixins), version `0.3.0-experimental`.
+  It compiles and packages; like its predecessors it has never been verified on
+  a real client except through the user's logs.
+- What is confirmed working: mixin application, `DynamicBuffer` allocation with
+  RGBA8 degradation, and reaching `VeilRenderSystem.init` at all.
+- What is still unproven: whether a Veil renderer with all shader features off
+  can initialise, and what the next barrier after that is.
 - Layer 1 alone will not make Veil render. The value of this build is that the
   next run reports either a working `DynamicBufferManager` or the exact
   unsupported call that comes after it.
