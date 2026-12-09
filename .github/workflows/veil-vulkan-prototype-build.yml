@@ -22,6 +22,7 @@ jobs:
           mkdir -p /tmp/lwjgl /tmp/veil-classes /tmp/veil-stubs
           curl --fail --silent --show-error --location "https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.7/asm-9.7.jar" -o /tmp/lwjgl/asm.jar
           curl --fail --silent --show-error --location "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-tree/9.7/asm-tree-9.7.jar" -o /tmp/lwjgl/asm-tree.jar
+          curl --fail --silent --show-error --location "https://repo.maven.apache.org/maven2/org/spongepowered/mixin/0.8.7/mixin-0.8.7.jar" -o /tmp/lwjgl/sponge-mixin.jar
           for module in lwjgl lwjgl-vulkan lwjgl-opengl; do
             curl --fail --silent --show-error --location "https://repo.maven.apache.org/maven2/org/lwjgl/$module/3.3.3/$module-3.3.3.jar" -o "/tmp/lwjgl/$module.jar"
           done
