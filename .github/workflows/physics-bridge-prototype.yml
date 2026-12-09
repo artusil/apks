@@ -33,7 +33,7 @@ jobs:
             curl --fail --silent --show-error --location "https://repo.maven.apache.org/maven2/org/lwjgl/$module/3.3.3/$module-3.3.3.jar" -o "/tmp/lwjgl/$module.jar"
           done
           javac -cp '/tmp/lwjgl/*:/tmp/classes' -d /tmp/classes physics-vulkan-bridge/src/main/java/bridge/LwjglContextDriver.java physics-vulkan-bridge/src/main/java/bridge/GlReadback.java physics-vulkan-bridge/src/main/java/bridge/GlCaptureTarget.java
-          javac -cp "/tmp/lwjgl/*:/tmp/classes:release/vulkanmod-sable-entity-experimental.jar" -d /tmp/classes physics-vulkan-bridge/src/main/java/bridge/VulkanColorUpload.java physics-vulkan-bridge/src/main/java/bridge/ColorFrameTransfer.java physics-vulkan-bridge/src/main/java/bridge/DepthFrameTransfer.java physics-vulkan-bridge/src/main/java/bridge/OffscreenFrameBridge.java
+          javac -cp "/tmp/lwjgl/*:/tmp/classes:release/vulkanmod-sable-entity-experimental.jar" -d /tmp/classes physics-vulkan-bridge/src/main/java/bridge/VulkanColorUpload.java physics-vulkan-bridge/src/main/java/bridge/ColorFrameTransfer.java physics-vulkan-bridge/src/main/java/bridge/DepthFrameTransfer.java physics-vulkan-bridge/src/main/java/bridge/VulkanDepthCopy.java physics-vulkan-bridge/src/main/java/bridge/OffscreenFrameBridge.java
       - name: Test actual GL readback on software Mesa
         run: |
           sudo apt-get update -qq
