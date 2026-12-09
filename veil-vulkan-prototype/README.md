@@ -79,3 +79,11 @@ shaders and pipeline layouts must explicitly be adapted to it. Before destructio
 the caller must wait for GPU work, retire pipelines using the layout, close the
 bindings before closing the attachment set, and handle all image transitions.
 Not tested or connected to Minecraft.
+
+The render-pass/set constructors optionally accept a caller-owned depth view and
+format in DEPTH_STENCIL_ATTACHMENT_OPTIMAL, with load/store of its existing
+contents; no VulkanMod depth view is obtained automatically. The caller must
+verify depth format features, samples, size and compatible layouts, establish
+all dependencies and GPU synchronization, and coordinate depth ownership and
+lifetime. The old statements that the pass has no depth are superseded by this
+experimental optional attachment; it remains untested and has no game hook.

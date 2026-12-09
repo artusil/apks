@@ -27,6 +27,12 @@ public final class DynamicAttachmentSet implements AutoCloseable {
      */
     public DynamicAttachmentSet(VkPhysicalDevice physicalDevice, VkDevice device, int width, int height,
                                 int mainFormat, long mainView, int activeMask) {
+        this(physicalDevice, device, width, height, mainFormat, mainView, activeMask, VK_FORMAT_UNDEFINED, VK_NULL_HANDLE);
+    }
+
+    /** Depth attachment remains caller-owned; caller validates its format, extent, layout and lifetime. */
+    public DynamicAttachmentSet(VkPhysicalDevice physicalDevice, VkDevice device, int width, int height,
+                                int mainFormat, long mainView, int activeMask, int depthFormat, long depthView) {
         Objects.requireNonNull(physicalDevice); Objects.requireNonNull(device);
         if (width <= 0 || height <= 0 || mainView == VK_NULL_HANDLE) throw new IllegalArgumentException("Invalid inputs");
         this.width = width; this.height = height;
@@ -47,7 +53,7 @@ public final class DynamicAttachmentSet implements AutoCloseable {
                 images[type.ordinal()] = image;
                 views[location] = image.view();
             }
-            pass = new DynamicAttachmentPass(device, width, height, formats, views, true);
+            pass = new DynamicAttachmentPass(device, width, height, formats, views, true, depthFormat, depthView);
         } catch (RuntimeException | Error failure) {
             try { destroy(); } catch (RuntimeException | Error cleanup) { failure.addSuppressed(cleanup); }
             throw failure;
