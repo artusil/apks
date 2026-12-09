@@ -45,3 +45,12 @@ image-creation parameters, blending support, or allocate images. The existing
 allocation prototype now intentionally fails fast for the target builder,
 instead of silently creating images with incorrect tracked sizes. No tests or
 runtime checks have been run.
+
+`NativeAttachment` is a separate raw Vulkan image/memory/view allocator that
+does not depend on VulkanMod's incomplete `formatSize` mapping. It checks
+format features, image-format extent/sample support and device-local memory.
+It does not create a sampler or descriptors; images start UNDEFINED and the
+caller owns layouts, submission, GPU synchronization, device lifetime and
+framebuffer retirement. The backing allocation and view are not represented by
+VulkanMod's `VulkanImage`. This code is untested in Vulkan and not integrated
+into Veil or Minecraft.
