@@ -23,10 +23,11 @@ jobs:
       - name: Compile LWJGL provider
         run: |
           mkdir -p /tmp/lwjgl
-          for module in lwjgl lwjgl-glfw lwjgl-opengl; do
+          for module in lwjgl lwjgl-glfw lwjgl-opengl lwjgl-vulkan; do
             curl --fail --silent --show-error --location "https://repo.maven.apache.org/maven2/org/lwjgl/$module/3.3.3/$module-3.3.3.jar" -o "/tmp/lwjgl/$module.jar"
           done
           javac -cp '/tmp/lwjgl/*:/tmp/classes' -d /tmp/classes physics-vulkan-bridge/src/main/java/bridge/LwjglContextDriver.java physics-vulkan-bridge/src/main/java/bridge/GlReadback.java
+          javac -cp "/tmp/lwjgl/*:/tmp/classes:release/vulkanmod-sable-entity-experimental.jar" -d /tmp/classes physics-vulkan-bridge/src/main/java/bridge/VulkanColorUpload.java
       - name: Test actual GL readback on software Mesa
         run: |
           sudo apt-get update -qq
