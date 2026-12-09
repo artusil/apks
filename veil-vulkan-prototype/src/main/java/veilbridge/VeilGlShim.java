@@ -84,6 +84,8 @@ public final class VeilGlShim {
     }
 
     private static void requireTexture2D(int target, String entry) {
-        if (target != org.lwjgl.opengl.GL11.GL_TEXTURE_2D) throw unsupported(entry, "target " + target);
+        // 0x0DE1 is GL_TEXTURE_2D; the constant is inlined so this class does not
+        // link against lwjgl-opengl, which is absent on a Vulkan window anyway.
+        if (target != 0x0DE1) throw unsupported(entry, "target " + target);
     }
 }
