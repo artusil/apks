@@ -320,28 +320,107 @@ only shape that can reach a release.
 
 One-line fix on top of 0.4.0: `maxCombinedTextureUnits()` is now
 `public static int`, matching the target, and the CI guard above runs on every
-build. Nothing else changed, so 0.4.1 answers the question 0.4.0 was meant to
+build. Nothing else changed, so 0.4.1 answered the question 0.4.0 was meant to
 answer: what happens after `VeilDebug.get()` and the VAO id on the way out of
 `VeilRenderSystem.init()`.
 
+## What the 0.4.1 build proved, and what it broke on
+
+The whole of `VeilRenderSystem.init()` now runs to completion, and so does the
+next stage, `VeilClient`'s `onVeilRendererAvailable` handler:
+
+- no `Mixin apply ... failed` line for `veil_gl_bridge`, and no modifier error -
+  the VAO redirects, `VeilDebug.get()` and the sampler count all took effect;
+- the three `[veil_gl_bridge] glTexImage2D ... has no VulkanMod mapping` lines
+  appear again, i.e. the texture bridge is still the first thing that works;
+- `VeilRenderer.<init>` completes for the second time, and `VeilResourceManager
+  .addVeilLoaders` registers its twelve loaders.
+
+Then Veil dies with a real stack trace rather than a native fault:
+
+```
+java.lang.IllegalStateException: No GLCapabilities instance set for the current thread
+  org.lwjgl.opengl.GL.checkCapabilities(GL.java:231)
+  org.lwjgl.opengl.GL.getCapabilities(GL.java:226)
+  foundry.veil.api.client.render.vertex.VertexArray.loadType(VertexArray.java:85)
+  foundry.veil.api.client.render.vertex.VertexArray.create(VertexArray.java:102)
+  foundry.veil.api.quasar.particle.RenderStyle.init(RenderStyle.java:63)
+  foundry.veil.api.quasar.registry.RenderStyleRegistry.initRenderStyles(RenderStyleRegistry.java:29)
+  foundry.veil.VeilClient.lambda$init$2(VeilClient.java:43)
+```
+
+Two things are worth recording about this one. First, the class is loaded with
+`pl:mixin:APP:veilbridge.mixins.json:VbVertexArray`, so the bridge is applied and
+simply has nothing to redirect on this path. Second, `loadType()` is only the
+*first* line of `RenderStyle.init()` that touches the GL stack.
+
+### The finding that changes the plan
+
+`loadType()` is not the barrier; it is the first symptom of one. The rest of
+`RenderStyle.init()` is:
+
+```java
+this.vertexArray = VertexArray.create();                    // loadType() + glGenVertexArrays
+this.vertexArray.upload(this.createMesh(), STATIC);         // bind VAO, glBufferData
+this.instanceVBO = this.vertexArray.getOrCreateBuffer(2);   // GlStateManager buffer
+VertexArrayBuilder builder = this.vertexArray.editFormat(); // bind VAO
+builder.defineVertexBuffer(...); builder.setVertexAttribute(...);
+```
+
+`upload` and `editFormat` bind a vertex array and call `glEnableVertexAttribArray`
+and `glVertexAttribPointer`. VulkanMod has none of that. A scan of the
+NeoVulkanMod jar for `glVertexAttribPointer`, `glEnableVertexAttribArray`,
+`glBindVertexArray`, `glVertexArrayAttribFormat` and `glDrawElements` returns
+zero references; its own vertex input is set up in Vulkan (`vkCmdBindVertexBuffers`
+inside `net.vulkanmod.vulkan.Drawer`), and the single vertex-array method on its
+`GlStateManager` mixin is `_glGenVertexArrays()I`, which returns 0.
+
+So "give Veil a dummy VAO id" was never going to work here - it only ever
+postponed the failure by two lines. Any bridge for these classes has to
+reimplement vertex-array state tracking on top of Vulkan pipelines (attribute
+layouts, buffer bindings, divisors, index buffers and the draw call), which is
+the "layer 2" work in the plan, not a redirect.
+
+### 0.4.2: stop instead of crash
+
+`VbRenderStyleInit` overwrites `RenderStyle.init()` with an empty body. Nothing
+is set up because nothing *can* be set up, and the launch continues instead of
+dying at `Minecraft.<init>`. Consequences, stated plainly:
+
+- Quasar particles (`cube` / `billboard` render styles) are **not** supported.
+  `RenderStyle.render` would find a null `instanceVBO` and a null `vertexArray`.
+- `free()` is deliberately left alone: it dereferences the same null field and
+  would turn shutdown into a crash.
+
+This is a degradation, not a fix, and it is the last of the cheap ones. The next
+barrier on the way to resource reload is of the same shape as this one.
+
 ## Status
 
-- Fifth JAR published (`veil-gl-bridge-experimental.jar`, 114 845 bytes, CI run
-  `48356491076`), version `0.4.1-experimental`, 74 mixins. It compiles and
-  packages; as with every build so far, the only evidence it has ever been loaded
-  comes from the user's logs.
-- Confirmed working across runs: mixin application (no `Mixin apply ... failed`
-  lines), `DynamicBufferManager`/`DynamicBuffer` allocation with the RGBA8
-  degradation, `ShaderManager` construction with every `ShaderFeature` reported
-  unsupported, and the whole `VeilRenderer` constructor including reload-listener
-  registration.
-- Confirmed broken: `VeilRenderSystem.init()`'s tail calls native LWJGL entry
-  points (`glGenVertexArrays`, `glGetInteger`) that VulkanMod either stubs out or
-  never implements, and reads `GLCapabilities` for debug labels.
+- Sixth JAR published (`veil-gl-bridge-experimental.jar`), version
+  `0.4.2-experimental`, 75 mixins; 0.4.1 was 114 845 bytes. Every build so far
+  compiles and packages; the only evidence any of them was ever loaded is the
+  user's log.
+- Confirmed working across runs: mixin application (no `Mixin apply ... failed`),
+  `DynamicBufferManager`/`DynamicBuffer` allocation with the RGBA8 degradation,
+  `ShaderManager` construction with every `ShaderFeature` reported unsupported,
+  the whole `VeilRenderer` constructor with reload-listener registration, and - as
+  of 0.4.1 - all of `VeilRenderSystem.init()` plus `VeilResourceManager
+  .addVeilLoaders`.
+- Confirmed broken: `VeilRenderSystem.init()`'s tail used to call native LWJGL
+  entry points, and Veil's debug labels needed `GLCapabilities`; both are handled
+  by `@Overwrite`/`@Redirect` now.
 - Confirmed broken by construction: 0.4.0's `@Overwrite` modifier mismatch
-  aborted the launch before any GL work; fixed in 0.4.1 and now guarded in CI.
+  aborted the launch before any GL work; fixed in 0.4.1 and guarded in CI.
+- Newly confirmed and decisive: **VulkanMod does not implement vertex arrays or
+  vertex attributes at all.** `RenderStyle.init()` is therefore unreachable, and
+  `VertexArray.loadType()`'s `GLCapabilities` read is only its first symptom. 0.4.2
+  disables the Quasar particle render styles instead of crashing on them; they are
+  unsupported, not fixed.
 - Still unproven: whether Veil can get through resource reload and produce any
-  frames with all shader features off, and which of the remaining ~40 `glGetter`
-  suppliers faults first. `GL_MAX_*` limits from VulkanMod return 0, so even a
-  fault-free path would build shaders against zero limits - that will be the
-  next substantive problem, not a cosmetic one.
+  frames with all shader features off. Two known walls follow the particle styles:
+  `VanillaShaderCompiler.reload` reads `GL.getCapabilities()` on the render thread
+  (renderer now exists, so `GLCapabilities` is still absent), and the ~40 remaining
+  `glGetter`/`MAX_*` suppliers go through `GL11C.glGetInteger`, which VulkanMod
+  answers with 0 - so even a fault-free path builds shaders against zero limits.
+  That is the next substantive problem, not a cosmetic one.

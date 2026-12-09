@@ -4,7 +4,7 @@ license = "LGPL-3.0-only"
 
 [[mods]]
 modId = "veil_gl_bridge"
-version = "0.4.1-experimental"
+version = "0.4.2-experimental"
 displayName = "Veil GL bridge (experimental)"
 description = '''
 Experimental bridge that sends Veil's direct LWJGL OpenGL calls to VulkanMod's

@@ -77,7 +77,8 @@
         "VbLegacyVanillaAdvancedFboWrapper",
         "VbVeilPackResources",
         "VbVeilRenderSystemInit",
-        "VbVeilDebug"
+        "VbVeilDebug",
+        "VbRenderStyleInit"
     ],
     "injectors": {
         "defaultRequire": 0
