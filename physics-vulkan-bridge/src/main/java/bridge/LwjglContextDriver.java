@@ -22,7 +22,11 @@ public final class LwjglContextDriver implements ContextLease.Driver {
         try { return GLFW.glfwCreateWindow(1, 1, "Physics bridge", 0, 0); }
         finally { GLFW.glfwDefaultWindowHints(); }
     }
-    @Override public void makeCurrent(long window) { GLFW.glfwMakeContextCurrent(window); }
+    @Override public void makeCurrent(long window) {
+        GLFW.glfwMakeContextCurrent(window);
+        if (GLFW.glfwGetCurrentContext() != window)
+            throw new IllegalStateException("GLFW did not make the requested context current");
+    }
     @Override public Object createCapabilities() { return GL.createCapabilities(); }
     @Override public void setCapabilities(Object capabilities) { GL.setCapabilities((GLCapabilities) capabilities); }
     @Override public void destroyWindow(long window) { GLFW.glfwDestroyWindow(window); }

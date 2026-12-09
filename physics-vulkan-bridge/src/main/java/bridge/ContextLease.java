@@ -18,6 +18,8 @@ public final class ContextLease implements AutoCloseable {
     private final Object previousCapabilities;
     private final long window;
     private boolean closed;
+    private boolean detached;
+    private boolean capabilitiesRestored;
 
     private ContextLease(Driver driver, Thread owner, long previousWindow,
                          Object previousCapabilities, long window) {
@@ -44,7 +46,10 @@ public final class ContextLease implements AutoCloseable {
         } catch (RuntimeException | Error failure) {
             try { driver.makeCurrent(previous); } catch (RuntimeException | Error e) { failure.addSuppressed(e); }
             try { driver.setCapabilities(capabilities); } catch (RuntimeException | Error e) { failure.addSuppressed(e); }
-            try { driver.destroyWindow(window); } catch (RuntimeException | Error e) { failure.addSuppressed(e); }
+            try {
+                if (driver.currentContext() != window) driver.destroyWindow(window);
+                else failure.addSuppressed(new IllegalStateException("Auxiliary context is still current; cannot safely destroy it"));
+            } catch (RuntimeException | Error e) { failure.addSuppressed(e); }
             throw failure;
         }
     }
@@ -53,9 +58,16 @@ public final class ContextLease implements AutoCloseable {
         if (Thread.currentThread() != owner) throw new IllegalStateException("Context must be closed on its owner thread");
         if (closed) return;
         // Do not detach or destroy someone else's current context.
-        if (driver.currentContext() != window) throw new IllegalStateException("Auxiliary context is no longer current");
-        driver.makeCurrent(previousWindow);
-        driver.setCapabilities(previousCapabilities);
+        if (driver.currentContext() != (detached ? previousWindow : window))
+            throw new IllegalStateException("Unexpected current context while closing lease");
+        if (!detached) {
+            driver.makeCurrent(previousWindow);
+            detached = true;
+        }
+        if (!capabilitiesRestored) {
+            driver.setCapabilities(previousCapabilities);
+            capabilitiesRestored = true;
+        }
         driver.destroyWindow(window);
         closed = true;
     }
