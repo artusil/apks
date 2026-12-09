@@ -17,12 +17,13 @@ jobs:
       - name: Test lifecycle
         run: |
           mkdir -p /tmp/classes
-          javac -d /tmp/classes physics-vulkan-bridge/src/main/java/bridge/ContextLease.java physics-vulkan-bridge/src/test/java/bridge/ContextLeaseTest.java
+          javac -d /tmp/classes physics-vulkan-bridge/src/main/java/bridge/ContextLease.java physics-vulkan-bridge/src/main/java/bridge/PixelRows.java physics-vulkan-bridge/src/test/java/bridge/ContextLeaseTest.java physics-vulkan-bridge/src/test/java/bridge/PixelRowsTest.java
           java -cp /tmp/classes bridge.ContextLeaseTest
+          java -cp /tmp/classes bridge.PixelRowsTest
       - name: Compile LWJGL provider
         run: |
           mkdir -p /tmp/lwjgl
           for module in lwjgl lwjgl-glfw lwjgl-opengl; do
             curl --fail --silent --show-error --location "https://repo.maven.apache.org/maven2/org/lwjgl/$module/3.3.3/$module-3.3.3.jar" -o "/tmp/lwjgl/$module.jar"
           done
-          javac -cp '/tmp/lwjgl/*:/tmp/classes' -d /tmp/classes physics-vulkan-bridge/src/main/java/bridge/LwjglContextDriver.java
+          javac -cp '/tmp/lwjgl/*:/tmp/classes' -d /tmp/classes physics-vulkan-bridge/src/main/java/bridge/LwjglContextDriver.java physics-vulkan-bridge/src/main/java/bridge/GlReadback.java

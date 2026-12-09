@@ -1,0 +1,36 @@
+package bridge;
+
+import java.nio.ByteBuffer;
+import org.lwjgl.opengl.GL11C;
+import org.lwjgl.opengl.GL15C;
+import org.lwjgl.opengl.GL21C;
+
+/** CPU readback from the currently bound GL read framebuffer, not an interop mechanism. */
+public final class GlReadback {
+    private GlReadback() {}
+    /** Caller owns the current context, read framebuffer, read buffer and GPU synchronization. */
+    public static void readRgba8(int width, int height, ByteBuffer target) {
+        int size = PixelRows.byteSize(width, height);
+        if (target == null || !target.isDirect() || target.isReadOnly() || target.remaining() < size)
+            throw new IllegalArgumentException("A writable direct buffer of sufficient size is required");
+        int oldPackBuffer = GL11C.glGetInteger(GL21C.GL_PIXEL_PACK_BUFFER_BINDING);
+        int alignment = GL11C.glGetInteger(GL11C.GL_PACK_ALIGNMENT);
+        int rowLength = GL11C.glGetInteger(GL11C.GL_PACK_ROW_LENGTH);
+        int skipRows = GL11C.glGetInteger(GL11C.GL_PACK_SKIP_ROWS);
+        int skipPixels = GL11C.glGetInteger(GL11C.GL_PACK_SKIP_PIXELS);
+        try {
+            GL15C.glBindBuffer(GL21C.GL_PIXEL_PACK_BUFFER, 0);
+            GL11C.glPixelStorei(GL11C.GL_PACK_ALIGNMENT, 1);
+            GL11C.glPixelStorei(GL11C.GL_PACK_ROW_LENGTH, 0);
+            GL11C.glPixelStorei(GL11C.GL_PACK_SKIP_ROWS, 0);
+            GL11C.glPixelStorei(GL11C.GL_PACK_SKIP_PIXELS, 0);
+            GL11C.glReadPixels(0, 0, width, height, GL11C.GL_RGBA, GL11C.GL_UNSIGNED_BYTE, target);
+        } finally {
+            GL11C.glPixelStorei(GL11C.GL_PACK_ALIGNMENT, alignment);
+            GL11C.glPixelStorei(GL11C.GL_PACK_ROW_LENGTH, rowLength);
+            GL11C.glPixelStorei(GL11C.GL_PACK_SKIP_ROWS, skipRows);
+            GL11C.glPixelStorei(GL11C.GL_PACK_SKIP_PIXELS, skipPixels);
+            GL15C.glBindBuffer(GL21C.GL_PIXEL_PACK_BUFFER, oldPackBuffer);
+        }
+    }
+}
