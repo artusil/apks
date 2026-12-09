@@ -89,6 +89,18 @@ mapping data a transformer would need, and nothing consumes it yet.
   are loaded.
 - The jar has never been run. Its only verification is that it compiles.
 
+## First run in the game
+
+The first published jar crashed at mixin prepare with
+`The mixin 'veilbridge.mixin.GL11CMixin' is missing an @Mixin annotation`.
+Cause: the mixins had been compiled against hand-written annotation stubs, and
+Mixin resolves `@Mixin` on the loaded class rather than trusting the config.
+They are now compiled against the real
+`sponge-mixin-0.15.2+mixin.0.8.7` artifact, and the workflow fails if the
+class-level `@Mixin` is absent from any built mixin. Expect the next run to get
+past prepare and then hit either an injection failure or the next unsupported
+GL call.
+
 ## Known limitations
 
 - Mixin may refuse to transform `org.lwjgl.opengl.*`: library classes and
