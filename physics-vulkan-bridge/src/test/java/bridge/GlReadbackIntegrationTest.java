@@ -30,7 +30,9 @@ public final class GlReadbackIntegrationTest {
             GL.createCapabilities();
             GL11C.glDisable(GL11C.GL_DITHER);
             GL11C.glClearColor(1.0f, 0.0f, 0.0f, 1.0f);
-            GL11C.glClear(GL11C.GL_COLOR_BUFFER_BIT);
+            check(GL11C.glGetInteger(GL11C.GL_DEPTH_BITS) > 0, "depth buffer missing");
+            GL11C.glClearDepth(0.25);
+            GL11C.glClear(GL11C.GL_COLOR_BUFFER_BIT | GL11C.GL_DEPTH_BUFFER_BIT);
             pbo = GL15C.glGenBuffers();
             GL15C.glBindBuffer(GL21C.GL_PIXEL_PACK_BUFFER, pbo);
             GL15C.glBufferData(GL21C.GL_PIXEL_PACK_BUFFER, 256, GL15C.GL_STREAM_READ);
@@ -38,6 +40,7 @@ public final class GlReadbackIntegrationTest {
             GL11C.glPixelStorei(GL11C.GL_PACK_ROW_LENGTH, 9);
             GL11C.glPixelStorei(GL11C.GL_PACK_SKIP_ROWS, 2);
             GL11C.glPixelStorei(GL11C.GL_PACK_SKIP_PIXELS, 3);
+            GL11C.glPixelStorei(GL11C.GL_PACK_SWAP_BYTES, GL11C.GL_TRUE);
             pixels = MemoryUtil.memAlloc(4 * 4 * 4 + 2);
             pixels.position(1).limit(65);
             GlReadback.readRgba8(4, 4, pixels);
@@ -50,6 +53,12 @@ public final class GlReadbackIntegrationTest {
             check(GL11C.glGetInteger(GL11C.GL_PACK_ROW_LENGTH) == 9, "row length not restored");
             check(GL11C.glGetInteger(GL11C.GL_PACK_SKIP_ROWS) == 2, "skip rows not restored");
             check(GL11C.glGetInteger(GL11C.GL_PACK_SKIP_PIXELS) == 3, "skip pixels not restored");
+            GlReadback.readDepth32f(4, 4, pixels);
+            pixels.order(java.nio.ByteOrder.nativeOrder());
+            for (int i = 1; i < 65; i += 4)
+                check(Math.abs(pixels.getFloat(i) - 0.25f) < 0.0001f, "unexpected depth at " + i);
+            check(GL11C.glGetInteger(GL11C.GL_PACK_SWAP_BYTES) == GL11C.GL_TRUE, "swap bytes not restored");
+            check(GL11C.glGetInteger(GL21C.GL_PIXEL_PACK_BUFFER_BINDING) == pbo, "pack buffer not restored after depth");
             check(GL11C.glGetError() == GL11C.GL_NO_ERROR, "OpenGL error");
             System.out.println("GL readback integration test passed");
         } finally {
