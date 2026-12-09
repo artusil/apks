@@ -31,3 +31,11 @@ the active buffer mask. `veil-vulkan-prototype/` now contains an untested,
 unintegrated Vulkan image allocation primitive; it is not a crash fix. Exact
 three-component format support must be queried, not assumed. Vulkan images
 cannot be returned as OpenGL texture IDs to existing consumers.
+
+Further static inspection: the target VulkanMod `VulkanImage.Builder.formatSize`
+recognizes only a small format set and returns zero for four of Veil's five
+formats. Its image allocation is therefore not yet a safe adapter for those
+attachments. `DynamicAttachmentPass` separately implements a color-only
+multi-attachment render-pass/framebuffer primitive, not a complete rendering
+path. It is uncompiled and untested and requires suitable caller-owned images,
+feature/limit checks, pipeline, descriptors, depth and lifecycle integration.

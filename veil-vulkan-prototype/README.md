@@ -20,3 +20,21 @@ resize/reload lifetime, shader output locations, post-process samplers and
 other OpenGL systems remain unported. More than allocation is required to
 preserve rendering. Resize requires a new complete set and retirement of the
 old one only after GPU completion; no resize integration exists.
+
+`DynamicAttachmentPass` is a separate, untested color-only Vulkan MRT
+render-pass/framebuffer constructor. It takes caller-owned image views and
+formats, clears each output and leaves it shader-readable. It cannot render
+Veil by itself. There is no depth, draw/pipeline, descriptor binding, shader
+output mapping, or Minecraft integration. The caller must respect device limits,
+provide matching images, clear values and commands, synchronize all work and
+resource destruction, and account for image layout tracking (including
+VulkanMod's own tracking). Its external dependencies only address the indicated
+same-queue fragment sampling and color output; other usages need explicit
+synchronization. Initial UNDEFINED discards previous contents every pass.
+
+Important: static inspection of the checked-in VulkanMod shows its builder's
+`formatSize` returns zero for RGB8_SNORM, RG8, RGB8 and RGBA16F. The previous
+allocation primitive therefore must not be used in game: its image size
+bookkeeping is not compatible with these formats. Fixing this and the builder's
+failure cleanup is required before using those allocations. The render-pass
+primitive is deliberately independent of that allocator.
