@@ -166,3 +166,11 @@ converter, shaderc, and output validator. The caller must apply all remaining
 Veil and Sable processors, includes and definitions in the correct order;
 this path has not been run, has no game hooks and may not be compatible with
 VulkanMod's converter. It is not a complete shader port.
+
+`VeilDynamicFrames` is the Vulkan-side stand-in for the bookkeeping in
+Veil's `DynamicBufferManager`: one sampled image per dynamic buffer type plus
+one cached MRT pass per active mask, with `resetTargets` (deleteFramebuffers)
+and `resize` (resizeFramebuffers) semantics. It allocates native memory outside
+VulkanMod's image tracking, does no synchronization or layout ownership, is
+never called by the game, and does not prevent `VeilRenderer` from creating the
+OpenGL manager on startup.
