@@ -12,11 +12,11 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  */
 @Mixin(targets = "foundry.veil.api.client.render.ext.VeilMultiBind$1", remap = false)
 public abstract class VbVeilMultiBind_1 {
-    @Redirect(method = "bindTextures(ILjava/nio/IntBuffer;Ljava/nio/IntBuffer;)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V"), remap = false)
+    @Redirect(method = "bindTextures(ILjava/nio/IntBuffer;Ljava/nio/IntBuffer;)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V", require = 0), remap = false)
     private static void veil$bindTextures$glBindTexture(int a0, int a1) {
         veilbridge.VeilGlShim.glBindTexture(a0, a1);
     }
-    @Redirect(method = "bindTextures(I[I[I)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V"), remap = false)
+    @Redirect(method = "bindTextures(I[I[I)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V", require = 0), remap = false)
     private static void veil$bindTextures$glBindTexture_2(int a0, int a1) {
         veilbridge.VeilGlShim.glBindTexture(a0, a1);
     }

@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  */
 @Mixin(targets = "foundry.veil.api.client.util.TextureDownloader", remap = false)
 public abstract class VbTextureDownloader {
-    @Redirect(method = "save(Ljava/lang/String;Ljava/nio/file/Path;IZ)Ljava/util/concurrent/CompletableFuture;", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V"), remap = false)
+    @Redirect(method = "save(Ljava/lang/String;Ljava/nio/file/Path;IZ)Ljava/util/concurrent/CompletableFuture;", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V", require = 0), remap = false)
     private static void veil$save$glBindTexture(int a0, int a1) {
         veilbridge.VeilGlShim.glBindTexture(a0, a1);
     }

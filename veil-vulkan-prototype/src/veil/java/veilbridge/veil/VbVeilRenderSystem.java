@@ -12,15 +12,15 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  */
 @Mixin(targets = "foundry.veil.api.client.render.VeilRenderSystem", remap = false)
 public abstract class VbVeilRenderSystem {
-    @Redirect(method = "createTextures(I)I", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL43C;glGenTextures()I"), remap = false)
+    @Redirect(method = "createTextures(I)I", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL43C;glGenTextures()I", require = 0), remap = false)
     private static int veil$createTextures$glGenTextures() {
         return veilbridge.VeilGlShim.glGenTexture();
     }
-    @Redirect(method = "createTextures(I[I)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL43C;glGenTextures([I)V"), remap = false)
+    @Redirect(method = "createTextures(I[I)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL43C;glGenTextures([I)V", require = 0), remap = false)
     private static void veil$createTextures$glGenTextures_2(int[] a0) {
         veilbridge.VeilGlShim.glGenTextures(a0);
     }
-    @Redirect(method = "createTextures(ILjava/nio/IntBuffer;)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL43C;glGenTextures(Ljava/nio/IntBuffer;)V"), remap = false)
+    @Redirect(method = "createTextures(ILjava/nio/IntBuffer;)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL43C;glGenTextures(Ljava/nio/IntBuffer;)V", require = 0), remap = false)
     private static void veil$createTextures$glGenTextures_3(java.nio.IntBuffer a0) {
         veilbridge.VeilGlShim.glGenTextures(a0);
     }

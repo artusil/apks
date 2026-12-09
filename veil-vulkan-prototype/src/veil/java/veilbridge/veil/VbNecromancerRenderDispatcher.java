@@ -12,15 +12,15 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  */
 @Mixin(targets = "foundry.veil.impl.client.necromancer.render.NecromancerRenderDispatcher", remap = false)
 public abstract class VbNecromancerRenderDispatcher {
-    @Redirect(method = "delete()V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL15C;glDeleteBuffers(Ljava/nio/IntBuffer;)V"), remap = false)
+    @Redirect(method = "delete()V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL15C;glDeleteBuffers(Ljava/nio/IntBuffer;)V", require = 0), remap = false)
     private static void veil$delete$glDeleteBuffers(java.nio.IntBuffer a0) {
         veilbridge.VeilGlShim.glDeleteBuffers(a0);
     }
-    @Redirect(method = "updateBlockSize(II)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL15C;glBindBuffer(II)V"), remap = false)
+    @Redirect(method = "updateBlockSize(II)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL15C;glBindBuffer(II)V", require = 0), remap = false)
     private static void veil$updateBlockSize$glBindBuffer(int a0, int a1) {
         veilbridge.VeilGlShim.glBindBuffer(a0, a1);
     }
-    @Redirect(method = "updateBlockSize(II)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL15C;glBufferData(IJI)V"), remap = false)
+    @Redirect(method = "updateBlockSize(II)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL15C;glBufferData(IJI)V", require = 0), remap = false)
     private static void veil$updateBlockSize$glBufferData(int a0, long a1, int a2) {
         veilbridge.VeilGlShim.glBufferData(a0, a1, a2);
     }

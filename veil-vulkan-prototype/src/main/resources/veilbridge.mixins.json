@@ -73,9 +73,7 @@
     "VbShaderBlockImpl_StorageType_1",
     "VbShaderProgramImpl_CompiledProgram",
     "VbLegacyVanillaAdvancedFboWrapper",
-    "VbVeilPackResources",
-    "VbPipelineVertexBufferMixin",
-    "VbShaderRecompileShaderInstanceMixin"
+    "VbVeilPackResources"
   ],
-  "injectors": { "defaultRequire": 1 }
+  "injectors": { "defaultRequire": 0 }
 }

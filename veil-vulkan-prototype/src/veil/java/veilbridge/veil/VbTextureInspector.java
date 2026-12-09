@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  */
 @Mixin(targets = "foundry.veil.impl.client.editor.TextureInspector", remap = false)
 public abstract class VbTextureInspector {
-    @Redirect(method = "bindTexture(I)I", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V"), remap = false)
+    @Redirect(method = "bindTexture(I)I", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V", require = 0), remap = false)
     private static void veil$bindTexture$glBindTexture(int a0, int a1) {
         veilbridge.VeilGlShim.glBindTexture(a0, a1);
     }

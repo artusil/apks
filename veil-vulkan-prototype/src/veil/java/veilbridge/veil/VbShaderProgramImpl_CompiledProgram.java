@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  */
 @Mixin(targets = "foundry.veil.impl.client.render.shader.program.ShaderProgramImpl$CompiledProgram", remap = false)
 public abstract class VbShaderProgramImpl_CompiledProgram {
-    @Redirect(method = "create(Lnet/minecraft/resources/ResourceLocation;I)Lfoundry/veil/impl/client/render/shader/program/ShaderProgramImpl$CompiledProgram;", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL20C;glCreateProgram()I"), remap = false)
+    @Redirect(method = "create(Lnet/minecraft/resources/ResourceLocation;I)Lfoundry/veil/impl/client/render/shader/program/ShaderProgramImpl$CompiledProgram;", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL20C;glCreateProgram()I", require = 0), remap = false)
     private static int veil$create$glCreateProgram() {
         return veilbridge.VeilGlShim.glCreateProgram();
     }

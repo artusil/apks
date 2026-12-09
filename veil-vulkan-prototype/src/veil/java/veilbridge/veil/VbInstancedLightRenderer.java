@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  */
 @Mixin(targets = "foundry.veil.api.client.render.light.renderer.InstancedLightRenderer", remap = false)
 public abstract class VbInstancedLightRenderer {
-    @Redirect(method = "renderLights(Lfoundry/veil/api/client/render/light/renderer/LightRenderer;)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL15C;glBufferData(IJI)V"), remap = false)
+    @Redirect(method = "renderLights(Lfoundry/veil/api/client/render/light/renderer/LightRenderer;)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL15C;glBufferData(IJI)V", require = 0), remap = false)
     private static void veil$renderLights$glBufferData(int a0, long a1, int a2) {
         veilbridge.VeilGlShim.glBufferData(a0, a1, a2);
     }

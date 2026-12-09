@@ -12,15 +12,15 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  */
 @Mixin(targets = "dev.ryanhcode.sable.sublevel.render.fancy.BucketRenderBuffer", remap = false)
 public abstract class VbBucketRenderBuffer {
-    @Redirect(method = "<init>(Ldev/ryanhcode/sable/sublevel/render/staging/StagingBuffer;)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL15C;glBufferData(IJI)V"), remap = false)
+    @Redirect(method = "<init>(Ldev/ryanhcode/sable/sublevel/render/staging/StagingBuffer;)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL15C;glBufferData(IJI)V", require = 0), remap = false)
     private static void veil$_init_$glBufferData(int a0, long a1, int a2) {
         veilbridge.VeilGlShim.glBufferData(a0, a1, a2);
     }
-    @Redirect(method = "resize(I)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL15C;glBufferData(IJI)V"), remap = false)
+    @Redirect(method = "resize(I)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL15C;glBufferData(IJI)V", require = 0), remap = false)
     private static void veil$resize$glBufferData(int a0, long a1, int a2) {
         veilbridge.VeilGlShim.glBufferData(a0, a1, a2);
     }
-    @Redirect(method = "clear()V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL15C;glBufferData(IJI)V"), remap = false)
+    @Redirect(method = "clear()V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL15C;glBufferData(IJI)V", require = 0), remap = false)
     private static void veil$clear$glBufferData(int a0, long a1, int a2) {
         veilbridge.VeilGlShim.glBufferData(a0, a1, a2);
     }
