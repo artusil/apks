@@ -1,0 +1,81 @@
+# Bridging Veil's direct GL calls onto VulkanMod's GL emulation
+
+## What changed the picture
+
+VulkanMod 0.5.5-dev+3.1 does **not** simply fail on OpenGL calls. `GlStateManagerM`
+rewrites `com.mojang.blaze3d.platform.GlStateManager` so that texture, framebuffer,
+buffer and program operations go to `net.vulkanmod.gl.*`:
+
+| GlStateManager entry | VulkanMod target |
+|---|---|
+| `_genTexture`, `_bindTexture`, `_deleteTexture`, `_texImage2D`, `_texParameter` | `VkGlTexture` |
+| `_glGenFramebuffers`, `_glBindFramebuffer`, `_glFramebufferTexture2D`, `glCheckFramebufferStatus` | `VkGlFramebuffer` |
+| `_glGenBuffers`, `_glBindBuffer`, `_glBufferData`, `_glMapBuffer` | `VkGlBuffer` |
+| `glCreateProgram`, `_glUseProgram`, `glDeleteProgram` | `VkGlProgram` |
+| `_depthFunc`, `_blendFuncSeparate`, `_colorMask`, `_clear*` | `VRenderSystem` |
+
+So the emulation layer for textures, framebuffers, buffers and programs exists.
+`VkGlFramebuffer` even owns a real `Framebuffer`/`RenderPass` pair and
+`VkGlTexture` owns a real `VulkanImage`.
+
+## Why v10 still crashes
+
+Veil does not call `GlStateManager`. Static inventory of the embedded jars:
+
+- 145 classes touch GL; **134 call LWJGL entry points directly** (344 distinct
+  `GLxxC` / `ARB*` entry points), only 11 go through `GlStateManager`.
+- Top offenders: `GL30C` (44), `ARBSeparateShaderObjects` (34),
+  `ARBDirectStateAccess` (33), `GL20C` (28), `GL15C` (19), `GL33C` (17),
+  `GL11C` (14).
+- `glUseProgram` alone appears in 43 classes.
+
+Under `GLFW_NO_API` the LWJGL OpenGL function table is null, so the first direct
+call faults. `DynamicBufferManager.<init>` is simply the first one reached:
+`GL11C.glGenTextures`. Nothing about that method is special.
+
+## Three layers, in order
+
+1. **Route direct calls onto the existing emulation.** Same target classes
+   `GlStateManagerM` already uses, so Veil and vanilla share one texture,
+   framebuffer, buffer and program registry instead of two. Immediate targets:
+   `glGenTextures`/`glBindTexture`/`glTexParameteri`/`glTexImage2D`,
+   `glGenFramebuffers`/`glBindFramebuffer`/`glFramebufferTexture2D`/
+   `glCheckFramebufferStatus`, `glGenBuffers`/`glBindBuffer`/`glBufferData`/
+   `glMapBuffer`, `glCreateProgram`/`glUseProgram`/`glDeleteProgram`, and the
+   state calls that already exist in `VRenderSystem`.
+2. **Fill the gaps the emulation does not cover.** `glGenVertexArrays` is only
+   asserted in VulkanMod, not emulated; DSA (`ARBDirectStateAccess`) and the
+   `ARBGPUShader*64` families have no counterpart at all. Shader introspection
+   (`glGetProgrami`, `glGetShaderi`, `glGetActiveUniform`,
+   `glGetProgramResourceiv`) also has none, and Veil's uniform blockers depend
+   on it.
+3. **Only then** the pipeline/descriptor work already prototyped here
+   (`VeilShaderCompiler`, `VeilPipelineFactory`, `DynamicAttachmentPass`,
+   `VeilDynamicFrames`, `GraphicsPipelineMrtMixin`).
+
+Layer 2 is the risky one: without introspection Veil cannot build uniform
+blockers, so a partial layer-1 bridge would trade the texture crash for a
+program-reflection crash. That is why the earlier prototype pieces cannot be
+presented as a fix.
+
+## Mechanics and open question
+
+Rewriting Veil's references is a class-transformation job. Two options:
+
+- Mixin on `org.lwjgl.opengl.GL11C` and friends. Simple, but LWJGL sits in a
+  library layer that NeoForge may not hand to the Mixin transformer; whether it
+  is transformable on 1.21.1 NeoForge must be verified before relying on it.
+- A NeoForge transformation service remapping Veil's constant pool from
+  `org/lwjgl/opengl/GLxxC` to the `net/vulkanmod/gl` targets plus small adapter
+  methods for signature differences (`glGenTextures(IntBuffer)` versus
+  `genTextureId()`, `glTexImage2D` overloads, `glGetInteger` versus
+  `getTexParameteri`).
+
+Neither option has been implemented or tested; `VeilGlCallMap` records the
+mapping data a transformer would need, and nothing consumes it yet.
+
+## Status
+
+- Prototype: compiled only, no game hook, no mod metadata, never executed.
+- Working JAR: still not available. Layer 1 alone will not make Veil render and
+  may not even let it finish initialising.

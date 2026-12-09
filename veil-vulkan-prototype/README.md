@@ -180,3 +180,9 @@ The complete remaining GL surface is inventoried in
 buffer/VAO, program, uniform, state/draw), together with which prototype piece
 covers which family and what is still missing. It is a static inventory, not a
 claim that any of it works.
+
+`VeilGlCallMap` and `docs-port/veil-vulkan-gl-bridge-plan.md` record the
+findings that decide the route: VulkanMod already emulates textures,
+framebuffers, buffers, programs and render state for `GlStateManager`, but Veil
+calls LWJGL directly in 134 classes, so those calls bypass the emulation and hit
+a null function table. The table is data only; no transformer exists.
