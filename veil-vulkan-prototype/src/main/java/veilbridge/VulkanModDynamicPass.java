@@ -35,6 +35,8 @@ public final class VulkanModDynamicPass extends RenderPass implements AutoClosea
         }
     }
 
+    public int colorAttachmentCount() { checkOpen(); return attachments.layout().colorAttachmentCount(); }
+
     /** Pipeline variants must use this pass instance as part of their cache key. */
     @Override public long getId() {
         checkOpen();

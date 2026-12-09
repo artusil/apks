@@ -114,3 +114,13 @@ boundaries, clear colors, attachment ownership, synchronization and shader
 outputs. No mixin/hook constructs or calls it; using it with the stock
 single-attachment pipeline is invalid. Its lifecycle and parent render-pass
 cleanup have not been tested in-game. Compilation alone does not validate it.
+
+The separate `src/mixin` sources contain an experimental VulkanMod
+`GraphicsPipeline.createGraphicsPipeline` hook: only for a
+`VulkanModDynamicPass`, they allocate and populate one blend attachment per
+output. The sources are not registered in a Mixin config or shipped as a mod;
+no render hook uses them. The build compiles them against annotation-only
+stubs, excluding stubs from the output; it does not validate injection targets,
+Mixin runtime behavior, blend-format capabilities, shader outputs, concurrent
+pipeline compilation, or correctness in the game. Identical blend state for all
+outputs is only an initial assumption and must be verified against Veil.
