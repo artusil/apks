@@ -101,3 +101,7 @@ pipeline. It is not connected to VulkanMod pipeline creation; the caller must
 verify blend support and shader/color-mask semantics. See
 `docs-port/veil-vulkan-pipeline-integration.md` for the VulkanMod pipeline
 integration blocker identified by bytecode inspection.
+
+The prototype pass uses non-region-scoped dependencies so it does not imply
+that arbitrary later sampling is framebuffer-local. These dependencies are
+not a complete inter-queue or frames-in-flight synchronization solution.
