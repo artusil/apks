@@ -159,3 +159,10 @@ Sable's registered processors, resource loading, definitions and ordering are
 not connected. Unsupported context calls fail explicitly. It is not invoked by
 the game and has not been tested; reflection/module access may fail at runtime.
 It does not bypass `VeilRenderer` initialization or make v10 start.
+
+`VeilShaderCompiler.compileDynamic` chains the real Veil dynamic-buffer AST
+processor (vertex then fragment, sharing program data) to the VulkanMod
+converter, shaderc, and output validator. The caller must apply all remaining
+Veil and Sable processors, includes and definitions in the correct order;
+this path has not been run, has no game hooks and may not be compatible with
+VulkanMod's converter. It is not a complete shader port.

@@ -1,6 +1,8 @@
 package veilbridge;
 
 import java.util.Objects;
+import java.util.HashMap;
+import java.util.Map;
 import net.vulkanmod.vulkan.shader.SPIRVUtils;
 import net.vulkanmod.vulkan.shader.SPIRVUtils.SPIRV;
 import net.vulkanmod.vulkan.shader.SPIRVUtils.ShaderKind;
@@ -9,6 +11,28 @@ import net.vulkanmod.vulkan.shader.converter.GlslConverter;
 /** Compiles caller-provided Veil-preprocessed shader sources; no Minecraft hook. */
 public final class VeilShaderCompiler {
     private VeilShaderCompiler() {}
+
+    /**
+     * Runs Veil's dynamic-buffer processor for both stages, then the VulkanMod
+     * converter and shaderc. Sources must already have includes resolved and all
+     * other Veil/Sable processors applied in the required order. This operation
+     * is not a substitute for the full Veil preprocessing pipeline.
+     */
+    public static Compiled compileDynamic(ClassLoader loader, String name,
+                                          Object vertexResource, Object fragmentResource,
+                                          Object vertexFormat, String vertexSource, String fragmentSource,
+                                          DynamicOutputLayout outputs, Map<String, String> macros)
+            throws ReflectiveOperationException {
+        Objects.requireNonNull(outputs); Objects.requireNonNull(macros);
+        Map<String, Object> programData = new HashMap<>();
+        String vertex = VeilDynamicPreprocessor.transform(loader, vertexSource, name,
+            vertexResource, vertexFormat, VeilDynamicPreprocessor.Stage.VERTEX,
+            outputs.mask(), programData, macros);
+        String fragment = VeilDynamicPreprocessor.transform(loader, fragmentSource, name,
+            fragmentResource, vertexFormat, VeilDynamicPreprocessor.Stage.FRAGMENT,
+            outputs.mask(), programData, macros);
+        return compile(name, vertex, fragment, outputs);
+    }
 
     /**
      * Sources must already contain the correct Veil transformations, varyings,
