@@ -17,11 +17,11 @@ public abstract class VbVeilRenderSystem {
         return veilbridge.VeilGlShim.glGenTexture();
     }
     @Redirect(method = "createTextures(I[I)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL43C;glGenTextures([I)V"), remap = false)
-    private static void veil$createTextures$glGenTextures(int[] a0) {
+    private static void veil$createTextures$glGenTextures_2(int[] a0) {
         veilbridge.VeilGlShim.glGenTextures(a0);
     }
     @Redirect(method = "createTextures(ILjava/nio/IntBuffer;)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL43C;glGenTextures(Ljava/nio/IntBuffer;)V"), remap = false)
-    private static void veil$createTextures$glGenTextures(java.nio.IntBuffer a0) {
+    private static void veil$createTextures$glGenTextures_3(java.nio.IntBuffer a0) {
         veilbridge.VeilGlShim.glGenTextures(a0);
     }
 }

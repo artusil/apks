@@ -17,7 +17,7 @@ public abstract class VbVeilMultiBind_1 {
         veilbridge.VeilGlShim.glBindTexture(a0, a1);
     }
     @Redirect(method = "bindTextures(I[I[I)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V"), remap = false)
-    private static void veil$bindTextures$glBindTexture(int a0, int a1) {
+    private static void veil$bindTextures$glBindTexture_2(int a0, int a1) {
         veilbridge.VeilGlShim.glBindTexture(a0, a1);
     }
 }

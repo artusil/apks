@@ -24,6 +24,8 @@ public final class VeilGlShim {
         for (int i = ids.position(); i < ids.limit(); i++) ids.put(i, VkGlTexture.genTextureId());
     }
     public static int glGenTexture() { return VkGlTexture.genTextureId(); }
+    public static int glGenFramebuffer() { return VkGlFramebuffer.genFramebufferId(); }
+    public static int glGenBuffer() { return VkGlBuffer.glGenBuffers(); }
     public static void glGenTextures(int[] ids) { Objects.requireNonNull(ids); for (int i = 0; i < ids.length; i++) ids[i] = VkGlTexture.genTextureId(); }
     public static void glBindTexture(int target, int texture) {
         requireTexture2D(target, "glBindTexture");
@@ -60,6 +62,7 @@ public final class VeilGlShim {
     public static int glCheckFramebufferStatus(int target) {
         return VkGlFramebuffer.glCheckFramebufferStatus(target);
     }
+    public static void glDeleteFramebuffer(int id) { VkGlFramebuffer.deleteFramebuffer(id); }
     public static void glDeleteFramebuffers(int[] ids) { Objects.requireNonNull(ids); for (int id : ids) VkGlFramebuffer.deleteFramebuffer(id); }
     public static void glDeleteFramebuffers(IntBuffer ids) {
         for (int i = ids.position(); i < ids.limit(); i++) VkGlFramebuffer.deleteFramebuffer(ids.get(i));
@@ -78,6 +81,7 @@ public final class VeilGlShim {
         return VkGlBuffer.glMapBuffer(target, access);
     }
     public static void glDeleteBuffers(IntBuffer ids) { VkGlBuffer.glDeleteBuffers(ids); }
+    public static void glDeleteBuffer(int id) { VkGlBuffer.glDeleteBuffers(id); }
     public static void glDeleteBuffers(int[] ids) { Objects.requireNonNull(ids); for (int id : ids) VkGlBuffer.glDeleteBuffers(id); }
     public static void glBufferData(int target, long size, int usage) { VkGlBuffer.glBufferData(target, size, usage); }
 
