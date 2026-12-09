@@ -5,6 +5,9 @@ on:
       - 'veil-vulkan-prototype/**'
       - '.github/workflows/veil-vulkan-prototype-build.yml'
   workflow_dispatch:
+
+permissions:
+  contents: write
 jobs:
   compile:
     runs-on: ubuntu-latest
