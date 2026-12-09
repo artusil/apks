@@ -29,6 +29,12 @@ public final class DynamicAttachmentPass implements AutoCloseable {
      */
     public DynamicAttachmentPass(VkDevice device, int width, int height,
                                  int[] formats, long[] imageViews) {
+        this(device, width, height, formats, imageViews, false);
+    }
+
+    /** When preserveFirst is true, attachment zero must already be in color-attachment layout. */
+    public DynamicAttachmentPass(VkDevice device, int width, int height,
+                                 int[] formats, long[] imageViews, boolean preserveFirst) {
         this.device = Objects.requireNonNull(device, "device");
         Objects.requireNonNull(formats, "formats");
         Objects.requireNonNull(imageViews, "imageViews");
@@ -45,6 +51,11 @@ public final class DynamicAttachmentPass implements AutoCloseable {
                     .loadOp(VK_ATTACHMENT_LOAD_OP_CLEAR).storeOp(VK_ATTACHMENT_STORE_OP_STORE)
                     .stencilLoadOp(VK_ATTACHMENT_LOAD_OP_DONT_CARE).stencilStoreOp(VK_ATTACHMENT_STORE_OP_DONT_CARE)
                     .initialLayout(VK_IMAGE_LAYOUT_UNDEFINED).finalLayout(VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+                if (i == 0 && preserveFirst) {
+                    descriptions.get(i).loadOp(VK_ATTACHMENT_LOAD_OP_LOAD)
+                        .initialLayout(VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL)
+                        .finalLayout(VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
+                }
                 references.get(i).attachment(i).layout(VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
             }
             VkSubpassDescription.Buffer subpass = VkSubpassDescription.calloc(1, stack);
@@ -55,7 +66,7 @@ public final class DynamicAttachmentPass implements AutoCloseable {
                 .srcStageMask(VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT | VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT)
                 .dstStageMask(VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT)
                 .srcAccessMask(VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT)
-                .dstAccessMask(VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT).dependencyFlags(VK_DEPENDENCY_BY_REGION_BIT);
+                .dstAccessMask(VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT).dependencyFlags(VK_DEPENDENCY_BY_REGION_BIT);
             dependencies.get(1).srcSubpass(0).dstSubpass(VK_SUBPASS_EXTERNAL)
                 .srcStageMask(VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT)
                 .dstStageMask(VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT)

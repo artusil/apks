@@ -61,3 +61,13 @@ its views/images; no resize or GPU waiting is automatic. All five outputs are
 always present and their attachment indices are enum order, which is not yet
 mapped to Veil shader output locations. There is no game hook, shader, depth,
 descriptor set or draw. It does not fix startup and must not be installed.
+
+Update: `DynamicOutputLayout` follows Veil's active-mask order and starts dynamic
+outputs at location 1. Veil keeps the main color attachment at location 0; the
+set now accepts its caller-owned image view and preserves its contents, and
+only allocates active dynamic outputs. This corrects the previous all-five
+layout. The render pass still has no depth or game hooks. The caller must
+synchronize main color access and provide all render-pass clear values. The
+main color view is required to support the checked sampled/color features, a
+conservative restriction. The previous all-five set description above is
+superseded by this paragraph. No runtime validation has been performed.

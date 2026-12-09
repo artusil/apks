@@ -5,32 +5,49 @@ import org.lwjgl.vulkan.VkDevice;
 import org.lwjgl.vulkan.VkPhysicalDevice;
 import static org.lwjgl.vulkan.VK10.*;
 
-/** Offscreen five-attachment resource set, not a replacement for VeilRenderer. */
+/** Unintegrated Veil-style active attachments; caller owns the main color image. */
 public final class DynamicAttachmentSet implements AutoCloseable {
-    // Indices match Veil's DynamicBufferType declaration order. They are not
-    // guaranteed to match any particular shader's color output locations.
     private static final int[] FORMATS = {
         VK_FORMAT_R8G8B8A8_UNORM, VK_FORMAT_R8G8B8_SNORM, VK_FORMAT_R8G8_UNORM,
         VK_FORMAT_R8G8B8_UNORM, VK_FORMAT_R16G16B16A16_SFLOAT
     };
     private final Thread owner = Thread.currentThread();
     private final NativeAttachment[] images = new NativeAttachment[FORMATS.length];
+    private final DynamicOutputLayout layout;
     private DynamicAttachmentPass pass;
     private boolean closed;
     public final int width, height;
 
-    public DynamicAttachmentSet(VkPhysicalDevice physicalDevice, VkDevice device, int width, int height) {
+    /**
+     * mainView is caller-owned, same-sized and single-sampled; its current and
+     * final layout is COLOR_ATTACHMENT_OPTIMAL and its contents are loaded.
+     * Caller supplies all necessary synchronization, including prior main-color
+     * writes, and ensures no GPU work is pending before construction/destruction.
+     * This color-only pass cannot reproduce Veil's shared depth rendering.
+     */
+    public DynamicAttachmentSet(VkPhysicalDevice physicalDevice, VkDevice device, int width, int height,
+                                int mainFormat, long mainView, int activeMask) {
         Objects.requireNonNull(physicalDevice); Objects.requireNonNull(device);
-        if (width <= 0 || height <= 0) throw new IllegalArgumentException("Invalid extent");
+        if (width <= 0 || height <= 0 || mainView == VK_NULL_HANDLE) throw new IllegalArgumentException("Invalid inputs");
         this.width = width; this.height = height;
-        AttachmentSupport.requireColorSampling(physicalDevice, FORMATS);
+        this.layout = new DynamicOutputLayout(activeMask);
+        int[] formats = new int[layout.colorAttachmentCount()];
+        long[] views = new long[formats.length];
+        formats[0] = mainFormat; views[0] = mainView;
+        for (DynamicAttachments.Attachment type : DynamicAttachments.Attachment.values()) {
+            int location = layout.location(type);
+            if (location >= 0) formats[location] = FORMATS[type.ordinal()];
+        }
+        AttachmentSupport.requireColorSampling(physicalDevice, formats);
         try {
-            long[] views = new long[images.length];
-            for (int i = 0; i < images.length; i++) {
-                images[i] = new NativeAttachment(physicalDevice, device, width, height, FORMATS[i]);
-                views[i] = images[i].view();
+            for (DynamicAttachments.Attachment type : DynamicAttachments.Attachment.values()) {
+                int location = layout.location(type);
+                if (location < 0) continue;
+                NativeAttachment image = new NativeAttachment(physicalDevice, device, width, height, formats[location]);
+                images[type.ordinal()] = image;
+                views[location] = image.view();
             }
-            pass = new DynamicAttachmentPass(device, width, height, FORMATS, views);
+            pass = new DynamicAttachmentPass(device, width, height, formats, views, true);
         } catch (RuntimeException | Error failure) {
             try { destroy(); } catch (RuntimeException | Error cleanup) { failure.addSuppressed(cleanup); }
             throw failure;
@@ -40,9 +57,12 @@ public final class DynamicAttachmentSet implements AutoCloseable {
         if (Thread.currentThread() != owner) throw new IllegalStateException("Owner thread required");
         if (closed) throw new IllegalStateException("Set closed");
     }
+    public DynamicOutputLayout layout() { check(); return layout; }
     public NativeAttachment image(DynamicAttachments.Attachment attachment) {
         check();
-        return images[Objects.requireNonNull(attachment).ordinal()];
+        NativeAttachment image = images[Objects.requireNonNull(attachment).ordinal()];
+        if (image == null) throw new IllegalArgumentException("Attachment is inactive");
+        return image;
     }
     public DynamicAttachmentPass pass() { check(); return pass; }
     private void destroy() {
@@ -52,7 +72,7 @@ public final class DynamicAttachmentSet implements AutoCloseable {
         }
         closed = true;
     }
-    /** Wait for every GPU use and discard all descriptor references before calling. */
+    /** Wait for GPU work and discard descriptor references first; main image remains caller-owned. */
     @Override public void close() {
         if (Thread.currentThread() != owner) throw new IllegalStateException("Owner thread required");
         if (!closed) destroy();
