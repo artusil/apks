@@ -35,5 +35,5 @@ jobs:
             curl --fail --silent --show-error --location "https://repo.maven.apache.org/maven2/org/lwjgl/$module/3.3.3/$module-3.3.3-natives-linux.jar" -o "/tmp/lwjgl/$module-natives.jar"
           done
           javac -cp '/tmp/lwjgl/*:/tmp/classes' -d /tmp/classes physics-vulkan-bridge/src/test/java/bridge/GlReadbackIntegrationTest.java physics-vulkan-bridge/src/test/java/bridge/GlContextIntegrationTest.java
-          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a java -cp '/tmp/lwjgl/*:/tmp/classes' bridge.GlReadbackIntegrationTest
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a java -cp '/tmp/lwjgl/*:/tmp/classes' bridge.GlReadbackIntegrationTest 2>/tmp/gl-test-error || { echo "::error::$(tr '\n' ' ' </tmp/gl-test-error)"; exit 1; }
           LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a java -cp '/tmp/lwjgl/*:/tmp/classes' bridge.GlContextIntegrationTest
