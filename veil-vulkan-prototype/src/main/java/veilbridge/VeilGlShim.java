@@ -21,13 +21,6 @@ public final class VeilGlShim {
     /** One warning per unsupported call shape, so a log names what Veil wanted. */
     private static final java.util.Set<String> UNSUPPORTED_LOGGED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
-    private static void requireTexture2D(int target, String call) {
-        if (target != 0x0DE1 && UNSUPPORTED_LOGGED.add(call + " target " + target)) {
-            System.out.println("[veil_gl_bridge] " + call + " target=" + target
-                    + " is not GL_TEXTURE_2D; routed to the bound 2D texture anyway");
-        }
-    }
-
     // ---- textures: org.lwjgl.opengl.GL11C / GL12C -------------------------
     public static void glGenTextures(IntBuffer ids) {
         Objects.requireNonNull(ids);
@@ -57,7 +50,7 @@ public final class VeilGlShim {
         if (!supportedUpload(format, type)) {
             warnUploadOnce(format, type, width, height);
             VkGlTexture.texImage2D(target, level, internalFormat, safeW(width), safeH(height), border,
-                    GL_RGBA, GL_UNSIGNED_BYTE, null);
+                    GL_RGBA, GL_UNSIGNED_BYTE, (java.nio.ByteBuffer) null);
             return;
         }
         VkGlTexture.texImage2D(target, level, internalFormat, width, height, border, format, type, pixels);
@@ -189,7 +182,7 @@ public final class VeilGlShim {
         warnUploadOnce(format, type, width, height);
         // The pixel contents cannot be conveyed as unsigned-normalised bytes
         // without a conversion pass, and VulkanMod ignores the pointer anyway.
-        VkGlTexture.texImage2D(0, safeW(width), safeH(height), GL_RGBA, GL_UNSIGNED_BYTE, 0, null);
+        VkGlTexture.texImage2D(0, 0, GL_RGBA, safeW(width), safeH(height), 0, GL_RGBA, GL_UNSIGNED_BYTE, (java.nio.ByteBuffer) null);
     }
 
     // ---- programs: GL20C / GL30C ----------------------------------------
