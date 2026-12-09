@@ -32,7 +32,7 @@ jobs:
           for module in lwjgl lwjgl-glfw lwjgl-opengl lwjgl-vulkan; do
             curl --fail --silent --show-error --location "https://repo.maven.apache.org/maven2/org/lwjgl/$module/3.3.3/$module-3.3.3.jar" -o "/tmp/lwjgl/$module.jar"
           done
-          javac -cp '/tmp/lwjgl/*:/tmp/classes' -d /tmp/classes physics-vulkan-bridge/src/main/java/bridge/LwjglContextDriver.java physics-vulkan-bridge/src/main/java/bridge/GlReadback.java
+          javac -cp '/tmp/lwjgl/*:/tmp/classes' -d /tmp/classes physics-vulkan-bridge/src/main/java/bridge/LwjglContextDriver.java physics-vulkan-bridge/src/main/java/bridge/GlReadback.java physics-vulkan-bridge/src/main/java/bridge/GlCaptureTarget.java
           javac -cp "/tmp/lwjgl/*:/tmp/classes:release/vulkanmod-sable-entity-experimental.jar" -d /tmp/classes physics-vulkan-bridge/src/main/java/bridge/VulkanColorUpload.java physics-vulkan-bridge/src/main/java/bridge/ColorFrameTransfer.java
       - name: Test actual GL readback on software Mesa
         run: |
@@ -41,9 +41,10 @@ jobs:
           for module in lwjgl lwjgl-glfw lwjgl-opengl; do
             curl --fail --silent --show-error --location "https://repo.maven.apache.org/maven2/org/lwjgl/$module/3.3.3/$module-3.3.3-natives-linux.jar" -o "/tmp/lwjgl/$module-natives.jar"
           done
-          javac -cp '/tmp/lwjgl/*:/tmp/classes' -d /tmp/classes physics-vulkan-bridge/src/test/java/bridge/GlReadbackIntegrationTest.java physics-vulkan-bridge/src/test/java/bridge/GlContextIntegrationTest.java 2>/tmp/gl-compile-error || { echo "::error::$(tr '\n' ' ' </tmp/gl-compile-error)"; exit 1; }
+          javac -cp '/tmp/lwjgl/*:/tmp/classes' -d /tmp/classes physics-vulkan-bridge/src/test/java/bridge/GlReadbackIntegrationTest.java physics-vulkan-bridge/src/test/java/bridge/GlContextIntegrationTest.java physics-vulkan-bridge/src/test/java/bridge/GlCaptureTargetTest.java 2>/tmp/gl-compile-error || { echo "::error::$(tr '\n' ' ' </tmp/gl-compile-error)"; exit 1; }
           LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a java -cp '/tmp/lwjgl/*:/tmp/classes' bridge.GlReadbackIntegrationTest 2>/tmp/gl-test-error || { echo "::error::$(tr '\n' ' ' </tmp/gl-test-error)"; exit 1; }
           LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a java -cp '/tmp/lwjgl/*:/tmp/classes' bridge.GlContextIntegrationTest
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a java -cp '/tmp/lwjgl/*:/tmp/classes' bridge.GlCaptureTargetTest 2>/tmp/fbo-error || { echo "::error::$(tr '\n' ' ' </tmp/fbo-error)"; exit 1; }
           mkdir -p /tmp/transfer-test
           javac -cp '/tmp/lwjgl/*:/tmp/classes' -d /tmp/transfer-test physics-vulkan-bridge/src/test/stubs/net/vulkanmod/vulkan/texture/VulkanImage.java physics-vulkan-bridge/src/test/java/bridge/ColorFrameTransferGlTest.java 2>/tmp/transfer-compile-error || { echo "::error::$(tr '\n' ' ' </tmp/transfer-compile-error)"; exit 1; }
           LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a java -cp '/tmp/transfer-test:/tmp/classes:/tmp/lwjgl/*' bridge.ColorFrameTransferGlTest 2>/tmp/transfer-error || { echo "::error::$(tr '\n' ' ' </tmp/transfer-error)"; exit 1; }

@@ -17,3 +17,5 @@ The readback prototype also reads depth as normalized 32-bit native-endian float
 CI additionally tests `ColorFrameTransfer` with real software OpenGL and a fake Vulkan image receiver. That exercises actual GL pixels and the CPU-side orientation and staging arguments, but does **not** execute a Vulkan driver or prove synchronization, drawing, or Minecraft integration.
 
 `GlReadback` calls `glGetError` before and after reading; this consumes one preexisting GL error and must be accounted for by any integration. A failed read must not enqueue a color upload.
+
+`GlCaptureTarget` provides an experimental offscreen RGBA8/depth24 FBO, restoring framebuffer bindings and viewport around a callback. The callback must manage all other OpenGL state. This does not route any Physics Mod render pass to it and cannot reconstruct world depth, transparency or framebuffer contents. It is not connected to the game.
