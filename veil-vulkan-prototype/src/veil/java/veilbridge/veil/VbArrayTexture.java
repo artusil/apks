@@ -12,11 +12,11 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  */
 @Mixin(targets = "foundry.veil.api.client.render.texture.ArrayTexture", remap = false)
 public abstract class VbArrayTexture {
-    @Redirect(method = "setFilter(ZZ)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL12C;glTexParameteri(III)V", require = 0), remap = false)
+    @Redirect(method = "setFilter(ZZ)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL12C;glTexParameteri(III)V"), require = 0, remap = false)
     private static void veil$setFilter$glTexParameteri(int a0, int a1, int a2) {
         veilbridge.VeilGlShim.glTexParameteri(a0, a1, a2);
     }
-    @Redirect(method = "bind()V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL12C;glBindTexture(II)V", require = 0), remap = false)
+    @Redirect(method = "bind()V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL12C;glBindTexture(II)V"), require = 0, remap = false)
     private static void veil$bind$glBindTexture(int a0, int a1) {
         veilbridge.VeilGlShim.glBindTexture(a0, a1);
     }

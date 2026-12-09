@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  */
 @Mixin(targets = "foundry.veil.api.client.render.shader.uniform.ShaderUniform$Type$32", remap = false)
 public abstract class VbShaderUniform_Type_32 {
-    @Redirect(method = "upload(IILjava/nio/ByteBuffer;)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL30C;glUseProgram(I)V", require = 0), remap = false)
+    @Redirect(method = "upload(IILjava/nio/ByteBuffer;)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL30C;glUseProgram(I)V"), require = 0, remap = false)
     private static void veil$upload$glUseProgram(int a0) {
         veilbridge.VeilGlShim.glUseProgram(a0);
     }

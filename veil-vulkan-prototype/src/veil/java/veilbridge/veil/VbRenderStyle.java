@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  */
 @Mixin(targets = "foundry.veil.api.quasar.particle.RenderStyle", remap = false)
 public abstract class VbRenderStyle {
-    @Redirect(method = "render(Ljava/util/List;Lnet/minecraft/client/Camera;)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL15C;glBufferData(IJI)V", require = 0), remap = false)
+    @Redirect(method = "render(Ljava/util/List;Lnet/minecraft/client/Camera;)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL15C;glBufferData(IJI)V"), require = 0, remap = false)
     private static void veil$render$glBufferData(int a0, long a1, int a2) {
         veilbridge.VeilGlShim.glBufferData(a0, a1, a2);
     }

@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  */
 @Mixin(targets = "foundry.veil.api.client.render.texture.TextureFilter", remap = false)
 public abstract class VbTextureFilter {
-    @Redirect(method = "applyToTextureTarget(I)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V", require = 0), remap = false)
+    @Redirect(method = "applyToTextureTarget(I)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V"), require = 0, remap = false)
     private static void veil$applyToTextureTarget$glTexParameteri(int a0, int a1, int a2) {
         veilbridge.VeilGlShim.glTexParameteri(a0, a1, a2);
     }

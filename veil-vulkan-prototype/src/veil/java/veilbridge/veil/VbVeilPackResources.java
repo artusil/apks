@@ -12,15 +12,15 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  */
 @Mixin(targets = "foundry.veil.impl.resource.VeilPackResources", remap = false)
 public abstract class VbVeilPackResources {
-    @Redirect(method = "loadIcon(Lcom/mojang/blaze3d/platform/NativeImage;Z)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11C;glGenTextures()I", require = 0), remap = false)
+    @Redirect(method = "loadIcon(Lcom/mojang/blaze3d/platform/NativeImage;Z)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11C;glGenTextures()I"), require = 0, remap = false)
     private static int veil$loadIcon$glGenTextures() {
         return veilbridge.VeilGlShim.glGenTexture();
     }
-    @Redirect(method = "loadIcon(Lcom/mojang/blaze3d/platform/NativeImage;Z)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11C;glTexParameteri(III)V", require = 0), remap = false)
+    @Redirect(method = "loadIcon(Lcom/mojang/blaze3d/platform/NativeImage;Z)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11C;glTexParameteri(III)V"), require = 0, remap = false)
     private static void veil$loadIcon$glTexParameteri(int a0, int a1, int a2) {
         veilbridge.VeilGlShim.glTexParameteri(a0, a1, a2);
     }
-    @Redirect(method = "free()V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11C;glDeleteTextures(I)V", require = 0), remap = false)
+    @Redirect(method = "free()V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11C;glDeleteTextures(I)V"), require = 0, remap = false)
     private static void veil$free$glDeleteTextures(int a0) {
         veilbridge.VeilGlShim.glDeleteTextures(a0);
     }

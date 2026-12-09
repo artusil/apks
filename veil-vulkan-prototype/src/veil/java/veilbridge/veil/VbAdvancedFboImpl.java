@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  */
 @Mixin(targets = "foundry.veil.impl.client.render.framebuffer.AdvancedFboImpl", remap = false)
 public abstract class VbAdvancedFboImpl {
-    @Redirect(method = "free()V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL30C;glDeleteFramebuffers(I)V", require = 0), remap = false)
+    @Redirect(method = "free()V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL30C;glDeleteFramebuffers(I)V"), require = 0, remap = false)
     private static void veil$free$glDeleteFramebuffers(int a0) {
         veilbridge.VeilGlShim.glDeleteFramebuffer(a0);
     }

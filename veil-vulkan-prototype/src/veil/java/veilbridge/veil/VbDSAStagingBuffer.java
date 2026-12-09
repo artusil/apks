@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  */
 @Mixin(targets = "dev.ryanhcode.sable.sublevel.render.staging.DSAStagingBuffer", remap = false)
 public abstract class VbDSAStagingBuffer {
-    @Redirect(method = "free()V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL45C;glDeleteBuffers(I)V", require = 0), remap = false)
+    @Redirect(method = "free()V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL45C;glDeleteBuffers(I)V"), require = 0, remap = false)
     private static void veil$free$glDeleteBuffers(int a0) {
         veilbridge.VeilGlShim.glDeleteBuffer(a0);
     }
