@@ -140,3 +140,12 @@ validate descriptors or build a graphics pipeline, and rejects output-block or
 group-decoration encodings it cannot identify. It has no game call site and
 has not been executed. The returned shaderc results must be released exactly
 once after pipeline shader modules are created.
+
+`VeilPipelineFactory` feeds already compiled SPIR-V plus the legacy converter's
+UBO and sampler descriptions into the checked-in VulkanMod pipeline builder.
+A caller must supply the real vertex format and uniform suppliers. It is not
+connected to a ShaderInstance, and descriptor routing, material state, shader
+preprocessing, pass lifecycle and MRT mixin registration remain unresolved.
+The build uses a compile-only VertexFormat declaration, which is not packaged;
+this cannot verify compatibility with Minecraft's actual class. No runtime
+shader compilation or Vulkan draw has been performed.
