@@ -164,6 +164,35 @@ and `require = 0` on every `@Redirect` (`require` lives on `@Redirect`, not on
 `@At`). The intent: whatever Veil build is loaded, a missing call site warns and
 is skipped instead of killing the launch.
 
+## What the third JAR proved, and what it broke on
+
+The 0.2.0 build reached `Minecraft.<init>` and Veil's `VeilRenderSystem.init`
+without a single Mixin failure, so the redirects on Veil's own classes do apply.
+`DynamicBufferManager` then died here:
+
+```
+IllegalStateException: Unexpected type: 5125
+  net.vulkanmod.gl.GlUtil.vulkanFormat(GlUtil.java:71)
+  net.vulkanmod.gl.VkGlTexture.updateParams -> texImage2D
+  com.mojang.blaze3d.platform.GlStateManager._texImage2D
+  foundry.veil.impl.client.render.dynamicbuffer.DynamicBufferManager$DynamicBuffer.init
+```
+
+Two things follow. First, `DynamicBuffer` does not call LWJGL directly: it goes
+through `GlStateManager`, which VulkanMod already forwards to `VkGlTexture`, so
+the inventory of `org/lwjgl/opengl` call sites cannot see this path at all. Second,
+VulkanMod's `GlUtil.vulkanFormat` switch knows only
+6402/6403/6408/32856/32993/33190/33191/33639/36012 for sized formats. Veil asks
+for integer attachments (`DynamicBufferType.ALBEDO` is `RGBA8`, `NORMAL` is
+`RGB8_SNORM`, `LIGHT_UV` is `RG8`, `LIGHT_COLOR` is `RGB8`, `DEBUG` is
+`RGBA16F`, uploaded with type 5125, `GL_UNSIGNED_INT`), which has no mapping.
+
+The 0.2.1 build redirects `GlStateManager._texImage2D` for
+`DynamicBufferManager$DynamicBuffer` and uploads unsupported shapes as RGBA8
+bytes so allocation can finish. That is a diagnostic degradation, not a
+translation: integer data is not stored, and any shader that samples these
+buffers as integers still needs a real Vulkan path.
+
 ## Status
 
 - Second JAR published (112 087 bytes, 72 mixins). Compiles and packages; the
