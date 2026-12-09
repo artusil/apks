@@ -27,6 +27,13 @@ jobs:
           done
           javac -cp '/tmp/lwjgl/*:release/vulkanmod-sable-entity-experimental.jar' -d /tmp/veil-stubs $(find veil-vulkan-prototype/compile-stubs -name '*.java') 2>/tmp/veil-stub-errors || { echo "::error::STUBS $(tr '\n' ' ' </tmp/veil-stub-errors)"; exit 1; }
           javac -cp '/tmp/veil-stubs:/tmp/lwjgl/*:release/vulkanmod-sable-entity-experimental.jar' -d /tmp/veil-classes veil-vulkan-prototype/src/main/java/veilbridge/*.java veil-vulkan-prototype/src/mixin/java/veilbridge/mixin/*.java 2>/tmp/veil-errors || { echo "::error::$(tr '\n' ' ' </tmp/veil-errors)"; exit 1; }
+          echo "--- mixin annotation guard ---"
+          javap -v -p /tmp/veil-classes/veilbridge/mixin/GL11CMixin.class > /tmp/javap.txt 2>&1 || true
+          if ! grep -q 'org/spongepowered/asm/mixin/Mixin;' /tmp/javap.txt; then
+            echo "::error::GUARD $(tr '\n' ' ' </tmp/javap.txt | head -c 1500)"
+            exit 1
+          fi
+          grep -c 'RuntimeVisibleAnnotations' /tmp/javap.txt
           jar --create --file /tmp/veil-gl-bridge-experimental.jar -C /tmp/veil-classes . -C veil-vulkan-prototype/src/main/resources .
       - name: Publish experimental jar as a release asset
         env:
