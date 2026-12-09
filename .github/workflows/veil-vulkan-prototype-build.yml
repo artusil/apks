@@ -40,6 +40,12 @@ jobs:
             count=$((count+1))
           done
           echo "guard ok: $count veil mixins carry @Mixin"
+          echo "--- overwrite modifier guard ---"
+          # An @Overwrite whose static-ness differs from the target aborts startup with
+          # InvalidMixinException("STATIC modifier ... does not match the target"). That is
+          # how 0.4.0 died on VeilRenderSystem.maxCombinedTextureUnits, so make the build
+          # refuse to publish that shape again.
+          python3 veil-vulkan-prototype/tools/guard_overwrites.py '/tmp/veil-classes/veilbridge/veil/*.class'
           jar --create --file /tmp/veil-gl-bridge-experimental.jar -C /tmp/veil-classes . -C veil-vulkan-prototype/src/main/resources .
       - name: Publish experimental jar as a release asset
         env:

@@ -289,11 +289,46 @@ the shader-limit suppliers and the remaining `GLCapabilities` reads - is still
 untouched and will still fault if a later stage asks for it. The build's purpose
 is to find out which of them comes next.
 
+## What the 0.4.0 build broke on
+
+It never reached a GL call. Mixin refused to apply the class:
+
+```
+Mixin apply for mod veil_gl_bridge failed veilbridge.mixins.json:VbVeilRenderSystemInit
+InvalidMixinException: STATIC modifier of @Overwrite method maxCombinedTextureUnits ...
+  does not match the target
+```
+
+`VeilRenderSystem.maxCombinedTextureUnits()` is declared
+`public static int` in Veil 4.3.2 (tag `mc1.21.1-4.3.2-neoforge`, line 738),
+because the value comes from a static `glGetter` supplier that caches it in
+`MAX_COMBINED_TEXTURE_IMAGE_UNITS`. The 0.4.0 mixin declared it as an instance
+method, and an `@Overwrite` must copy the target's modifiers exactly - Mixin
+treats the mismatch as a hard error and aborts the launch, whether or not a
+`require` is present. It is worth stating plainly: **an `@Overwrite` on a class
+that Veil loads during its own `init` is a launch-time crash on mismatch, not a
+degradation**, so every `@Overwrite` in this bridge has to be checked against
+the real bytecode modifiers before it is published.
+
+The build now has a guard for exactly that: after compilation it walks every
+generated mixin class with `javap -v -p`, finds each method carrying
+`org.spongepowered.asm.mixin.Overwrite`, and fails the job if the method or its
+flags are `ACC_STATIC`. An `@Overwrite` of an instance method is therefore the
+only shape that can reach a release.
+
+## The 0.4.1 build
+
+One-line fix on top of 0.4.0: `maxCombinedTextureUnits()` is now
+`public static int`, matching the target, and the CI guard above runs on every
+build. Nothing else changed, so 0.4.1 answers the question 0.4.0 was meant to
+answer: what happens after `VeilDebug.get()` and the VAO id on the way out of
+`VeilRenderSystem.init()`.
+
 ## Status
 
-- Fourth JAR published (114 841 bytes, 74 mixins), version `0.4.0-experimental`.
-  It compiles and packages; as with every build so far, the only evidence it has
-  ever been loaded comes from the user's logs.
+- Fifth JAR published, version `0.4.1-experimental`, 74 mixins. It compiles and
+  packages; as with every build so far, the only evidence it has ever been loaded
+  comes from the user's logs.
 - Confirmed working across runs: mixin application (no `Mixin apply ... failed`
   lines), `DynamicBufferManager`/`DynamicBuffer` allocation with the RGBA8
   degradation, `ShaderManager` construction with every `ShaderFeature` reported
@@ -302,6 +337,8 @@ is to find out which of them comes next.
 - Confirmed broken: `VeilRenderSystem.init()`'s tail calls native LWJGL entry
   points (`glGenVertexArrays`, `glGetInteger`) that VulkanMod either stubs out or
   never implements, and reads `GLCapabilities` for debug labels.
+- Confirmed broken by construction: 0.4.0's `@Overwrite` modifier mismatch
+  aborted the launch before any GL work; fixed in 0.4.1 and now guarded in CI.
 - Still unproven: whether Veil can get through resource reload and produce any
   frames with all shader features off, and which of the remaining ~40 `glGetter`
   suppliers faults first. `GL_MAX_*` limits from VulkanMod return 0, so even a

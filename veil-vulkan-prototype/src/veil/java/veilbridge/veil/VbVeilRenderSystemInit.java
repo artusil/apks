@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
- * {@code VeilRenderSystem.init()} ends with three calls that cannot work on a
+ * {@code VeilRenderSystem.init()} ends with four calls that cannot work on a
  * Vulkan window, and the 0.3.0 run proved they are reached in order:
  *
  * <pre>
@@ -20,7 +20,15 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * simply returns 0 - so the only honest answer here is to hand Veil the same
  * dummy VAO id. The texture-unit count is a hard limit the emulation never
  * exposes; 16 matches what a Vulkan backend can offer through its descriptors
- * and is only used to size a sampler array.
+ * and is only used to size a sampler array, so a fixed value is a deliberate
+ * stand-in rather than a measured cap.
+ *
+ * <p>{@code maxCombinedTextureUnits} is {@code public static int} in Veil 4.3.2
+ * (tag {@code mc1.21.1-4.3.2-neoforge}, line 738), and an {@code @Overwrite}
+ * must repeat the exact modifiers - the 0.4.0 build declared it as an instance
+ * method and Mixin refused to apply at all with
+ * {@code STATIC modifier of @Overwrite method ... does not match the target}.
+ * The CI build now aborts if this method is ever declared non-static again.
  */
 @Mixin(targets = "foundry.veil.api.client.render.VeilRenderSystem", remap = false)
 public abstract class VbVeilRenderSystemInit {
@@ -33,7 +41,7 @@ public abstract class VbVeilRenderSystemInit {
         return 0;
     }
     @Overwrite(remap = false)
-    public int maxCombinedTextureUnits() {
+    public static int maxCombinedTextureUnits() {
         return 16;
     }
 }
