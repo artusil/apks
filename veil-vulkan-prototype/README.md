@@ -186,3 +186,10 @@ findings that decide the route: VulkanMod already emulates textures,
 framebuffers, buffers, programs and render state for `GlStateManager`, but Veil
 calls LWJGL directly in 134 classes, so those calls bypass the emulation and hit
 a null function table. The table is data only; no transformer exists.
+
+`VeilProgramReflection` is a source-text stand-in for the OpenGL program and
+shader reflection VulkanMod does not emulate (`glCreateShader`, `glGetProgrami`,
+`glGetActiveUniform`, `glGetUniformLocation`, `glGetAttribLocation`, ...). It
+never compiles or links anything, detects no shader errors, does not allocate
+GL names through VulkanMod and has no consumer yet. It exists to keep Veil's
+uniform-blocker construction from dead-ending in layer 2.
