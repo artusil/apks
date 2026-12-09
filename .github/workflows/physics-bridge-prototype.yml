@@ -44,3 +44,6 @@ jobs:
           javac -cp '/tmp/lwjgl/*:/tmp/classes' -d /tmp/classes physics-vulkan-bridge/src/test/java/bridge/GlReadbackIntegrationTest.java physics-vulkan-bridge/src/test/java/bridge/GlContextIntegrationTest.java 2>/tmp/gl-compile-error || { echo "::error::$(tr '\n' ' ' </tmp/gl-compile-error)"; exit 1; }
           LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a java -cp '/tmp/lwjgl/*:/tmp/classes' bridge.GlReadbackIntegrationTest 2>/tmp/gl-test-error || { echo "::error::$(tr '\n' ' ' </tmp/gl-test-error)"; exit 1; }
           LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a java -cp '/tmp/lwjgl/*:/tmp/classes' bridge.GlContextIntegrationTest
+          mkdir -p /tmp/transfer-test
+          javac -cp '/tmp/lwjgl/*:/tmp/classes' -d /tmp/transfer-test physics-vulkan-bridge/src/test/stubs/net/vulkanmod/vulkan/texture/VulkanImage.java physics-vulkan-bridge/src/test/java/bridge/ColorFrameTransferGlTest.java 2>/tmp/transfer-compile-error || { echo "::error::$(tr '\n' ' ' </tmp/transfer-compile-error)"; exit 1; }
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a java -cp '/tmp/transfer-test:/tmp/classes:/tmp/lwjgl/*' bridge.ColorFrameTransferGlTest 2>/tmp/transfer-error || { echo "::error::$(tr '\n' ' ' </tmp/transfer-error)"; exit 1; }
