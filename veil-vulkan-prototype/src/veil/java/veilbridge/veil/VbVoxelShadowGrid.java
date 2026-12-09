@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 public abstract class VbVoxelShadowGrid {
     @Redirect(method = "close()V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL15C;glDeleteBuffers(I)V"), remap = false)
     private static void veil$close$glDeleteBuffers(int a0) {
-        veilbridge.VeilGlShim.glDeleteBuffers(a0);
+        veilbridge.VeilGlShim.glDeleteBuffer(a0);
     }
     @Redirect(method = "close()V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL15C;glDeleteTextures(I)V"), remap = false)
     private static void veil$close$glDeleteTextures(int a0) {

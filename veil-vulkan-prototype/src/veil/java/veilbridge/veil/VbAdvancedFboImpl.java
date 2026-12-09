@@ -14,6 +14,6 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 public abstract class VbAdvancedFboImpl {
     @Redirect(method = "free()V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL30C;glDeleteFramebuffers(I)V"), remap = false)
     private static void veil$free$glDeleteFramebuffers(int a0) {
-        veilbridge.VeilGlShim.glDeleteFramebuffers(a0);
+        veilbridge.VeilGlShim.glDeleteFramebuffer(a0);
     }
 }
