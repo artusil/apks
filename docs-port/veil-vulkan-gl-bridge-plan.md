@@ -152,6 +152,18 @@ every target on the compile classpath and fails, since the Veil jars are not
 there. Packaging stays a plain javac build; CI guard verifies with `javap` that
 all 72 classes carry a real class-level `@Mixin`.
 
+## Third attempt: not onto Veil's own mixins
+
+The second run got further: `Mixin prepare` now reached our config, but aborted
+with `Cannot add target foundry/veil/mixin/pipeline/client/PipelineVertexBufferMixin
+... because the target is a mixin`. Ten of the 130 classes that call OpenGL
+directly are themselves Veil/Sable mixins, and Mixin refuses to target a mixin.
+
+Third JAR drops those ten targets (70 mixins left), sets `defaultRequire: 0`
+and `require = 0` on every `@Redirect` (`require` lives on `@Redirect`, not on
+`@At`). The intent: whatever Veil build is loaded, a missing call site warns and
+is skipped instead of killing the launch.
+
 ## Status
 
 - Second JAR published (112 087 bytes, 72 mixins). Compiles and packages; the
