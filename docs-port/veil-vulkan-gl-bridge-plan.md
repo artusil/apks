@@ -242,15 +242,68 @@ renders partially, the fix direction is to make the overwrite selective per
 feature enum value rather than blanket `false` — but that needs the identity of
 the failing feature from a run, which we do not have yet.
 
+## What the 0.3.0 build proved, and what it broke on
+
+The `GLCapabilities` overwrite worked: the shader-feature probe no longer
+throws, `DynamicBufferManager` allocates its five integer buffers (the three
+`[veil_gl_bridge]` warnings are identical to the previous run), and
+`VeilRenderer.<init>` completes - `ShaderManager` is constructed, the
+framebuffer/post/render-type/flare managers are created and registered as
+reload listeners. The crash moved from class loading into
+`VeilRenderSystem.init()` itself, which the JVM reports as a native fault:
+
+```
+EXCEPTION_ACCESS_VIOLATION at pc=... [lwjgl_opengl.dll+0xfbdd]
+  Render thread, immediately after the three [veil_gl_bridge] lines
+```
+
+`init()` is short and its tail is fully known from the bytecode:
+
+| # | call in `VeilRenderSystem.init` | why it faults |
+|---|---|---|
+| 1 | `directStateAccessSupported()` → `ARBDirectStateAccess.glCreateVertexArrays()` | already skipped, because the 0.3.0 overwrite reports "unsupported" |
+| 2 | `GL43C.glGenVertexArrays()` | native LWJGL entry point with a null function table |
+| 3 | `VeilDebug.get()...objectLabel(...)` | `VeilDebug.get()` reads `GL.getCapabilities()` |
+| 4 | `maxCombinedTextureUnits()` → `GL11C.glGetInteger(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS)` | same null function table |
+
+Note what VulkanMod does here: `GlStateManagerM._glGenVertexArrays` is
+*assert-then-return-0*. Vertex arrays are not emulated at all, so there is no
+correct VAO id to hand back, and the same holds for `glGetInteger` - VulkanMod's
+`GlStateManagerM._getInteger` is a stub that returns 0, which means every GL
+limit Veil reads would be zero.
+
+## The 0.4.0 build
+
+Three narrow changes, each pinned to one call site instead of a blanket rule:
+
+- `init()V`'s `glGenVertexArrays()` and `glCreateVertexArrays()` are redirected
+  to `0`, matching what VulkanMod's own `GlStateManager` stub returns.
+- `VeilDebug.get()` is overwritten to return `DISABLED`, so the debug-label path
+  and its `GLCapabilities` read are never entered.
+- `maxCombinedTextureUnits()` is overwritten to `16`; that number is a
+  deliberate choice (a Vulkan backend binds samplers through descriptors, not
+  through the GL limit) and it only sizes `VeilRenderSystem.emptySamplers`.
+
+Everything else in `VeilRenderSystem` - all the other `glGetter` suppliers,
+the shader-limit suppliers and the remaining `GLCapabilities` reads - is still
+untouched and will still fault if a later stage asks for it. The build's purpose
+is to find out which of them comes next.
+
 ## Status
 
-- Third JAR published (113 517 bytes, 72 mixins), version `0.3.0-experimental`.
-  It compiles and packages; like its predecessors it has never been verified on
-  a real client except through the user's logs.
-- What is confirmed working: mixin application, `DynamicBuffer` allocation with
-  RGBA8 degradation, and reaching `VeilRenderSystem.init` at all.
-- What is still unproven: whether a Veil renderer with all shader features off
-  can initialise, and what the next barrier after that is.
-- Layer 1 alone will not make Veil render. The value of this build is that the
-  next run reports either a working `DynamicBufferManager` or the exact
-  unsupported call that comes after it.
+- Fourth JAR published (114 841 bytes, 74 mixins), version `0.4.0-experimental`.
+  It compiles and packages; as with every build so far, the only evidence it has
+  ever been loaded comes from the user's logs.
+- Confirmed working across runs: mixin application (no `Mixin apply ... failed`
+  lines), `DynamicBufferManager`/`DynamicBuffer` allocation with the RGBA8
+  degradation, `ShaderManager` construction with every `ShaderFeature` reported
+  unsupported, and the whole `VeilRenderer` constructor including reload-listener
+  registration.
+- Confirmed broken: `VeilRenderSystem.init()`'s tail calls native LWJGL entry
+  points (`glGenVertexArrays`, `glGetInteger`) that VulkanMod either stubs out or
+  never implements, and reads `GLCapabilities` for debug labels.
+- Still unproven: whether Veil can get through resource reload and produce any
+  frames with all shader features off, and which of the remaining ~40 `glGetter`
+  suppliers faults first. `GL_MAX_*` limits from VulkanMod return 0, so even a
+  fault-free path would build shaders against zero limits - that will be the
+  next substantive problem, not a cosmetic one.
