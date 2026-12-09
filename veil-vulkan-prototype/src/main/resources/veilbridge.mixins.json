@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "veilbridge.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "GL11CMixin",
+    "GL12CMixin",
+    "GL15CMixin",
+    "GL20CMixin",
+    "GL30CMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}

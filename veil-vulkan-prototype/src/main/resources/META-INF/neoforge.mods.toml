@@ -1,0 +1,29 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "LGPL-3.0-only"
+
+[[mods]]
+modId = "veil_gl_bridge"
+version = "0.1.0-experimental"
+displayName = "Veil GL bridge (experimental)"
+description = '''
+Experimental bridge that sends Veil's direct LWJGL OpenGL calls to VulkanMod's
+GL emulation. Does not make Veil render; it only moves the failure point.
+'''
+
+[[dependencies.veil_gl_bridge]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.veil_gl_bridge]]
+modId = "vulkanmod"
+type = "required"
+versionRange = "[0.5,)"
+ordering = "AFTER"
+side = "CLIENT"
+
+[[mixins]]
+config = "veilbridge.mixins.json"

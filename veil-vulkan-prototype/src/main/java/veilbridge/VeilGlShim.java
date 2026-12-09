@@ -24,11 +24,16 @@ public final class VeilGlShim {
         for (int i = ids.position(); i < ids.limit(); i++) ids.put(i, VkGlTexture.genTextureId());
     }
     public static int glGenTexture() { return VkGlTexture.genTextureId(); }
+    public static void glGenTextures(int[] ids) { Objects.requireNonNull(ids); for (int i = 0; i < ids.length; i++) ids[i] = VkGlTexture.genTextureId(); }
     public static void glBindTexture(int target, int texture) {
         requireTexture2D(target, "glBindTexture");
         VkGlTexture.bindTexture(texture);
     }
     public static void glDeleteTextures(IntBuffer ids) { VkGlTexture.glDeleteTextures(ids); }
+    public static void glDeleteTextures(int[] ids) { Objects.requireNonNull(ids); for (int id : ids) VkGlTexture.glDeleteTextures(id); }
+    public static void glDeleteTextures(int id) { VkGlTexture.glDeleteTextures(id); }
+    public static void glActiveTexture(int texture) { VkGlTexture.activeTexture(texture); }
+    public static void glPixelStorei(int pname, int param) { VkGlTexture.pixelStoreI(pname, param); }
     public static void glTexParameteri(int target, int pname, int param) {
         requireTexture2D(target, "glTexParameteri");
         VkGlTexture.texParameteri(target, pname, param);
@@ -55,6 +60,7 @@ public final class VeilGlShim {
     public static int glCheckFramebufferStatus(int target) {
         return VkGlFramebuffer.glCheckFramebufferStatus(target);
     }
+    public static void glDeleteFramebuffers(int[] ids) { Objects.requireNonNull(ids); for (int id : ids) VkGlFramebuffer.deleteFramebuffer(id); }
     public static void glDeleteFramebuffers(IntBuffer ids) {
         for (int i = ids.position(); i < ids.limit(); i++) VkGlFramebuffer.deleteFramebuffer(ids.get(i));
     }
@@ -72,6 +78,8 @@ public final class VeilGlShim {
         return VkGlBuffer.glMapBuffer(target, access);
     }
     public static void glDeleteBuffers(IntBuffer ids) { VkGlBuffer.glDeleteBuffers(ids); }
+    public static void glDeleteBuffers(int[] ids) { Objects.requireNonNull(ids); for (int id : ids) VkGlBuffer.glDeleteBuffers(id); }
+    public static void glBufferData(int target, long size, int usage) { VkGlBuffer.glBufferData(target, size, usage); }
 
     // ---- programs: GL20C / GL30C ----------------------------------------
     public static int glCreateProgram() { return VkGlProgram.genProgramId(); }

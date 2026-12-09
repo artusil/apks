@@ -19,13 +19,13 @@ jobs:
           mkdir -p /tmp/lwjgl /tmp/veil-classes /tmp/veil-stubs
           curl --fail --silent --show-error --location "https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.7/asm-9.7.jar" -o /tmp/lwjgl/asm.jar
           curl --fail --silent --show-error --location "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-tree/9.7/asm-tree-9.7.jar" -o /tmp/lwjgl/asm-tree.jar
-          for module in lwjgl lwjgl-vulkan; do
+          for module in lwjgl lwjgl-vulkan lwjgl-opengl; do
             curl --fail --silent --show-error --location "https://repo.maven.apache.org/maven2/org/lwjgl/$module/3.3.3/$module-3.3.3.jar" -o "/tmp/lwjgl/$module.jar"
           done
           javac -cp '/tmp/lwjgl/*:release/vulkanmod-sable-entity-experimental.jar' -d /tmp/veil-stubs $(find veil-vulkan-prototype/compile-stubs -name '*.java') 2>/tmp/veil-stub-errors || { echo "::error::STUBS $(tr '\n' ' ' </tmp/veil-stub-errors)"; exit 1; }
           javac -cp '/tmp/veil-stubs:/tmp/lwjgl/*:release/vulkanmod-sable-entity-experimental.jar' -d /tmp/veil-classes veil-vulkan-prototype/src/main/java/veilbridge/*.java veil-vulkan-prototype/src/mixin/java/veilbridge/mixin/*.java 2>/tmp/veil-errors || { echo "::error::$(tr '\n' ' ' </tmp/veil-errors)"; exit 1; }
-          jar --create --file /tmp/veil-vulkan-prototype-NOT-A-MOD.jar -C /tmp/veil-classes .
+          jar --create --file /tmp/veil-gl-bridge-experimental.jar -C /tmp/veil-classes . -C veil-vulkan-prototype/src/main/resources .
       - uses: actions/upload-artifact@v4
         with:
-          name: veil-vulkan-prototype-NOT-A-MOD
-          path: /tmp/veil-vulkan-prototype-NOT-A-MOD.jar
+          name: veil-gl-bridge-experimental
+          path: /tmp/veil-gl-bridge-experimental.jar
