@@ -53,4 +53,6 @@ jobs:
         run: |
           sudo apt-get install -y libglfw3-dev libvulkan-dev mesa-vulkan-drivers
           cc -std=c11 -Wall -Wextra -Werror physics-vulkan-bridge/src/test/native/gl_vulkan_smoke.c -o /tmp/gl-vulkan-smoke -lglfw -lGL -lvulkan
-          LIBGL_ALWAYS_SOFTWARE=1 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.x86_64.json xvfb-run -a /tmp/gl-vulkan-smoke 2>/tmp/vk-error || { echo "::error::$(tr '\n' ' ' </tmp/vk-error)"; exit 1; }
+          ICD=$(find /usr/share/vulkan/icd.d -name 'lvp*json' -print -quit)
+          test -n "$ICD" || { echo "::error::Lavapipe ICD not found"; exit 1; }
+          LIBGL_ALWAYS_SOFTWARE=1 VK_ICD_FILENAMES="$ICD" xvfb-run -a /tmp/gl-vulkan-smoke 2>/tmp/vk-error || { echo "::error::$(tr '\n' ' ' </tmp/vk-error)"; exit 1; }
