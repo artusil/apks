@@ -18,11 +18,13 @@ import veilbridge.VulkanModDynamicPass;
 @Mixin(value = GraphicsPipeline.class, remap = false)
 public abstract class GraphicsPipelineMrtMixin {
     @Unique private int veilbridge$attachmentCount = 1;
+    @Unique private VulkanModDynamicPass veilbridge$dynamicPass;
 
     @Inject(method = "createGraphicsPipeline", at = @At("HEAD"), remap = false)
     private void veilbridge$selectPass(PipelineState state, CallbackInfoReturnable<Long> callback) {
         RenderPass pass = ((PipelineStateAccessor) (Object) state).veilbridge$renderPass();
-        veilbridge$attachmentCount = pass instanceof VulkanModDynamicPass dynamic ? dynamic.colorAttachmentCount() : 1;
+        veilbridge$dynamicPass = pass instanceof VulkanModDynamicPass dynamic ? dynamic : null;
+        veilbridge$attachmentCount = veilbridge$dynamicPass == null ? 1 : veilbridge$dynamicPass.colorAttachmentCount();
     }
 
     @Redirect(method = "createGraphicsPipeline", at = @At(value = "INVOKE",
@@ -35,6 +37,7 @@ public abstract class GraphicsPipelineMrtMixin {
         target = "Lorg/lwjgl/vulkan/VkPipelineColorBlendStateCreateInfo;pAttachments(Lorg/lwjgl/vulkan/VkPipelineColorBlendAttachmentState$Buffer;)Lorg/lwjgl/vulkan/VkPipelineColorBlendStateCreateInfo;"), index = 0, remap = false)
     private VkPipelineColorBlendAttachmentState.Buffer veilbridge$copyHostBlend(VkPipelineColorBlendAttachmentState.Buffer states) {
         if (veilbridge$attachmentCount > 1) {
+            if (states.get(0).blendEnable()) veilbridge$dynamicPass.requireBlendSupport();
             for (int i = 1; i < states.capacity(); i++) states.get(i).set(states.get(0));
         }
         return states;

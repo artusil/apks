@@ -14,6 +14,8 @@ public final class DynamicAttachmentSet implements AutoCloseable {
     private final Thread owner = Thread.currentThread();
     private final NativeAttachment[] images = new NativeAttachment[FORMATS.length];
     private final DynamicOutputLayout layout;
+    private final VkPhysicalDevice physicalDevice;
+    private final int[] colorFormats;
     private DynamicAttachmentPass pass;
     private boolean closed;
     public final int width, height;
@@ -37,6 +39,7 @@ public final class DynamicAttachmentSet implements AutoCloseable {
         if (width <= 0 || height <= 0 || mainView == VK_NULL_HANDLE) throw new IllegalArgumentException("Invalid inputs");
         this.width = width; this.height = height;
         this.layout = new DynamicOutputLayout(activeMask);
+        this.physicalDevice = physicalDevice;
         int[] formats = new int[layout.colorAttachmentCount()];
         long[] views = new long[formats.length];
         formats[0] = mainFormat; views[0] = mainView;
@@ -45,6 +48,7 @@ public final class DynamicAttachmentSet implements AutoCloseable {
             if (location >= 0) formats[location] = FORMATS[type.ordinal()];
         }
         AttachmentSupport.requireColorSampling(physicalDevice, formats);
+        this.colorFormats = formats.clone();
         try {
             for (DynamicAttachments.Attachment type : DynamicAttachments.Attachment.values()) {
                 int location = layout.location(type);
@@ -64,6 +68,7 @@ public final class DynamicAttachmentSet implements AutoCloseable {
         if (closed) throw new IllegalStateException("Set closed");
     }
     public DynamicOutputLayout layout() { check(); return layout; }
+    public void requireBlendSupport() { check(); AttachmentSupport.requireBlend(physicalDevice, colorFormats); }
     public NativeAttachment image(DynamicAttachments.Attachment attachment) {
         check();
         NativeAttachment image = images[Objects.requireNonNull(attachment).ordinal()];

@@ -11,6 +11,20 @@ import static org.lwjgl.vulkan.VK10.*;
 public final class AttachmentSupport {
     private AttachmentSupport() {}
 
+    /** Throws if any optimal-tiling color format cannot be blended. */
+    public static void requireBlend(VkPhysicalDevice physicalDevice, int[] formats) {
+        Objects.requireNonNull(physicalDevice, "physicalDevice");
+        Objects.requireNonNull(formats, "formats");
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            VkFormatProperties props = VkFormatProperties.malloc(stack);
+            for (int format : formats) {
+                vkGetPhysicalDeviceFormatProperties(physicalDevice, format, props);
+                if ((props.optimalTilingFeatures() & VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BLEND_BIT) == 0)
+                    throw new UnsupportedOperationException("Attachment format does not support blending: " + format);
+            }
+        }
+    }
+
     /**
      * Checks the device's advertised optimal-tiling attachment and sampled-image
      * support and its maximum color attachment count. Actual image format/extent,

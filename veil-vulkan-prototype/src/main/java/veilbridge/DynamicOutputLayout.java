@@ -13,6 +13,17 @@ public final class DynamicOutputLayout {
     public int mask() { return mask; }
     public int dynamicCount() { return Integer.bitCount(mask); }
     public int colorAttachmentCount() { return 1 + dynamicCount(); }
+    /** Veil 4.3.2 fragment output declarations; assignments must be supplied by the caller. */
+    public String fragmentDeclarations() {
+        StringBuilder out = new StringBuilder();
+        for (DynamicAttachments.Attachment type : DynamicAttachments.Attachment.values()) {
+            int location = location(type);
+            if (location >= 0) out.append("layout(location = ").append(location)
+                .append(") out vec4 ").append(type.sourceName).append(";\n");
+        }
+        return out.toString();
+    }
+
     /** Returns -1 when inactive, otherwise the shader output location starting at one. */
     public int location(DynamicAttachments.Attachment type) {
         int ordinal = Objects.requireNonNull(type).ordinal();

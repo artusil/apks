@@ -124,3 +124,10 @@ stubs, excluding stubs from the output; it does not validate injection targets,
 Mixin runtime behavior, blend-format capabilities, shader outputs, concurrent
 pipeline compilation, or correctness in the game. Identical blend state for all
 outputs is only an initial assumption and must be verified against Veil.
+
+`DynamicOutputLayout.fragmentDeclarations` generates the exact Veil 4.3.2
+output names and packed locations for a given mask. It does not process a
+shader or generate any output values. The experimental pipeline mixin also
+rejects blending if any active color format lacks the Vulkan blend feature;
+this is fail-closed and still does not prove Veil's blending semantics. Neither
+piece is wired to a runtime shader compiler or game hook.

@@ -8,14 +8,15 @@ import org.lwjgl.vulkan.VK10;
 /** Experimental allocation primitive for Veil 4.3.2. Not integrated into Minecraft. */
 public final class DynamicAttachments implements AutoCloseable {
     public enum Attachment {
-        ALBEDO(VK10.VK_FORMAT_R8G8B8A8_UNORM),
-        NORMAL(VK10.VK_FORMAT_R8G8B8_SNORM),
-        LIGHT_UV(VK10.VK_FORMAT_R8G8_UNORM),
-        LIGHT_COLOR(VK10.VK_FORMAT_R8G8B8_UNORM),
-        DEBUG(VK10.VK_FORMAT_R16G16B16A16_SFLOAT);
+        ALBEDO(VK10.VK_FORMAT_R8G8B8A8_UNORM, "Albedo"),
+        NORMAL(VK10.VK_FORMAT_R8G8B8_SNORM, "Normal"),
+        LIGHT_UV(VK10.VK_FORMAT_R8G8_UNORM, "LightUV"),
+        LIGHT_COLOR(VK10.VK_FORMAT_R8G8B8_UNORM, "LightColor"),
+        DEBUG(VK10.VK_FORMAT_R16G16B16A16_SFLOAT, "Debug");
 
         public final int format;
-        Attachment(int format) { this.format = format; }
+        public final String sourceName;
+        Attachment(int format, String name) { this.format = format; this.sourceName = "VeilDynamic" + name; }
     }
 
     private final Thread owner = Thread.currentThread();
