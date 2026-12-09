@@ -71,3 +71,11 @@ synchronize main color access and provide all render-pass clear values. The
 main color view is required to support the checked sampled/color features, a
 conservative restriction. The previous all-five set description above is
 superseded by this paragraph. No runtime validation has been performed.
+
+`DynamicSampleBindings` creates a nearest/clamped sampler and a descriptor set
+for active dynamic images, with consecutive bindings starting at zero. This is
+an experimental descriptor convention, not Veil's existing OpenGL sampler API;
+shaders and pipeline layouts must explicitly be adapted to it. Before destruction
+the caller must wait for GPU work, retire pipelines using the layout, close the
+bindings before closing the attachment set, and handle all image transitions.
+Not tested or connected to Minecraft.
