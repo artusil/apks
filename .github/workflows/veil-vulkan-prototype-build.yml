@@ -1,0 +1,28 @@
+name: Build Veil Vulkan prototype (not a mod)
+on:
+  push:
+    paths:
+      - 'veil-vulkan-prototype/**'
+      - '.github/workflows/veil-vulkan-prototype-build.yml'
+  workflow_dispatch:
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Compile prototype, without tests
+        run: |
+          mkdir -p /tmp/lwjgl /tmp/veil-classes
+          for module in lwjgl lwjgl-vulkan; do
+            curl --fail --silent --show-error --location "https://repo.maven.apache.org/maven2/org/lwjgl/$module/3.3.3/$module-3.3.3.jar" -o "/tmp/lwjgl/$module.jar"
+          done
+          javac -cp '/tmp/lwjgl/*:release/vulkanmod-sable-entity-experimental.jar' -d /tmp/veil-classes veil-vulkan-prototype/src/main/java/veilbridge/*.java 2>/tmp/veil-errors || { echo "::error::$(tr '\n' ' ' </tmp/veil-errors)"; exit 1; }
+          jar --create --file /tmp/veil-vulkan-prototype-NOT-A-MOD.jar -C /tmp/veil-classes .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: veil-vulkan-prototype-NOT-A-MOD
+          path: /tmp/veil-vulkan-prototype-NOT-A-MOD.jar
