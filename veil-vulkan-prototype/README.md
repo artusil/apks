@@ -87,3 +87,11 @@ verify depth format features, samples, size and compatible layouts, establish
 all dependencies and GPU synchronization, and coordinate depth ownership and
 lifetime. The old statements that the pass has no depth are superseded by this
 experimental optional attachment; it remains untested and has no game hook.
+
+`VulkanModTarget.create` is an explicit, uncalled adapter for the exact target
+VulkanMod `Framebuffer` API: it wraps its color/depth views with the prototype
+attachment set after checking extents and tracked layouts. Caller supplies the
+matching physical device and must handle render-pass boundaries, GPU-idle and
+resize lifetime, device/features, compatible pipelines and all synchronization.
+It is not a hook, does not make VulkanMod use the new pass, and has not run in
+Minecraft. It must not be invoked from an active render pass.
