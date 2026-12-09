@@ -110,7 +110,7 @@ public final class GlCaptureTarget implements AutoCloseable {
             GL11C.glBindTexture(GL11C.GL_TEXTURE_2D, texture);
             GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_MIN_FILTER, GL11C.GL_NEAREST);
             GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_MAG_FILTER, GL11C.GL_NEAREST);
-            GL11C.glTexImage2D(GL11C.GL_TEXTURE_2D, 0, GL30C.GL_DEPTH_COMPONENT32F,
+            GL11C.glTexImage2D(GL11C.GL_TEXTURE_2D, 0, GL30C.GL_DEPTH_COMPONENT24,
                 width, height, 0, GL11C.GL_DEPTH_COMPONENT, GL11C.GL_FLOAT, values);
             source = GL30C.glGenFramebuffers();
             GL30C.glBindFramebuffer(GL30C.GL_READ_FRAMEBUFFER, source);
