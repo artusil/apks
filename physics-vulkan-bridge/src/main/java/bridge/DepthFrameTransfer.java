@@ -12,6 +12,7 @@ public final class DepthFrameTransfer implements AutoCloseable {
     private final boolean flipY;
     private final ByteBuffer readback, upload;
     private VulkanImage image;
+    private boolean prepared;
 
     /** Must run on VulkanMod's render thread with the GL context current. */
     public DepthFrameTransfer(int width, int height, boolean flipY) {
@@ -28,14 +29,23 @@ public final class DepthFrameTransfer implements AutoCloseable {
         if (Thread.currentThread() != owner) throw new IllegalStateException("Render thread required");
         if (image == null) throw new IllegalStateException("Transfer closed");
     }
-    /** Captures the bound GL read framebuffer and schedules an upload, not submission or completion. */
-    public void capture() {
+    /** Read and convert, without scheduling an upload. */
+    public void prepare() {
         checkOpen();
+        prepared = false;
         readback.clear(); upload.clear();
         GlReadback.readDepth32f(width, height, readback);
         PixelRows.copy(readback, upload, width, height, flipY);
+        prepared = true;
+    }
+    /** Upload is scheduled, not necessarily submitted or completed. */
+    public void uploadPrepared() {
+        checkOpen();
+        if (!prepared) throw new IllegalStateException("No prepared depth frame");
+        prepared = false;
         image.uploadSubTextureAsync(0, width, height, 0, 0, 0, 0, width, upload);
     }
+    public void capture() { prepare(); uploadPrepared(); }
     /** Caller must arrange layout transition, command submission, synchronization and lifetime. */
     public VulkanImage image() { checkOpen(); return image; }
     @Override public void close() {

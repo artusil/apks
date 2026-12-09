@@ -13,6 +13,7 @@ public final class ColorFrameTransfer implements AutoCloseable {
     private final VulkanColorUpload target;
     private final Thread owner = Thread.currentThread();
     private boolean closed;
+    private boolean prepared;
 
     /** Requires a current GL context and an initialized VulkanMod backend on the calling thread. */
     public ColorFrameTransfer(int width, int height, boolean flipY) {
@@ -30,17 +31,26 @@ public final class ColorFrameTransfer implements AutoCloseable {
         if (Thread.currentThread() != owner) throw new IllegalStateException("Render thread required");
         if (closed) throw new IllegalStateException("Transfer closed");
     }
-    /** Blocking GL readback followed by a scheduled Vulkan staging upload, not a completed frame. */
-    public void capture() {
+    /** Read and convert, without scheduling an upload. */
+    public void prepare() {
         checkOpen();
+        prepared = false;
         readback.clear();
         upload.clear();
         reader.read(width, height, readback);
-        // Readers must not change positions; restore full ranges before the row copy.
         readback.clear();
         PixelRows.copy(readback, upload, width, height, flipY);
+        prepared = true;
+    }
+    /** Schedules upload of the prepared data; submission and synchronization remain the caller's responsibility. */
+    public void uploadPrepared() {
+        checkOpen();
+        if (!prepared) throw new IllegalStateException("No prepared color frame");
+        prepared = false;
         target.upload(upload);
     }
+    /** Blocking GL readback followed by a scheduled Vulkan staging upload, not a completed frame. */
+    public void capture() { prepare(); uploadPrepared(); }
     /** Exposes the upload target; it is not ready to sample until caller synchronizes it. */
     public VulkanColorUpload target() { checkOpen(); return target; }
     @Override public void close() {

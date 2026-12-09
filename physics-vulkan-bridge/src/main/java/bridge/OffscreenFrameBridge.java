@@ -6,6 +6,7 @@ public final class OffscreenFrameBridge implements AutoCloseable {
     private ContextLease lease;
     private GlCaptureTarget target;
     private ColorFrameTransfer transfer;
+    private DepthFrameTransfer depth;
     private boolean closed;
 
     /** Requires initialized GLFW and VulkanMod. GLFW window creation must use its main thread. */
@@ -14,6 +15,7 @@ public final class OffscreenFrameBridge implements AutoCloseable {
             lease = ContextLease.open(new LwjglContextDriver());
             target = new GlCaptureTarget(width, height);
             transfer = new ColorFrameTransfer(width, height, flipY);
+            depth = new DepthFrameTransfer(width, height, flipY);
         } catch (RuntimeException | Error failure) {
             try { release(); } catch (RuntimeException | Error cleanup) { failure.addSuppressed(cleanup); }
             throw failure;
@@ -27,11 +29,21 @@ public final class OffscreenFrameBridge implements AutoCloseable {
     public void frame(Runnable draw) {
         check();
         if (draw == null) throw new NullPointerException("draw");
-        target.render(() -> { draw.run(); transfer.capture(); });
+        target.render(() -> {
+            draw.run();
+            transfer.prepare();
+            depth.prepare();
+            // Both readbacks must succeed before either upload is scheduled.
+            // If an upload fails, the caller must discard the frame: submissions are not atomic.
+            transfer.uploadPrepared();
+            depth.uploadPrepared();
+        });
     }
     public VulkanColorUpload color() { check(); return transfer.target(); }
+    public DepthFrameTransfer depth() { check(); return depth; }
     private void release() {
         // Retain failed resources for retry; do not tear down a context underneath live GL objects.
+        if (depth != null) { depth.close(); depth = null; }
         if (transfer != null) { transfer.close(); transfer = null; }
         if (target != null) { target.close(); target = null; }
         if (lease != null) { lease.close(); lease = null; }
