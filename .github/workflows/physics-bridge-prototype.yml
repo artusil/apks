@@ -27,3 +27,12 @@ jobs:
             curl --fail --silent --show-error --location "https://repo.maven.apache.org/maven2/org/lwjgl/$module/3.3.3/$module-3.3.3.jar" -o "/tmp/lwjgl/$module.jar"
           done
           javac -cp '/tmp/lwjgl/*:/tmp/classes' -d /tmp/classes physics-vulkan-bridge/src/main/java/bridge/LwjglContextDriver.java physics-vulkan-bridge/src/main/java/bridge/GlReadback.java
+      - name: Test actual GL readback on software Mesa
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0
+          for module in lwjgl lwjgl-glfw lwjgl-opengl; do
+            curl --fail --silent --show-error --location "https://repo.maven.apache.org/maven2/org/lwjgl/$module/3.3.3/$module-3.3.3-natives-linux.jar" -o "/tmp/lwjgl/$module-natives.jar"
+          done
+          javac -cp '/tmp/lwjgl/*:/tmp/classes' -d /tmp/classes physics-vulkan-bridge/src/test/java/bridge/GlReadbackIntegrationTest.java
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a java -cp '/tmp/lwjgl/*:/tmp/classes' bridge.GlReadbackIntegrationTest
