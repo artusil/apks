@@ -174,3 +174,9 @@ and `resize` (resizeFramebuffers) semantics. It allocates native memory outside
 VulkanMod's image tracking, does no synchronization or layout ownership, is
 never called by the game, and does not prevent `VeilRenderer` from creating the
 OpenGL manager on startup.
+
+The complete remaining GL surface is inventoried in
+`docs-port/veil-vulkan-port-status.md` (134 classes: framebuffer, texture,
+buffer/VAO, program, uniform, state/draw), together with which prototype piece
+covers which family and what is still missing. It is a static inventory, not a
+claim that any of it works.
