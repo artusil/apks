@@ -326,7 +326,8 @@ answer: what happens after `VeilDebug.get()` and the VAO id on the way out of
 
 ## Status
 
-- Fifth JAR published, version `0.4.1-experimental`, 74 mixins. It compiles and
+- Fifth JAR published (`veil-gl-bridge-experimental.jar`, 114 845 bytes, CI run
+  `48356491076`), version `0.4.1-experimental`, 74 mixins. It compiles and
   packages; as with every build so far, the only evidence it has ever been loaded
   comes from the user's logs.
 - Confirmed working across runs: mixin application (no `Mixin apply ... failed`
