@@ -149,3 +149,13 @@ preprocessing, pass lifecycle and MRT mixin registration remain unresolved.
 The build uses a compile-only VertexFormat declaration, which is not packaged;
 this cannot verify compatibility with Minecraft's actual class. No runtime
 shader compilation or Vulkan draw has been performed.
+
+`VeilDynamicPreprocessor` calls the **actual embedded Veil 4.3.2**
+`DynamicBufferProcessor` and GLSL parser through a restricted Minecraft shader
+context, without constructing GL capabilities. It requires actual Minecraft
+objects, resolved includes, macros and shared per-program state supplied by a
+caller. This covers only that one processor: Veil's shader injection processor,
+Sable's registered processors, resource loading, definitions and ordering are
+not connected. Unsupported context calls fail explicitly. It is not invoked by
+the game and has not been tested; reflection/module access may fail at runtime.
+It does not bypass `VeilRenderer` initialization or make v10 start.
