@@ -27,17 +27,19 @@ jobs:
             curl --fail --silent --show-error --location "https://repo.maven.apache.org/maven2/org/lwjgl/$module/3.3.3/$module-3.3.3.jar" -o "/tmp/lwjgl/$module.jar"
           done
           javac -cp '/tmp/lwjgl/*:release/vulkanmod-sable-entity-experimental.jar' -d /tmp/veil-stubs $(find veil-vulkan-prototype/compile-stubs -name '*.java') 2>/tmp/veil-stub-errors || { echo "::error::STUBS $(tr '\n' ' ' </tmp/veil-stub-errors)"; exit 1; }
-          javac -cp '/tmp/veil-stubs:/tmp/lwjgl/*:release/vulkanmod-sable-entity-experimental.jar' -d /tmp/veil-classes veil-vulkan-prototype/src/main/java/veilbridge/*.java veil-vulkan-prototype/src/mixin/java/veilbridge/mixin/*.java 2>/tmp/veil-errors || { echo "::error::$(tr '\n' ' ' </tmp/veil-errors)"; exit 1; }
+          javac -cp '/tmp/veil-stubs:/tmp/lwjgl/*:release/vulkanmod-sable-entity-experimental.jar' -d /tmp/veil-classes veil-vulkan-prototype/src/main/java/veilbridge/*.java veil-vulkan-prototype/src/main/java/veilbridge/*.java veil-vulkan-prototype/src/veil/java/veilbridge/veil/*.java 2>/tmp/veil-errors || { echo "::error::$(tr '\n' ' ' </tmp/veil-errors)"; exit 1; }
           echo "--- mixin annotation guard ---"
-          for cls in GL11CMixin GL12CMixin GL15CMixin GL20CMixin GL30CMixin; do
-            javap -v -p "/tmp/veil-classes/veilbridge/mixin/$cls.class" > "/tmp/$cls.txt" 2>&1 || true
-            if ! grep -qE '^ +org\.spongepowered\.asm\.mixin\.Mixin\(' "/tmp/$cls.txt"; then
-              echo "::error::GUARD $cls has no class-level @Mixin; javap follows"
-              sed -n '/^{/,/^  [a-z]/p' "/tmp/$cls.txt" | head -40
+          count=0
+          for f in /tmp/veil-classes/veilbridge/veil/*.class; do
+            javap -v -p "$f" > /tmp/one.txt 2>&1 || true
+            if ! grep -qE '^ +org\.spongepowered\.asm\.mixin\.Mixin\(' /tmp/one.txt; then
+              echo "::error::GUARD $(basename "$f") lacks a class-level @Mixin; javap follows"
+              head -40 /tmp/one.txt
               exit 1
             fi
-            echo "guard ok: $cls"
+            count=$((count+1))
           done
+          echo "guard ok: $count veil mixins carry @Mixin"
           jar --create --file /tmp/veil-gl-bridge-experimental.jar -C /tmp/veil-classes . -C veil-vulkan-prototype/src/main/resources .
       - name: Publish experimental jar as a release asset
         env:
