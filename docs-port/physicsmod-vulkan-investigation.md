@@ -17,3 +17,9 @@ Consequently, a hidden OpenGL context alone might prevent the first null dispatc
 3. Implement and test image/buffer transfer and rendering on the actual Windows Intel GPU and the user's NeoForge/Vulkan build, then test Physics Mod features and Sable sublevels in a disposable world.
 
 The exact Physics Mod binary was not provided in this workspace. No safe complete bridge or binary is produced by this investigation. The `sablephysicscompat` jar alone is not the Physics Mod implementation. Keep the user's Vulkan and Physics Mod unchanged; world rendering is unverified.
+
+## Analysis archive received
+
+User provided `physics-analysis.zip` (class files and mixin metadata, not full JAR). ZIP integrity check passes. Static constant-pool scan finds LWJGL OpenGL references in 28 class files, with 124 distinct referenced method names. This counts references, not runtime calls; optional paths may never execute. They include texture upload/readback, VAOs, vertex buffers, FBOs, shader/program creation, uniforms, and renderers for cloth, liquids, ocean, smoke and snow. `loadCloth()` creates two colored GL textures, then loads a 3D foam texture and accesses VAO state before loading cloth assets. Therefore redirecting the first GL query alone would encounter further GL calls.
+
+These class files give sufficient basis for investigation and interface mapping, but lack full resources/native binaries and an actual game runtime. They do not demonstrate that any implementation works. Avoid distributing the Pro binary or extracted classes without verifying the rights holder's license; the user uploaded the archive to the repository and should verify its visibility and distribution rights.
