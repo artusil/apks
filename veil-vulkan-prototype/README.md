@@ -54,3 +54,10 @@ caller owns layouts, submission, GPU synchronization, device lifetime and
 framebuffer retirement. The backing allocation and view are not represented by
 VulkanMod's `VulkanImage`. This code is untested in Vulkan and not integrated
 into Veil or Minecraft.
+
+`DynamicAttachmentSet` combines the raw image allocator, capability checks,
+render pass and framebuffer. It owns and tears down the framebuffer before
+its views/images; no resize or GPU waiting is automatic. All five outputs are
+always present and their attachment indices are enum order, which is not yet
+mapped to Veil shader output locations. There is no game hook, shader, depth,
+descriptor set or draw. It does not fix startup and must not be installed.
