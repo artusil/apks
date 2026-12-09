@@ -95,3 +95,9 @@ matching physical device and must handle render-pass boundaries, GPU-idle and
 resize lifetime, device/features, compatible pipelines and all synchronization.
 It is not a hook, does not make VulkanMod use the new pass, and has not run in
 Minecraft. It must not be invoked from an active render pass.
+
+`SharedBlendAttachments` creates identical per-target blend states for an MRT
+pipeline. It is not connected to VulkanMod pipeline creation; the caller must
+verify blend support and shader/color-mask semantics. See
+`docs-port/veil-vulkan-pipeline-integration.md` for the VulkanMod pipeline
+integration blocker identified by bytecode inspection.
