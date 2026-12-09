@@ -49,3 +49,8 @@ jobs:
           javac -cp '/tmp/lwjgl/*:/tmp/classes' -d /tmp/transfer-test physics-vulkan-bridge/src/test/stubs/net/vulkanmod/vulkan/texture/VulkanImage.java physics-vulkan-bridge/src/test/java/bridge/ColorFrameTransferGlTest.java physics-vulkan-bridge/src/test/java/bridge/OffscreenFrameBridgeTest.java 2>/tmp/transfer-compile-error || { echo "::error::$(tr '\n' ' ' </tmp/transfer-compile-error)"; exit 1; }
           LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a java -cp '/tmp/transfer-test:/tmp/classes:/tmp/lwjgl/*' bridge.ColorFrameTransferGlTest 2>/tmp/transfer-error || { echo "::error::$(tr '\n' ' ' </tmp/transfer-error)"; exit 1; }
           LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a java -cp '/tmp/transfer-test:/tmp/classes:/tmp/lwjgl/*' bridge.OffscreenFrameBridgeTest 2>/tmp/bridge-error || { echo "::error::$(tr '\n' ' ' </tmp/bridge-error)"; exit 1; }
+      - name: Test GL to real Vulkan software driver round trip
+        run: |
+          sudo apt-get install -y libglfw3-dev libvulkan-dev mesa-vulkan-drivers
+          cc -std=c11 -Wall -Wextra -Werror physics-vulkan-bridge/src/test/native/gl_vulkan_smoke.c -o /tmp/gl-vulkan-smoke -lglfw -lGL -lvulkan
+          LIBGL_ALWAYS_SOFTWARE=1 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.x86_64.json xvfb-run -a /tmp/gl-vulkan-smoke 2>/tmp/vk-error || { echo "::error::$(tr '\n' ' ' </tmp/vk-error)"; exit 1; }
