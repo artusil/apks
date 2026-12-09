@@ -5,6 +5,8 @@ import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL30C;
+import org.lwjgl.opengl.GL15C;
+import org.lwjgl.opengl.GL21C;
 import org.lwjgl.system.MemoryUtil;
 public final class GlCaptureTargetTest {
     static void check(boolean b) { if (!b) throw new AssertionError(); }
@@ -21,7 +23,10 @@ public final class GlCaptureTargetTest {
             GL11C.glViewport(1,1,3,3);
             b = MemoryUtil.memAlloc(16).order(ByteOrder.nativeOrder());
             ByteBuffer target = b;
+            int unpack = GL15C.glGenBuffers();
+            GL15C.glBindBuffer(GL21C.GL_PIXEL_UNPACK_BUFFER, unpack);
             try (GlCaptureTarget fbo = new GlCaptureTarget(2,2)) {
+                check(GL11C.glGetInteger(GL21C.GL_PIXEL_UNPACK_BUFFER_BINDING) == unpack);
                 check(GL11C.glGetInteger(GL30C.GL_DRAW_FRAMEBUFFER_BINDING) == 0);
                 fbo.render(() -> {
                     GL11C.glClearColor(1,0,0,1); GL11C.glClearDepth(0.5);
@@ -38,6 +43,7 @@ public final class GlCaptureTargetTest {
                 catch (IllegalStateException expected) {}
                 check(GL11C.glGetInteger(GL30C.GL_DRAW_FRAMEBUFFER_BINDING) == 0);
             }
+            GL15C.glBindBuffer(GL21C.GL_PIXEL_UNPACK_BUFFER, 0); GL15C.glDeleteBuffers(unpack);
             check(GL11C.glGetError()==GL11C.GL_NO_ERROR);
             System.out.println("GL capture target test passed");
         } finally {

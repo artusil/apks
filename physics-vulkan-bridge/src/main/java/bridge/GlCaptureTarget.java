@@ -2,6 +2,8 @@ package bridge;
 
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL11C;
+import org.lwjgl.opengl.GL15C;
+import org.lwjgl.opengl.GL21C;
 import org.lwjgl.opengl.GL30C;
 
 /** Offscreen RGBA8/depth24 GL target. Not connected to Physics Mod render passes. */
@@ -17,6 +19,7 @@ public final class GlCaptureTarget implements AutoCloseable {
         context = GLFW.glfwGetCurrentContext();
         if (context == 0) throw new IllegalStateException("GL context required");
         int oldTexture = GL11C.glGetInteger(GL11C.GL_TEXTURE_BINDING_2D);
+        int oldUnpackBuffer = GL11C.glGetInteger(GL21C.GL_PIXEL_UNPACK_BUFFER_BINDING);
         int oldRenderbuffer = GL11C.glGetInteger(GL30C.GL_RENDERBUFFER_BINDING);
         int oldDraw = GL11C.glGetInteger(GL30C.GL_DRAW_FRAMEBUFFER_BINDING);
         int oldRead = GL11C.glGetInteger(GL30C.GL_READ_FRAMEBUFFER_BINDING);
@@ -25,6 +28,7 @@ public final class GlCaptureTarget implements AutoCloseable {
             GL11C.glBindTexture(GL11C.GL_TEXTURE_2D, color);
             GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_MIN_FILTER, GL11C.GL_NEAREST);
             GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_MAG_FILTER, GL11C.GL_NEAREST);
+            GL15C.glBindBuffer(GL21C.GL_PIXEL_UNPACK_BUFFER, 0);
             GL11C.glTexImage2D(GL11C.GL_TEXTURE_2D, 0, GL11C.GL_RGBA8, width, height, 0, GL11C.GL_RGBA, GL11C.GL_UNSIGNED_BYTE, 0L);
             depth = GL30C.glGenRenderbuffers();
             GL30C.glBindRenderbuffer(GL30C.GL_RENDERBUFFER, depth);
@@ -40,6 +44,7 @@ public final class GlCaptureTarget implements AutoCloseable {
             throw e;
         } finally {
             GL11C.glBindTexture(GL11C.GL_TEXTURE_2D, oldTexture);
+            GL15C.glBindBuffer(GL21C.GL_PIXEL_UNPACK_BUFFER, oldUnpackBuffer);
             GL30C.glBindRenderbuffer(GL30C.GL_RENDERBUFFER, oldRenderbuffer);
             GL30C.glBindFramebuffer(GL30C.GL_DRAW_FRAMEBUFFER, oldDraw);
             GL30C.glBindFramebuffer(GL30C.GL_READ_FRAMEBUFFER, oldRead);
