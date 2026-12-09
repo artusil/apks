@@ -18,6 +18,16 @@ import net.vulkanmod.gl.VkGlTexture;
 public final class VeilGlShim {
     private VeilGlShim() {}
 
+    /** One warning per unsupported call shape, so a log names what Veil wanted. */
+    private static final java.util.Set<String> UNSUPPORTED_LOGGED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    private static void requireTexture2D(int target, String call) {
+        if (target != 0x0DE1 && UNSUPPORTED_LOGGED.add(call + " target " + target)) {
+            System.out.println("[veil_gl_bridge] " + call + " target=" + target
+                    + " is not GL_TEXTURE_2D; routed to the bound 2D texture anyway");
+        }
+    }
+
     // ---- textures: org.lwjgl.opengl.GL11C / GL12C -------------------------
     public static void glGenTextures(IntBuffer ids) {
         Objects.requireNonNull(ids);
@@ -44,6 +54,12 @@ public final class VeilGlShim {
     public static void glTexImage2D(int target, int level, int internalFormat, int width, int height,
                                     int border, int format, int type, java.nio.ByteBuffer pixels) {
         requireTexture2D(target, "glTexImage2D");
+        if (!supportedUpload(format, type)) {
+            warnUploadOnce(format, type, width, height);
+            VkGlTexture.texImage2D(target, level, internalFormat, safeW(width), safeH(height), border,
+                    GL_RGBA, GL_UNSIGNED_BYTE, null);
+            return;
+        }
         VkGlTexture.texImage2D(target, level, internalFormat, width, height, border, format, type, pixels);
     }
 
@@ -85,6 +101,53 @@ public final class VeilGlShim {
     public static void glDeleteBuffers(int[] ids) { Objects.requireNonNull(ids); for (int id : ids) VkGlBuffer.glDeleteBuffers(id); }
     public static void glBufferData(int target, long size, int usage) { VkGlBuffer.glBufferData(target, size, usage); }
 
+    // ---- texture upload: VulkanMod only understands a few GL formats -------
+    /**
+     * VulkanMod's {@code GlUtil.vulkanFormat} switch knows only 6402/6403/6408/
+     * 32856/32993/33190/33191/33639/36012 for sized and 6407/6408/6409/33319/
+     * 36244/36248/36249 unsized data. Veil asks for integer textures
+     * (GL_RGBA32UI and friends, internal 36208..36238) with type GL_UNSIGNED_INT
+     * (5125), so the first upload throws {@code Unexpected type: 5125}.
+     * Uploading the same bytes as unsigned-normalised bytes keeps the texture
+     * allocated and lets init finish; the stored values are then wrong, and any
+     * consumer that samples these buffers as integers still needs a real Vulkan
+     * path.
+     */
+    private static final int GL_RGBA = 0x1908;
+    private static final int GL_UNSIGNED_BYTE = 0x1401;
+    private static final int GL_UNSIGNED_INT = 0x1405;
+    private static final int GL_FLOAT = 0x1406;
+
+    private static boolean supportedUpload(int format, int type) {
+        if (type != GL_UNSIGNED_BYTE && type != GL_UNSIGNED_INT && type != GL_FLOAT) return false;
+        switch (format) {
+            case 0x1903: // GL_RED
+            case 0x8227: // GL_RG
+                return true;
+            case 0x1907: // GL_RGB
+            case 0x1908: // GL_RGBA
+            case 0x80E1: // GL_BGRA
+            case 0x8367: // GL_BGR
+            case 0x8051: // GL_RGB8
+            case 0x8058: // GL_RGBA8
+            case 0x8229: // GL_R8
+            case 0x822B: // GL_RG8
+                return type == GL_UNSIGNED_BYTE;
+            default:
+                return false;
+        }
+    }
+
+    private static int clampi(int v, int lo, int hi) { return v < lo ? lo : (v > hi ? hi : v); }
+    private static int safeW(int w) { return clampi(w, 1, 4096); }
+    private static int safeH(int h) { return clampi(h, 1, 4096); }
+    private static void warnUploadOnce(int format, int type, int w, int h) {
+        if (UNSUPPORTED_LOGGED.add("texImage2D " + format + "/" + type)) {
+            System.out.println("[veil_gl_bridge] glTexImage2D format=" + format + " type=" + type
+                    + " size=" + w + "x" + h + " has no VulkanMod mapping; uploading as RGBA8 bytes");
+        }
+    }
+
     // ---- renderbuffers: VulkanMod emulates them next to framebuffers ------
     public static int glGenRenderbuffer() { return net.vulkanmod.gl.VkGlRenderbuffer.genId(); }
     public static void glBindRenderbuffer(int target, int renderbuffer) {
@@ -107,6 +170,27 @@ public final class VeilGlShim {
         VkGlTexture.texSubImage2D(target, level, xOffset, yOffset, width, height, format, type, pixels);
     }
     public static void glActiveTextureUnit(int texture) { VkGlTexture.activeTexture(texture); }
+
+    /** Signatures of VulkanMod's own texture entry points, so the bridge can tell
+     *  which call shapes it is allowed to degrade. */
+    public static void glTexImage2D(int target, int level, int internalFormat, int width, int height,
+                                    int border, int format, int type, long pixels) {
+        if (!supportedUpload(format, type)) {
+            warnUploadOnce(format, type, width, height);
+            VkGlTexture.texImage2D(target, level, internalFormat, safeW(width), safeH(height), border,
+                    GL_RGBA, GL_UNSIGNED_BYTE, 0L);
+            return;
+        }
+        VkGlTexture.texImage2D(target, level, internalFormat, width, height, border, format, type, pixels);
+    }
+
+    public static void glTexImage2DInt(int internalFormat, int width, int height, int format, int type,
+                                       java.nio.IntBuffer pixels) {
+        warnUploadOnce(format, type, width, height);
+        // The pixel contents cannot be conveyed as unsigned-normalised bytes
+        // without a conversion pass, and VulkanMod ignores the pointer anyway.
+        VkGlTexture.texImage2D(0, safeW(width), safeH(height), GL_RGBA, GL_UNSIGNED_BYTE, 0, null);
+    }
 
     // ---- programs: GL20C / GL30C ----------------------------------------
     public static int glCreateProgram() { return VkGlProgram.genProgramId(); }
