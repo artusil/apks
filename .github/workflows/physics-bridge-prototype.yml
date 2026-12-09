@@ -1,0 +1,28 @@
+name: Physics bridge prototype
+on:
+  push:
+    paths:
+      - 'physics-vulkan-bridge/**'
+      - '.github/workflows/physics-bridge-prototype.yml'
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Test lifecycle
+        run: |
+          mkdir -p /tmp/classes
+          javac -d /tmp/classes physics-vulkan-bridge/src/main/java/bridge/ContextLease.java physics-vulkan-bridge/src/test/java/bridge/ContextLeaseTest.java
+          java -cp /tmp/classes bridge.ContextLeaseTest
+      - name: Compile LWJGL provider
+        run: |
+          mkdir -p /tmp/lwjgl
+          for module in lwjgl lwjgl-glfw lwjgl-opengl; do
+            curl --fail --silent --show-error --location "https://repo.maven.apache.org/maven2/org/lwjgl/$module/3.3.3/$module-3.3.3.jar" -o "/tmp/lwjgl/$module.jar"
+          done
+          javac -cp '/tmp/lwjgl/*:/tmp/classes' -d /tmp/classes physics-vulkan-bridge/src/main/java/bridge/LwjglContextDriver.java
