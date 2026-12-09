@@ -38,3 +38,10 @@ allocation primitive therefore must not be used in game: its image size
 bookkeeping is not compatible with these formats. Fixing this and the builder's
 failure cleanup is required before using those allocations. The render-pass
 primitive is deliberately independent of that allocator.
+
+`AttachmentSupport.requireColorSampling` checks device color-attachment and
+sampled-image features and the attachment-count limit; it does not validate
+image-creation parameters, blending support, or allocate images. The existing
+allocation prototype now intentionally fails fast for the target builder,
+instead of silently creating images with incorrect tracked sizes. No tests or
+runtime checks have been run.

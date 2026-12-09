@@ -39,3 +39,11 @@ attachments. `DynamicAttachmentPass` separately implements a color-only
 multi-attachment render-pass/framebuffer primitive, not a complete rendering
 path. It is uncompiled and untested and requires suitable caller-owned images,
 feature/limit checks, pipeline, descriptors, depth and lifecycle integration.
+
+Static scan of the bundled Veil found 135 classes with symbolic references to
+LWJGL OpenGL or GlStateManager methods. This is not a count of paths executed at
+startup, but demonstrates that replacing the first texture allocation alone
+cannot constitute a complete port. The allocation prototype now fails fast
+rather than using the known incompatible image-size bookkeeping. A separate
+capability-check primitive checks format feature bits and the attachment limit;
+it is untested and does not validate the full image creation parameters.

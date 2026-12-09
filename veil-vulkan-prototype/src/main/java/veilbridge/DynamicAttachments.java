@@ -32,6 +32,11 @@ public final class DynamicAttachments implements AutoCloseable {
         if (width <= 0 || height <= 0) throw new IllegalArgumentException("Invalid extent");
         this.width = width;
         this.height = height;
+        // The target VulkanMod builder reports zero formatSize for four of these
+        // formats. Do not allocate partially initialized/inaccurately tracked images.
+        if (unsupportedTargetBuilder()) {
+            throw new UnsupportedOperationException("VulkanMod builder does not account for Veil attachment formats");
+        }
         try {
             for (Attachment type : Attachment.values()) {
                 VulkanImage image = VulkanImage.builder(width, height)
@@ -50,6 +55,11 @@ public final class DynamicAttachments implements AutoCloseable {
             closed = true;
             throw failure;
         }
+    }
+
+    private static boolean unsupportedTargetBuilder() {
+        // This prototype targets the checked-in 0.5.5-dev+3.1 build.
+        return true;
     }
 
     /** Does not transition layout, synchronize access or expose an OpenGL texture ID. */
