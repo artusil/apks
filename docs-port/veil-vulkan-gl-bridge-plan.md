@@ -74,6 +74,39 @@ Rewriting Veil's references is a class-transformation job. Two options:
 Neither option has been implemented or tested; `VeilGlCallMap` records the
 mapping data a transformer would need, and nothing consumes it yet.
 
+## What exists now
+
+- `veil-gl-bridge-experimental.jar` (mod id `veil_gl_bridge`) is built and
+  published from CI. It contains `META-INF/neoforge.mods.toml`, a mixin config
+  and five mixins on `GL11C`, `GL12C`, `GL15C`, `GL20C`, `GL30C`.
+- The mixins cancel the original call and forward to `VeilGlShim`, which runs on
+  `net.vulkanmod.gl.VkGlTexture/VkGlFramebuffer/VkGlBuffer/VkGlProgram`, i.e.
+  the same registry vanilla already uses.
+- `VeilGlRedirectTransformer` plus `VeilGlBridge` (ModLauncher 11
+  `ILaunchPluginService`, matching NeoForge 21.1 / FancyModLoader 4.0.45) is an
+  alternative route. The service file is present, but the class is only
+  compiled: it is not registered anywhere, and it is redundant while the mixins
+  are loaded.
+- The jar has never been run. Its only verification is that it compiles.
+
+## Known limitations
+
+- Mixin may refuse to transform `org.lwjgl.opengl.*`: library classes and
+  bootstrap-loaded classes are not always handed to the mixin transformer. If
+  the jar loads and Veil still crashes in `glGenTextures`, that is the first
+  thing to check in the log, not the adapter.
+- Only 17 entry points are redirected. Everything else in the 344-call inventory
+  still reaches the null function table, including `glGetInteger`,
+  `glGenVertexArrays`, DSA, `ARBGPUShader*64`, uniform uploads and program
+  reflection.
+- `VeilProgramReflection` is not wired to `VeilGlShim` and no mixin calls it, so
+  Veil's reflection path remains unimplemented.
+- No rendering: the dynamic-buffer framebuffers produced here have never been
+  used by a draw call, and Veil's texture upload path is only partially covered.
+- Expect the crash to move forward, not to disappear. This jar is a diagnostic
+  step that turns "first GL call faults" into "here is the next unsupported
+  call", and the log it produces is what the next step needs.
+
 ## Status
 
 - Prototype: compiled only, no game hook, no mod metadata, never executed.

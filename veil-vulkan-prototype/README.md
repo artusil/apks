@@ -193,3 +193,10 @@ shader reflection VulkanMod does not emulate (`glCreateShader`, `glGetProgrami`,
 never compiles or links anything, detects no shader errors, does not allocate
 GL names through VulkanMod and has no consumer yet. It exists to keep Veil's
 uniform-blocker construction from dead-ending in layer 2.
+
+The experimental jar published by CI (`veil-gl-bridge-experimental.jar`, mod id
+`veil_gl_bridge`) ships mixins on `GL11C`/`GL12C`/`GL15C`/`GL20C`/`GL30C` that
+forward texture, framebuffer, buffer and program calls to VulkanMod's GL
+emulation. It is expected to move Veil's crash to the next unsupported call, not
+to fix rendering; see the limitations section of
+`docs-port/veil-vulkan-gl-bridge-plan.md` before drawing conclusions from a log.
