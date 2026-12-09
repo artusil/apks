@@ -20,6 +20,11 @@ jobs:
           javac -d /tmp/classes physics-vulkan-bridge/src/main/java/bridge/ContextLease.java physics-vulkan-bridge/src/main/java/bridge/PixelRows.java physics-vulkan-bridge/src/test/java/bridge/ContextLeaseTest.java physics-vulkan-bridge/src/test/java/bridge/PixelRowsTest.java
           java -cp /tmp/classes bridge.ContextLeaseTest
           java -cp /tmp/classes bridge.PixelRowsTest
+      - name: Test Vulkan upload adapter against test double
+        run: |
+          mkdir -p /tmp/stubclasses
+          javac -d /tmp/stubclasses physics-vulkan-bridge/src/test/stubs/org/lwjgl/vulkan/VK10.java physics-vulkan-bridge/src/test/stubs/net/vulkanmod/vulkan/texture/VulkanImage.java physics-vulkan-bridge/src/main/java/bridge/PixelRows.java physics-vulkan-bridge/src/main/java/bridge/VulkanColorUpload.java physics-vulkan-bridge/src/test/java/bridge/VulkanColorUploadTest.java
+          java -cp /tmp/stubclasses bridge.VulkanColorUploadTest
       - name: Compile LWJGL provider
         run: |
           mkdir -p /tmp/lwjgl
