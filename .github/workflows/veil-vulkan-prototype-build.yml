@@ -27,7 +27,7 @@ jobs:
             curl --fail --silent --show-error --location "https://repo.maven.apache.org/maven2/org/lwjgl/$module/3.3.3/$module-3.3.3.jar" -o "/tmp/lwjgl/$module.jar"
           done
           javac -cp '/tmp/lwjgl/*:release/vulkanmod-sable-entity-experimental.jar' -d /tmp/veil-stubs $(find veil-vulkan-prototype/compile-stubs -name '*.java') 2>/tmp/veil-stub-errors || { echo "::error::STUBS $(tr '\n' ' ' </tmp/veil-stub-errors)"; exit 1; }
-          javac -cp '/tmp/veil-stubs:/tmp/lwjgl/*:release/vulkanmod-sable-entity-experimental.jar' -d /tmp/veil-classes veil-vulkan-prototype/src/main/java/veilbridge/*.java veil-vulkan-prototype/src/main/java/veilbridge/*.java veil-vulkan-prototype/src/veil/java/veilbridge/veil/*.java 2>/tmp/veil-errors || { echo "::error::$(tr '\n' ' ' </tmp/veil-errors)"; exit 1; }
+          javac -proc:none -cp '/tmp/veil-stubs:/tmp/lwjgl/*:release/vulkanmod-sable-entity-experimental.jar' -d /tmp/veil-classes veil-vulkan-prototype/src/main/java/veilbridge/*.java veil-vulkan-prototype/src/main/java/veilbridge/*.java veil-vulkan-prototype/src/veil/java/veilbridge/veil/*.java 2>/tmp/veil-errors || { echo "::error::$(tr '\n' ' ' </tmp/veil-errors)"; exit 1; }
           echo "--- mixin annotation guard ---"
           count=0
           for f in /tmp/veil-classes/veilbridge/veil/*.class; do
