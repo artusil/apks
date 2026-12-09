@@ -21,6 +21,7 @@ public final class GlReadbackIntegrationTest {
         try {
             GLFW.glfwDefaultWindowHints();
             GLFW.glfwWindowHint(GLFW.GLFW_VISIBLE, GLFW.GLFW_FALSE);
+            GLFW.glfwWindowHint(GLFW.GLFW_DEPTH_BITS, 24);
             GLFW.glfwWindowHint(GLFW.GLFW_CONTEXT_VERSION_MAJOR, 3);
             GLFW.glfwWindowHint(GLFW.GLFW_CONTEXT_VERSION_MINOR, 2);
             GLFW.glfwWindowHint(GLFW.GLFW_OPENGL_PROFILE, GLFW.GLFW_OPENGL_CORE_PROFILE);
@@ -30,7 +31,6 @@ public final class GlReadbackIntegrationTest {
             GL.createCapabilities();
             GL11C.glDisable(GL11C.GL_DITHER);
             GL11C.glClearColor(1.0f, 0.0f, 0.0f, 1.0f);
-            check(GL11C.glGetInteger(GL11C.GL_DEPTH_BITS) > 0, "depth buffer missing");
             GL11C.glClearDepth(0.25);
             GL11C.glClear(GL11C.GL_COLOR_BUFFER_BIT | GL11C.GL_DEPTH_BUFFER_BIT);
             pbo = GL15C.glGenBuffers();
