@@ -105,3 +105,12 @@ integration blocker identified by bytecode inspection.
 The prototype pass uses non-region-scoped dependencies so it does not imply
 that arbitrary later sampling is framebuffer-local. These dependencies are
 not a complete inter-queue or frames-in-flight synchronization solution.
+
+`VulkanModDynamicPass` is an unconnected RenderPass subclass that records a
+begin against the multi-attachment framebuffer and lets VulkanMod's renderer
+end it. It deliberately bypasses VulkanMod's one-color framebuffer creation.
+It requires an MRT-aware pipeline variant and correct caller-provided pass
+boundaries, clear colors, attachment ownership, synchronization and shader
+outputs. No mixin/hook constructs or calls it; using it with the stock
+single-attachment pipeline is invalid. Its lifecycle and parent render-pass
+cleanup have not been tested in-game. Compilation alone does not validate it.
