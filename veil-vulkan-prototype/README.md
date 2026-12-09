@@ -131,3 +131,12 @@ shader or generate any output values. The experimental pipeline mixin also
 rejects blending if any active color format lacks the Vulkan blend feature;
 this is fail-closed and still does not prove Veil's blending semantics. Neither
 piece is wired to a runtime shader compiler or game hook.
+
+`VeilShaderCompiler` passes **caller-supplied, already Veil-preprocessed**
+vertex/fragment source through this VulkanMod's legacy converter and shaderc;
+it then checks that SPIR-V directly decorates fragment outputs at each expected
+location. This is not Veil preprocessing, does not prove values are written,
+validate descriptors or build a graphics pipeline, and rejects output-block or
+group-decoration encodings it cannot identify. It has no game call site and
+has not been executed. The returned shaderc results must be released exactly
+once after pipeline shader modules are created.
