@@ -1,0 +1,1222 @@
+{
+  "note": "Unique constant-pool method references per class; not reachability or call counts.",
+  "class_count": 28,
+  "reference_count": 209,
+  "method_names": {
+    "create": 3,
+    "getCapabilities": 4,
+    "getMessage": 3,
+    "glActiveTexture": 1,
+    "glAttachShader": 1,
+    "glBindAttribLocation": 2,
+    "glBindBuffer": 3,
+    "glBindFragDataLocation": 1,
+    "glBindFramebuffer": 3,
+    "glBindRenderbuffer": 1,
+    "glBindTexture": 5,
+    "glBindVertexArray": 2,
+    "glBindVertexBuffer": 2,
+    "glBindVertexBuffers": 2,
+    "glBlitFramebuffer": 1,
+    "glBufferData": 7,
+    "glBufferSubData": 4,
+    "glCheckFramebufferStatus": 1,
+    "glCompileShader": 1,
+    "glCopyBufferSubData": 1,
+    "glCopyTexImage2D": 1,
+    "glCreateProgram": 1,
+    "glCreateShader": 1,
+    "glDebugMessageCallback": 2,
+    "glDebugMessageCallbackAMD": 1,
+    "glDebugMessageCallbackARB": 1,
+    "glDeleteBuffers": 2,
+    "glDeleteFramebuffers": 1,
+    "glDeleteProgram": 1,
+    "glDeleteRenderbuffers": 1,
+    "glDeleteShader": 1,
+    "glDeleteTextures": 1,
+    "glDeleteVertexArrays": 4,
+    "glDetachShader": 1,
+    "glDrawArrays": 2,
+    "glDrawArraysInstanced": 1,
+    "glDrawBuffer": 1,
+    "glDrawBuffers": 1,
+    "glDrawElements": 1,
+    "glDrawElementsBaseVertex": 1,
+    "glDrawElementsInstanced": 1,
+    "glEnable": 1,
+    "glEnableVertexAttribArray": 2,
+    "glFramebufferRenderbuffer": 1,
+    "glFramebufferTexture": 1,
+    "glFramebufferTexture2D": 1,
+    "glGenBuffers": 2,
+    "glGenFramebuffers": 1,
+    "glGenRenderbuffers": 1,
+    "glGenTextures": 2,
+    "glGenVertexArrays": 4,
+    "glGenerateMipmap": 1,
+    "glGetActiveUniform": 1,
+    "glGetActiveUniformName": 1,
+    "glGetAttribLocation": 4,
+    "glGetFloat": 1,
+    "glGetFramebufferAttachmentParameteri": 1,
+    "glGetInteger": 9,
+    "glGetIntegerv": 2,
+    "glGetProgramInfoLog": 1,
+    "glGetProgrami": 1,
+    "glGetShaderInfoLog": 1,
+    "glGetShaderi": 1,
+    "glGetTexImage": 2,
+    "glGetTexLevelParameteri": 1,
+    "glGetUniformLocation": 5,
+    "glGetUniformi": 2,
+    "glLinkProgram": 1,
+    "glMapBuffer": 1,
+    "glMultiDrawArrays": 1,
+    "glMultiDrawElementsBaseVertex": 1,
+    "glPixelStorei": 1,
+    "glReadBuffer": 2,
+    "glRenderbufferStorageMultisample": 1,
+    "glShaderSource": 1,
+    "glTexBuffer": 1,
+    "glTexImage2D": 2,
+    "glTexImage2DMultisample": 1,
+    "glTexImage3D": 1,
+    "glTexParameterf": 1,
+    "glTexParameterfv": 1,
+    "glTexParameteri": 2,
+    "glTexParameteriv": 1,
+    "glUniform1f": 3,
+    "glUniform1fv": 2,
+    "glUniform1i": 4,
+    "glUniform2f": 1,
+    "glUniform2fv": 2,
+    "glUniform2i": 1,
+    "glUniform3f": 2,
+    "glUniform3fv": 3,
+    "glUniform4fv": 3,
+    "glUniformMatrix2fv": 1,
+    "glUniformMatrix3fv": 1,
+    "glUniformMatrix4fv": 5,
+    "glUnmapBuffer": 1,
+    "glUseProgram": 4,
+    "glValidateProgram": 1,
+    "glVertexAttrib2f": 4,
+    "glVertexAttrib3f": 2,
+    "glVertexAttrib4f": 6,
+    "glVertexAttribBinding": 2,
+    "glVertexAttribDivisor": 1,
+    "glVertexAttribDivisorARB": 1,
+    "glVertexAttribFormat": 2,
+    "glVertexAttribI2i": 1,
+    "glVertexAttribI2ui": 3,
+    "glVertexAttribI3ui": 1,
+    "glVertexAttribIFormat": 2,
+    "glVertexAttribIPointer": 2,
+    "glVertexAttribPointer": 2,
+    "glVertexBindingDivisor": 2
+  },
+  "classes": {
+    "net/diebuddies/minecraft/PhysicsDebugOverlay.class": [
+      {
+        "owner": "org/lwjgl/opengl/GL",
+        "name": "getCapabilities",
+        "descriptor": "()Lorg/lwjgl/opengl/GLCapabilities;"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGetInteger",
+        "descriptor": "(I)I"
+      }
+    ],
+    "net/diebuddies/mixins/liquid/MixinProgramManager.class": [
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBindAttribLocation",
+        "descriptor": "(IILjava/lang/CharSequence;)V"
+      }
+    ],
+    "net/diebuddies/opengl/ArenaBuffer.class": [
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBindBuffer",
+        "descriptor": "(II)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBufferData",
+        "descriptor": "(IJI)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBufferData",
+        "descriptor": "(ILjava/nio/ByteBuffer;I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glCopyBufferSubData",
+        "descriptor": "(IIJJJ)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glDeleteBuffers",
+        "descriptor": "(I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGenBuffers",
+        "descriptor": "()I"
+      }
+    ],
+    "net/diebuddies/opengl/BufferObject.class": [
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBindBuffer",
+        "descriptor": "(II)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBufferData",
+        "descriptor": "(IJI)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBufferData",
+        "descriptor": "(ILjava/nio/ByteBuffer;I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBufferData",
+        "descriptor": "(ILjava/nio/FloatBuffer;I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBufferData",
+        "descriptor": "(ILjava/nio/IntBuffer;I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBufferData",
+        "descriptor": "(ILjava/nio/ShortBuffer;I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBufferSubData",
+        "descriptor": "(IJLjava/nio/ByteBuffer;)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBufferSubData",
+        "descriptor": "(IJLjava/nio/FloatBuffer;)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBufferSubData",
+        "descriptor": "(IJLjava/nio/IntBuffer;)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBufferSubData",
+        "descriptor": "(IJLjava/nio/ShortBuffer;)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glDeleteBuffers",
+        "descriptor": "(I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGenBuffers",
+        "descriptor": "()I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glMapBuffer",
+        "descriptor": "(II)Ljava/nio/ByteBuffer;"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUnmapBuffer",
+        "descriptor": "(I)Z"
+      }
+    ],
+    "net/diebuddies/opengl/FBO.class": [
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBindFramebuffer",
+        "descriptor": "(II)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBindRenderbuffer",
+        "descriptor": "(II)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBlitFramebuffer",
+        "descriptor": "(IIIIIIIIII)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glCheckFramebufferStatus",
+        "descriptor": "(I)I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glDeleteFramebuffers",
+        "descriptor": "(I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glDrawBuffer",
+        "descriptor": "(I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glDrawBuffers",
+        "descriptor": "([I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glFramebufferRenderbuffer",
+        "descriptor": "(IIII)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glFramebufferTexture",
+        "descriptor": "(IIII)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glFramebufferTexture2D",
+        "descriptor": "(IIIII)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGenFramebuffers",
+        "descriptor": "()I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGenRenderbuffers",
+        "descriptor": "()I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glReadBuffer",
+        "descriptor": "(I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glRenderbufferStorageMultisample",
+        "descriptor": "(IIIII)V"
+      }
+    ],
+    "net/diebuddies/opengl/GLUtil.class": [
+      {
+        "owner": "org/lwjgl/opengl/AMDDebugOutput",
+        "name": "glDebugMessageCallbackAMD",
+        "descriptor": "(Lorg/lwjgl/opengl/GLDebugMessageAMDCallbackI;J)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/ARBDebugOutput",
+        "name": "glDebugMessageCallbackARB",
+        "descriptor": "(Lorg/lwjgl/opengl/GLDebugMessageARBCallbackI;J)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL",
+        "name": "getCapabilities",
+        "descriptor": "()Lorg/lwjgl/opengl/GLCapabilities;"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL11",
+        "name": "glEnable",
+        "descriptor": "(I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL11",
+        "name": "glGetInteger",
+        "descriptor": "(I)I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL43",
+        "name": "glDebugMessageCallback",
+        "descriptor": "(Lorg/lwjgl/opengl/GLDebugMessageCallbackI;J)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GLDebugMessageAMDCallback",
+        "name": "create",
+        "descriptor": "(Lorg/lwjgl/opengl/GLDebugMessageAMDCallbackI;)Lorg/lwjgl/opengl/GLDebugMessageAMDCallback;"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GLDebugMessageAMDCallback",
+        "name": "getMessage",
+        "descriptor": "(IJ)Ljava/lang/String;"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GLDebugMessageARBCallback",
+        "name": "create",
+        "descriptor": "(Lorg/lwjgl/opengl/GLDebugMessageARBCallbackI;)Lorg/lwjgl/opengl/GLDebugMessageARBCallback;"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GLDebugMessageARBCallback",
+        "name": "getMessage",
+        "descriptor": "(IJ)Ljava/lang/String;"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GLDebugMessageCallback",
+        "name": "create",
+        "descriptor": "(Lorg/lwjgl/opengl/GLDebugMessageCallbackI;)Lorg/lwjgl/opengl/GLDebugMessageCallback;"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GLDebugMessageCallback",
+        "name": "getMessage",
+        "descriptor": "(IJ)Ljava/lang/String;"
+      },
+      {
+        "owner": "org/lwjgl/opengl/KHRDebug",
+        "name": "glDebugMessageCallback",
+        "descriptor": "(Lorg/lwjgl/opengl/GLDebugMessageCallbackI;J)V"
+      }
+    ],
+    "net/diebuddies/opengl/RenderBuffer.class": [
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glDeleteRenderbuffers",
+        "descriptor": "(I)V"
+      }
+    ],
+    "net/diebuddies/opengl/SaveTexture.class": [
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBindTexture",
+        "descriptor": "(II)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glCopyTexImage2D",
+        "descriptor": "(IIIIIIII)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGenTextures",
+        "descriptor": "()I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGetTexImage",
+        "descriptor": "(IIIILjava/nio/ByteBuffer;)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGetTexImage",
+        "descriptor": "(IIIILjava/nio/FloatBuffer;)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGetTexLevelParameteri",
+        "descriptor": "(III)I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glReadBuffer",
+        "descriptor": "(I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glTexImage2D",
+        "descriptor": "(IIIIIIIILjava/nio/ByteBuffer;)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glTexParameteri",
+        "descriptor": "(III)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL33C",
+        "name": "glGetFramebufferAttachmentParameteri",
+        "descriptor": "(III)I"
+      }
+    ],
+    "net/diebuddies/opengl/Shader.class": [
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glAttachShader",
+        "descriptor": "(II)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBindAttribLocation",
+        "descriptor": "(IILjava/lang/CharSequence;)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBindFragDataLocation",
+        "descriptor": "(IILjava/lang/CharSequence;)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glCompileShader",
+        "descriptor": "(I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glCreateProgram",
+        "descriptor": "()I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glCreateShader",
+        "descriptor": "(I)I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glDeleteProgram",
+        "descriptor": "(I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glDeleteShader",
+        "descriptor": "(I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glDetachShader",
+        "descriptor": "(II)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGetActiveUniform",
+        "descriptor": "(IILjava/nio/IntBuffer;Ljava/nio/IntBuffer;)Ljava/lang/String;"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGetActiveUniformName",
+        "descriptor": "(II)Ljava/lang/String;"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGetAttribLocation",
+        "descriptor": "(ILjava/lang/CharSequence;)I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGetProgramInfoLog",
+        "descriptor": "(I)Ljava/lang/String;"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGetProgrami",
+        "descriptor": "(II)I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGetShaderInfoLog",
+        "descriptor": "(I)Ljava/lang/String;"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGetShaderi",
+        "descriptor": "(II)I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGetUniformLocation",
+        "descriptor": "(ILjava/lang/CharSequence;)I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glLinkProgram",
+        "descriptor": "(I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glShaderSource",
+        "descriptor": "(ILjava/lang/CharSequence;)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUniform1f",
+        "descriptor": "(IF)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUniform1fv",
+        "descriptor": "(ILjava/nio/FloatBuffer;)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUniform1fv",
+        "descriptor": "(I[F)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUniform1i",
+        "descriptor": "(II)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUniform2fv",
+        "descriptor": "(ILjava/nio/FloatBuffer;)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUniform2fv",
+        "descriptor": "(I[F)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUniform3fv",
+        "descriptor": "(ILjava/nio/FloatBuffer;)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUniform3fv",
+        "descriptor": "(I[F)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUniform4fv",
+        "descriptor": "(ILjava/nio/FloatBuffer;)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUniform4fv",
+        "descriptor": "(I[F)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUniformMatrix2fv",
+        "descriptor": "(IZLjava/nio/FloatBuffer;)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUniformMatrix3fv",
+        "descriptor": "(IZLjava/nio/FloatBuffer;)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUniformMatrix4fv",
+        "descriptor": "(IZLjava/nio/FloatBuffer;)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUseProgram",
+        "descriptor": "(I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glValidateProgram",
+        "descriptor": "(I)V"
+      }
+    ],
+    "net/diebuddies/opengl/StateTracker.class": [
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBindVertexArray",
+        "descriptor": "(I)V"
+      }
+    ],
+    "net/diebuddies/opengl/Texture.class": [
+      {
+        "owner": "org/lwjgl/opengl/GL",
+        "name": "getCapabilities",
+        "descriptor": "()Lorg/lwjgl/opengl/GLCapabilities;"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glActiveTexture",
+        "descriptor": "(I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBindTexture",
+        "descriptor": "(II)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glDeleteTextures",
+        "descriptor": "(I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGenTextures",
+        "descriptor": "()I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGenerateMipmap",
+        "descriptor": "(I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGetFloat",
+        "descriptor": "(I)F"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGetInteger",
+        "descriptor": "(I)I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glPixelStorei",
+        "descriptor": "(II)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glTexBuffer",
+        "descriptor": "(III)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glTexImage2D",
+        "descriptor": "(IIIIIIIILjava/nio/ByteBuffer;)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glTexImage2DMultisample",
+        "descriptor": "(IIIIIZ)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glTexImage3D",
+        "descriptor": "(IIIIIIIIILjava/nio/ByteBuffer;)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glTexParameterf",
+        "descriptor": "(IIF)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glTexParameterfv",
+        "descriptor": "(II[F)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glTexParameteri",
+        "descriptor": "(III)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glTexParameteriv",
+        "descriptor": "(II[I)V"
+      }
+    ],
+    "net/diebuddies/opengl/VAO$ARBMultiBind.class": [
+      {
+        "owner": "org/lwjgl/opengl/ARBMultiBind",
+        "name": "glBindVertexBuffers",
+        "descriptor": "(ILjava/nio/IntBuffer;Lorg/lwjgl/PointerBuffer;Ljava/nio/IntBuffer;)V"
+      }
+    ],
+    "net/diebuddies/opengl/VAO$ARBVertexAttribBinding.class": [
+      {
+        "owner": "org/lwjgl/opengl/ARBVertexAttribBinding",
+        "name": "glBindVertexBuffer",
+        "descriptor": "(IIJI)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/ARBVertexAttribBinding",
+        "name": "glVertexAttribBinding",
+        "descriptor": "(II)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/ARBVertexAttribBinding",
+        "name": "glVertexAttribFormat",
+        "descriptor": "(IIIZI)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/ARBVertexAttribBinding",
+        "name": "glVertexAttribIFormat",
+        "descriptor": "(IIII)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/ARBVertexAttribBinding",
+        "name": "glVertexBindingDivisor",
+        "descriptor": "(II)V"
+      }
+    ],
+    "net/diebuddies/opengl/VAO$GL43VertexAttribBinding.class": [
+      {
+        "owner": "org/lwjgl/opengl/GL43C",
+        "name": "glBindVertexBuffer",
+        "descriptor": "(IIJI)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL43C",
+        "name": "glVertexAttribBinding",
+        "descriptor": "(II)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL43C",
+        "name": "glVertexAttribFormat",
+        "descriptor": "(IIIZI)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL43C",
+        "name": "glVertexAttribIFormat",
+        "descriptor": "(IIII)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL43C",
+        "name": "glVertexBindingDivisor",
+        "descriptor": "(II)V"
+      }
+    ],
+    "net/diebuddies/opengl/VAO$GL44MultiBind.class": [
+      {
+        "owner": "org/lwjgl/opengl/GL44C",
+        "name": "glBindVertexBuffers",
+        "descriptor": "(ILjava/nio/IntBuffer;Lorg/lwjgl/PointerBuffer;Ljava/nio/IntBuffer;)V"
+      }
+    ],
+    "net/diebuddies/opengl/VAO.class": [
+      {
+        "owner": "org/lwjgl/opengl/ARBInstancedArrays",
+        "name": "glVertexAttribDivisorARB",
+        "descriptor": "(II)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL",
+        "name": "getCapabilities",
+        "descriptor": "()Lorg/lwjgl/opengl/GLCapabilities;"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBindBuffer",
+        "descriptor": "(II)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBindVertexArray",
+        "descriptor": "(I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glDeleteVertexArrays",
+        "descriptor": "(I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glDrawArrays",
+        "descriptor": "(III)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glDrawArraysInstanced",
+        "descriptor": "(IIII)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glDrawElements",
+        "descriptor": "(IIIJ)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glDrawElementsInstanced",
+        "descriptor": "(IIIJI)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glEnableVertexAttribArray",
+        "descriptor": "(I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGenVertexArrays",
+        "descriptor": "()I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGetInteger",
+        "descriptor": "(I)I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glVertexAttribIPointer",
+        "descriptor": "(IIIIJ)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glVertexAttribPointer",
+        "descriptor": "(IIIZIJ)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL33C",
+        "name": "glVertexAttribDivisor",
+        "descriptor": "(II)V"
+      }
+    ],
+    "net/diebuddies/opengl/VertexFormat.class": [
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glEnableVertexAttribArray",
+        "descriptor": "(I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glVertexAttribIPointer",
+        "descriptor": "(IIIIJ)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glVertexAttribPointer",
+        "descriptor": "(IIIZIJ)V"
+      }
+    ],
+    "net/diebuddies/physics/PhysicsWorld.class": [
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glDeleteVertexArrays",
+        "descriptor": "(I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGenVertexArrays",
+        "descriptor": "()I"
+      }
+    ],
+    "net/diebuddies/physics/ocean/OceanWorld.class": [
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glDeleteVertexArrays",
+        "descriptor": "(I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGenVertexArrays",
+        "descriptor": "()I"
+      }
+    ],
+    "net/diebuddies/physics/snow/SnowWorld.class": [
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glDeleteVertexArrays",
+        "descriptor": "(I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGenVertexArrays",
+        "descriptor": "()I"
+      }
+    ],
+    "net/diebuddies/render/ClothRenderer.class": [
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glVertexAttrib2f",
+        "descriptor": "(IFF)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glVertexAttrib4f",
+        "descriptor": "(IFFFF)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glVertexAttribI2ui",
+        "descriptor": "(III)V"
+      }
+    ],
+    "net/diebuddies/render/LiquidDeferredRenderer.class": [
+      {
+        "owner": "org/lwjgl/opengl/GL20",
+        "name": "glGetAttribLocation",
+        "descriptor": "(ILjava/lang/CharSequence;)I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBindFramebuffer",
+        "descriptor": "(II)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBindTexture",
+        "descriptor": "(II)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGetInteger",
+        "descriptor": "(I)I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGetIntegerv",
+        "descriptor": "(I[I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGetUniformLocation",
+        "descriptor": "(ILjava/lang/CharSequence;)I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUniform1f",
+        "descriptor": "(IF)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUniform1i",
+        "descriptor": "(II)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUniform3f",
+        "descriptor": "(IFFF)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUniformMatrix4fv",
+        "descriptor": "(IZLjava/nio/FloatBuffer;)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUseProgram",
+        "descriptor": "(I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glVertexAttrib2f",
+        "descriptor": "(IFF)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glVertexAttrib3f",
+        "descriptor": "(IFFF)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glVertexAttrib4f",
+        "descriptor": "(IFFFF)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glVertexAttribI2i",
+        "descriptor": "(III)V"
+      }
+    ],
+    "net/diebuddies/render/LiquidRenderer.class": [
+      {
+        "owner": "org/lwjgl/opengl/GL20",
+        "name": "glGetAttribLocation",
+        "descriptor": "(ILjava/lang/CharSequence;)I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL20",
+        "name": "glVertexAttrib4f",
+        "descriptor": "(IFFFF)V"
+      }
+    ],
+    "net/diebuddies/render/MainRenderer.class": [
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glDrawArrays",
+        "descriptor": "(III)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGetInteger",
+        "descriptor": "(I)I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGetUniformLocation",
+        "descriptor": "(ILjava/lang/CharSequence;)I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGetUniformi",
+        "descriptor": "(II)I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUniform3fv",
+        "descriptor": "(ILjava/nio/FloatBuffer;)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUniform4fv",
+        "descriptor": "(ILjava/nio/FloatBuffer;)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUniformMatrix4fv",
+        "descriptor": "(IZLjava/nio/FloatBuffer;)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glVertexAttribI2ui",
+        "descriptor": "(III)V"
+      }
+    ],
+    "net/diebuddies/render/OceanRenderer.class": [
+      {
+        "owner": "org/lwjgl/opengl/GL20",
+        "name": "glGetAttribLocation",
+        "descriptor": "(ILjava/lang/CharSequence;)I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL20",
+        "name": "glVertexAttrib4f",
+        "descriptor": "(IFFFF)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBindTexture",
+        "descriptor": "(II)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glDrawElementsBaseVertex",
+        "descriptor": "(IIIJI)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGetInteger",
+        "descriptor": "(I)I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGetUniformLocation",
+        "descriptor": "(ILjava/lang/CharSequence;)I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUniform1f",
+        "descriptor": "(IF)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUniform1i",
+        "descriptor": "(II)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUniform2f",
+        "descriptor": "(IFF)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUniform2i",
+        "descriptor": "(III)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUniform3f",
+        "descriptor": "(IFFF)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUniformMatrix4fv",
+        "descriptor": "(IZLjava/nio/FloatBuffer;)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glVertexAttrib2f",
+        "descriptor": "(IFF)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glVertexAttrib3f",
+        "descriptor": "(IFFF)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glVertexAttrib4f",
+        "descriptor": "(IFFFF)V"
+      }
+    ],
+    "net/diebuddies/render/OceanRippleRenderer.class": [
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBindFramebuffer",
+        "descriptor": "(II)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glBindTexture",
+        "descriptor": "(II)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGetInteger",
+        "descriptor": "(I)I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGetIntegerv",
+        "descriptor": "(I[I)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUseProgram",
+        "descriptor": "(I)V"
+      }
+    ],
+    "net/diebuddies/render/SmokeRenderer.class": [
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGetInteger",
+        "descriptor": "(I)I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUseProgram",
+        "descriptor": "(I)V"
+      }
+    ],
+    "net/diebuddies/render/SnowRenderer.class": [
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGetUniformLocation",
+        "descriptor": "(ILjava/lang/CharSequence;)I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glGetUniformi",
+        "descriptor": "(II)I"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glMultiDrawArrays",
+        "descriptor": "(ILjava/nio/IntBuffer;Ljava/nio/IntBuffer;)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glMultiDrawElementsBaseVertex",
+        "descriptor": "(ILjava/nio/IntBuffer;ILorg/lwjgl/PointerBuffer;Ljava/nio/IntBuffer;)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUniform1i",
+        "descriptor": "(II)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glUniformMatrix4fv",
+        "descriptor": "(IZLjava/nio/FloatBuffer;)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glVertexAttrib2f",
+        "descriptor": "(IFF)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glVertexAttrib4f",
+        "descriptor": "(IFFFF)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glVertexAttribI2ui",
+        "descriptor": "(III)V"
+      },
+      {
+        "owner": "org/lwjgl/opengl/GL32C",
+        "name": "glVertexAttribI3ui",
+        "descriptor": "(IIII)V"
+      }
+    ]
+  }
+}
