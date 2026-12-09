@@ -43,6 +43,14 @@ public final class ColorFrameTransferGlTest {
                     check((b.get(top + 3) & 255) == 255 && (b.get(bottom + 3) & 255) == 255, "alpha");
                 }
                 check(GL11C.glGetError() == GL11C.GL_NO_ERROR, "GL error");
+                GL11C.glReadBuffer(GL11C.GL_NONE);
+                try {
+                    transfer.capture();
+                    throw new AssertionError("Invalid read buffer should fail");
+                } catch (IllegalStateException expected) {
+                    check(expected.getMessage().contains("readback failed"), "wrong error");
+                }
+                check(fake.uploads == 1, "failed readback must not schedule upload");
             }
             check(fake.frees == 1, "image not released");
             System.out.println("GL-to-fake-Vulkan transfer test passed");

@@ -20,6 +20,10 @@ public final class GlReadback {
         int size = PixelRows.byteSize(width, height);
         if (target == null || !target.isDirect() || target.isReadOnly() || target.remaining() < size)
             throw new IllegalArgumentException("A writable direct buffer of sufficient size is required");
+        // A stale error must not be mistaken for a successful capture. glGetError consumes it.
+        int priorError = GL11C.glGetError();
+        if (priorError != GL11C.GL_NO_ERROR)
+            throw new IllegalStateException("OpenGL error before readback: 0x" + Integer.toHexString(priorError));
         int oldPackBuffer = GL11C.glGetInteger(GL21C.GL_PIXEL_PACK_BUFFER_BINDING);
         int alignment = GL11C.glGetInteger(GL11C.GL_PACK_ALIGNMENT);
         int rowLength = GL11C.glGetInteger(GL11C.GL_PACK_ROW_LENGTH);
@@ -34,6 +38,9 @@ public final class GlReadback {
             GL11C.glPixelStorei(GL11C.GL_PACK_SKIP_PIXELS, 0);
             GL11C.glPixelStorei(GL11C.GL_PACK_SWAP_BYTES, GL11C.GL_FALSE);
             GL11C.glReadPixels(0, 0, width, height, format, type, target);
+            int error = GL11C.glGetError();
+            if (error != GL11C.GL_NO_ERROR)
+                throw new IllegalStateException("OpenGL readback failed: 0x" + Integer.toHexString(error));
         } finally {
             GL11C.glPixelStorei(GL11C.GL_PACK_ALIGNMENT, alignment);
             GL11C.glPixelStorei(GL11C.GL_PACK_ROW_LENGTH, rowLength);
