@@ -1,0 +1,475 @@
+#!/usr/bin/env python3
+"""Generate the guard mixins that sit between Veil and LWJGL's native GL entry points.
+
+Why this exists
+---------------
+Every client crash this project has hit has the same shape:
+
+    Problematic frame:
+    C  [lwjgl_opengl.dll+0xe5f5]
+
+    Java frames:
+    j  org.lwjgl.opengl.GL11C.nglGenTextures(IJ)V+0
+    j  org.lwjgl.opengl.GL11C.glGenTextures(Ljava/nio/IntBuffer;)V+8
+    j  foundry.veil.impl.client.render.dynamicbuffer.DynamicBufferManager.<init>(II)V+112
+
+A Vulkan window has no OpenGL function table, so the `native` body of every
+LWJGL GL method dereferences a null pointer. The JVM dies inside native code
+before any Java exception can be thrown, so 0.4.1 -> 0.4.4 kept moving the crash
+one call site at a time: fix `DynamicBuffer.init`, crash in `resize`; fix that,
+crash in `DynamicBufferManager.<init>`. Patching individually cannot converge -
+Veil makes 792 direct LWJGL GL calls from 113 classes.
+
+What this generates
+-------------------
+One `@Redirect` per call site, on the Veil class that makes it. The handler does
+exactly one of two things and never reaches LWJGL:
+
+  * forwards to VulkanMod's emulation when the bridge has a counterpart that is
+    known to be equivalent for that call shape, or
+  * records the call once as `[veil_gl_bridge] hint: <class>.<method> -> <GL
+    entry>` and returns a neutral value (`0`, `false`, `null`).
+
+The result is that Veil can no longer fault a native call: unsupported work is
+skipped with a named log line, which is the degradation policy this project
+promised - "disable the unsupported feature, do not let it crash". The log line
+is also the measurement: it names which GL entry point the next real
+implementation has to provide.
+
+Determinism
+-----------
+The generator reads two real jars - the Veil jar embedded in the Sable wrapper
+and VulkanMod's own jar - and is fully deterministic, so CI regenerates into a
+temporary directory and fails when the committed output differs.
+
+    python3 veil-vulkan-prototype/tools/gen_lwjgl_guards.py [--check]
+"""
+
+from __future__ import annotations
+
+import collections
+import io
+import os
+import re
+import shutil
+import sys
+import tempfile
+import zipfile
+
+from jawa.cf import ClassFile
+
+VEIL_WRAPPER = "release/sable-vulkan-v10-vertex-label-experimental.jar"
+VEIL_NESTED = "META-INF/jarjar/veil-neoforge-1.21.1-4.3.2.jar"
+VULKANMOD_JAR = "vulkanmod-0.5.5-dev+3.1.jar"
+SHIM_PKG = "veilbridge"
+GUARD_PREFIX = "veilbridge.guard."
+OUT_DIR = "veil-vulkan-prototype/src/veil/java/veilbridge/guard"
+MIXIN_CONFIG = "veil-vulkan-prototype/src/main/resources/veilbridge.mixins.json"
+
+# ---------------------------------------------------------------------------
+# Forwarding table: (GL entry, descriptor) -> VeilGlShim method with the same
+# descriptor. Only call shapes where VulkanMod's emulation is equivalent to a
+# real GL2/GL3 implementation are listed; everything else is degraded.
+#
+# Deliberately absent and therefore degraded:
+#   * every `glGet*` query - VulkanMod has no answers (its own GL11M.glGetInteger
+#     returns 0), so inventing a value would be worse than reporting it;
+#   * all direct-state-access and ARB entry points - VulkanMod emulates none of
+#     them, and its surface is a single bound texture/framebuffer at a time;
+#   * cube-map and array targets - `VkGlTexture` tracks one bound texture and
+#     would attach the wrong object.
+# ---------------------------------------------------------------------------
+FORWARD = {
+    # textures
+    ("glGenTextures", "(I)I"): "glGenTexture",
+    ("glGenTextures", "(Ljava/nio/IntBuffer;)V"): "glGenTextures",
+    ("glGenTextures", "([I)V"): "glGenTextures",
+    ("glDeleteTextures", "(I)V"): "glDeleteTexture",
+    ("glDeleteTextures", "(Ljava/nio/IntBuffer;)V"): "glDeleteTextures",
+    ("glDeleteTextures", "([I)V"): "glDeleteTextures",
+    ("glBindTexture", "(II)V"): "glBindTexture",
+    ("glTexParameteri", "(III)V"): "glTexParameteri",
+    ("glTexParameterf", "(IIF)V"): "glTexParameterf",
+    ("glTexImage2D", "(IIIIIIIILjava/nio/ByteBuffer;)V"): "glTexImage2D",
+    ("glTexSubImage2D", "(IIIIIIIILjava/nio/ByteBuffer;)V"): "glTexSubImage2D",
+    ("glActiveTexture", "(I)V"): "glActiveTexture",
+    ("glPixelStorei", "(II)V"): "glPixelStorei",
+    # framebuffers and renderbuffers
+    ("glGenFramebuffers", "(I)I"): "glGenFramebuffer",
+    ("glGenFramebuffers", "(Ljava/nio/IntBuffer;)V"): "glGenFramebuffers",
+    ("glBindFramebuffer", "(II)V"): "glBindFramebuffer",
+    ("glFramebufferTexture2D", "(IIIII)V"): "glFramebufferTexture2D",
+    ("glCheckFramebufferStatus", "(I)I"): "glCheckFramebufferStatus",
+    ("glDeleteFramebuffers", "(I)V"): "glDeleteFramebuffer",
+    ("glDeleteFramebuffers", "(Ljava/nio/IntBuffer;)V"): "glDeleteFramebuffers",
+    ("glGenRenderbuffers", "(I)I"): "glGenRenderbuffer",
+    ("glBindRenderbuffer", "(II)V"): "glBindRenderbuffer",
+    ("glRenderbufferStorage", "(IIII)V"): "glRenderbufferStorage",
+    ("glFramebufferRenderbuffer", "(IIII)V"): "glFramebufferRenderbuffer",
+    ("glBlitFramebuffer", "(IIIIIIIIII)V"): "glBlitFramebuffer",
+    # buffers
+    ("glGenBuffers", "(I)I"): "glGenBuffer",
+    ("glGenBuffers", "(Ljava/nio/IntBuffer;)V"): "glGenBuffers",
+    ("glBindBuffer", "(II)V"): "glBindBuffer",
+    ("glBufferData", "(ILjava/nio/ByteBuffer;I)V"): "glBufferData",
+    ("glBufferData", "(IJI)V"): "glBufferData",
+    ("glMapBuffer", "(II)Ljava/nio/ByteBuffer;"): "glMapBuffer",
+    ("glDeleteBuffers", "(I)V"): "glDeleteBuffer",
+    ("glDeleteBuffers", "(Ljava/nio/IntBuffer;)V"): "glDeleteBuffers",
+    # programs
+    ("glCreateProgram", "()I"): "glCreateProgram",
+    ("glUseProgram", "(I)V"): "glUseProgram",
+}
+
+# Vanilla's own wrappers. VulkanMod already routes every one of these, so the
+# guard layer forwards instead of degrading: a miss here would break vanilla
+# texture/framebuffer state that VulkanMod does implement.
+GL_STATE_MANAGER = "com/mojang/blaze3d/platform/GlStateManager"
+VANILLA_FORWARD = {
+    ("_texImage2D", "(IIIIIIIILjava/nio/IntBuffer;)V"): "glTexImage2DIntBuffer",
+    ("_texSubImage2D", "(IIIIIIIIJ)V"): "glTexSubImage2DLong",
+    ("_bindTexture", "(I)V"): "glBindTexture2DState",
+    ("_texParameter", "(III)V"): "glTexParameteri2D",
+    ("_texParameter", "(IIF)V"): "glTexParameterf2D",
+    ("_pixelStore", "(II)V"): "glPixelStorei",
+    ("_glBindFramebuffer", "(II)V"): "glBindFramebuffer",
+    ("_glBindBuffer", "(II)V"): "glBindBuffer",
+    ("_glGenBuffers", "()I"): "glGenBuffer",
+    ("_glDeleteBuffers", "(I)V"): "glDeleteBuffer",
+    ("_glUseProgram", "(I)V"): "glUseProgram",
+    # VulkanMod has no vertex arrays at all (its GlStateManager mixin returns 0),
+    # so there is nothing to forward to; the call becomes a logged no-op.
+}
+
+DEFAULTS = {"V": "", "I": "0", "J": "0L", "F": "0.0F", "D": "0.0D",
+            "Z": "false", "B": "(byte) 0", "S": "(short) 0", "C": "(char) 0"}
+
+
+class Desc:
+    """A JVM method descriptor, split into source-level pieces."""
+
+    def __init__(self, desc: str):
+        self.desc = desc
+        close = desc.index(")")
+        self.params = split_params(desc[1:close])
+        self.ret = desc[close + 1:]
+
+    def param_source(self):
+        return ", ".join(f"{java_type(p)} arg{i}" for i, p in enumerate(self.params))
+
+    def args(self):
+        return ", ".join(f"arg{i}" for i in range(len(self.params)))
+
+    def return_source(self):
+        return java_type(self.ret)
+
+    def default(self):
+        if self.ret in DEFAULTS:
+            return DEFAULTS[self.ret]
+        return "null"
+
+
+def split_params(text: str):
+    out, i = [], 0
+    while i < len(text):
+        start = i
+        while text[i] == "[":
+            i += 1
+        if text[i] == "L":
+            i = text.index(";", i)
+        i += 1
+        out.append(text[start:i])
+    return out
+
+
+PRIMS = {"I": "int", "J": "long", "F": "float", "D": "double",
+         "Z": "boolean", "B": "byte", "S": "short", "C": "char", "V": "void"}
+
+
+def java_type(desc: str) -> str:
+    if desc in PRIMS:
+        return PRIMS[desc]
+    if desc.startswith("["):
+        return java_type(desc[1:]) + "[]"
+    if desc.startswith("L") and desc.endswith(";"):
+        return desc[1:-1].replace("/", ".")
+    raise SystemExit(f"::error::generator: cannot render type {desc!r}")
+
+
+def veil_mixins(nested: zipfile.ZipFile):
+    return {n[:-6] for n in nested.namelist()
+            if n.endswith(".class") and "/mixin/" in n}
+
+
+def collect_sites():
+    """Return {(veil class, method, method desc): [(owner, name, desc, ordinal)]}."""
+    with zipfile.ZipFile(VEIL_WRAPPER) as wrapper:
+        nested = zipfile.ZipFile(io.BytesIO(wrapper.read(VEIL_NESTED)))
+        own_mixins = veil_mixins(nested)
+        sites = collections.defaultdict(list)
+        for name in sorted(nested.namelist()):
+            if not name.endswith(".class"):
+                continue
+            cls = name[:-6]
+            if cls in own_mixins:
+                # Mixin cannot target a mixin; those classes get their GL calls
+                # through the vanilla/VulkanMod paths anyway.
+                continue
+            cf = ClassFile(io.BytesIO(nested.read(name)))
+            for method in cf.methods:
+                if not method.code:
+                    continue
+                seen = collections.Counter()
+                for insn in method.code.disassemble():
+                    if insn.mnemonic != "invokestatic":
+                        continue
+                    try:
+                        ref = cf.constants.get(insn.operands[0].value)
+                        owner = ref.class_.name.value
+                        entry = ref.name_and_type.name.value
+                        desc = ref.name_and_type.descriptor.value
+                    except Exception:
+                        continue
+                    if owner == GL_STATE_MANAGER.replace(".", "/"):
+                        simple = GL_STATE_MANAGER
+                        key = (simple, entry, desc)
+                        sites[(cls, method.name.value, method.descriptor.value)].append(
+                            (simple, entry, desc, seen[key]))
+                        seen[key] += 1
+                        continue
+                    if not owner.startswith("org/lwjgl/opengl/"):
+                        continue
+                    simple = owner.split("/")[-1]
+                    key = (simple, entry, desc)
+                    sites[(cls, method.name.value, method.descriptor.value)].append(
+                        (simple, entry, desc, seen[key]))
+                    seen[key] += 1
+        return sites
+
+
+def mixin_class_name(internal: str) -> str:
+    return "VbGuard_" + re.sub(r"[^A-Za-z0-9_]", "_", internal)
+
+
+FILE_HEADER = """package veilbridge.guard;
+
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Redirect;
+
+/**
+ * Guard layer over {internal} - generated by
+ * veil-vulkan-prototype/tools/gen_lwjgl_guards.py, do not edit.
+ *
+ * <p>{count} direct LWJGL OpenGL call(s) from this class. A Vulkan window has no
+ * OpenGL function table, so each one would otherwise execute a {{@code native}}
+ * body that dereferences a null pointer and kills the JVM inside
+ * {{@code lwjgl_opengl.dll}} with no Java stack - the failure mode of 0.4.1 to
+ * 0.4.4. Every call is now either forwarded to VulkanMod's emulation
+ * ({forwards} of them) or skipped with a one-line hint in the log.
+ *
+ * <p>Forwarded: {forwarded}
+ */
+@Mixin(targets = "{target}", remap = false)
+public {kind} {cls} {{
+"""
+
+SITE = """
+    /** {gl} from {where} (occurrence {ordinal}). */
+    @Redirect{abstract}(method = "{method}", at = @At(value = "INVOKE",
+            target = "L{target_owner};{name}{desc}"),
+            ordinal = {ordinal}, require = 0, remap = false)
+    private static {ret} {handler}({params}) {{
+{body}
+    }}
+"""
+
+
+def hint_body(where, owner, name, d):
+    line = f'        {SHIM_PKG}.VeilGlShim.hint("{where} -> {owner.split("/")[-1]}.{name}");'
+    if d.ret == "V":
+        return line
+    return line + f"\n        return {d.default()};"
+
+
+def site_body(owner, name, desc, where):
+    d = Desc(desc)
+    if owner == GL_STATE_MANAGER:
+        shim = VANILLA_FORWARD.get((name, desc))
+        if shim is None:
+            return hint_body(where, owner, name, d)
+        call = f"{SHIM_PKG}.VeilGlShim.{shim}({d.args()})"
+        return f"        {call};" if d.ret == "V" else f"        return {call};"
+    shim = FORWARD.get((name, desc))
+    if shim:
+        call = f"{SHIM_PKG}.VeilGlShim.{shim}({d.args()})"
+        if d.ret == "V":
+            return f"        {call};"
+        return f"        return {call};"
+    return hint_body(where, owner, name, d)
+
+
+def generate(out_dir: str):
+    sites = collect_sites()
+    if not sites:
+        raise SystemExit("::error::generator: no Veil GL call sites found")
+
+    by_class = collections.defaultdict(dict)
+    for (cls, method, mdesc), calls in sites.items():
+        by_class[cls][(method, mdesc)] = calls
+
+    if os.path.isdir(out_dir):
+        shutil.rmtree(out_dir)
+    os.makedirs(out_dir)
+
+    total_sites = total_forwarded = 0
+    names = []
+    for internal in sorted(by_class):
+        methods = by_class[internal]
+        target = internal.replace("/", ".")
+        short = internal.split("/")[-1]
+        simple = short.split("$")[0]
+        body, forwards, forwarded_names = [], 0, set()
+        index = 0
+        for (method, mdesc) in sorted(methods):
+            for owner, name, desc, ordinal in sorted(
+                    methods[(method, mdesc)], key=lambda c: (c[1], c[2], c[3])):
+                d = Desc(desc)
+                shim = (VANILLA_FORWARD.get((name, desc)) if owner == GL_STATE_MANAGER
+                        else FORWARD.get((name, desc)))
+                if shim:
+                    forwards += 1
+                    forwarded_names.add(f"{name}{desc}")
+                body.append(SITE.format(
+                    gl=f"{owner.split('/')[-1]}.{name}{desc}",
+                    where=f"{simple}.{method}",
+                    ordinal=ordinal,
+                    method=escape(method + mdesc),
+                    owner=owner, name=name, desc=escape(desc),
+                    target_owner=("com/mojang/blaze3d/platform/GlStateManager"
+                                  if owner == GL_STATE_MANAGER else "org/lwjgl/opengl/" + owner),
+                    ret=d.return_source(), handler=f"veil$gl$guard${index}",
+                    abstract="",
+                    params=d.param_source(),
+                    body=site_body(owner, name, desc, f"{simple}.{method}"),
+                ))
+                index += 1
+        total_sites += index
+        total_forwarded += forwards
+        cls = mixin_class_name(internal)
+        kind = "interface" if is_interface(internal) else "abstract class"
+        names.append(cls)
+        text = FILE_HEADER.format(
+            internal=internal, count=index, forwards=forwards,
+            forwarded=", ".join(sorted(forwarded_names)) or "none",
+            target=escape(target), cls=cls, kind=kind,
+        ) + "".join(body) + "}\n"
+        with open(os.path.join(out_dir, cls + ".java"), "w", encoding="utf-8") as fh:
+            fh.write(text)
+    return names, total_sites, total_forwarded
+
+
+_INTERFACES = {}
+
+
+def is_interface(internal: str) -> bool:
+    """Mixin needs an interface body when the target is an interface.
+
+    Exactly one of Veil's 113 GL-calling classes is one
+    (`...shader.program.ShaderProgram`, whose GL calls sit in default methods),
+    and Mixin rejects a class mixin on an interface target.
+    """
+    if internal in _INTERFACES:
+        return _INTERFACES[internal]
+    with zipfile.ZipFile(VEIL_WRAPPER) as wrapper:
+        nested = zipfile.ZipFile(io.BytesIO(wrapper.read(VEIL_NESTED)))
+        cf = ClassFile(io.BytesIO(nested.read(internal + ".class")))
+        flags = cf.access_flags.to_dict()
+    _INTERFACES[internal] = bool(flags.get("acc_interface"))
+    return _INTERFACES[internal]
+
+
+def escape(text: str) -> str:
+    """Descriptors appear inside annotation strings; keep them verbatim."""
+    return text.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def write_mixin_list(names, path=MIXIN_CONFIG):
+    """Append the generated guard mixins to the config without disturbing order."""
+    import json
+    with open(path, encoding="utf-8") as handle:
+        config = json.load(handle)
+    client = config["client"]
+    head = [n for n in client if not n.startswith(GUARD_PREFIX)]
+    # Guard mixins live in their own package; Mixin resolves them relative to
+    # `package`, so they are listed by file name and resolved by the same
+    # package unless the entry contains a dot. Keep them at the end.
+    tail = sorted(GUARD_PREFIX + name for name in names)
+    merged = head + tail
+    if merged == client:
+        return False
+    config["client"] = merged
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(config, handle, indent=4)
+        handle.write("\n")
+    return True
+
+
+def mixin_list_check(names) -> None:
+    """The mixin config must list every generated guard exactly once, last."""
+    import json
+    with open(MIXIN_CONFIG, encoding="utf-8") as handle:
+        config = json.load(handle)
+    listed = config["client"]
+    expected = [n for n in listed if not n.startswith(GUARD_PREFIX)]
+    expected += sorted(GUARD_PREFIX + name for name in names)
+    if listed != expected:
+        print(f"::error::GUARD {MIXIN_CONFIG} does not list the {len(names)} "
+              "generated guard mixins (run gen_lwjgl_guards.py)")
+        sys.exit(1)
+    print(f"guard ok: {len(names)} generated guard mixins are registered in {MIXIN_CONFIG}")
+
+
+def main():
+    check = "--check" in sys.argv
+    if "--check-mixin-list" in sys.argv:
+        names, _total, _forwarded = generate(tempfile.mkdtemp())
+        mixin_list_check(names)
+        return
+    if not os.path.exists(VEIL_WRAPPER):
+        raise SystemExit(f"::error::generator: missing {VEIL_WRAPPER}")
+    tmp = tempfile.mkdtemp()
+    names, total, forwarded = generate(tmp)
+    print(f"generated {len(names)} guard mixins, {total} call sites, "
+          f"{forwarded} forwarded, {total - forwarded} degraded")
+
+    if check:
+        problems = []
+        committed = sorted(f for f in os.listdir(OUT_DIR) if f.endswith(".java")
+                           ) if os.path.isdir(OUT_DIR) else []
+        generated = sorted(os.listdir(tmp))
+        if committed != generated:
+            problems.append(f"file set differs: {len(committed)} committed, "
+                            f"{len(generated)} generated")
+        for name in set(committed) & set(generated):
+            with open(os.path.join(OUT_DIR, name), encoding="utf-8") as a, \
+                    open(os.path.join(tmp, name), encoding="utf-8") as b:
+                if a.read() != b.read():
+                    problems.append(f"{name} is stale")
+        if problems:
+            for problem in problems:
+                print(f"::error::GUARD {problem}")
+            print("::error::GUARD run tools/gen_lwjgl_guards.py and commit the result")
+            sys.exit(1)
+        print(f"guard ok: {len(generated)} guard mixins match the Veil jar")
+        return
+
+    if os.path.isdir(OUT_DIR):
+        shutil.rmtree(OUT_DIR)
+    shutil.copytree(tmp, OUT_DIR)
+    write_mixin_list(names)
+    print(f"wrote {OUT_DIR}")
+
+
+if __name__ == "__main__":
+    main()

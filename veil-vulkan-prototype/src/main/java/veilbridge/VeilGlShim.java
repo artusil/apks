@@ -37,6 +37,7 @@ public final class VeilGlShim {
     public static void glDeleteTextures(IntBuffer ids) { VkGlTexture.glDeleteTextures(ids); }
     public static void glDeleteTextures(int[] ids) { Objects.requireNonNull(ids); for (int id : ids) VkGlTexture.glDeleteTextures(id); }
     public static void glDeleteTextures(int id) { VkGlTexture.glDeleteTextures(id); }
+    public static void glDeleteTexture(int id) { VkGlTexture.glDeleteTextures(id); }
     public static void glActiveTexture(int texture) { VkGlTexture.activeTexture(texture); }
     public static void glPixelStorei(int pname, int param) { VkGlTexture.pixelStoreI(pname, param); }
     public static void glTexParameteri(int target, int pname, int param) {
@@ -204,6 +205,22 @@ public final class VeilGlShim {
     }
 
     /**
+     * One line per degraded GL entry point, naming the Veil call site that
+     * needed it. This is the measurement the project runs on: the previous
+     * builds could only report "the JVM died in lwjgl_opengl.dll at some
+     * offset", because a null GL function table kills the process inside
+     * native code before Java can throw. With every Veil call site guarded, the
+     * same unsupported work now shows up here by name.
+     */
+    public static void hint(String message) {
+        if (HINT_LOGGED.add(message)) {
+            System.out.println("[veil_gl_bridge] hint: " + message
+                    + " skipped (VulkanMod has no emulation for it)");
+        }
+    }
+    private static final java.util.Set<String> HINT_LOGGED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /**
      * Marker line for the bridge's own progress. Findings from the client log are
      * the only evidence this project accepts, so each stage that was previously a
      * crash point says out loud that it ran.
@@ -228,6 +245,65 @@ public final class VeilGlShim {
                 + " size=" + width + "x" + height);
         VkGlTexture.texSubImage2D(target, level, xOffset, yOffset,
                 safeW(width), safeH(height), format, type, pixels);
+    }
+
+    /**
+     * Guard-layer entry for vanilla's {@code GlStateManager._texImage2D} with an
+     * integer buffer. Veil allocates its five dynamic buffers this way
+     * ({@code DynamicBuffer.init/resize}) with type 5125, which VulkanMod's
+     * format switch cannot map; the texture is allocated as RGBA8 so the
+     * framebuffers stay complete and the integer contents are lost, by design.
+     */
+    public static void glTexImage2DIntBuffer(int target, int level, int internalFormat, int width, int height,
+                                             int border, int format, int type, java.nio.IntBuffer pixels) {
+        warnUploadOnce("GlStateManager._texImage2D", internalFormat, format, type, width, height);
+        VkGlTexture.texImage2D(target == 0x0DE1 ? target : 0x0DE1, level, GL_RGBA,
+                safeW(width), safeH(height), border, GL_RGBA, GL_UNSIGNED_BYTE, (java.nio.ByteBuffer) null);
+    }
+
+    /**
+     * Guard-layer entry for vanilla's {@code GlStateManager._texSubImage2D} with a
+     * raw pointer, i.e. {@code DynamicCubemapTexture.upload}. VulkanMod ignores
+     * the pointer when the buffer is null, which is what Veil passes.
+     */
+    public static void glTexSubImage2DLong(int target, int level, int xOffset, int yOffset, int width, int height,
+                                           int format, int type, long pixels) {
+        trace("GlStateManager._texSubImage2D target=" + target + " format=" + format + " type=" + type
+                + " size=" + width + "x" + height);
+        VkGlTexture.texSubImage2D(target, level, xOffset, yOffset,
+                safeW(width), safeH(height), format, type, pixels);
+    }
+
+    // ---- overloads the guard layer needs: same semantics, different descriptors
+    public static void glGenTextures(int count, IntBuffer ids) {
+        Objects.requireNonNull(ids);
+        for (int i = 0; i < count && ids.position() + i < ids.limit(); i++) {
+            ids.put(ids.position() + i, VkGlTexture.genTextureId());
+        }
+    }
+    public static int glGenFramebuffers() { return VkGlFramebuffer.genFramebufferId(); }
+    public static void glGenFramebuffers(int count, IntBuffer ids) { glGenFramebuffers(ids); }
+    public static int glGenBuffers() { return VkGlBuffer.glGenBuffers(); }
+    public static int glGenRenderbuffers() { return net.vulkanmod.gl.VkGlRenderbuffer.genId(); }
+    public static int glGenRenderbuffers(int count) { return glGenRenderbuffer(); }
+    public static void glDeleteRenderbuffers(int id) { net.vulkanmod.gl.VkGlRenderbuffer.deleteRenderbuffer(id); }
+
+    /** Target-less variants used by vanilla's {@code GlStateManager._texParameter}. */
+    public static void glTexParameteri2D(int pname, int param) { glTexParameteri(0x0DE1, pname, param); }
+    public static void glTexParameterf2D(int pname, float param) { glTexParameteri(0x0DE1, pname, (int) param); }
+
+    /** {@code glTexParameterf} has no VulkanMod entry point of its own. */
+    /** Vanilla's `GlStateManager._bindTexture` carries no GL target. */
+    public static void glBindTexture2DState(int texture) { VkGlTexture.bindTexture(texture); }
+
+    public static void glTexParameterf(int target, int pname, float param) {
+        glTexParameteri(target, pname, (int) param);
+    }
+
+    /** 10-argument blit, identical to the framebuffer helper. */
+    public static void glBlitFramebuffer(int srcX0, int srcY0, int srcX1, int srcY1, int dstX0, int dstY0,
+                                         int dstX1, int dstY1, int mask, int filter) {
+        VkGlFramebuffer.glBlitFramebuffer(srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, mask, filter);
     }
 
     private static void requireTexture2D(int target, String entry) {

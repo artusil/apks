@@ -523,16 +523,17 @@ show.
 - Eighth JAR published (`veil-gl-bridge-experimental.jar`, 117 308 bytes, CI run
   `48549296541`), version `0.4.4-experimental`, 77 mixins. It contains the
   `DynamicBuffer.resize` redirect that 0.4.3 was missing, and its build is the
-  first one to run the `GlStateManager` call-site guard. **Not yet loaded by a
-  client** — 0.4.3 is still the only build whose behaviour is known.
+  first one to run the `GlStateManager` call-site guard. Loaded by a client and
+  it crashed natively; see "The 0.4.4 log" below.
 - Seventh JAR published (`veil-gl-bridge-experimental.jar`, 115 379 bytes, CI
   run `48547155716`), version `0.4.3-experimental`, 75 mixins. History: 0.4.1 =
   114 845 bytes, 0.4.2 = 115 364 bytes.
 - **0.4.3 was loaded by a client and crashed** (see "The 0.4.3 log"). That is the
   first run whose behaviour is known rather than assumed: everything up to
   `VeilRenderSystem.resize` works, the resize upload does not.
-- 0.4.4 is not yet run by a client. Its correctness rests on a bytecode-level
-  comparison with the crashing stack, not on a log.
+- 0.4.4 was run by a client: both `DynamicBuffer` redirects applied and the
+  resize pass completed, then the process died in `lwjgl_opengl.dll`. That log
+  is what named the actual crash class.
 - Confirmed working across runs: mixin application (no `Mixin apply ... failed`),
   `DynamicBufferManager`/`DynamicBuffer` allocation with the RGBA8 degradation,
   `ShaderManager` construction with every `ShaderFeature` reported unsupported,
@@ -557,3 +558,116 @@ show.
   `glGetter`/`MAX_*` suppliers go through `GL11C.glGetInteger`, which VulkanMod
   answers with 0 - so even a fault-free path builds shaders against zero limits.
   That is the next substantive problem, not a cosmetic one.
+
+## The 0.4.4 log: the crash class, finally named
+
+The 0.4.4 run did what it was built to do — both redirects applied, and the log
+shows the resize pass completing:
+
+```
+[veil_gl_bridge] init: texImage2D internal=32856 format=6408 type=5125 size=925x530
+[veil_gl_bridge] init: texImage2D internal=36758 format=6407 type=5125 size=925x530
+[veil_gl_bridge] init: texImage2D internal=33323 format=33319 type=5125 size=925x530
+[veil_gl_bridge] VeilRenderer.resize 925x530
+[veil_gl_bridge] resize: ... (same three)
+```
+
+Then the process died, still natively:
+
+```
+EXCEPTION_ACCESS_VIOLATION (0xc0000005) at pc=0x00007ffedfd0e5f5
+Problematic frame:
+C  [lwjgl_opengl.dll+0xe5f5]
+```
+
+No Java stack in that log, which is exactly why the previous four builds could
+only guess. A second `hs_err` from an earlier build (pid 7560, 0.4.0-era) does
+carry the Java frames, and they settle the question for the whole family:
+
+```
+C  [lwjgl_opengl.dll+0xc75d]
+j  org.lwjgl.opengl.GL11C.nglGenTextures(IJ)V+0
+j  org.lwjgl.opengl.GL11C.glGenTextures(Ljava/nio/IntBuffer;)V+8
+j  foundry.veil.impl.client.render.dynamicbuffer.DynamicBufferManager.<init>(II)V+112
+```
+
+### Why it moved every time
+
+VulkanMod does not have a GL emulation layer that callers reach through. It
+rewrites four LWJGL classes with Mixin — `compatibility.gl.GL11M` on
+`org.lwjgl.opengl.GL11`, `GL14M` on `GL14`, `GL15M` on `GL15`, `GL30M` on
+`GL30` — and those are the classes vanilla Minecraft happens to call. Veil is
+written against the newer capability-agnostic aliases `GL11C`, `GL12C`, `GL30C`,
+`GL43C`, `ARBDirectStateAccess`, …: separate classes, same method names, and no
+`@Overwrite` from any mod. Every one of those calls therefore lands in LWJGL's
+`native` body, finds a null function pointer on a Vulkan window, and faults
+inside `lwjgl_opengl.dll` with no Java frame and no chance to throw.
+
+So the crashes of 0.4.1–0.4.4 were not four bugs. They were one invariant:
+**any unguarded direct GL call from Veil kills the process.** Fixing the named
+call site could only move the fault to the next one, and there were 792 of them.
+
+### The fix: guard the whole surface, not the last crash
+
+`tools/gen_lwjgl_guards.py` reads the real jars and generates one `@Redirect`
+per Veil GL call site — 897 sites (792 LWJGL + 105 through vanilla
+`GlStateManager`) across 119 Veil classes. Each handler does one of two things,
+neither of which can reach LWJGL:
+
+| handler | count | behaviour |
+|---|---|---|
+| forward | 267 sites | calls `VeilGlShim`, which drives `VkGlTexture`/`VkGlFramebuffer`/`VkGlBuffer`/`VkGlProgram`/`VkGlRenderbuffer` |
+| degrade | 630 sites | logs `[veil_gl_bridge] hint: <Veil class>.<method> -> <GL entry>` once and returns `0`/`false`/`null` |
+
+The degraded set is deliberate: every `glGet*` query (VulkanMod's own
+`GL11M.glGetInteger` is `return 0`), all DSA and `ARB*` families, vertex arrays
+and vertex attributes, and cube/array texture targets (VulkanMod tracks a single
+bound texture). Those features are unsupported on this backend; the bridge now
+skips them with a named log line instead of dying, which is the degradation
+policy this project promised and the 0.4.3 build broke.
+
+Forwards are limited to call shapes where VulkanMod's emulation is equivalent to
+real GL2/GL3: 2D textures, framebuffers, renderbuffers, buffers, `glUseProgram`,
+and the vanilla `GlStateManager` wrappers — that last group matters because
+skipping them would break vanilla state that VulkanMod does implement.
+
+### The guards that make this checkable
+
+| guard | what it refuses to publish |
+|---|---|
+| `gen_lwjgl_guards.py --check` | a committed guard layer that differs from what the real Veil jar implies |
+| `gen_lwjgl_guards.py --check-mixin-list` | a guard mixin missing from `veilbridge.mixins.json` |
+| `check_guard_syntax.py` | a handler whose signature or return contradicts the GL call it redirects, or a duplicate redirect |
+| `guard_gl_call_sites.py` | any Veil GL call site with no guard handler — the exact hole that killed 0.4.1–0.4.4 |
+
+The last one is the important inversion: previously a compile against stubs
+could not see an unguarded call site, and the client found it instead. Now the
+build reads the real jar and fails on the gap.
+
+### What the next log decides
+
+This build should not fault in `lwjgl_opengl.dll` for any Veil call. The
+remaining failure modes are ordinary Java exceptions with a stack trace, and the
+log now carries the information to act on them:
+
+- `hint:` lines list every GL feature Veil reached for and did not get, in
+  occurrence order — that is the prioritised backlog for layer 2;
+- `VeilRenderer.resize done WxH`, `VeilRenderer.endFrame`, `VeilRenderer.free`
+  bracket the passes that follow the dynamic buffers, so a stop inside one of
+  them is visible;
+- anything that still dies natively would have to come from a class the
+  generator did not cover (a Veil mixin, or another mod), and the guard would
+  have to be extended to that class.
+
+## Status
+
+- Ninth JAR: version `0.5.0-experimental`, the guard layer above (119 guard
+  mixins + 5 hand-written ones). **Not yet loaded by a client.** Its correctness
+  rests on jar-level coverage checks, not on a log.
+- Eighth JAR (`0.4.4-experimental`, 117 308 bytes, CI `48549296541`) was loaded
+  by a client and **crashed natively**, which is what produced the diagnosis
+  above. 0.4.3 (`48547155716`) crashed the same way one call site earlier.
+- The ceiling is unchanged and still the honest headline: Veil renders nothing on
+  VulkanMod. 630 of its 897 GL call sites now degrade with a log line, and the
+  families VulkanMod cannot emulate at all — vertex arrays, shader introspection,
+  DSA — are what layer 2 would have to build natively.

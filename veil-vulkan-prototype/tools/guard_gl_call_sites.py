@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""Fail the build if any Veil GL call site can still reach LWJGL's native entry.
+
+The point of this guard
+-----------------------
+0.4.1 to 0.4.4 each fixed exactly the call site named by the previous client
+crash and the next one appeared immediately, because the underlying problem is
+not a call site: a Vulkan window has no OpenGL function table, so *every*
+`native` method in `lwjgl_opengl.dll` dereferences a null pointer and kills the
+JVM before Java can throw. 792 such calls exist in Veil's 113 GL-calling
+classes. One miss is a client crash, so the coverage has to be proven, not
+assumed.
+
+What it checks
+--------------
+1. Every `invokestatic org/lwjgl/opengl/*` call site in the embedded Veil jar
+   (outside Veil's own mixins, which Mixin refuses as targets) is matched by a
+   `@Redirect` in a committed guard mixin, with the same method, descriptor,
+   target owner, target name, target descriptor and ordinal.
+2. Every generated handler forwards to a method that exists on `VeilGlShim`
+   when it claims to forward, so a rename in the shim cannot silently turn a
+   forwarded call into a compile error in a later build.
+
+Usage: guard_gl_call_sites.py [path to the wrapper jar]
+"""
+
+import collections
+import io
+import os
+import re
+import sys
+import zipfile
+
+from jawa.cf import ClassFile
+
+DEFAULT_JAR = "release/sable-vulkan-v10-vertex-label-experimental.jar"
+NESTED = "META-INF/jarjar/veil-neoforge-1.21.1-4.3.2.jar"
+GUARD_DIR = "veil-vulkan-prototype/src/veil/java/veilbridge/guard"
+MIXIN_CONFIG = "veil-vulkan-prototype/src/main/resources/veilbridge.mixins.json"
+SHIM = "veil-vulkan-prototype/src/main/java/veilbridge/VeilGlShim.java"
+
+METHOD_HEADER = re.compile(r'@Redirect\(method = "((?:[^"\\]|\\.)*)",')
+AT_TARGET = re.compile(r'target = "L([^;]+);([^(]+)((?:[^"\\]|\\.)*)"')
+ORDINAL = re.compile(r"ordinal = (\d+)")
+HANDLER = re.compile(r"private static \S+ (veil\$gl\$guard\$\d+)\(")
+
+
+def veil_classes(jar_path):
+    with zipfile.ZipFile(jar_path) as wrapper:
+        inside = zipfile.ZipFile(io.BytesIO(wrapper.read(NESTED)))
+        mixins = {n[:-6] for n in inside.namelist()
+                  if n.endswith(".class") and "/mixin/" in n}
+        classes = {}
+        for name in inside.namelist():
+            if not name.endswith(".class") or name[:-6] in mixins:
+                continue
+            classes[name[:-6]] = inside.read(name)
+        return classes
+
+
+def call_sites(classes):
+    """{(veil class internal name): set of (method, method desc, owner, name, desc, ordinal)}."""
+    out = collections.defaultdict(set)
+    for internal, data in classes.items():
+        cf = ClassFile(io.BytesIO(data))
+        for method in cf.methods:
+            if not method.code:
+                continue
+            seen = collections.Counter()
+            for insn in method.code.disassemble():
+                if insn.mnemonic != "invokestatic":
+                    continue
+                try:
+                    ref = cf.constants.get(insn.operands[0].value)
+                    owner = ref.class_.name.value
+                    name = ref.name_and_type.name.value
+                    desc = ref.name_and_type.descriptor.value
+                except Exception:
+                    continue
+                if not owner.startswith("org/lwjgl/opengl/"):
+                    continue
+                key = (owner, name, desc)
+                out[internal].add((method.name.value, method.descriptor.value,
+                                   owner, name, desc, seen[key]))
+                seen[key] += 1
+    return out
+
+
+MIXIN_TARGET = re.compile(r'@Mixin\(targets = "([^"]+)"')
+
+
+def declared_redirects():
+    """Parse the committed guard sources into the same tuples."""
+    declared = collections.defaultdict(set)
+    files = sorted(f for f in os.listdir(GUARD_DIR) if f.endswith(".java"))
+    for filename in files:
+        path = os.path.join(GUARD_DIR, filename)
+        with open(path, encoding="utf-8") as handle:
+            lines = handle.read().splitlines()
+        body = "\n".join(lines)
+        target_class = MIXIN_TARGET.search(body)
+        if not target_class:
+            raise SystemExit(f"::error::GUARD {filename} carries no @Mixin(targets = ...)")
+        internal = target_class.group(1).replace(".", "/")
+        for block in body.split("@Redirect(")[1:]:
+            method_match = METHOD_HEADER.search("@Redirect(" + block)
+            target_match = AT_TARGET.search(block)
+            ordinal_match = ORDINAL.search(block)
+            if not (method_match and target_match and ordinal_match):
+                raise SystemExit(f"::error::GUARD cannot parse a @Redirect in {filename}")
+            method_spec = un_escape(method_match.group(1))
+            method_name, method_desc = method_spec.split("(", 1)
+            yield (internal,
+                   method_name, "(" + method_desc,
+                   target_match.group(1),
+                   target_match.group(2),
+                   un_escape(target_match.group(3)),
+                   int(ordinal_match.group(1)))
+
+
+def un_escape(text):
+    return text.replace('\\"', '"').replace("\\\\", "\\")
+
+
+def shim_methods():
+    with open(SHIM, encoding="utf-8") as handle:
+        source = handle.read()
+    methods = {}
+    for match in re.finditer(r"public static ([\w.<>\[\]]+) (\w+)\(([^)]*)\)", source):
+        ret, name, params = match.group(1), match.group(2), match.group(3)
+        desc = "(" + "".join(descriptor_of(p.strip()) for p in params.split(",") if p.strip()) + ")"
+        methods[name + desc] = ret
+    return methods
+
+
+def descriptor_of(java_type):
+    arrays = java_type.count("[]")
+    base = java_type.replace("[]", "")
+    prims = {"int": "I", "long": "J", "float": "F", "double": "D",
+             "boolean": "Z", "byte": "B", "short": "S", "char": "C", "void": "V"}
+    if base in prims:
+        return "[" * arrays + prims[base]
+    return "[" * arrays + "L" + base.replace(".", "/") + ";"
+
+
+def shim_calls():
+    """Every `VeilGlShim.name(args)` referenced by the guard layer, with its arity."""
+    calls = collections.Counter()
+    for filename in sorted(os.listdir(GUARD_DIR)):
+        if not filename.endswith(".java"):
+            continue
+        with open(os.path.join(GUARD_DIR, filename), encoding="utf-8") as handle:
+            for match in re.finditer(r"veilbridge\.VeilGlShim\.(\w+)\(", handle.read()):
+                calls[match.group(1)] += 1
+    return calls
+
+
+def main():
+    jar = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_JAR
+    sites = call_sites(veil_classes(jar))
+    declared = collections.defaultdict(set)
+    for internal, method, mdesc, owner, name, desc, ordinal in declared_redirects():
+        declared[internal].add((method, mdesc, owner, name, desc, ordinal))
+
+    problems = []
+    covered = 0
+    for internal in sorted(sites):
+        wanted = sites[internal]
+        have = declared.get(internal, set())
+        if not have:
+            problems.append(f"UNCOVERED {internal}: {len(wanted)} GL call(s) and no guard mixin")
+            continue
+        for method, mdesc, owner, name, desc, ordinal in sorted(wanted):
+            covered += 1
+            key = (method, mdesc, owner, name, desc, ordinal)
+            if key not in have:
+                problems.append(
+                    f"UNCOVERED {internal}.{method}{mdesc}: "
+                    f"{owner.split('/')[-1]}.{name}{desc} #{ordinal} has no guard handler")
+
+    shim = shim_methods()
+    for name in ("trace", "hint"):
+        if not any(k.startswith(name + "(") for k in shim):
+            problems.append(f"BROKEN VeilGlShim has no {name}(...) method")
+    for name in shim_calls():
+        if not any(k.startswith(name + "(") for k in shim):
+            problems.append(f"BROKEN guard layer calls VeilGlShim.{name}(...) which does not exist")
+
+    if problems:
+        for problem in problems:
+            print(f"::error::GUARD {problem}")
+        print(f"::error::GUARD {len(problems)} uncovered call(s): each one is a native fault "
+              "in lwjgl_opengl.dll, not an exception")
+        sys.exit(1)
+
+    forwarded = sum(1 for name in shim_calls() if not name.startswith(("trace", "hint")))
+    print(f"guard ok: {covered} Veil GL call sites across {len(sites)} classes are guarded; "
+          f"{forwarded} distinct entry points forwarded to VulkanMod")
+
+
+if __name__ == "__main__":
+    main()

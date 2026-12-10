@@ -4,11 +4,13 @@ license = "LGPL-3.0-only"
 
 [[mods]]
 modId = "veil_gl_bridge"
-version = "0.4.4-experimental"
+version = "0.5.0-experimental"
 displayName = "Veil GL bridge (experimental)"
 description = '''
-Experimental bridge that sends Veil's direct LWJGL OpenGL calls to VulkanMod's
-GL emulation. Does not make Veil render; it only moves the failure point.
+Experimental bridge for Veil on VulkanMod. Guards every direct LWJGL OpenGL call
+Veil makes: calls VulkanMod emulates are forwarded, the rest are skipped with a
+one-line hint instead of faulting inside lwjgl_opengl.dll. Does not make Veil
+render.
 '''
 
 [[dependencies.veil_gl_bridge]]

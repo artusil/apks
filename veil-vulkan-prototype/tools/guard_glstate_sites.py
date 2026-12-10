@@ -37,36 +37,38 @@ NESTED = "META-INF/jarjar/veil-neoforge-1.21.1-4.3.2.jar"
 GL_STATE_MANAGER = "com/mojang/blaze3d/platform/GlStateManager"
 WATCHED = ("_texImage2D", "_texSubImage2D")
 
-# (class, method, descriptor) -> mixin simple name that must redirect that call.
-# The mixin is expected to contain a @Redirect for the method named here; the
-# check below only asserts that the source mentions the method, which is what
-# catches a redirect being dropped or written for the wrong overload.
+# The two `DynamicBuffer` uploads used to need hand-written mixins; both are now
+# covered by the generated guard layer (`VbGuard_*`), which owns every
+# GlStateManager upload site. This table is kept as the historical record of
+# what a *format-level* degradation would have to preserve, and the check below
+# only runs for entries that name a mixin.
 COVERED = {
     (
         "foundry/veil/impl/client/render/dynamicbuffer/DynamicBufferManager$DynamicBuffer",
         "init",
         "(II)V",
-    ): "VbDynamicBuffer",
+    ): "VbGuard_foundry_veil_impl_client_render_dynamicbuffer_DynamicBufferManager_DynamicBuffer",
     (
         "foundry/veil/impl/client/render/dynamicbuffer/DynamicBufferManager$DynamicBuffer",
         "resize",
         "(II)V",
-    ): "VbDynamicBuffer",
+    ): "VbGuard_foundry_veil_impl_client_render_dynamicbuffer_DynamicBufferManager_DynamicBuffer",
     # Cubemap uploads are already covered by the generic LWJGL redirect path;
     # recorded here so a change in shape is noticed rather than assumed.
     (
         "foundry/veil/api/client/render/texture/DynamicCubemapTexture",
         "upload",
         "(Lcom/mojang/blaze3d/platform/NativeImage;)V",
-    ): "VbDynamicCubemapTexture",
+    ): "VbGuard_foundry_veil_api_client_render_texture_DynamicCubemapTexture",
     (
         "foundry/veil/api/client/render/texture/DynamicCubemapTexture",
         "upload",
         "(ILcom/mojang/blaze3d/platform/NativeImage;)V",
-    ): "VbDynamicCubemapTexture",
+    ): "VbGuard_foundry_veil_api_client_render_texture_DynamicCubemapTexture",
 }
 
-MIXIN_DIR = "veil-vulkan-prototype/src/veil/java/veilbridge/veil"
+MIXIN_DIRS = ("veil-vulkan-prototype/src/veil/java/veilbridge/veil",
+              "veil-vulkan-prototype/src/veil/java/veilbridge/guard")
 
 
 def veil_jar(path):
@@ -101,9 +103,10 @@ def call_sites(inner):
 
 
 def mixin_covers(mixin, method, entry):
-    path = os.path.join(MIXIN_DIR, f"{mixin}.java")
-    if not os.path.exists(path):
-        return f"mixin source missing: {path}"
+    path = next((os.path.join(d, f"{mixin}.java") for d in MIXIN_DIRS
+                 if os.path.exists(os.path.join(d, f"{mixin}.java"))), None)
+    if path is None:
+        return f"mixin source missing for {mixin} in {MIXIN_DIRS}"
     source = open(path, encoding="utf-8").read()
     if f'method = "{method}' not in source:
         return f"{mixin} has no @Redirect for {method}"

@@ -8,18 +8,36 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Bridge the window-resize path.
  *
- * The client log from 0.4.3 dies in {@code GlUtil.vulkanFormat} with
- * {@code Unexpected type: 5125} while reallocating Veil's dynamic buffers.
- * The immediate cause is fixed in {@link VbDynamicBuffer} (both the {@code init}
- * and the {@code resize} uploads are now redirected). This mixin records the
- * resize itself, so the next log says exactly how far it got if anything later
- * in the same pass fails — that path also frees and rebuilds the first-person
- * and bloom framebuffers, which the bridge does not emulate yet.
+ * Records the stages of {@code VeilRenderer.resize}, {@code endFrame} and
+ * {@code free}, because each of them is a multi-step GL pass and the only useful
+ * evidence from a client run is "how far did it get". The 0.4.3 crash sat in the
+ * dynamic-buffer reallocation; 0.4.4 confirmed the resize completes. Whatever
+ * fails next - first-person/bloom rebuild, post-processing end-frame - will now
+ * be bracketed by a named line instead of appearing only as a dll offset.
+ *
+ * <p>The generated guard layer covers the GL calls themselves; this mixin only
+ * reports progress, so a missing log line still means a silent skip rather than
+ * a failed launch.
  */
 @Mixin(targets = "foundry.veil.api.client.render.VeilRenderer", remap = false)
 public abstract class VbVeilRenderer {
     @Inject(method = "resize(II)V", at = @At("HEAD"), require = 0, remap = false)
     private void veil$resize$head(int width, int height, CallbackInfo ci) {
         veilbridge.VeilGlShim.trace("VeilRenderer.resize " + width + "x" + height);
+    }
+
+    @Inject(method = "resize(II)V", at = @At("RETURN"), require = 0, remap = false)
+    private void veil$resize$return(int width, int height, CallbackInfo ci) {
+        veilbridge.VeilGlShim.trace("VeilRenderer.resize done " + width + "x" + height);
+    }
+
+    @Inject(method = "endFrame()V", at = @At("HEAD"), require = 0, remap = false)
+    private void veil$endFrame$head(CallbackInfo ci) {
+        veilbridge.VeilGlShim.trace("VeilRenderer.endFrame");
+    }
+
+    @Inject(method = "free()V", at = @At("HEAD"), require = 0, remap = false)
+    private void veil$free$head(CallbackInfo ci) {
+        veilbridge.VeilGlShim.trace("VeilRenderer.free");
     }
 }

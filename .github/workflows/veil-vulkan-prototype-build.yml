@@ -27,10 +27,20 @@ jobs:
             curl --fail --silent --show-error --location "https://repo.maven.apache.org/maven2/org/lwjgl/$module/3.3.3/$module-3.3.3.jar" -o "/tmp/lwjgl/$module.jar"
           done
           javac -cp '/tmp/lwjgl/*:release/vulkanmod-sable-entity-experimental.jar' -d /tmp/veil-stubs $(find veil-vulkan-prototype/compile-stubs -name '*.java') 2>/tmp/veil-stub-errors || { echo "::error::STUBS $(tr '\n' ' ' </tmp/veil-stub-errors)"; exit 1; }
-          javac -proc:none -cp '/tmp/veil-stubs:/tmp/lwjgl/*:release/vulkanmod-sable-entity-experimental.jar' -d /tmp/veil-classes veil-vulkan-prototype/src/main/java/veilbridge/*.java veil-vulkan-prototype/src/main/java/veilbridge/*.java veil-vulkan-prototype/src/veil/java/veilbridge/veil/*.java 2>/tmp/veil-errors || { echo "::error::$(tr '\n' ' ' </tmp/veil-errors)"; exit 1; }
+          # The guard layer is generated from the real Veil jar; a stale copy is a
+          # silent hole in exactly the crash class it exists to close, so the
+          # generator must reproduce the committed sources byte for byte.
+          echo "--- guard layer generation check ---"
+          pip install --quiet jawa
+          python3 veil-vulkan-prototype/tools/gen_lwjgl_guards.py --check
+          python3 veil-vulkan-prototype/tools/gen_lwjgl_guards.py --check-mixin-list
+          python3 veil-vulkan-prototype/tools/check_guard_syntax.py
+          echo "--- guard layer coverage check ---"
+          python3 veil-vulkan-prototype/tools/guard_gl_call_sites.py release/sable-vulkan-v10-vertex-label-experimental.jar
+          javac -proc:none -cp '/tmp/veil-stubs:/tmp/lwjgl/*:release/vulkanmod-sable-entity-experimental.jar' -d /tmp/veil-classes veil-vulkan-prototype/src/main/java/veilbridge/*.java veil-vulkan-prototype/src/main/java/veilbridge/*.java veil-vulkan-prototype/src/veil/java/veilbridge/veil/*.java veil-vulkan-prototype/src/veil/java/veilbridge/guard/*.java 2>/tmp/veil-errors || { echo "::error::$(tr '\n' ' ' </tmp/veil-errors)"; exit 1; }
           echo "--- mixin annotation guard ---"
           count=0
-          for f in /tmp/veil-classes/veilbridge/veil/*.class; do
+          for f in /tmp/veil-classes/veilbridge/veil/*.class /tmp/veil-classes/veilbridge/guard/*.class; do
             javap -v -p "$f" > /tmp/one.txt 2>&1 || true
             if ! grep -qE '^ +org\.spongepowered\.asm\.mixin\.Mixin\(' /tmp/one.txt; then
               echo "::error::GUARD $(basename "$f") lacks a class-level @Mixin; javap follows"
@@ -50,7 +60,6 @@ jobs:
           # Compiling against stubs cannot show which GlStateManager upload calls Veil
           # actually makes, so 0.4.3 shipped with DynamicBuffer.resize unredirected and
           # died in the client on "Unexpected type: 5125". Read the real Veil jar instead.
-          pip install --quiet jawa
           python3 veil-vulkan-prototype/tools/guard_glstate_sites.py release/sable-vulkan-v10-vertex-label-experimental.jar
           jar --create --file /tmp/veil-gl-bridge-experimental.jar -C /tmp/veil-classes . -C veil-vulkan-prototype/src/main/resources .
       - name: Publish experimental jar as a release asset

@@ -2,8 +2,6 @@ package veilbridge.veil;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
  * {@code VeilRenderSystem.init()} ends with four calls that cannot work on a
@@ -32,14 +30,10 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  */
 @Mixin(targets = "foundry.veil.api.client.render.VeilRenderSystem", remap = false)
 public abstract class VbVeilRenderSystemInit {
-    @Redirect(method = "init()V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL43C;glGenVertexArrays()I"), require = 0, remap = false)
-    private static int veil$init$glGenVertexArrays() {
-        return 0;
-    }
-    @Redirect(method = "init()V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glCreateVertexArrays()I"), require = 0, remap = false)
-    private static int veil$init$glCreateVertexArrays() {
-        return 0;
-    }
+    // The two VAO creators are no longer redirected here: the generated guard
+    // layer (veilbridge.guard) owns every GL call site in this class, so a second
+    // @Redirect on the same instruction would be a duplicate injection. It
+    // answers both with VulkanMod's own dummy VAO id (0) and logs the skip.
     @Overwrite(remap = false)
     public static int maxCombinedTextureUnits() {
         return 16;
