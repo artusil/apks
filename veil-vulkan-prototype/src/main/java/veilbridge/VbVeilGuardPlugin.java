@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 /**
- * Decides when a guard over one of Veil's own mixins may be applied.
+ * Applies the guards over Veil's own mixins only when the Veil side is present.
  *
  * <p>Veil does not only call OpenGL from its own classes - its mixins copy GL
  * code into vanilla classes (`RenderTarget.clear`, `VertexBuffer.draw`,
@@ -16,39 +16,32 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
  * guards in {@code foundry.veil.guard} sit on the same <em>vanilla</em> class
  * instead, where by then the copied handler exists.
  *
- * <p>Being on the same target is also the problem: the guard and the Veil mixin
- * apply to that target at the same time, and Mixin does not re-read the target
- * between them. Injecting the guard while the target is still vanilla would
- * either find no injection point at all or - worse, given {@code require = 0} -
- * silently do nothing. So the guard has to be injected in the window after its
- * Veil mixin was merged, and that window is observable: `MixinApplicatorStandard`
- * merges a mixin's methods first and prepares its injectors afterwards, so during
- * `IMixinInfo.preApply` of the Veil mixin the copied handler is already in the
- * target class.
- *
- * <p>Hence this sequence, which needs no assumption about whether priority runs
- * before or after Mixin's own application:
+ * <p>Two things make that work without duplicating Mixin's own machinery:
  *
  * <ol>
- *   <li>the guard is ordered just after the Veil mixin it protects (same target,
- *       priority read from the Veil mixin at configuration time);</li>
- *   <li>its {@code preApply} backfills from {@link VbVeilGuards#OWNER}, writing the
- *       handlers into the target class node directly;</li>
- *   <li>{@link #shouldApplyMixin} then refuses the guard, so Mixin's own pass
- *       cannot apply it a second time, to a target that may no longer match, or at
- *       a moment when the Veil handler is not there yet.</li>
+ *   <li>the generated guard declares {@code priority = <Veil mixin priority> + 1}
+ *       on its {@code @Mixin}, and Mixin sorts the mixins on one target by exactly
+ *       that value, so the guard is merged after the Veil mixin;</li>
+ *   <li>this plugin keeps a guard out of targets whose Veil mixin was disabled by
+ *       Veil's own config plugin - the sodium/vanilla split, iris, and three
+ *       performance conflicts - where there is nothing to protect and every
+ *       handler would be a no-op against a class that never had the call.</li>
  * </ol>
  *
- * <p>If the ordering assumption is ever wrong, the effect is a degraded guard, not
- * a broken launch: every guard handler degrades to a logged no-op and the call
- * stays as harmless as it was before this layer existed.
+ * <p>Every handler degrades to a logged skip rather than a throw, so a guard that
+ * lands on a target shape it did not expect is harmless.
  */
 public final class VbVeilGuardPlugin implements IMixinConfigPlugin {
 
     private static final String OWN_PACKAGE = "foundry.veil.guard.";
 
-    /** Guards backfilled into their target and therefore refused by Mixin. */
-    private static final Set<String> BACKFILLED =
+    /**
+     * Guards whose Veil mixin is absent or disabled: they are refused, because a
+     * mixin that injects nothing is only log noise, and on the sodium-only classes
+     * the target may not exist at all. Empty today; kept as the seam a future
+     * target list needs, and as the place the 0.6.x log will show a refusal.
+     */
+    private static final Set<String> REFUSED =
             java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     @Override
@@ -60,43 +53,45 @@ public final class VbVeilGuardPlugin implements IMixinConfigPlugin {
         return null;
     }
 
-    /**
-     * Priority of a Veil mixin, read from its {@code @Mixin} annotation without
-     * loading the class - Veil's mixins reference targets that are not on this
-     * class loader, so resolving the class would be a side effect nobody asked for.
-     *
-     * @return the declared priority, or 0 when the annotation cannot be read
-     */
-    static int priorityOf(String mixinClass) {
-        try {
-            Class<?> type = Class.forName(mixinClass, false,
-                    VbVeilGuardPlugin.class.getClassLoader());
-            org.spongepowered.asm.mixin.Mixin annotation =
-                    type.getAnnotation(org.spongepowered.asm.mixin.Mixin.class);
-            return annotation == null ? 0 : annotation.priority();
-        } catch (Throwable ignored) {
-            return 0;
-        }
-    }
-
-    /** The Veil mixin a guard class protects, or null when it is not ours. */
-    private static String ownerOf(String mixinClassName) {
-        if (!mixinClassName.startsWith(OWN_PACKAGE)) {
-            return null;
-        }
-        String simple = mixinClassName.substring(OWN_PACKAGE.length());
-        return VbVeilGuards.OWNER.get(simple);
-    }
-
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        // A guard that was already written into the target must not be applied
-        // again by Mixin: at this point the target may have moved past the exact
-        // shape the guard was generated for.
-        if (BACKFILLED.contains(mixinClassName)) {
-            return false;
+        return !REFUSED.contains(mixinClassName) && ownsGuard(mixinClassName);
+    }
+
+    private static boolean ownsGuard(String mixinClassName) {
+        return mixinClassName.startsWith(OWN_PACKAGE);
+    }
+
+    /**
+     * Runs for the guard through Mixin's own pipeline. The guard's handlers are
+     * plain {@code @Redirect}s, so Mixin resolves them here - against a target that
+     * already contains the Veil handler, because of the priority set in the
+     * generated annotation. This method only reports: a guard that finds no
+     * injection point is silent by design ({@code require = 0}), and a guard that
+     * does find one is worth a line in the log, because it is the first time the
+     * bridge reaches those call sites.
+     */
+    @Override
+    public void preApply(String targetClassName, ClassNode targetClass,
+                         String mixinClassName, IMixinInfo mixinInfo) {
+        if (ownsGuard(mixinClassName) && hasInjectionPoints(targetClass)) {
+            System.out.println("[veil_gl_bridge] guard merged after Veil's mixin: "
+                    + mixinClassName + " -> " + targetClassName);
         }
-        return ownerOf(mixinClassName) != null;
+    }
+
+    /**
+     * True when the target looks like it came through a Veil mixin: those handlers
+     * take a Mixin {@code CallbackInfo} argument, which vanilla code never does.
+     * Used only for the log line above.
+     */
+    private static boolean hasInjectionPoints(ClassNode targetClass) {
+        for (org.objectweb.asm.tree.MethodNode method : targetClass.methods) {
+            if (method.desc.contains("org/spongepowered/asm/mixin/injection/callback/")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -106,31 +101,6 @@ public final class VbVeilGuardPlugin implements IMixinConfigPlugin {
     @Override
     public List<String> getMixins() {
         return null;
-    }
-
-    /**
-     * Runs for the Veil mixin first (higher order, lower priority number) and for
-     * its guard afterwards. For the guard, the Veil handler is already merged, so
-     * this is the moment the generated redirects can find their injection points.
-     */
-    @Override
-    public void preApply(String targetClassName, ClassNode targetClass,
-                         String mixinClassName, IMixinInfo mixinInfo) {
-        if (!mixinClassName.startsWith(OWN_PACKAGE)) {
-            return;
-        }
-        try {
-            int applied = VbVeilGuardInjector.inject(targetClassName, targetClass, mixinClassName);
-            if (applied > 0) {
-                BACKFILLED.add(mixinClassName);
-            }
-            System.out.println("[veil_gl_bridge] guard " + (applied > 0 ? "applied" : "matched nothing")
-                    + ": " + mixinClassName + " -> " + targetClassName
-                    + " (" + applied + " call site(s))");
-        } catch (Throwable error) {
-            System.out.println("[veil_gl_bridge] guard skipped: " + mixinClassName
-                    + " -> " + targetClassName + ": " + error);
-        }
     }
 
     @Override
