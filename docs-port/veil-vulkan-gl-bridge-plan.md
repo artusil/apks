@@ -507,6 +507,12 @@ recorded mixin. Run against the 0.4.3 tree it reports `UNCOVERED
 DynamicBufferManager$DynamicBuffer.resize(II)V`; with the fix, four sites are
 covered. That is the check that should have existed before any of this shipped.
 
+Because `defaultRequire` is 0, a redirect that silently fails to match does not
+abort the launch — that is how 0.4.3 behaved. The bridge therefore reports its own
+coverage at runtime instead: `glTexImage2DInt` logs `init:` and `resize:`
+separately, so a log that shows only `init:` means the resize redirect did not
+attach, and a log that shows both means Veil's resize got through.
+
 This does not change the ceiling. 245 entry points are still unbridged, and the
 first-person/bloom pass that `VeilRenderer.resize` continues into uses framebuffer
 and shader paths that are not emulated. It changes only what the next log will
@@ -514,9 +520,11 @@ show.
 
 ## Status
 
-- Eighth JAR in preparation for `0.4.4-experimental`: 77 mixins (`VbVeilRenderer`,
-  `VbDynamicCubemapTexture` added), the `DynamicBuffer.resize` redirect that
-  0.4.3 was missing, and a new CI guard for `GlStateManager` call sites.
+- Eighth JAR published (`veil-gl-bridge-experimental.jar`, 117 308 bytes, CI run
+  `48549296541`), version `0.4.4-experimental`, 77 mixins. It contains the
+  `DynamicBuffer.resize` redirect that 0.4.3 was missing, and its build is the
+  first one to run the `GlStateManager` call-site guard. **Not yet loaded by a
+  client** — 0.4.3 is still the only build whose behaviour is known.
 - Seventh JAR published (`veil-gl-bridge-experimental.jar`, 115 379 bytes, CI
   run `48547155716`), version `0.4.3-experimental`, 75 mixins. History: 0.4.1 =
   114 845 bytes, 0.4.2 = 115 364 bytes.
