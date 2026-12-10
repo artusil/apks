@@ -29,3 +29,9 @@ side = "CLIENT"
 
 [[mixins]]
 config = "veilbridge.mixins.json"
+
+# The guard layer has its own config because Mixin resolves entries relative to
+# the config's own package: `veilbridge.veil` cannot reach `veilbridge.guard`,
+# and a dotted entry is not treated as absolute (that is how 0.5.0 aborted).
+[[mixins]]
+config = "veilbridge.guard.mixins.json"

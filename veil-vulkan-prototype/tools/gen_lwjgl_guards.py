@@ -62,9 +62,9 @@ VEIL_WRAPPER = "release/sable-vulkan-v10-vertex-label-experimental.jar"
 VEIL_NESTED = "META-INF/jarjar/veil-neoforge-1.21.1-4.3.2.jar"
 VULKANMOD_JAR = "vulkanmod-0.5.5-dev+3.1.jar"
 SHIM_PKG = "veilbridge"
-GUARD_PREFIX = "guard."
-OUT_DIR = "veil-vulkan-prototype/src/veil/java/veilbridge/veil/guard"
-MIXIN_CONFIG = "veil-vulkan-prototype/src/main/resources/veilbridge.mixins.json"
+GUARD_PACKAGE = "veilbridge.guard"
+OUT_DIR = "veil-vulkan-prototype/src/veil/java/veilbridge/guard"
+GUARD_CONFIG = "veil-vulkan-prototype/src/main/resources/veilbridge.guard.mixins.json"
 
 # ---------------------------------------------------------------------------
 # Forwarding table: (GL entry, descriptor) -> VeilGlShim method with the same
@@ -251,7 +251,7 @@ def mixin_class_name(internal: str) -> str:
     return "VbGuard_" + re.sub(r"[^A-Za-z0-9_]", "_", internal)
 
 
-FILE_HEADER = """package veilbridge.veil.guard;
+FILE_HEADER = """package veilbridge.guard;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -394,47 +394,64 @@ def escape(text: str) -> str:
     return text.replace("\\", "\\\\").replace('"', '\\"')
 
 
-def write_mixin_list(names, path=MIXIN_CONFIG):
-    """Append the generated guard mixins to the config without disturbing order."""
+def write_mixin_config(names, path=GUARD_CONFIG):
+    """Write the guard mixins into their own config, in their own package.
+
+    Mixin resolves every entry in a config relative to that config's `package`,
+    and a dotted entry is *not* absolute - 0.5.0 shipped `guard.VbGuard_...`
+    under `package: veilbridge.veil` and Mixin looked for
+    `veilbridge.veil.guard.VbGuard_...`. The classes were in
+    `veilbridge.guard`, which is not in the `veilbridge.veil` tree, so the whole
+    launch aborted before Minecraft loaded. A separate config with its own
+    matching package removes the possibility entirely.
+    """
     import json
-    with open(path, encoding="utf-8") as handle:
-        config = json.load(handle)
-    client = config["client"]
-    head = [n for n in client if not n.startswith(GUARD_PREFIX)]
-    # Guard mixins live in their own package; Mixin resolves them relative to
-    # `package`, so they are listed by file name and resolved by the same
-    # package unless the entry contains a dot. Keep them at the end.
-    tail = sorted(GUARD_PREFIX + name for name in names)
-    merged = head + tail
-    if merged == client:
-        return False
-    config["client"] = merged
+    config = json.loads(CONFIG_TEMPLATE)
+    config["package"] = GUARD_PACKAGE
+    config["client"] = sorted(names)
     with open(path, "w", encoding="utf-8") as handle:
         json.dump(config, handle, indent=4)
         handle.write("\n")
-    return True
+    return path
 
 
-def mixin_list_check(names) -> None:
-    """The mixin config must list every generated guard exactly once, last."""
+CONFIG_TEMPLATE = """{
+    "required": true,
+    "minVersion": "0.8",
+    "package": "veilbridge.guard",
+    "compatibilityLevel": "JAVA_21",
+    "injectors": {
+        "defaultRequire": 0
+    },
+    "client": []
+}"""
+
+
+def mixin_config_check(names) -> None:
     import json
-    with open(MIXIN_CONFIG, encoding="utf-8") as handle:
+    with open(GUARD_CONFIG, encoding="utf-8") as handle:
         config = json.load(handle)
-    listed = config["client"]
-    expected = [n for n in listed if not n.startswith(GUARD_PREFIX)]
-    expected += sorted(GUARD_PREFIX + name for name in names)
-    if listed != expected:
-        print(f"::error::GUARD {MIXIN_CONFIG} does not list the {len(names)} "
-              "generated guard mixins (run gen_lwjgl_guards.py)")
+    problems = []
+    if config.get("package") != GUARD_PACKAGE:
+        problems.append(f"package is {config.get('package')!r}, expected {GUARD_PACKAGE!r}")
+    if sorted(config.get("client", [])) != sorted(names):
+        missing = set(names) - set(config.get("client", []))
+        extra = set(config.get("client", [])) - set(names)
+        problems.append(f"{len(missing)} guard mixin(s) missing, {len(extra)} stale")
+    if problems:
+        for problem in problems:
+            print(f"::error::GUARD {GUARD_CONFIG}: {problem}")
+        print("::error::GUARD run tools/gen_lwjgl_guards.py and commit the result")
         sys.exit(1)
-    print(f"guard ok: {len(names)} generated guard mixins are registered in {MIXIN_CONFIG}")
+    print(f"guard ok: {len(names)} guard mixins are registered in {GUARD_CONFIG} "
+          f"under package {GUARD_PACKAGE}")
 
 
 def main():
     check = "--check" in sys.argv
     if "--check-mixin-list" in sys.argv:
         names, _total, _forwarded = generate(tempfile.mkdtemp())
-        mixin_list_check(names)
+        mixin_config_check(names)
         return
     if not os.path.exists(VEIL_WRAPPER):
         raise SystemExit(f"::error::generator: missing {VEIL_WRAPPER}")
@@ -467,7 +484,8 @@ def main():
     if os.path.isdir(OUT_DIR):
         shutil.rmtree(OUT_DIR)
     shutil.copytree(tmp, OUT_DIR)
-    write_mixin_list(names)
+    write_mixin_config(names)
+    print(f"wrote {GUARD_CONFIG} with {len(names)} entries")
     print(f"wrote {OUT_DIR}")
 
 

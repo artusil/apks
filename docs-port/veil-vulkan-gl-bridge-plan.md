@@ -677,3 +677,56 @@ log now carries the information to act on them:
   VulkanMod. 630 of its 897 GL call sites now degrade with a log line, and the
   families VulkanMod cannot emulate at all — vertex arrays, shader introspection,
   DSA — are what layer 2 would have to build natively.
+
+## The 0.5.0 log: the mixin config resolved into the wrong package
+
+0.5.0 never reached Minecraft. The launch aborted during Mixin prepare:
+
+```
+Mixin prepare for mod veil_gl_bridge failed preparing
+veilbridge.guard.VbGuard_..._render_Skin in veilbridge.mixins.json
+  InvalidMixinException: The specified mixin
+  'veilbridge.veil.veilbridge.guard.VbGuard_..._render_Skin' was not found
+```
+
+Two separate mistakes, both mine, and the second is the one worth keeping:
+
+1. **Mixin does not treat a dotted entry as absolute.** Every entry in a config
+   is resolved as `<package>/<entry>`, so listing
+   `veilbridge.guard.VbGuard_Skin` under `package: veilbridge.veil` asks for
+   `veilbridge.veil.guard.VbGuard_Skin`, which is exactly the doubled name in
+   the log. The generated classes were in `veilbridge.guard`, outside the
+   `veilbridge.veil` tree, so every one of the 119 was unreachable.
+2. **The 0.5.1 fix attempt then pointed the compiler at a directory that
+   contained nothing**, so the generated mixins were neither compiled nor
+   packaged; the config listed them and the jar did not have them. The
+   `verify_jar_mixins.py` check added in that attempt passed anyway, because it
+   only compared the config against the jar *first config* and would have
+   accepted an empty list.
+
+The lesson is the same one this project keeps relearning: a check that only
+looks at the source tree cannot see what the loader sees.
+
+### What 0.5.1 changes
+
+- The guard layer has **its own mixin config**,
+  `veilbridge.guard.mixins.json`, with `package: veilbridge.guard` and entries
+  that are bare class names. Both configs are declared in
+  `neoforge.mods.toml`. This removes the prefix question entirely rather than
+  working around it.
+- `tools/verify_jar_mixins.py` now takes every config, opens the finished jar,
+  and requires (a) each entry to resolve to a real class file inside the jar,
+  (b) that class to carry `@Mixin`, (c) every `[[mixins]] config = ...` in
+  `neoforge.mods.toml` to be one of the configs being checked, and (d) no
+  checked config to be undeclared. A config that is written but not packaged
+  fails the build now, which is exactly what happened to the guard layer.
+- The generator writes the config itself (`--check` diffs it byte for byte), so
+  the package, the entry list and the `defaultRequire: 0` setting cannot drift
+  from the sources.
+- `check_guard_syntax.py`, `guard_gl_call_sites.py` and `guard_glstate_sites.py`
+  all follow the new directory, so the coverage proof still covers 792 call
+  sites across 113 Veil classes.
+
+Verified locally before publishing: all four guards green, the jar-checker
+green against a jar assembled from the tree, and a deliberate reproduction of
+the 0.5.0 layout makes it fail. **Not yet loaded by a client.**

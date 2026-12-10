@@ -68,7 +68,7 @@ COVERED = {
 }
 
 MIXIN_DIRS = ("veil-vulkan-prototype/src/veil/java/veilbridge/veil",
-              "veil-vulkan-prototype/src/veil/java/veilbridge/veil/guard")
+              "veil-vulkan-prototype/src/veil/java/veilbridge/guard")
 
 
 def veil_jar(path):

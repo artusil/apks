@@ -35,7 +35,7 @@ from jawa.cf import ClassFile
 
 DEFAULT_JAR = "release/sable-vulkan-v10-vertex-label-experimental.jar"
 NESTED = "META-INF/jarjar/veil-neoforge-1.21.1-4.3.2.jar"
-GUARD_DIR = "veil-vulkan-prototype/src/veil/java/veilbridge/veil/guard"
+GUARD_DIR = "veil-vulkan-prototype/src/veil/java/veilbridge/guard"
 MIXIN_CONFIG = "veil-vulkan-prototype/src/main/resources/veilbridge.mixins.json"
 SHIM = "veil-vulkan-prototype/src/main/java/veilbridge/VeilGlShim.java"
 

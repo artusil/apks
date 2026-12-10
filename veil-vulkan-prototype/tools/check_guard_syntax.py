@@ -23,7 +23,7 @@ import os
 import re
 import sys
 
-GUARD_DIR = "veil-vulkan-prototype/src/veil/java/veilbridge/veil/guard"
+GUARD_DIR = "veil-vulkan-prototype/src/veil/java/veilbridge/guard"
 EXTRA_DIR = "veil-vulkan-prototype/src/veil/java/veilbridge/veil"
 MIXIN_CONFIG = "veil-vulkan-prototype/src/main/resources/veilbridge.mixins.json"
 MIXIN_TARGET = re.compile(r'@Mixin\(targets = "([^"]+)"')
