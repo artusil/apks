@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  *
  * <p>Forwarded: glBindBuffer(II)V, glDrawArraysInstanced(IIII)V, glDrawElementsInstanced(IIIJI)V, glGetInteger(I)I, glMultiDrawElementsIndirect(IIJII)V
  */
-@Mixin(targets = "com.mojang.blaze3d.vertex.VertexBuffer", remap = false)
+@Mixin(targets = "com.mojang.blaze3d.vertex.VertexBuffer", priority = 1, remap = false)
 public abstract class VbGuard_foundry_veil_mixin_pipeline_client_PipelineVertexBufferMixin {
     @Unique
     private static final String veil$veilMixin = "foundry.veil.mixin.pipeline.client.PipelineVertexBufferMixin";

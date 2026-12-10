@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  *
  * <p>Forwarded: getMessage(IJ)Ljava/lang/String;
  */
-@Mixin(targets = "com.mojang.blaze3d.platform.GlDebug", remap = false)
+@Mixin(targets = "com.mojang.blaze3d.platform.GlDebug", priority = 1, remap = false)
 public abstract class VbGuard_foundry_veil_mixin_debug_client_DebugGlDebugMixin {
     @Unique
     private static final String veil$veilMixin = "foundry.veil.mixin.debug.client.DebugGlDebugMixin";

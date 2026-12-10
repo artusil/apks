@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  *
  * <p>Forwarded: _activeTexture(I)V, _bindTexture(I)V, _clear(IZ)V, _clearColor(FFFF)V, _colorMask(ZZZZ)V, _depthMask(Z)V, _disableBlend()V, _disableDepthTest()V, _getActiveTexture()I, _viewport(IIII)V, glBlitNamedFramebuffer(IIIIIIIIIIII)V, glClearNamedFramebufferfv(IIILjava/nio/FloatBuffer;)V, glClearNamedFramebufferfv(III[F)V, glClearTexImage(IIIILjava/nio/FloatBuffer;)V, glClearTexImage(IIII[F)V, glCopyImageSubData(IIIIIIIIIIIIIII)V, glDrawTextureNV(IIFFFFFFFFF)V, glGetError()I, glGetInteger(I)I, glIsTexture(I)Z
  */
-@Mixin(targets = "com.mojang.blaze3d.pipeline.RenderTarget", remap = false)
+@Mixin(targets = "com.mojang.blaze3d.pipeline.RenderTarget", priority = 1, remap = false)
 public abstract class VbGuard_foundry_veil_mixin_performance_client_PerformanceRenderTargetMixin {
     @Unique
     private static final String veil$veilMixin = "foundry.veil.mixin.performance.client.PerformanceRenderTargetMixin";

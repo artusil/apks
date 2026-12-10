@@ -315,6 +315,7 @@ def collect_veil_mixin_sites():
                 for entry in config.get(key) or []:
                     configs[package + "." + entry] = config
         targets = {}
+        priorities = {}
         sites = collections.defaultdict(list)
         for cls, config in sorted(configs.items()):
             path = cls.replace(".", "/") + ".class"
@@ -324,6 +325,9 @@ def collect_veil_mixin_sites():
             annotation = class_annotation(cf, "Lorg/spongepowered/asm/mixin/Mixin;")
             if not annotation:
                 continue
+            priority = annotation.get("priority", 0)
+            if not isinstance(priority, int):
+                priority = 0
             raw = annotation.get("targets") or annotation.get("value")
             if isinstance(raw, list) and raw and isinstance(raw[0], tuple):
                 raw = [v[1] for v in raw]
@@ -338,6 +342,7 @@ def collect_veil_mixin_sites():
                     text = text.replace(".", "/")
                 resolved.append(text)
             targets[cls] = resolved
+            priorities[cls] = priority
         for cls, target in sorted(targets.items()):
             cf = ClassFile(io.BytesIO(nested.read(cls.replace(".", "/") + ".class")))
             for method in cf.methods:
@@ -363,7 +368,7 @@ def collect_veil_mixin_sites():
                         sites[(vanilla, cls, method.name.value, method.descriptor.value)].append(
                             (simple, entry, desc, seen[key]))
                     seen[key] += 1
-        return sites
+        return sites, priorities
 
 
 def class_annotation(cf, descriptor):
@@ -565,7 +570,7 @@ def generate_veil_mixin_guards(out_dir: str):
     priorities, so a `@Redirect` may only be injected for the Veil mixin that was
     just merged - see `veilbridge.veil_guard_prio`.
     """
-    sites = collect_veil_mixin_sites()
+    sites, veil_priorities = collect_veil_mixin_sites()
     if not sites:
         raise SystemExit("::error::generator: no GL call sites found inside Veil's own mixins")
 
@@ -633,6 +638,12 @@ def generate_veil_mixin_guards(out_dir: str):
             '    /** Generated site table: method(mdesc)>owner;call(desc);ordinal. */\n'
             f'    static final String veil$sites = "{sites_spec}";\n')
         text = header + "    " + extra + "".join(body) + "}\n"
+        # Mixin sorts the mixins on one target by priority, so running right after
+        # the Veil mixin is a property of the annotation, not of load order.
+        text = text.replace(
+            f'@Mixin(targets = "{escape(vanilla.replace("/", "."))}", remap = false)',
+            f'@Mixin(targets = "{escape(vanilla.replace("/", "."))}", '
+            f'priority = {veil_priorities.get(veil_mixin, 0) + 1}, remap = false)')
         text = text.replace(
             "import org.spongepowered.asm.mixin.Mixin;",
             "import org.spongepowered.asm.mixin.Mixin;\nimport org.spongepowered.asm.mixin.Unique;")

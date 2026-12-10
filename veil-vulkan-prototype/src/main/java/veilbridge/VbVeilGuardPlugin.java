@@ -55,20 +55,6 @@ public final class VbVeilGuardPlugin implements IMixinConfigPlugin {
     public void onLoad(String mixinPackage) {
     }
 
-    /**
-     * The guard has to be merged after the Veil mixin it protects, and Mixin sorts
-     * every mixin on a target by this value. Reading the Veil mixin's own priority
-     * keeps the two adjacent without assuming what Mixin's default is.
-     */
-    @Override
-    public int getPriority() {
-        int priority = Integer.MIN_VALUE + 1;
-        for (String mixin : VbVeilGuards.OWNER.values()) {
-            priority = Math.max(priority, priorityOf(mixin) + 1);
-        }
-        return priority == Integer.MIN_VALUE + 1 ? 0 : priority;
-    }
-
     @Override
     public String getRefMapperConfig() {
         return null;
