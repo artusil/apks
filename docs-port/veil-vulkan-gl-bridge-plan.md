@@ -790,3 +790,58 @@ release.
   `48556963423`), version `0.5.2-experimental`: 122 mixins total (5 hand-written
   + 117 generated), 895 guarded sites, 267 forwarded, 628 degraded. All CI gates
   green. **Not yet loaded by a client.**
+
+## The 0.5.2 log
+
+0.5.2 launched further than any build before it: both configs loaded, the
+overwrite/redirect collision was gone, and the log reached
+
+```
+[veil_gl_bridge] hint: VeilRenderSystem.init -> GL43C.glGenVertexArrays skipped
+[veil_gl_bridge] VeilRenderer.resize 925x530
+[veil_gl_bridge] VeilRenderer.resize done 925x530
+---
+
+and then died natively at `lwjgl_opengl.dll+0xe5f5` - the *same* offset as the
+0.4.4 crash, and with no Java frames in the log, because those go to
+`hs_err_pid19676.log` and not to the console.
+
+That is the real finding of this run, and it is not a call site: the guard layer
+covers 895 sites, but Veil also makes **73 GL calls from inside its own mixins**.
+Those mixins copy handlers into vanilla classes (`RenderTarget.clear`,
+`_blitToScreen`, `VertexBuffer.draw`, `ShaderInstance.updateLocations`,
+`ShaderRecompileShaderInstanceMixin.veil$applyCompile`), and Mixin refuses a mixin
+on a mixin - so `veilbridge.guard` could never see them. `PerformanceRenderTargetMixin`
+alone carries every blit/clear path of the main framebuffer, and it starts running
+exactly when the resize finishes. The crash moved to the first code the layer could
+not reach, which is the pattern this project has been breaking build by build.
+
+### What 0.6.0 changes
+
+- A third layer, `foundry.veil.guard`, generated from the same jars: one mixin per
+  (vanilla target, Veil mixin) pair, 9 in total, carrying all **73** call sites.
+  Each declares `priority = <Veil mixin priority> + 1`, which is what Mixin sorts
+  the mixins on one target by, so the guard is merged right after the Veil handler
+  that contains the call.
+- `VbVeilGuardPlugin` keeps the layer honest: it only applies guards whose Veil
+  mixin is actually present (Veil's own config plugin disables whole groups -
+  sodium/vanilla split, iris, three performance incompatibilities).
+- `check_guard_syntax.py` grew from 897 to 968 handlers and now cross-checks the
+  guard's owner constant against its filename, so a guard that protects nothing
+  fails the build instead of failing silently.
+- `guard_gl_call_sites.py` proves the new group: *"73 GL call sites inside Veil's
+  own mixins are guarded by 9 guards over 7 vanilla classes"*, alongside the
+  original *"790 Veil GL call sites across 111 classes"*.
+
+### Breadcrumbs, because the log has no Java stack
+
+The one thing no build could do was name the call that died: a native fault leaves
+no Java stack in the log. Every generated handler now writes its name into a
+128-slot ring buffer (`VeilGlShim.crumb`), and a daemon thread keeps the tail in
+`veil-gl-bridge-last-calls.log` in the game directory, newest state every 500 ms.
+If the next launch dies natively, that file names the last guarded call Veil ran,
+which is the call the crash belongs to.
+
+- Thirteenth JAR published, version `0.6.0-experimental`, CI `48561416879`,
+  222 540 bytes: 131 mixins in three configs (5 hand-written, 117 over Veil
+  classes, 9 over Veil's own mixins). **Not yet loaded by a client.**
