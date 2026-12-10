@@ -1302,3 +1302,7 @@ If the next log still ends in `lwjgl_opengl.dll` with no intervening
 in Veil or Sable reaches at all, and the next step is `hs_err_pid*.log`: its
 stack names the Java method that made the native call, and that is the one thing
 the console log cannot show.
+
+- Nineteenth JAR, version `0.6.6-experimental`, CI `48589027761` (after a rerun of
+  the usual transient exit 22), 242 121 bytes:
+  https://github.com/artusil/apks/releases/download/veil-gl-bridge-experimental/veil-gl-bridge-experimental.jar
