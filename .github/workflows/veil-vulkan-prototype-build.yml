@@ -62,6 +62,12 @@ jobs:
           # died in the client on "Unexpected type: 5125". Read the real Veil jar instead.
           python3 veil-vulkan-prototype/tools/guard_glstate_sites.py release/sable-vulkan-v10-vertex-label-experimental.jar
           jar --create --file /tmp/veil-gl-bridge-experimental.jar -C /tmp/veil-classes . -C veil-vulkan-prototype/src/main/resources .
+          echo "--- packaged jar contents check ---"
+          # 0.5.0 passed every source-level guard and still aborted the launch: the
+          # mixin config resolves entries relative to its own `package`, and the
+          # generated classes were in a different one. Only the finished jar shows
+          # that, so check the finished jar.
+          python3 veil-vulkan-prototype/tools/verify_jar_mixins.py /tmp/veil-gl-bridge-experimental.jar veil-vulkan-prototype/src/main/resources/veilbridge.mixins.json veilbridge.mixins.json
       - name: Publish experimental jar as a release asset
         env:
           GH_TOKEN: ${{ github.token }}
