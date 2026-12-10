@@ -465,6 +465,42 @@ public final class VeilGlShim {
         return null;
     }
 
+    /**
+     * Names the Veil/VulkanMod conflict that the native-crash fixes exposed.
+     *
+     * <p>0.7.2 closed the native-crash era: {@code glGenTextures},
+     * {@code glGenVertexArrays}, {@code glGetProgrami} and
+     * {@code glGetActiveUniform} all reach the shim, and the client got past the
+     * point that killed 0.6.9 through 0.7.1. What it hits next is not a GL call at
+     * all - Veil dereferences {@code this.vertexProgram} and finds null:
+     *
+     * <pre>
+     * NullPointerException: Cannot invoke
+     *   "...ShaderRecompileProgramAccessor.getId()" because "this.vertexProgram" is null
+     *   at ShaderInstance.handler$znm004$veil$init
+     * </pre>
+     *
+     * <p>The field is null because VulkanMod
+     * {@code net.vulkanmod.mixin.render.ShaderInstanceM} {@code @Overwrite}s
+     * {@code close()}, {@code apply()} and {@code setDefaultUniforms()}, and its
+     * {@code @Inject} on {@code ShaderInstance.<init>} redirects
+     * {@code ProgramManager.getOrCreate} to null - VulkanMod compiles shaders into
+     * pipelines and keeps no GL program objects for Veil to introspect.
+     *
+     * <p>Kept as a reporting seam rather than a fix: the NPE comes from Veil's
+     * {@code @Shadow} fields, and no GL answer can populate them. The log line
+     * exists so a future build does not have to rediscover a null field.
+     */
+    public static void noProgramHandle(String where) {
+        if (NOTED_NEUTRAL.add("nohandle:" + where)) {
+            System.out.println("[veil_gl_bridge] Veil expected a GL program handle in "
+                    + where + ", but VulkanMod keeps no GL program objects: it overwrites"
+                    + " ShaderInstance.close/apply/setDefaultUniforms and redirects"
+                    + " ProgramManager.getOrCreate to null. This is a Veil/VulkanMod"
+                    + " conflict, not a missing GL entry point.");
+        }
+    }
+
     private static final java.util.Set<String> NOTED_NEUTRAL =
             java.util.concurrent.ConcurrentHashMap.newKeySet();
 

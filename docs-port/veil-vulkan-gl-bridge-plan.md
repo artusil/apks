@@ -1778,3 +1778,75 @@ is non-zero on `ShaderInstance`, the rewrite reached Veil's handler and the
 `call: ...glGetProgrami` line should follow. If it is zero, `postApply` is not
 seeing the `@MixinMerged` annotation this assumes - and the log will say so
 before the crash does.
+
+## 0.7.2 in the client: the native crashes are gone, the conflict is not
+
+The 0.7.2 log is the first one where nothing faults inside `lwjgl_opengl.dll`.
+Every call the bridge was built for reached the shim:
+
+```
+guard applied: ...ShaderInstanceMixin -> ShaderInstance
+  | this guard's handlers=27 | merged GL calls rewritten=3 | ...
+guard applied: ...PipelineVertexBufferMixin -> VertexBuffer | ... rewritten=1
+call: DynamicBufferManager.<init> -> GL12C.glGenTextures
+call: VeilRenderSystem.init -> GL43C.glGenVertexArrays
+call: Minecraft.resizeDisplay head <- Minecraft.resizeDisplay <- Minecraft.<init>
+call: FramebufferManager.resizeFramebuffers 925x530
+neutral: GL20C.glGetProgrami has no VulkanMod counterpart; answering the success value
+neutral: GL20C.glGetActiveUniform has no VulkanMod counterpart; answering 0
+```
+
+`merged GL calls rewritten=3` is the number the previous plan asked for, and it
+is non-zero exactly where the merged handler lives. The selector rule found in
+0.7.2 was the last blocker in the GL path, and it is gone.
+
+### What replaces it
+
+The client now stops in Veil, not in the driver:
+
+```
+java.lang.NullPointerException: Cannot invoke
+  "foundry.veil.mixin.shader_recompile.accessor.ShaderRecompileProgramAccessor.getId()"
+  because "this.vertexProgram" is null
+    at ShaderInstance.handler$znm004$veil$init
+    at ShaderInstance.<init>
+    at GameRenderer.preloadUiShader
+```
+
+`net.vulkanmod.mixin.render.ShaderInstanceM` (verified against
+`vulkanmod-sable-entity-experimental.jar`) does this:
+
+- `@Overwrite` on `close()`, `apply()`, `setDefaultUniforms()`, `clear()`;
+- `@Inject` on `ShaderInstance.<init>` with state `TAIL`, redirecting
+  `ProgramManager.getOrCreate(ResourceProvider, Program$Type, String)` to null;
+- `@Redirect` on `loadNames` and `bindAttr`.
+
+VulkanMod compiles shaders straight into `GraphicsPipeline` objects and keeps no
+GL program. Veil's recompile layer reads `@Shadow vertexProgram` /
+`fragmentProgram` through a `@Mixin interface` accessor and calls `getId()` on
+them. Nothing in between is a GL call, so no entry point in `VeilGlShim` can
+answer it: the fields are never assigned.
+
+### Why the bridge cannot fix this
+
+Three routes were checked against the bytecode and are all closed:
+
+- `@Redirect`/`@At("TAIL")` on the same call needs the mixin class to be a merge
+  target. Mixin refuses a mixin on a mixin; `@TargetHandler` lives in MixinSquared
+  and MixinSquared is not a dependency of this jar.
+- Filling the `@Shadow` fields ourselves would mean writing `Program` objects that
+  VulkanMod's `@Overwrite`d `close()`/`apply()` never use - the pipeline is the
+  only thing that gets rendered, so the objects would exist and be ignored.
+- Excluding Veil's `veil.shader_recompile.mixins.json` would need a config edit in
+  another mod's jar, and its plugin (`foundry.veil.VeilMixinPluginImpl`) returns a
+  hard-coded set - there is no `shouldApplyMixin` hook to influence from outside.
+
+So this is a Veil/VulkanMod incompatibility that the bridge narrowed to one
+method instead of one process death. `VeilGlShim.noProgramHandle` records it.
+
+### What would actually run
+
+Veil's shader-recompile layer exists to hot-swap programs for Veil's own shader
+pack. With VulkanMod owning the pipeline there is nothing to hot-swap, so the
+layer is dead weight - and it is the only thing failing. The practical options,
+in order of size: run without Veil's recompile config, or run without Veil.
