@@ -440,18 +440,91 @@ to become a Vulkan pipeline, descriptor set or buffer binding.
   document, done deliberately: a Veil backend that owns vertex-array state and
   describes it to Vulkan, plus a shader object model with its own introspection
   metadata instead of GL queries. That is a different project, not the next build.
-- Accordingly, the experimental series stops adding redirects. 0.4.3 is the last
-  cheap change (a `free()` that tolerates the disabled particle styles so Veil's
-  shutdown path does not crash); nothing after it should be published without a
-  log that shows something new, and no log will show something new from redirects.
+- The claim above was wrong in one place, and the 0.4.3 log is what corrected it.
+  See the next section.
+
+## The 0.4.3 log: one unredirected call, not a subsystem gap
+
+The first client log of the series (Windows 11, Intel UHD, NeoVulkanMod
+0.5.5-dev+3.1, Veil 4.3.2, 240 mods) is worth recording because it separates two
+things the previous section merged: *"the bridge is missing 245 entry points"*
+and *"this particular build stopped at one missed call site"*. Both are true; the
+second one came first.
+
+What the log confirms, in order:
+
+- 0.4.3 loads. `Veil 4.3.2` and `Veil GL bridge (experimental) 0.4.3-experimental`
+  are both in the mod list, and no `veilbridge.mixins.json` mixin failed to apply.
+- `DynamicBufferManager`'s constructor ran to completion: five dynamic buffers
+  allocated, `DynamicBuffer.init` redirected, degradation logged once per format.
+- The client reached `Minecraft.<init>` → `GameRenderer.resize` →
+  `VeilRenderSystem.resize`, i.e. the renderer was fully constructed and the
+  window was being sized. That is further than any earlier build got.
+- `VeilGlShim` logged three `glTexImage2D` degradations for the main render
+  target's uploads (`format=6408`, `6407`, `33319` with `type=5125`), so the
+  2D upload path works, at 925x530.
+- The crash stack proves `FramebufferManager.resizeFramebuffers` finished first:
+  `VeilRenderer.resize` calls it before the dynamic buffers, so Veil's
+  `AdvancedFbo` resize pass — texture creation, `glFramebufferTexture2D`,
+  status check — already works on VulkanMod. Only the dynamic-buffer pass after
+  it was broken.
+
+What it died on:
+
+```
+java.lang.IllegalStateException: Unexpected type: 5125
+    at net.vulkanmod.gl.GlUtil.vulkanFormat(GlUtil.java:71)
+    at net.vulkanmod.gl.VkGlTexture.updateParams(VkGlTexture.java:298)
+    at net.vulkanmod.gl.VkGlTexture.texImage2D(VkGlTexture.java:98)
+    at com.mojang.blaze3d.platform.GlStateManager._texImage2D
+    at foundry.veil.impl.client.render.dynamicbuffer.DynamicBufferManager$DynamicBuffer.resize
+```
+
+Veil touches `GlStateManager._texImage2D` in exactly two places, `init` and
+`resize`, with identical arguments (integer formats, `GL_UNSIGNED_INT` = 5125).
+0.4.3 redirected `init` only. `resize` therefore went straight into VulkanMod,
+whose `GlUtil.vulkanFormat` switch knows 5120/5121/32821/33639 but not 5125, and
+throws. Calling `updateParams` before `allocateImage` made it fatal on the spot.
+
+The fix is small and complete for this call shape:
+
+- `VbDynamicBuffer` now redirects both `init` and `resize`.
+- `VeilGlShim.glTexImage2DInt` names the call site in its one-time log line, so
+  the next log distinguishes "allocated once" from "reallocated on resize".
+- `VbVeilRenderer` prints `VeilRenderer.resize WxH` before the pass that frees and
+  rebuilds the first-person and bloom framebuffers — the next candidates in the
+  same code path. Both are static `free()` calls on possibly-null fields, so they
+  are expected to be no-ops here; the log will confirm it.
+- `VbDynamicCubemapTexture` covers `DynamicCubemapTexture.upload`, which also goes
+  through `GlStateManager` and was never seen by the LWJGL redirect transformer.
+
+The reason 0.4.3 shipped with the gap is structural, not careless: CI compiles
+against stubs, so no build ever saw Veil's real call sites.
+`tools/guard_glstate_sites.py` closes that hole. It reads the Veil jar embedded
+in `release/sable-vulkan-v10-vertex-label-experimental.jar`, enumerates every
+`GlStateManager` upload call, and fails the build when one is not paired with a
+recorded mixin. Run against the 0.4.3 tree it reports `UNCOVERED
+DynamicBufferManager$DynamicBuffer.resize(II)V`; with the fix, four sites are
+covered. That is the check that should have existed before any of this shipped.
+
+This does not change the ceiling. 245 entry points are still unbridged, and the
+first-person/bloom pass that `VeilRenderer.resize` continues into uses framebuffer
+and shader paths that are not emulated. It changes only what the next log will
+show.
 
 ## Status
 
+- Eighth JAR in preparation for `0.4.4-experimental`: 77 mixins (`VbVeilRenderer`,
+  `VbDynamicCubemapTexture` added), the `DynamicBuffer.resize` redirect that
+  0.4.3 was missing, and a new CI guard for `GlStateManager` call sites.
 - Seventh JAR published (`veil-gl-bridge-experimental.jar`, 115 379 bytes, CI
   run `48547155716`), version `0.4.3-experimental`, 75 mixins. History: 0.4.1 =
-  114 845 bytes, 0.4.2 = 115 364 bytes. Every build so far
-  compiles and packages; the only evidence any of them was ever loaded is the
-  user's log.
+  114 845 bytes, 0.4.2 = 115 364 bytes.
+- **0.4.3 was loaded by a client and crashed** (see "The 0.4.3 log"). That is the
+  first run whose behaviour is known rather than assumed: everything up to
+  `VeilRenderSystem.resize` works, the resize upload does not.
+- 0.4.4 is not yet run by a client. Its correctness rests on a bytecode-level
+  comparison with the crashing stack, not on a log.
 - Confirmed working across runs: mixin application (no `Mixin apply ... failed`),
   `DynamicBufferManager`/`DynamicBuffer` allocation with the RGBA8 degradation,
   `ShaderManager` construction with every `ShaderFeature` reported unsupported,
@@ -468,8 +541,9 @@ to become a Vulkan pipeline, descriptor set or buffer binding.
   `VertexArray.loadType()`'s `GLCapabilities` read is only its first symptom. 0.4.2
   disables the Quasar particle render styles instead of crashing on them; they are
   unsupported, not fixed.
-- Still unproven: whether Veil can get through resource reload and produce any
-  frames with all shader features off. Two known walls follow the particle styles:
+- Still unproven: whether the resize pass survives past the dynamic buffers into
+  the first-person/bloom rebuild, and whether Veil can get through resource
+  reload and produce any frames with all shader features off. Two known walls follow the particle styles:
   `VanillaShaderCompiler.reload` reads `GL.getCapabilities()` on the render thread
   (renderer now exists, so `GLCapabilities` is still absent), and the ~40 remaining
   `glGetter`/`MAX_*` suppliers go through `GL11C.glGetInteger`, which VulkanMod

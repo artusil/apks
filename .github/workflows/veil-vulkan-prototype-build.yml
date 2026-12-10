@@ -46,6 +46,12 @@ jobs:
           # how 0.4.0 died on VeilRenderSystem.maxCombinedTextureUnits, so make the build
           # refuse to publish that shape again.
           python3 veil-vulkan-prototype/tools/guard_overwrites.py '/tmp/veil-classes/veilbridge/veil/*.class'
+          echo "--- Veil GlStateManager call-site guard ---"
+          # Compiling against stubs cannot show which GlStateManager upload calls Veil
+          # actually makes, so 0.4.3 shipped with DynamicBuffer.resize unredirected and
+          # died in the client on "Unexpected type: 5125". Read the real Veil jar instead.
+          pip install --quiet jawa
+          python3 veil-vulkan-prototype/tools/guard_glstate_sites.py release/sable-vulkan-v10-vertex-label-experimental.jar
           jar --create --file /tmp/veil-gl-bridge-experimental.jar -C /tmp/veil-classes . -C veil-vulkan-prototype/src/main/resources .
       - name: Publish experimental jar as a release asset
         env:

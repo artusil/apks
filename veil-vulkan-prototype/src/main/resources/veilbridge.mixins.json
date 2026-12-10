@@ -78,7 +78,9 @@
         "VbVeilPackResources",
         "VbVeilRenderSystemInit",
         "VbVeilDebug",
-        "VbRenderStyleInit"
+        "VbRenderStyleInit",
+        "VbVeilRenderer",
+        "VbDynamicCubemapTexture"
     ],
     "injectors": {
         "defaultRequire": 0

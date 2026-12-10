@@ -48,7 +48,7 @@ public final class VeilGlShim {
                                     int border, int format, int type, java.nio.ByteBuffer pixels) {
         requireTexture2D(target, "glTexImage2D");
         if (!supportedUpload(format, type)) {
-            warnUploadOnce(format, type, width, height);
+            warnUploadOnce("glTexImage2D", internalFormat, format, type, width, height);
             VkGlTexture.texImage2D(target, level, internalFormat, safeW(width), safeH(height), border,
                     GL_RGBA, GL_UNSIGNED_BYTE, (java.nio.ByteBuffer) null);
             return;
@@ -134,10 +134,12 @@ public final class VeilGlShim {
     private static int clampi(int v, int lo, int hi) { return v < lo ? lo : (v > hi ? hi : v); }
     private static int safeW(int w) { return clampi(w, 1, 4096); }
     private static int safeH(int h) { return clampi(h, 1, 4096); }
-    private static void warnUploadOnce(int format, int type, int w, int h) {
-        if (UNSUPPORTED_LOGGED.add("texImage2D " + format + "/" + type)) {
-            System.out.println("[veil_gl_bridge] glTexImage2D format=" + format + " type=" + type
-                    + " size=" + w + "x" + h + " has no VulkanMod mapping; uploading as RGBA8 bytes");
+    private static void warnUploadOnce(String site, int internalFormat, int format, int type, int w, int h) {
+        // One line per (call site, format shape): a resize storm must not flood the log.
+        if (UNSUPPORTED_LOGGED.add(site + " " + format + "/" + type)) {
+            System.out.println("[veil_gl_bridge] " + site + ": texImage2D internal=" + internalFormat
+                    + " format=" + format + " type=" + type + " size=" + w + "x" + h
+                    + " has no VulkanMod mapping; allocated as RGBA8 (contents not preserved)");
         }
     }
 
@@ -169,7 +171,7 @@ public final class VeilGlShim {
     public static void glTexImage2D(int target, int level, int internalFormat, int width, int height,
                                     int border, int format, int type, long pixels) {
         if (!supportedUpload(format, type)) {
-            warnUploadOnce(format, type, width, height);
+            warnUploadOnce("glTexImage2D(long)", internalFormat, format, type, width, height);
             VkGlTexture.texImage2D(target, level, internalFormat, safeW(width), safeH(height), border,
                     GL_RGBA, GL_UNSIGNED_BYTE, 0L);
             return;
@@ -177,11 +179,17 @@ public final class VeilGlShim {
         VkGlTexture.texImage2D(target, level, internalFormat, width, height, border, format, type, pixels);
     }
 
-    public static void glTexImage2DInt(int internalFormat, int width, int height, int format, int type,
+    /**
+     * Allocation-only replacement for {@code GlStateManager._texImage2D} with an
+     * integer pixel type. Veil uses it for both {@code DynamicBuffer.init} and
+     * {@code DynamicBuffer.resize}; VulkanMod rejects type 5125 outright, so the
+     * texture is allocated as RGBA8 instead of throwing. The pixel contents cannot
+     * be conveyed as unsigned-normalised bytes without a conversion pass, and
+     * VulkanMod ignores the null pointer anyway.
+     */
+    public static void glTexImage2DInt(String site, int internalFormat, int width, int height, int format, int type,
                                        java.nio.IntBuffer pixels) {
-        warnUploadOnce(format, type, width, height);
-        // The pixel contents cannot be conveyed as unsigned-normalised bytes
-        // without a conversion pass, and VulkanMod ignores the pointer anyway.
+        warnUploadOnce(site, internalFormat, format, type, width, height);
         VkGlTexture.texImage2D(0, 0, GL_RGBA, safeW(width), safeH(height), 0, GL_RGBA, GL_UNSIGNED_BYTE, (java.nio.ByteBuffer) null);
     }
 
@@ -193,6 +201,33 @@ public final class VeilGlShim {
     public static RuntimeException unsupported(String entry, String family) {
         return new UnsupportedOperationException("VulkanMod has no GL emulation for " + family
             + " (" + entry + "); bridging it requires the layer 2 work");
+    }
+
+    /**
+     * Marker line for the bridge's own progress. Findings from the client log are
+     * the only evidence this project accepts, so each stage that was previously a
+     * crash point says out loud that it ran.
+     */
+    public static void trace(String message) {
+        if (TRACE_LOGGED.add(message)) {
+            System.out.println("[veil_gl_bridge] " + message);
+        }
+    }
+    private static final java.util.Set<String> TRACE_LOGGED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /**
+     * Pixel upload into a cube-map face, used by {@code DynamicCubemapTexture}
+     * (sky and other Veil cubemaps). VulkanMod binds and stores cube maps under
+     * their own target, so the call goes through unchanged; only the target check
+     * from the 2D path is skipped. Logged once per target so the log shows whether
+     * cube-map uploads were exercised.
+     */
+    public static void glTexSubImage2DAny(int target, int level, int xOffset, int yOffset, int width, int height,
+                                          int format, int type, java.nio.ByteBuffer pixels) {
+        trace("glTexSubImage2D target=" + target + " format=" + format + " type=" + type
+                + " size=" + width + "x" + height);
+        VkGlTexture.texSubImage2D(target, level, xOffset, yOffset,
+                safeW(width), safeH(height), format, type, pixels);
     }
 
     private static void requireTexture2D(int target, String entry) {
