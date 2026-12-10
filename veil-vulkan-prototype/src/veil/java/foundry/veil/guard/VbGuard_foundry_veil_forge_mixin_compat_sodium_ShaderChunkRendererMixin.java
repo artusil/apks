@@ -22,8 +22,6 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 public abstract class VbGuard_foundry_veil_forge_mixin_compat_sodium_ShaderChunkRendererMixin {
     @Unique
     private static final String veil$veilMixin = "foundry.veil.forge.mixin.compat.sodium.ShaderChunkRendererMixin";
-    /** Generated site table: method(mdesc)>owner;call(desc);ordinal. */
-    static final String veil$sites = "recompile(Ljava/util/Queue;I)V>GL;getCapabilities()Lorg/lwjgl/opengl/GLCapabilities;;0";
 
     /** GL.getCapabilities()Lorg/lwjgl/opengl/GLCapabilities; from ShaderChunkRendererMixin.recompile (occurrence 0). */
     @Redirect(method = "recompile(Ljava/util/Queue;I)V", at = @At(value = "INVOKE",

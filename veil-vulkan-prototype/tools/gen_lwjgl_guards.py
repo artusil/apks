@@ -622,21 +622,12 @@ def generate_veil_mixin_guards(out_dir: str):
             cls=cls, kind="abstract class",
         )
         header = header.replace("package veilbridge.guard;", f"package {VEIL_MIXIN_PACKAGE};")
-        # The plugin injects these handlers by hand, so what it needs from the
-        # class is the target method, the redirected call and the ordinal - as
-        # plain constants. Reading them back from the @Redirect annotation would
-        # work too, but only as long as the compile keeps annotations, and a
-        # reflection failure there would silently disable the whole layer.
-        sites_spec = "|".join(
-            f"{method}{mdesc}>{owner};{name}{desc};{ordinal}"
-            for (method, mdesc) in sorted(methods)
-            for owner, name, desc, ordinal in sorted(
-                methods[(method, mdesc)], key=lambda c: (c[1], c[2], c[3])))
+        # Mixin refuses a non-private static field in a mixin, and the guard no
+        # longer needs a site table of its own now that Mixin applies it: the only
+        # field left is the private owner constant used in diagnostics.
         extra = (
             f'@Unique\n'
-            f'    private static final String veil$veilMixin = "{veil_mixin}";\n'
-            '    /** Generated site table: method(mdesc)>owner;call(desc);ordinal. */\n'
-            f'    static final String veil$sites = "{sites_spec}";\n')
+            f'    private static final String veil$veilMixin = "{veil_mixin}";\n')
         text = header + "    " + extra + "".join(body) + "}\n"
         # Mixin sorts the mixins on one target by priority, so running right after
         # the Veil mixin is a property of the annotation, not of load order.

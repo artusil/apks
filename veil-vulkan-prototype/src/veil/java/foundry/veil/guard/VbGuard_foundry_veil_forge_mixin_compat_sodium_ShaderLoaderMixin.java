@@ -22,8 +22,6 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 public abstract class VbGuard_foundry_veil_forge_mixin_compat_sodium_ShaderLoaderMixin {
     @Unique
     private static final String veil$veilMixin = "foundry.veil.forge.mixin.compat.sodium.ShaderLoaderMixin";
-    /** Generated site table: method(mdesc)>owner;call(desc);ordinal. */
-    static final String veil$sites = "preLoadShader(Lnet/caffeinemc/mods/sodium/client/gl/shader/ShaderType;Lnet/minecraft/resources/ResourceLocation;Lnet/caffeinemc/mods/sodium/client/gl/shader/ShaderConstants;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V>GL;getCapabilities()Lorg/lwjgl/opengl/GLCapabilities;;0";
 
     /** GL.getCapabilities()Lorg/lwjgl/opengl/GLCapabilities; from ShaderLoaderMixin.preLoadShader (occurrence 0). */
     @Redirect(method = "preLoadShader(Lnet/caffeinemc/mods/sodium/client/gl/shader/ShaderType;Lnet/minecraft/resources/ResourceLocation;Lnet/caffeinemc/mods/sodium/client/gl/shader/ShaderConstants;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V", at = @At(value = "INVOKE",

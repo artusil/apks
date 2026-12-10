@@ -22,8 +22,6 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 public abstract class VbGuard_foundry_veil_mixin_pipeline_client_PipelineVertexBufferMixin {
     @Unique
     private static final String veil$veilMixin = "foundry.veil.mixin.pipeline.client.PipelineVertexBufferMixin";
-    /** Generated site table: method(mdesc)>owner;call(desc);ordinal. */
-    static final String veil$sites = "_veil$drawIndirect(JII)V>GL15C;glBindBuffer(II)V;0|_veil$drawIndirect(JII)V>ARBMultiDrawIndirect;glMultiDrawElementsIndirect(IIJII)V;0|_veil$drawIndirect(JII)V>ARBMultiDrawIndirect;glMultiDrawElementsIndirect(IIJII)V;1|_veil$drawInstanced(I)V>GL31C;glDrawArraysInstanced(IIII)V;0|_veil$drawInstanced(I)V>GL31C;glDrawElementsInstanced(IIIJI)V;0|_veil$drawInstanced(I)V>GL11C;glGetInteger(I)I;0|veil$getDrawMode(I)I>GL11C;glGetInteger(I)I;0";
 
     /** GL15C.glBindBuffer(II)V from PipelineVertexBufferMixin._veil$drawIndirect (occurrence 0). */
     @Redirect(method = "_veil$drawIndirect(JII)V", at = @At(value = "INVOKE",

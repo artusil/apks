@@ -22,8 +22,6 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 public abstract class VbGuard_foundry_veil_mixin_shader_client_ShaderInstanceMixin {
     @Unique
     private static final String veil$veilMixin = "foundry.veil.mixin.shader.client.ShaderInstanceMixin";
-    /** Generated site table: method(mdesc)>owner;call(desc);ordinal. */
-    static final String veil$sites = "updateLocations(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V>GL20C;glGetActiveUniform(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;)Ljava/lang/String;;0|updateLocations(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V>GL20C;glGetProgrami(II)I;0|updateLocations(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V>GL20C;glGetProgrami(II)I;1";
 
     /** GL20C.glGetActiveUniform(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;)Ljava/lang/String; from ShaderInstanceMixin.updateLocations (occurrence 0). */
     @Redirect(method = "updateLocations(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V", at = @At(value = "INVOKE",

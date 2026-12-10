@@ -22,8 +22,6 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 public abstract class VbGuard_foundry_veil_mixin_pipeline_client_PipelineRenderTargetMixin {
     @Unique
     private static final String veil$veilMixin = "foundry.veil.mixin.pipeline.client.PipelineRenderTargetMixin";
-    /** Generated site table: method(mdesc)>owner;call(desc);ordinal. */
-    static final String veil$sites = "bindRead(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V>com/mojang/blaze3d/platform/GlStateManager;_bindTexture(I)V;0";
 
     /** com/mojang/blaze3d/platform/GlStateManager._bindTexture(I)V from PipelineRenderTargetMixin.bindRead (occurrence 0). */
     @Redirect(method = "bindRead(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V", at = @At(value = "INVOKE",

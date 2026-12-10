@@ -22,8 +22,6 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 public abstract class VbGuard_foundry_veil_mixin_performance_client_PerformanceScreenEffectRendererMixin {
     @Unique
     private static final String veil$veilMixin = "foundry.veil.mixin.performance.client.PerformanceScreenEffectRendererMixin";
-    /** Generated site table: method(mdesc)>owner;call(desc);ordinal. */
-    static final String veil$sites = "renderTex(Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;Lcom/mojang/blaze3d/vertex/PoseStack;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V>com/mojang/blaze3d/platform/GlStateManager;_getActiveTexture()I;0|renderWater(Lnet/minecraft/client/Minecraft;Lcom/mojang/blaze3d/vertex/PoseStack;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V>com/mojang/blaze3d/platform/GlStateManager;_getActiveTexture()I;0";
 
     /** com/mojang/blaze3d/platform/GlStateManager._getActiveTexture()I from PerformanceScreenEffectRendererMixin.renderTex (occurrence 0). */
     @Redirect(method = "renderTex(Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;Lcom/mojang/blaze3d/vertex/PoseStack;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V", at = @At(value = "INVOKE",

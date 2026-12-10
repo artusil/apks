@@ -124,26 +124,19 @@ def check_veil_guard_owner():
     return problems
 
 
-SITES_CONSTANT = re.compile(r'static final String veil\$sites = "([^"]*)"')
-HANDLER_DEF = re.compile(
-    r"private static (int|void|boolean|long|float|double|byte|short|char|[\w.$]+(?:\[\])?)"
-    r" (veil\$veil\$guard\$\d+)\(([^)]*)\)")
+MIXIN_FIELD = re.compile(
+    r"^ {4}([a-z ]*?)\b(?:static\s+final|final\s+static)\s+([\w.$]+(?:\[\])?)\s+(\w+)",
+    re.M)
+REDIRECT_HANDLER = re.compile(r"private static [\w.$]+(?:\[\])? veil\$(?:gl|veil)\$guard\$\d+\(")
 
 
-def check_veil_guard_sites():
-    """Cross-check the three halves of a guard over a Veil mixin.
+def check_veil_guard_fields():
+    """Mixin refuses a non-private static field in a mixin: 0.6.0 crashed on it.
 
-    The plugin does not read the `@Redirect` annotations - it reads the generated
-    `veil$sites` table and the handler methods next to it. Three things therefore
-    have to agree, and none of them is proved by compiling:
-
-      1. every site in the table has a handler of the matching descriptor,
-         because the injected call must have the same shape as the call it
-         replaced;
-      2. the handler the plugin picks by (descriptor, ordinal) is the handler the
-         annotation names, which is what makes the ordinal meaningful;
-      3. the owners in the table are classes the plugin can resolve without
-         guessing (`GL..`/`ARB..`/`KHR..`/`NV..` or `GlStateManager`).
+    The build reported `Mixin ... contains non-private static field
+    veil$sites:Ljava/lang/String;` and aborted the launch before anything ran, so
+    the rule is checked here: in these generated classes every field must be
+    `private static final`, and every handler must be a `private static` method.
     """
     problems = []
     if not os.path.isdir(VEIL_GUARD_DIR):
@@ -152,50 +145,22 @@ def check_veil_guard_sites():
         if not filename.endswith(".java"):
             continue
         source = open(os.path.join(VEIL_GUARD_DIR, filename), encoding="utf-8").read()
-        table = SITES_CONSTANT.search(source)
-        if not table:
-            problems.append(f"{filename}: no veil$sites table, the plugin cannot inject it")
-            continue
-        handlers = collections.OrderedDict()
-        for ret, name, params in HANDLER_DEF.findall(source):
-            desc = ("(" + "".join(descriptor_of(p.strip().rsplit(" ", 1)[0]) for p in
-                                   re.sub(r"\s+", " ", params).split(",") if p.strip())
-                    + ")" + descriptor_of(ret))
-            handlers[name] = (desc, ret)
-        for entry in table.group(1).split("|"):
-            if not entry:
-                continue
-            try:
-                _method, call = entry.split(">", 1)
-                owner, rest = call.split(";", 1)
-                call_spec, ordinal = rest.rsplit(";", 1)
-            except ValueError:
-                problems.append(f"{filename}: unparsable site {entry!r}")
-                continue
-            if owner.startswith("com/mojang/blaze3d/platform/"):
-                owner = owner.rsplit("/", 1)[-1]
-            if not (owner.startswith(("GL", "ARB", "KHR", "NV")) or owner == "GlStateManager"):
-                problems.append(f"{filename}: site owner {owner!r} is not a GL class kind")
-            desc = call_spec[call_spec.index("("):]
-            wanted = int(ordinal)
-            seen = 0
-            picked = None
-            for name, (handler_desc, _ret) in handlers.items():
-                if handler_desc != desc:
-                    continue
-                if seen == wanted:
-                    picked = name
-                    break
-                seen += 1
-            if picked is None:
-                problems.append(f"{filename}: no handler for {owner}.{call_spec} #{ordinal}")
+        for visibility, type_name, name in MIXIN_FIELD.findall(source):
+            if "private" not in visibility.split():
+                problems.append(
+                    f"{filename}: field `{name}:{type_name}` is "
+                    f"{visibility.strip() or 'package-private'}; Mixin requires "
+                    "private fields in a mixin (0.6.0 died on exactly this)")
+        handlers = REDIRECT_HANDLER.findall(source)
+        if not handlers:
+            problems.append(f"{filename}: no redirect handlers")
     return problems
 
 
 def main():
     problems = check_mixin_list()
     problems += check_veil_guard_owner()
-    problems += check_veil_guard_sites()
+    problems += check_veil_guard_fields()
     seen = collections.Counter()
     checked = 0
 

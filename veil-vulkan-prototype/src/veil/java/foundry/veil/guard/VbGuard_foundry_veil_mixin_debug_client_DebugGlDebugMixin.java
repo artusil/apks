@@ -22,8 +22,6 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 public abstract class VbGuard_foundry_veil_mixin_debug_client_DebugGlDebugMixin {
     @Unique
     private static final String veil$veilMixin = "foundry.veil.mixin.debug.client.DebugGlDebugMixin";
-    /** Generated site table: method(mdesc)>owner;call(desc);ordinal. */
-    static final String veil$sites = "onGLError(IIIIIJJLorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V>GLDebugMessageCallback;getMessage(IJ)Ljava/lang/String;;0";
 
     /** GLDebugMessageCallback.getMessage(IJ)Ljava/lang/String; from DebugGlDebugMixin.onGLError (occurrence 0). */
     @Redirect(method = "onGLError(IIIIIJJLorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V", at = @At(value = "INVOKE",
