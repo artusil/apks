@@ -13,7 +13,8 @@
         "VbVeilRendererInstance",
         "VbVeilResizeTail",
         "VbVeilGlEntryMarkers",
-        "VbVeilPostMarkers"
+        "VbRenderTargetResizeMarkers",
+        "VbMinecraftResizeMarkers"
     ],
     "injectors": {
         "defaultRequire": 0

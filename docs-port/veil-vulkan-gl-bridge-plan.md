@@ -1442,3 +1442,105 @@ as the evidence that the layer is loaded at all.
 
 - Twenty-first JAR, version `0.6.8-experimental`, CI `48594370799`, 252 549 bytes:
   https://github.com/artusil/apks/releases/download/veil-gl-bridge-experimental/veil-gl-bridge-experimental.jar
+
+---
+
+## 0.6.9: the resize path is fully traced, so the fault is somewhere else
+
+### What the 0.6.8 log actually proved
+
+The 0.6.8 run printed every diagnostic the build added, in order:
+
+```
+call: VeilRenderer.resize 925x530
+call: FramebufferManager.resizeFramebuffers 925x530
+call: VeilRenderer.resize done
+call: resize returned; entering the post-resize rebuild
+call: FramebufferManager.resizeFramebuffers.resizeFramebuffers returned
+call: PostProcessingManager has no resize entry point (NoSuchMethodException)
+[+0xe5f5 access violation]
+```
+
+That rules out the whole hypothesis the last three builds were built on. Reading
+the bytecode of `foundry/veil/api/client/render/VeilRenderSystem.resize(II)V` in
+`veil-neoforge-1.21.1-4.3.2.jar` shows it is a pure delegate:
+
+```
+getstatic  VeilRenderSystem.renderer
+ifnull     end
+getstatic  VeilRenderSystem.renderer
+invokevirtual VeilRenderer.resize(II)V
+end: return
+```
+
+and `VeilRenderer.resize(II)V` is equally thin: `framebufferManager
+.resizeFramebuffers`, `dynamicBufferManager.resizeFramebuffers`,
+`VeilFirstPersonRenderer.free()`, `VeilBloomRenderer.free()`, `return`. The only
+caller of either is Veil's own `PipelineGameRendererMixin.resizeListener`, which
+is `@Inject(method = "resize", at = @At("TAIL"))` on
+`net.minecraft.client.renderer.GameRenderer`.
+
+So Veil's half of the resize finishes and returns. The fault happens in the
+vanilla/VulkanMod work that runs after that listener, which is why no bridge
+marker was on the stack: the bridge only ever logged call sites it owned.
+
+`PostProcessingManager` has **no** `resize` method in 4.3.2 - the 0.6.8 tail
+learned that with a `NoSuchMethodException`, and the `VbVeilPostMarkers` mixin
+was aiming at a method that does not exist. It is removed rather than left in the
+jar producing log noise.
+
+### The measurement that replaced the guess
+
+Instead of adding more guards, the remaining space was measured. Every
+`invoke` of an `org/lwjgl/opengl/*` method in the Veil jar was classified by
+whether it can reach native code at all:
+
+| category | call sites |
+| --- | --- |
+| body replaced by VulkanMod's `GL11M`/`GL14M`/`GL15M`/`GL30M` | 128 |
+| guarded by a generated guard on the owning Veil class | 668 |
+| guarded by a guard over a Veil mixin's vanilla target | 43 |
+| **native and unguarded** | **6 shapes in 4 classes** |
+
+The six are `ARBDirectStateAccess.glCreateBuffers/glCreateFramebuffers/
+glCreateRenderbuffers/glCreateVertexArrays` and `glTextureParameteri`, plus
+`GL.getCapabilities()`. All of them live in `PipelineGlStateManagerMixin` and
+`PerformanceAbstractTextureMixin`, and **neither class is listed in any shipped
+`veil.*.mixins.json`**, so neither is ever applied. (Veil calls `GL11C.*`, which
+inherits `GL11.*`, so VulkanMod's `@Overwrite`s do cover the `C` facades for the
+128 calls above - that assumption is what the table checks.)
+
+Conclusion: there is no unguarded native GL call left on the resize path in
+Veil's own code. Naming the next one by reading code is exhausted.
+
+### What 0.6.9 does instead
+
+It stops guessing which call it is and starts recording *where the thread is*.
+
+- `VeilGlShim.stack(why)` prints the calling thread's Java frames, innermost
+  first. A native fault leaves no Java frame in the crash log, so the last
+  printout before it is the only description of the caller the bridge can get.
+- `VeilGlShim.caller(what)` prints one line naming the first four Java frames
+  and the guarded entry point, for the markers where the stack matters.
+- `VbRenderTargetResizeMarkers` brackets the vanilla
+  `com.mojang.blaze3d.pipeline.RenderTarget.resize(II)V` and `createBuffers(IIZ)V`
+  with HEAD/RETURN pairs plus the caller. These are the steps that run *after*
+  Veil's listener.
+- `VbMinecraftResizeMarkers` brackets `Minecraft.resizeDisplay()V`, the outermost
+  boundary of a window resize.
+- `resizeTail` ends with a stack print instead of the dead
+  `PostProcessingManager` step.
+- `VbVeilPostMarkers` is deleted and deregistered.
+
+The next log then answers one of two questions without another guess: either it
+ends *inside* `RenderTarget.resize`/`createBuffers` (and the frames name what was
+being allocated), or it shows those returned and the fault is in the display
+path past `Minecraft.resizeDisplay`.
+
+### Standing request
+
+The `hs_err_pid<pid>.log` from the crash in
+`%APPDATA%\.minecraft\versions\...\crash-reports`-adjacent folder (the log says
+it is in `...\NeoForge 1.21.1\`) contains the native stack with the JNI symbol
+for `lwjgl_opengl.dll+0xe5f5`. That names the faulting function outright and
+would have short-circuited several of these builds.

@@ -739,7 +739,7 @@ public final class VeilGlShim {
     // So the bridge now announces itself once at class load, with the version and
     // the revision, and counts its mixin configs. Anything missing from the log is
     // then a fact about the run rather than about the reporting.
-    public static final String VERSION = "0.6.8-experimental";
+    public static final String VERSION = "0.6.9-experimental";
 
     static {
         System.out.println("[veil_gl_bridge] loaded: " + VERSION
@@ -765,6 +765,8 @@ public final class VeilGlShim {
                 "foundry.veil.guard.VbGuard_foundry_veil_mixin_performance_client_PerformanceRenderTargetMixin",
                 "dev.ryanhcode.sable.guard.VbGuard_dev_ryanhcode_sable_mixin_sublevel_render_fancy_ProgramMixin",
                 "veilbridge.pack.guard.VbPack_aeronautics_ClientBalloonEffectRenderer_renderBalloonEffects",
+                "veilbridge.veil.VbRenderTargetResizeMarkers",
+                "veilbridge.veil.VbMinecraftResizeMarkers",
         };
         StringBuilder line = new StringBuilder("[veil_gl_bridge] mixin classes present:");
         for (String marker : markers) {
@@ -824,7 +826,11 @@ public final class VeilGlShim {
             return;
         }
         step(owner, "getFramebufferManager", "FramebufferManager.resizeFramebuffers", width, height);
-        step(owner, "getPostProcessingManager", "PostProcessingManager", width, height);
+        // `PostProcessingManager` has no resize entry point in 4.3.2 (0.6.8 proved
+        // it: NoSuchMethodException), so its step was pure noise here. What the
+        // tail needs now is the stack it is running under: every mark so far says
+        // *what* ran, and the fault needs *who called it*.
+        stack("post-resize rebuild reached its end");
     }
 
     private static void step(Object owner, String getter, String label, int width, int height) {
@@ -857,6 +863,69 @@ public final class VeilGlShim {
             Throwable cause = problem.getCause() == null ? problem : problem.getCause();
             now(label + ".resize threw " + cause.getClass().getName() + ": " + cause.getMessage());
         }
+    }
+
+    // ---- where the thread actually is, not where we guessed ------------------
+    //
+    // Every log from 0.6.4 to 0.6.8 ends the same way: the rebuild marks print,
+    // then `EXCEPTION_ACCESS_VIOLATION (0xc0000005)` in `lwjgl_opengl.dll` at
+    // `+0xe5f5`, with **no Java frame at all** - and `+0xe5f5` is byte-identical
+    // across five runs, so it is one fixed native entry point, not a wild pointer.
+    //
+    // The rebuild trace proved the crash is *after* `VeilRenderer.resize` and
+    // *after* the framebuffer manager, yet every marker in the resize path ran,
+    // and a scan of the whole Veil jar shows only five GL calls that neither
+    // VulkanMod overwrites nor the guard layer covers. None of them is on the
+    // reboot path. So naming the next candidate by reading code is exhausted:
+    // the remaining evidence has to come from the stack.
+    //
+    // `stack()` prints the *Java* frames of the calling thread. If the fault is
+    // a native call made from Java, that printout names the method that made it,
+    // which is the one fact every log so far has been missing.
+
+    /** Prints the current Java stack, innermost first, from the render thread. */
+    public static void stack(String why) {
+        now("stack at " + why);
+        StackTraceElement[] frames = Thread.currentThread().getStackTrace();
+        int shown = 0;
+        for (StackTraceElement frame : frames) {
+            String cls = frame.getClassName();
+            if (cls.startsWith("java.lang.Thread") || cls.startsWith("veilbridge.VeilGlShim.stack")) {
+                continue;
+            }
+            System.out.println("[veil_gl_bridge]   at " + cls + "." + frame.getMethodName()
+                    + "(" + frame.getFileName() + ":" + frame.getLineNumber() + ")");
+            if (++shown >= 24) {
+                break;
+            }
+        }
+    }
+
+    /**
+     * Records the caller of a guarded entry point at the moment it is about to
+     * run a native call, so a fault inside that call names its Java caller.
+     *
+     * <p>Called from the markers, never from the per-call guard path: keeping the
+     * stack walk out of the hot path is the reason `crumb` stays a volatile write.
+     */
+    public static void caller(String what) {
+        StackTraceElement[] frames = Thread.currentThread().getStackTrace();
+        StringBuilder line = new StringBuilder(what).append(" <- ");
+        int shown = 0;
+        for (StackTraceElement frame : frames) {
+            String cls = frame.getClassName();
+            if (cls.startsWith("java.lang.Thread") || cls.startsWith("veilbridge.VeilGlShim")) {
+                continue;
+            }
+            if (shown++ > 0) {
+                line.append(" < ");
+            }
+            line.append(cls).append('.').append(frame.getMethodName());
+            if (shown >= 4) {
+                break;
+            }
+        }
+        now(line.toString());
     }
 
     public static void now(String what) {
