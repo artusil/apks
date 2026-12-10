@@ -102,6 +102,10 @@ public final class VbVeilGuardPlugin implements IMixinConfigPlugin {
     private static final Set<String> REWRITTEN =
             java.util.concurrent.ConcurrentHashMap.newKeySet();
 
+    /** Running total of program-id call sites answered, per target class. */
+    private static final java.util.Map<String, Integer> PROGRAM_IDS =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
     private static final Set<String> REQUIRED = Set.of(
             "foundry.veil.guard.VbGuard_foundry_veil_mixin_shader_client_ShaderInstanceMixin");
 
@@ -162,16 +166,21 @@ public final class VbVeilGuardPlugin implements IMixinConfigPlugin {
         // times for one class. The rewrite is idempotent, but running it once and
         // reporting one number keeps the log honest.
         VeilGlRedirectTransformer.Result merged;
-        int programIds = 0;
         if (REWRITTEN.add(targetClassName)) {
             merged = VeilGlRedirectTransformer.rewriteMerged(targetClass);
-            // Veil's shader-recompile handler asks a Program for its GL id; when
-            // VulkanMod owns the pipeline that field is null. Answering -1 keeps
-            // the debug label and the cache key working.
-            programIds = VeilGlRedirectTransformer.rewriteProgramIdCalls(targetClass);
         } else {
             merged = new VeilGlRedirectTransformer.Result(0, 0, java.util.Map.of());
         }
+        // Unlike the GL rewrite, this one must run on every postApply: the guards
+        // are ordered after Veil's own mixins, so the last guard to land on
+        // ShaderInstance is the first one that can see the recompile handler, and
+        // 0.7.3 skipped the pass on exactly that call - the log printed
+        // `program ids answered=0` for both lines and the number was never
+        // computed for the class at all. The rewrite is naturally idempotent
+        // (a rewritten call no longer names a Program owner), so re-running it is
+        // free, and the reported number is the running total per target.
+        int programIds = PROGRAM_IDS.merge(targetClassName,
+                VeilGlRedirectTransformer.rewriteProgramIdCalls(targetClass), Integer::sum);
         System.out.println("[veil_gl_bridge] guard applied: " + mixinClassName + " -> "
                 + targetClassName + " | this guard's handlers=" + guardHandlers
                 + " | merged GL calls rewritten=" + merged.rewritten()

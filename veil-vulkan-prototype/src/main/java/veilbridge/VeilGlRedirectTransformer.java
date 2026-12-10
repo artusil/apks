@@ -195,32 +195,89 @@ public final class VeilGlRedirectTransformer {
         int rewritten = 0;
         for (var method : node.methods) {
             if (method.instructions == null) continue;
-            if (!isMergedHandler(method)) continue;
+            if (!isVeilCode(method)) continue;
             for (var instruction : method.instructions) {
                 if (!(instruction instanceof MethodInsnNode call)) continue;
-                if (!PROGRAM.equals(call.owner) || !"getId".equals(call.name)
-                        || !"()I".equals(call.desc)) {
-                    continue;
+                // Veil's recompile handler treats the two Program fields as if
+                // VulkanMod had filled them. It reads their id, writes an id back
+                // after compiling, and reads their name for debug labels and for
+                // the IOException it throws when a compile fails. All four are
+                // null under VulkanMod, which keeps GraphicsPipeline objects and
+                // redirects ProgramManager.getOrCreate to null.
+                //
+                // Owner matters less than the shape here: getId()/setId() are
+                // declared by Veil's @Mixin accessor interface, not by Program, so
+                // 0.7.3's `Program.getId` matcher answered nothing (the log said
+                // `program ids answered=0`). Any Veil accessor interface is
+                // accepted, which also survives a package rename in a Veil update.
+                if ("getId".equals(call.name) && "()I".equals(call.desc) && isProgramOwner(call.owner)) {
+                    retarget(call, "programId", "(Ljava/lang/Object;)I");
+                    rewritten++;
+                } else if ("setId".equals(call.name) && "(I)V".equals(call.desc) && isProgramOwner(call.owner)) {
+                    retarget(call, "programSetId", "(Ljava/lang/Object;I)V");
+                    rewritten++;
+                } else if ("getName".equals(call.name) && "()Ljava/lang/String;".equals(call.desc)
+                        && PROGRAM.equals(call.owner)) {
+                    // getName really is declared on Program; there is no Veil
+                    // accessor for it, so the owner check stays exact.
+                    retarget(call, "programName", "(Ljava/lang/Object;)Ljava/lang/String;");
+                    rewritten++;
                 }
-                // The stack at this point holds a Program (Veil's field is typed
-                // Program) right after a `checkcast Program`. Keeping that cast is
-                // correct and cheaper than removing it: a Program is assignable to
-                // the Object parameter of `programId`, and `checkcast` accepts null
-                // - which is exactly the case that has to survive. So only the
-                // owner, name, descriptor and opcode change.
-                call.owner = SHIM;
-                call.name = "programId";
-                call.desc = "(Ljava/lang/Object;)I";
-                call.setOpcode(Opcodes.INVOKESTATIC);
-                call.itf = false;
-                rewritten++;
             }
         }
         return rewritten;
     }
 
+    /**
+     * Whether this method is Veil's code inside a vanilla class: either a merged
+     * handler ({@code @MixinMerged}) or one of the private helpers Veil merges
+     * alongside it, which keep the {@code veil$} prefix. The second form is not an
+     * injection handler but is where the recompile path actually calls
+     * {@code getId}/{@code setId}, so it has to be included.
+     */
+    private static boolean isVeilCode(org.objectweb.asm.tree.MethodNode method) {
+        if (isMergedHandler(method)) return true;
+        return method.name != null && method.name.startsWith("veil$");
+    }
+
+    /**
+     * Whether {@code owner} is a type whose {@code getId()}/{@code setId(int)} is
+     * the shader program id Veil is after.
+     */
+    private static boolean isProgramOwner(String owner) {
+        if (owner == null) return false;
+        return PROGRAM.equals(owner)
+                || PROGRAM_ACCESSOR.equals(owner)
+                // Every Veil accessor interface lives under this prefix; nothing
+                // else in a merged target declares a no-arg int getId().
+                || owner.startsWith("foundry/veil/mixin/");
+    }
+
+    /**
+     * Turns an instance call into a static shim call. The stack already holds the
+     * reference the call was made on, and the preceding {@code checkcast} accepts
+     * null - which is the case that has to survive - so only the invocation
+     * changes: owner, name, descriptor and opcode.
+     */
+    private static void retarget(MethodInsnNode call, String name, String desc) {
+        call.owner = SHIM;
+        call.name = name;
+        call.desc = desc;
+        call.setOpcode(Opcodes.INVOKESTATIC);
+        call.itf = false;
+    }
+
     /** {@code com.mojang.blaze3d.shaders.Program}, the type Veil introspects. */
     private static final String PROGRAM = "com/mojang/blaze3d/shaders/Program";
+
+    /**
+     * Veil's {@code @Mixin interface} over {@code Program}. This is the owner the
+     * merged handler actually invokes, because the mixin is what declares
+     * {@code getId()} for the target class - {@code Program} only has it in the
+     * interface it implements.
+     */
+    private static final String PROGRAM_ACCESSOR =
+            "foundry/veil/mixin/shader_recompile/accessor/ShaderRecompileProgramAccessor";
 
     public static boolean covers(String name, String descriptor) {
         return REDIRECTS.containsKey(key(name, descriptor));

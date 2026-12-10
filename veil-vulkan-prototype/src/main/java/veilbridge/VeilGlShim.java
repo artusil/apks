@@ -541,6 +541,51 @@ public final class VeilGlShim {
         }
     }
 
+    /**
+     * The name of a shader program Veil is about to use in a debug label or an
+     * exception message, or {@code ""} when VulkanMod never created one.
+     *
+     * <p>Companion to {@link #programId(Object)}: Veil's recompile handler labels
+     * the vertex and fragment shaders with {@code vertexProgram.getName()}, and the
+     * shader-compile failure path builds its {@code IOException} message from the
+     * same call. Both are reached with a null field under VulkanMod, so the rewrite
+     * has to make the string as safe as the int.
+     */
+    public static String programName(java.lang.Object program) {
+        if (program == null) {
+            noProgramHandle("a shader program name");
+            return "";
+        }
+        try {
+            var getName = program.getClass().getMethod("getName");
+            Object name = getName.invoke(program);
+            return name == null ? "" : name.toString();
+        } catch (Throwable missing) {
+            return "";
+        }
+    }
+
+    /**
+     * Accepts the id Veil wants to store on a program it never got.
+     *
+     * <p>Veil's recompile path ends with
+     * {@code accessor.setId(newShader)} on both programs. When VulkanMod owns the
+     * pipeline the field is null and the volatile write throws; the id it wanted to
+     * store is meaningless anyway, because no GL program exists to carry it. So this
+     * is a deliberate no-op that reports once instead of a crash.
+     */
+    public static void programSetId(java.lang.Object program, int id) {
+        if (program == null) {
+            noProgramHandle("a shader program id write");
+            return;
+        }
+        try {
+            program.getClass().getMethod("setId", int.class).invoke(program, id);
+        } catch (Throwable missing) {
+            // Nothing to store the id on; same conclusion as the null case.
+        }
+    }
+
     private static final java.util.Set<String> NOTED_NEUTRAL =
             java.util.concurrent.ConcurrentHashMap.newKeySet();
 
@@ -859,7 +904,7 @@ public final class VeilGlShim {
     // So the bridge now announces itself once at class load, with the version and
     // the revision, and counts its mixin configs. Anything missing from the log is
     // then a fact about the run rather than about the reporting.
-    public static final String VERSION = "0.7.3-experimental";
+    public static final String VERSION = "0.7.4-experimental";
 
     static {
         System.out.println("[veil_gl_bridge] loaded: " + VERSION
