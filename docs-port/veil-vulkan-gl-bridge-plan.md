@@ -395,6 +395,56 @@ dying at `Minecraft.<init>`. Consequences, stated plainly:
 This is a degradation, not a fix, and it is the last of the cheap ones. The next
 barrier on the way to resource reload is of the same shape as this one.
 
+## The ceiling, measured
+
+Before spending another build, the whole question was turned into a countable
+one: which GL entry points does Veil 4.3.2 actually use, which of them does this
+bridge route, and which of them does VulkanMod implement at all? The full table
+is in [veil-gl-call-inventory.md](veil-gl-call-inventory.md); the summary is:
+
+| | distinct entry points |
+|---|---|
+| used by Veil (956 classes, constant-pool scan) | **270** |
+| routed by this bridge | **23** |
+| present anywhere in NeoVulkanMod (`net.vulkanmod.gl.*` + `GlStateManagerM`) | **10** |
+| neither routed nor present | **245** (361 call sites) |
+
+The shape of that table, not its exact numbers, is what matters. Veil's own
+construction already depends on things VulkanMod has no equivalent for:
+
+- **shader introspection** - `glGetProgrami`, `glGetShaderi`, `glGetActiveUniform`,
+  `glGetActiveUniformBlocki`, `glGetProgramResourceiv`, `glIsProgram`. Veil builds
+  uniform blockers and shader limits from these; VulkanMod's `VkGlProgram` is an
+  id registry over a Vulkan pipeline, with nothing to introspect.
+- **vertex arrays and attributes** - `glCreateVertexArrays`, `glVertexAttribDivisor`,
+  `glDeleteVertexArrays`, and the attrib-pointer family. Confirmed earlier: zero
+  references in VulkanMod; its vertex input is set up in Vulkan.
+- **DSA and named-object APIs** - `glCreateTextures`, `glClearTexImage`,
+  `glNamedBufferData`, `glNamedBufferSubData`, `glClearNamedFramebufferfv`,
+  `glBlitNamedFramebuffer`, `glNamedFramebufferTexture`.
+- **state queries** - `glGetInteger` (13 sites), `glGetError`, `glGetString`,
+  `glGetTexLevelParameteri`, `getCapabilities` (10 sites).
+
+Continuing the current approach would therefore mean writing several hundred
+hand-written redirects, each with its own honest stub, on top of an emulation
+layer that has to keep state Veil's lockstep assumptions depend on - and that is
+before any of it produces a frame, since every one of those calls ultimately has
+to become a Vulkan pipeline, descriptor set or buffer binding.
+
+### Where this lands
+
+- The bridge is not a port and cannot become one by iteration. It proves which
+  barriers exist, in order, and it now proves they are not a fixed number of
+  one-line fixes but a missing subsystem.
+- What would actually be needed is the "layer 2" work from the top of this
+  document, done deliberately: a Veil backend that owns vertex-array state and
+  describes it to Vulkan, plus a shader object model with its own introspection
+  metadata instead of GL queries. That is a different project, not the next build.
+- Accordingly, the experimental series stops adding redirects. 0.4.3 is the last
+  cheap change (a `free()` that tolerates the disabled particle styles so Veil's
+  shutdown path does not crash); nothing after it should be published without a
+  log that shows something new, and no log will show something new from redirects.
+
 ## Status
 
 - Sixth JAR published (`veil-gl-bridge-experimental.jar`, 115 364 bytes, CI run

@@ -40,9 +40,9 @@ import org.spongepowered.asm.mixin.Overwrite;
  * {@code RenderStyle} covers both. The 0.4.1 log does not say which style was
  * being initialised; it does not matter, because neither can be set up.
  *
- * <p>Deliberately <em>not</em> done: {@code @Overwrite free()}. It dereferences
- * the same null field and would turn the renderer's shutdown path into a crash
- * of its own.
+ * <p>{@code free()} is overwritten too, and only to stay consistent with the
+ * above: it dereferences the same null {@code vertexArray}, so with {@code init()}
+ * disabled it would turn Veil's shutdown path into a crash of its own.
  */
 @Mixin(targets = "foundry.veil.api.quasar.particle.RenderStyle", remap = false)
 public abstract class VbRenderStyleInit {
@@ -50,5 +50,10 @@ public abstract class VbRenderStyleInit {
     public void init() {
         // Intentionally empty: VulkanMod has no vertex arrays or vertex attributes
         // to bind, so there is no state this method could set up. See the class doc.
+    }
+
+    @Overwrite(remap = false)
+    public void free() {
+        // Nothing was allocated in init(), so there is nothing to release.
     }
 }

@@ -25,6 +25,8 @@ mc1.21.1-4.3.2-neoforge (the version this bridge is built against):
       public boolean getAsBoolean()          (an instance method)
   common/src/main/java/foundry/veil/api/quasar/particle/RenderStyle.java:58
       public void init()                     (an instance method)
+  common/src/main/java/foundry/veil/api/quasar/particle/RenderStyle.java:174
+      public void free()                     (an instance method)
 
 They cannot be read from the jar here because the build does not have Veil on
 its classpath - it compiles against stubs only. An @Overwrite on a class that
@@ -45,7 +47,7 @@ TARGET_MODIFIERS = {
     "VbVeilDebug": {"get": True},
     "VbVeilRenderSystemCapabilities": {"getAsBoolean": False},
     # RenderStyle.init() is a plain public instance method (RenderStyle.java:58).
-    "VbRenderStyleInit": {"init": False},
+    "VbRenderStyleInit": {"init": False, "free": False},
 }
 
 # javap prints each method as a header line, then descriptor/flags/annotations.
