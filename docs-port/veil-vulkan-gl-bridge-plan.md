@@ -1544,3 +1544,6 @@ The `hs_err_pid<pid>.log` from the crash in
 it is in `...\NeoForge 1.21.1\`) contains the native stack with the JNI symbol
 for `lwjgl_opengl.dll+0xe5f5`. That names the faulting function outright and
 would have short-circuited several of these builds.
+
+- Twenty-second JAR, version `0.6.9-experimental`, CI `48598901179`, 254 077 bytes:
+  https://github.com/artusil/apks/releases/download/veil-gl-bridge-experimental/veil-gl-bridge-experimental.jar
