@@ -243,6 +243,36 @@ SKIPPED_PASSTHROUGH = [0]
 BRIDGED_DESPITE_VULKANMOD = {"_texImage2D", "_texSubImage2D"}
 
 
+# Filled by collect_sites(); VulkanMod's @Overwrite set on the LWJGL classes.
+GL_OVERWRITES = set()
+
+
+def gl_passthrough(owner_simple: str, entry: str, desc: str) -> bool:
+    """True when VulkanMod already replaces the body of this LWJGL entry point.
+
+    `GL11C` is the callable facade of `GL11` and inherits every one of its
+    methods, so an `@Overwrite` on `GL11.glBindTexture` is the body that runs for
+    a `GL11C.glBindTexture` call. Guarding such a call replaces VulkanMod's
+    working emulation with a reflective lookup that may find nothing.
+
+    Textures stay guarded where VulkanMod's rewrite is the problem
+    (`glTexImage2D`/`glTexSubImage2D` with the unsupported formats), same rule as
+    for `GlStateManager`.
+    """
+    target = GL_FACADE.get(owner_simple)
+    if target is None:
+        return False
+    if entry in GL_ENTRY_STAYS_GUARDED:
+        return False
+    return (target, entry, desc) in GL_OVERWRITES
+
+
+# VulkanMod overwrites these but its version is what used to kill the launch: the
+# format switch in `GL11M.glTexImage2D` throws `Unexpected type: 5125`, which is
+# why the bridge allocates an RGBA8 texture instead.
+GL_ENTRY_STAYS_GUARDED = {"glTexImage2D", "glTexSubImage2D"}
+
+
 def passed_through_by_vulkanmod(entry: str) -> bool:
     """True when VulkanMod's own rewrite of this entry point is the right path."""
     return entry in VULKANMOD_HANDLED and entry not in BRIDGED_DESPITE_VULKANMOD
@@ -275,6 +305,103 @@ def vulkanmod_gl_wrappers():
     return handled
 
 
+# VulkanMod also rewrites the LWJGL classes themselves, not just vanilla's
+# GlStateManager wrapper: `net.vulkanmod.mixin.compatibility.gl.GL11M` carries 33
+# `@Overwrite` methods on `org.lwjgl.opengl.GL11`, GL15M nine on GL15, GL30M
+# twelve on GL30, GL14M one on GL14. A call from Veil to `GL11C.glBindTexture` is
+# a call to an *inherited* method of `GL11`, so VulkanMod's overwrite is the body
+# that runs - unless the guard redirects the call first, which is exactly what
+# 0.6.2 and 0.6.3 did. `GL12C.glGenTextures(IntBuffer)` is the case that proves
+# the cost: `GL11M` overwrites `glGenTextures()I`, but there is no overwrite for
+# the buffer form, so the guard took it, the sink had no counterpart, the id array
+# stayed zero, and `DynamicBufferManager` allocated texture 0 and then dereferenced
+# a null `boundTexture` in `VkGlTexture.texImage2D`.
+GL_MIXIN_PREFIX = "net/vulkanmod/mixin/compatibility/gl/"
+# `GL11C`/`GL12C`/... are the callable-extensions facade of `GL11`/`GL12`/...,
+# and every method a `GLxxC` call names is declared on the matching `GLxx`.
+GL_FACADE = {"GL": "GL", **{f"GL{n}C": f"GL{n}" for n in range(11, 47)}}
+
+
+def vulkanmod_gl_overwrites():
+    """{(lwjgl class simple name, method name, descriptor)} VulkanMod overwrites.
+
+    The descriptors are read from the mixin's own methods, which have to match the
+    target exactly for `@Overwrite` to apply, so this is the set of LWJGL entry
+    points whose body VulkanMod has already replaced with its emulation.
+    """
+    out = set()
+    with zipfile.ZipFile(VULKANMOD_JAR) as jar:
+        for name in jar.namelist():
+            if not name.startswith(GL_MIXIN_PREFIX) or not name.endswith("M.class"):
+                continue
+            cf = ClassFile(io.BytesIO(jar.read(name)))
+            target = gl_mixin_target(cf)
+            if not target:
+                continue
+            for method in cf.methods:
+                if "RuntimeVisibleAnnotations" not in {a.name.value for a in (method.attributes or [])}:
+                    continue
+                out.add((target, method.name.value, method.descriptor.value))
+    return out
+
+
+def gl_mixin_target(cf):
+    """The `org/lwjgl/opengl/GLxx` simple name a VulkanMod GL mixin overwrites."""
+    import struct
+    for attribute in cf.attributes:
+        if attribute.name.value not in ("RuntimeInvisibleAnnotations", "RuntimeVisibleAnnotations"):
+            continue
+        data = attribute.info
+        count = struct.unpack(">H", data[:2])[0]
+        offset = 2
+        for _ in range(count):
+            type_index = struct.unpack(">H", data[offset:offset + 2])[0]
+            offset += 2
+            pairs = struct.unpack(">H", data[offset:offset + 2])[0]
+            offset += 2
+            values = {}
+            for _ in range(pairs):
+                name_index = struct.unpack(">H", data[offset:offset + 2])[0]
+                offset += 2
+                key = cf.constants.get(name_index).value
+                value, offset = _annotation_value(cf, data, offset)
+                values[key] = value
+            if cf.constants.get(type_index).value != "Lorg/spongepowered/asm/mixin/Mixin;":
+                continue
+            raw = values.get("value") or []
+            if isinstance(raw, tuple):
+                raw = [raw]
+            for item in raw:
+                text = item[1] if isinstance(item, tuple) else item
+                if isinstance(text, str) and text.startswith("Lorg/lwjgl/opengl/"):
+                    return text[1:-1].split("/")[-1]
+    return None
+
+
+def _annotation_value(cf, data, offset):
+    """One annotation element value, advancing past it."""
+    import struct
+    tag = chr(data[offset])
+    offset += 1
+    if tag in "BCDFIJSZs":
+        index = struct.unpack(">H", data[offset:offset + 2])[0]
+        return cf.constants.get(index).value, offset + 2
+    if tag == "e":
+        return ("enum",), offset + 4
+    if tag == "c":
+        index = struct.unpack(">H", data[offset:offset + 2])[0]
+        return ("class", cf.constants.get(index).value), offset + 2
+    if tag == "[":
+        count = struct.unpack(">H", data[offset:offset + 2])[0]
+        offset += 2
+        items = []
+        for _ in range(count):
+            value, offset = _annotation_value(cf, data, offset)
+            items.append(value)
+        return items, offset
+    raise SystemExit(f"::error::guard: cannot parse annotation element {tag!r}")
+
+
 VOID_HINT = {"_glBindVertexArray": "_glBindVertexArray: VulkanMod leaves it as a null GL table call; the "
                                    "VAO is not created, this is the layer-2 gap",
              "_getActiveTexture": "_getActiveTexture: VulkanMod does not track the active unit"}
@@ -282,8 +409,9 @@ VOID_HINT = {"_glBindVertexArray": "_glBindVertexArray: VulkanMod leaves it as a
 
 def collect_sites():
     """Return {(veil class, method, method desc): [(owner, name, desc, ordinal)]}."""
-    global VULKANMOD_HANDLED
+    global VULKANMOD_HANDLED, GL_OVERWRITES
     VULKANMOD_HANDLED = vulkanmod_gl_wrappers()
+    GL_OVERWRITES = vulkanmod_gl_overwrites()
     with zipfile.ZipFile(VEIL_WRAPPER) as wrapper:
         nested = zipfile.ZipFile(io.BytesIO(wrapper.read(VEIL_NESTED)))
         own_mixins = veil_mixins(nested)
@@ -331,6 +459,11 @@ def collect_sites():
                     if not owner.startswith("org/lwjgl/opengl/"):
                         continue
                     simple = owner.split("/")[-1]
+                    if gl_passthrough(simple, entry, desc):
+                        # VulkanMod's @Overwrite on the LWJGL class is the body
+                        # that runs; redirecting would bypass the emulation.
+                        SKIPPED_PASSTHROUGH[0] += 1
+                        continue
                     key = (simple, entry, desc)
                     sites[(cls, method.name.value, method.descriptor.value)].append(
                         (simple, entry, desc, seen[key]))
@@ -445,6 +578,10 @@ def collect_veil_mixin_sites():
                         continue
                     simple = (GL_STATE_MANAGER if owner == GL_STATE_MANAGER.replace(".", "/")
                               else owner.split("/")[-1])
+                    if owner != GL_STATE_MANAGER.replace(".", "/") \
+                            and gl_passthrough(simple, entry, desc):
+                        SKIPPED_PASSTHROUGH[0] += 1
+                        continue
                     key = (simple, entry, desc)
                     for vanilla in target:
                         sites[(vanilla, cls, method.name.value, method.descriptor.value)].append(

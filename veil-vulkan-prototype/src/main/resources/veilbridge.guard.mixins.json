@@ -9,7 +9,6 @@
     "client": [
         "VbGuard_foundry_veil_api_client_necromancer_render_Skin",
         "VbGuard_foundry_veil_api_client_render_VeilRenderSystem",
-        "VbGuard_foundry_veil_api_client_render_VeilShaderLimits",
         "VbGuard_foundry_veil_api_client_render_ext_VeilDebug_2",
         "VbGuard_foundry_veil_api_client_render_ext_VeilMultiBind",
         "VbGuard_foundry_veil_api_client_render_ext_VeilMultiBind_1",
@@ -73,11 +72,9 @@
         "VbGuard_foundry_veil_api_client_render_texture_SimpleCubemapTexture",
         "VbGuard_foundry_veil_api_client_render_texture_TextureFilter",
         "VbGuard_foundry_veil_api_client_render_vertex_VertexArray",
-        "VbGuard_foundry_veil_api_client_util_TextureDownloader",
         "VbGuard_foundry_veil_api_quasar_particle_RenderStyle",
         "VbGuard_foundry_veil_forge_compat_sodium_VeilNormalUniform",
         "VbGuard_foundry_veil_impl_client_editor_DeviceInfoViewer",
-        "VbGuard_foundry_veil_impl_client_editor_FramebufferInspector",
         "VbGuard_foundry_veil_impl_client_editor_ShaderInspector",
         "VbGuard_foundry_veil_impl_client_editor_ShaderInspector_SelectedProgram",
         "VbGuard_foundry_veil_impl_client_editor_ShaderInspector_TabSource_6",
@@ -88,14 +85,12 @@
         "VbGuard_foundry_veil_impl_client_render_dynamicbuffer_DynamicBufferManager",
         "VbGuard_foundry_veil_impl_client_render_dynamicbuffer_DynamicBufferManager_DynamicBuffer",
         "VbGuard_foundry_veil_impl_client_render_dynamicbuffer_VanillaShaderCompiler",
-        "VbGuard_foundry_veil_impl_client_render_framebuffer_AdvancedFboImpl",
         "VbGuard_foundry_veil_impl_client_render_framebuffer_AdvancedFboImpl_Wrapper",
         "VbGuard_foundry_veil_impl_client_render_framebuffer_AdvancedFboMutableTextureAttachment",
         "VbGuard_foundry_veil_impl_client_render_framebuffer_DSAAdvancedFboImpl",
         "VbGuard_foundry_veil_impl_client_render_framebuffer_LegacyAdvancedFboImpl",
         "VbGuard_foundry_veil_impl_client_render_light_VoxelShadowGrid",
         "VbGuard_foundry_veil_impl_client_render_pipeline_CullFaceShard",
-        "VbGuard_foundry_veil_impl_client_render_pipeline_FlagShards",
         "VbGuard_foundry_veil_impl_client_render_pipeline_PatchStateShard",
         "VbGuard_foundry_veil_impl_client_render_profiler_VeilRenderProfilerImpl",
         "VbGuard_foundry_veil_impl_client_render_profiler_VeilRenderProfilerImpl_PathEntry",
@@ -118,7 +113,6 @@
         "VbGuard_foundry_veil_impl_client_render_wrapper_DSAVanillaAdvancedFboWrapper",
         "VbGuard_foundry_veil_impl_client_render_wrapper_LegacyVanillaAdvancedFboWrapper",
         "VbGuard_foundry_veil_impl_client_render_wrapper_VanillaAdvancedFboWrapper",
-        "VbGuard_foundry_veil_impl_client_render_wrapper_VanillaUniformWrapper",
-        "VbGuard_foundry_veil_impl_resource_VeilPackResources"
+        "VbGuard_foundry_veil_impl_client_render_wrapper_VanillaUniformWrapper"
     ]
 }

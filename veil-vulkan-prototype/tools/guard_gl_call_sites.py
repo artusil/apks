@@ -53,6 +53,99 @@ GL_STATE_MANAGER_M = "net/vulkanmod/mixin/render/GlStateManagerM.class"
 BRIDGED_DESPITE_VULKANMOD = {"_texImage2D", "_texSubImage2D"}
 
 
+GL_MIXIN_PREFIX = "net/vulkanmod/mixin/compatibility/gl/"
+# `GL11C` etc. are the callable facades of `GL11` etc.; an `@Overwrite` on the
+# GL class is the body a facade call runs, so a guard over it would take the call
+# away from VulkanMod's emulation.
+GL_FACADE = {"GL": "GL", **{f"GL{n}C": f"GL{n}" for n in range(11, 47)}}
+GL_ENTRY_STAYS_GUARDED = {"glTexImage2D", "glTexSubImage2D"}
+
+
+def vulkanmod_gl_overwrites():
+    """{(lwjgl class simple name, method, descriptor)} VulkanMod overwrites."""
+    import struct
+    out = set()
+    with zipfile.ZipFile(VULKANMOD_JAR) as jar:
+        for name in jar.namelist():
+            if not name.startswith(GL_MIXIN_PREFIX) or not name.endswith("M.class"):
+                continue
+            cf = ClassFile(io.BytesIO(jar.read(name)))
+            for attribute in cf.attributes:
+                if attribute.name.value not in ("RuntimeInvisibleAnnotations",
+                                                "RuntimeVisibleAnnotations"):
+                    continue
+                data = attribute.info
+                count = struct.unpack(">H", data[:2])[0]
+                offset = 2
+                target = None
+                for _ in range(count):
+                    type_index = struct.unpack(">H", data[offset:offset + 2])[0]
+                    offset += 2
+                    pairs = struct.unpack(">H", data[offset:offset + 2])[0]
+                    offset += 2
+                    values = {}
+                    for _ in range(pairs):
+                        name_index = struct.unpack(">H", data[offset:offset + 2])[0]
+                        offset += 2
+                        values[cf.constants.get(name_index).value], offset = \
+                            _annotation_value(cf, data, offset)
+                    if cf.constants.get(type_index).value != \
+                            "Lorg/spongepowered/asm/mixin/Mixin;":
+                        continue
+                    raw = values.get("value") or []
+                    if isinstance(raw, tuple):
+                        raw = [raw]
+                    for item in raw:
+                        text = item[1] if isinstance(item, tuple) else item
+                        if isinstance(text, str) and text.startswith("Lorg/lwjgl/opengl/"):
+                            target = text[1:-1].split("/")[-1]
+                if not target:
+                    continue
+                for method in cf.methods:
+                    if "RuntimeVisibleAnnotations" not in \
+                            {a.name.value for a in (method.attributes or [])}:
+                        continue
+                    out.add((target, method.name.value, method.descriptor.value))
+    return out
+
+
+def _annotation_value(cf, data, offset):
+    import struct
+    tag = chr(data[offset])
+    offset += 1
+    if tag in "BCDFIJSZs":
+        index = struct.unpack(">H", data[offset:offset + 2])[0]
+        return cf.constants.get(index).value, offset + 2
+    if tag == "e":
+        return ("enum",), offset + 4
+    if tag == "c":
+        index = struct.unpack(">H", data[offset:offset + 2])[0]
+        return ("class", cf.constants.get(index).value), offset + 2
+    if tag == "[":
+        count = struct.unpack(">H", data[offset:offset + 2])[0]
+        offset += 2
+        items = []
+        for _ in range(count):
+            value, offset = _annotation_value(cf, data, offset)
+            items.append(value)
+        return items, offset
+    raise SystemExit(f"::error::GUARD cannot parse annotation element {tag!r}")
+
+
+def gl_passthrough(owner_simple, name, desc):
+    """True when VulkanMod's @Overwrite on the LWJGL class is the body that runs."""
+    target = GL_FACADE.get(owner_simple)
+    if target is None or name in GL_ENTRY_STAYS_GUARDED:
+        return False
+    global _GL_OVERWRITES
+    if _GL_OVERWRITES is None:
+        _GL_OVERWRITES = vulkanmod_gl_overwrites()
+    return (target, name, desc) in _GL_OVERWRITES
+
+
+_GL_OVERWRITES = None
+
+
 def vulkanmod_passthrough():
     """`GlStateManager` methods VulkanMod itself rewrites to its emulation."""
     with zipfile.ZipFile(VULKANMOD_JAR) as jar:
@@ -113,6 +206,11 @@ def call_sites(classes):
                 except Exception:
                     continue
                 if not owner.startswith("org/lwjgl/opengl/"):
+                    continue
+                if gl_passthrough(owner.split("/")[-1], name, desc):
+                    # VulkanMod's own @Overwrite on the LWJGL class is the body a
+                    # call here runs; a guard would take it away from that
+                    # emulation, which is how 0.6.3 lost texture ids.
                     continue
                 key = (owner, name, desc)
                 out[internal].add((method.name.value, method.descriptor.value,
@@ -263,6 +361,7 @@ def veil_mixin_problems(jar_path):
                     configs[package + "." + entry] = config
 
         PASSTHROUGH = vulkanmod_passthrough()
+        GL_OVERWRITES = vulkanmod_gl_overwrites()
         passed = 0
         wanted = collections.defaultdict(set)
         for mixin, _config in sorted(configs.items()):
@@ -292,6 +391,11 @@ def veil_mixin_problems(jar_path):
                         continue
                     if call_owner == "com/mojang/blaze3d/platform/GlStateManager" \
                             and name in PASSTHROUGH:
+                        passed += 1
+                        continue
+                    facade = GL_FACADE.get(call_owner.split("/")[-1])
+                    if facade and name not in GL_ENTRY_STAYS_GUARDED \
+                            and (facade, name, desc) in GL_OVERWRITES:
                         passed += 1
                         continue
                     key = (method.name.value, method.descriptor.value, call_owner, name, desc,
