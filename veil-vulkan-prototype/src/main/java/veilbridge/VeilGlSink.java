@@ -37,7 +37,8 @@ public final class VeilGlSink {
 
     private static final Map<String, Class<?>> TYPES = new ConcurrentHashMap<>();
     private static final Map<String, Object> STATIC_FIELDS = new ConcurrentHashMap<>();
-    private static final Map<String, Method> METHODS = new ConcurrentHashMap<>();
+    /** Value is a {@link Method}, or {@link #NO_METHOD} when nothing matched. */
+    private static final Map<String, Object> METHODS = new ConcurrentHashMap<>();
     private static final Object NO_METHOD = new Object();
 
     /** VulkanMod classes that own GL emulation, by the name a call site uses. */
@@ -121,9 +122,9 @@ public final class VeilGlSink {
 
     private static Method lookup(String ownerName, String name, Object[] args) {
         String key = ownerName + "#" + name + Arrays.toString(types(args));
-        Method cached = METHODS.get(key);
+        Object cached = METHODS.get(key);
         if (cached == NO_METHOD) return null;
-        if (cached != null) return cached;
+        if (cached != null) return (Method) cached;
 
         Method best = null;
         int bestCost = Integer.MAX_VALUE;
