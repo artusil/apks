@@ -1547,3 +1547,85 @@ would have short-circuited several of these builds.
 
 - Twenty-second JAR, version `0.6.9-experimental`, CI `48598901179`, 254 077 bytes:
   https://github.com/artusil/apks/releases/download/veil-gl-bridge-experimental/veil-gl-bridge-experimental.jar
+
+## 0.7.0: the crash log named a renamed method, and that was the whole fault
+
+The `hs_err_pid21748.log` from the 0.6.9 run answered the question the previous
+four builds had been guessing at, and the answer invalidated the line of
+investigation they were following.
+
+```
+C  [lwjgl_opengl.dll+0xe5f5]   (Java_org_lwjgl_opengl_GL20C_nglGetProgramiv)
+   ... GL20C.glGetProgrami <- GL20C.nglGetProgramiv
+       ShaderInstance.handler$znj000$veil$updateLocations
+       ShaderInstance.updateLocations
+       ShaderInstance.<init>
+       GameRenderer.preloadUiShader
+       Minecraft.<init>
+```
+
+Two things follow from it:
+
+1. The fault is not on the resize path. It is `Minecraft.<init>` →
+   `preloadUiShader`, which runs *after* `resizeDisplay` returns inside the same
+   constructor - that is why every crash from 0.6.4 on looked like "after the
+   resize". `VbRenderTargetResizeMarkers`/`VbMinecraftResizeMarkers` are inert
+   and stay only as markers.
+2. The Java frame above the native call is
+   `ShaderInstance.handler$znj000$veil$updateLocations`. **Mixin renamed it.**
+   Every injector handler is decorated before it is merged. The GL calls Veil
+   copies into `ShaderInstance` live in the handler, and the guard's selector was
+   `updateLocations(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V`
+   - the *vanilla* method, which contains no Veil code at all. The redirect could
+   not match a single time, in any build, and `require = 0` kept it quiet.
+
+Counted against the real Veil 4.3.2 jar: 36 of the 73 guarded call sites inside
+Veil's own mixins sit in renamed handlers. Half the layer was dead, and every
+gate was green because every gate checked the same wrong assumption.
+
+### The fix
+
+`gen_lwjgl_guards.py` now derives the selector from the site instead of from the
+declaring method name: a site whose handler descriptor carries a `CallbackInfo`
+gets Mixin's pattern selector `/^handler\$.*<name>$/`, which is a regular
+expression matched against the whole method name and therefore hits
+`handler$znj000$veil$updateLocations` and no vanilla method. Everything else keeps
+the exact `name + descriptor` it had. 10 guard files changed shape.
+
+`require = 1` on the three `updateLocations` redirects: if that target ever moves,
+the launch says so instead of dying in the driver. `VbVeilGuardPlugin.preApply`
+warns when one of those guards reaches a target with no Veil handler in it.
+
+### The second half of the same hole
+
+Reaching the guard was not enough. `VeilGlSink` has no VulkanMod counterpart for
+`glGetProgrami`/`glGetActiveUniform` - VulkanMod keeps no GL program objects, it
+compiles shaders straight into pipelines - so the call would have resolved to
+nothing and returned the neutral value *after* a failed reflective lookup, which
+would have crashed identically. Both are now explicit shim decisions rather than
+resolution failures:
+
+- `glGetProgrami(program, GL_LINK_STATUS)` reports success, so Veil does not
+  discard the pipeline VulkanMod just built; every count is `0`.
+- `glGetActiveUniform` writes `0` length/`0` size and returns `null`, so Veil
+  registers no uniform locations for a shader - the same state as VulkanMod's own
+  shaders, which drive uniforms through descriptor sets, not GL locations.
+
+All 8 sites that reach these entry points now go straight to the shim.
+
+### Build
+
+- Twenty-first JAR, version `0.7.0-experimental`, CI `48605806348`, 254 587 bytes,
+  published `2026-12-10T17:35:57Z`:
+  https://github.com/artusil/apks/releases/download/veil-gl-bridge-experimental/veil-gl-bridge-experimental.jar
+- Gates: `114 guard / 702 sites / 702 fwd / 0 degraded`; `8 Veil / 48 sites`;
+  `1 Sable`; `4 pack / 5 sites`; `750 redirect handlers`; `691 sites / 112
+  classes / 32 entry points`; `probe self-test ok`.
+
+### What the next log decides
+
+`preloadUiShader` has 23 further GL calls in
+`ShaderRecompileShaderInstanceMixin.veil$applyCompile` - a plain merged method,
+reachable since before this build. If the client now gets past
+`updateLocations`, the next fault is one of those, and the `crumb` line before the
+crash will name it.
