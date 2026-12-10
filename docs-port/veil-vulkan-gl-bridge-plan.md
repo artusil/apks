@@ -1918,3 +1918,64 @@ family Veil's `veil$applyCompile` uses - `glCreateShader`, `glCompileShader`,
 `glLinkProgram`, `glGetShaderi`, `glGetShaderInfoLog`, `glGetProgramInfoLog`,
 `glDeleteShader`, `glDeleteProgram`, `glBindAttribLocation` - none of which are in
 `REDIRECTS`, and any further read of a program field Veil assumes exists.
+
+## 0.7.4: the number was counted on the wrong call
+
+0.7.3's `program ids answered=0` was not a near miss. Two independent defects
+were stacked, and either one alone produces a zero:
+
+1. **The owner was wrong.** The rewrite matched
+   `com/mojang/blaze3d/shaders/Program`. Dumping the constant pool of
+   `foundry/veil/mixin/shader_recompile/client/ShaderRecompileShaderInstanceMixin`
+   shows the invocation names Veil's own interface:
+   `foundry/veil/mixin/shader_recompile/accessor/ShaderRecompileProgramAccessor.getId()I`
+   (constant #58 is the `checkcast` to that same accessor, #59 the type). `Program`
+   only *inherits* the id; the mixin is what declares it for the target class.
+2. **The pass never ran where the handler lives.** `VbVeilGuardPlugin.postApply`
+   ran the rewrite only inside `REWRITTEN.add(targetClassName)`, i.e. on the
+   *first* guard to land on `ShaderInstance`. The guards are ordered after Veil's
+   own mixins, and Mixin applies one mixin group at a time - so on that first call
+   Veil's recompile handler had not been merged yet, and the pass looked at a class
+   that did not contain the call. The number was never computed for the class.
+
+A third, smaller one: `rewriteProgramIdCalls` only walked `@MixinMerged` methods,
+but the recompile path calls `getId`/`setId` from `veil$applyCompile`, a `veil$`
+helper that carries no annotation.
+
+### What 0.7.4 does
+
+- owner accepted when it is `Program`, the accessor, or anything under
+  `foundry/veil/mixin/` - so a Veil package rename does not silently reintroduce
+  the zero;
+- `getId()I`, `setId(I)V` and `Program.getName()` all rewritten. The last two are
+  on the same null field and fail the same way: `setId` is the volatile write at
+  the end of `veil$applyCompile`, `getName` builds both the debug label and the
+  `IOException` message when a compile is rejected;
+- `VeilGlShim.programSetId(Object,int)` and `programName(Object)` added next to
+  `programId(Object)`, both null-safe and both non-throwing;
+- the pass runs on **every** `postApply` and accumulates into a per-target counter,
+  so the printed number is a running total instead of an accident of ordering.
+
+The rewrite stayed idempotent throughout: a rewritten call no longer names a
+program owner, so a second pass over the same class finds nothing.
+
+### Build
+
+- Version `0.7.4-experimental`, CI `48614175735`, 257 492 bytes, published
+  `2026-12-10T18:17:14Z`:
+  https://github.com/artusil/apks/releases/download/veil-gl-bridge-experimental/veil-gl-bridge-experimental.jar
+- Gates unchanged and green: guards regenerate byte-identically; `750 redirect
+  handlers`; `48 + 1 + 691` call sites covered.
+
+### What the next log decides
+
+Expect `program ids answered=2` on the `ShaderInstance` line: one `getId`, one
+`Program.getName` in the `init` handler, plus `setId` pairs once a recompile
+actually runs.
+
+Past that, the field is safe but the shaders are not: `veil$applyCompile` is a
+real compile-and-link sequence (`glCreateShader`, `glCompileShader`,
+`glLinkProgram`, `glGetShaderi`, `glGetShaderInfoLog`, `glGetProgramInfoLog`,
+`glDeleteShader`, `glDeleteProgram`, `glBindAttribLocation`), and none of those
+nine are in `REDIRECTS`. If the log reaches them, the next piece of work is that
+family, not another null field.
