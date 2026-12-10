@@ -500,6 +500,14 @@ public final class VeilGlShim {
         if (pixels == null) return;
         for (int i = pixels.position(); i < pixels.limit(); i++) pixels.put(i, 0);
     }
+
+    /** LWJGL's array overload, which is what {@code DiagramScreen} calls. */
+    public static void glReadPixelsNeutral(int x, int y, int width, int height, int format, int type,
+                                           int[] pixels) {
+        hint("GL11.glReadPixels(int[] " + format + "/" + type + " " + width + "x" + height + ")");
+        if (pixels == null) return;
+        java.util.Arrays.fill(pixels, 0);
+    }
     private static final java.util.Set<String> HINT_LOGGED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /**
