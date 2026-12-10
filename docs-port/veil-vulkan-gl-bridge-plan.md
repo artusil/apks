@@ -447,9 +447,9 @@ to become a Vulkan pipeline, descriptor set or buffer binding.
 
 ## Status
 
-- Sixth JAR published (`veil-gl-bridge-experimental.jar`, 115 364 bytes, CI run
-  `48360263912`), version `0.4.2-experimental`, 75 mixins; 0.4.1 was 114 845
-  bytes. Every build so far
+- Seventh JAR published (`veil-gl-bridge-experimental.jar`, 115 379 bytes, CI
+  run `48547155716`), version `0.4.3-experimental`, 75 mixins. History: 0.4.1 =
+  114 845 bytes, 0.4.2 = 115 364 bytes. Every build so far
   compiles and packages; the only evidence any of them was ever loaded is the
   user's log.
 - Confirmed working across runs: mixin application (no `Mixin apply ... failed`),
