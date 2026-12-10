@@ -1009,6 +1009,18 @@ guard ok: 113 guard mixins registered in veilbridge.guard.mixins.json
 The count moves down (968 -> 855 handlers, 976 -> 851 sites) because the sites
 that moved out were the ones doing harm.
 
+Two javac failures showed up on the way to the artifact, both worth recording
+because they are the kind only a real compile catches: `VeilGlSink` cached the
+`NO_METHOD` sentinel in a `Map<String, Method>`, which javac rejects inside the
+ternary (`Object cannot be converted to Method`). The cache is now
+`Map<String, Object>` with the sentinel documented and one cast on read. The CI
+log archive is not reachable from this sandbox, but the failure text is, as a
+check-run annotation (`gh api repos/.../check-runs/<id>/annotations`), which is
+the way to read a failed `javac` step from here on.
+
+- Sixteenth JAR, version `0.6.3-experimental`, CI `48570686283`, 237 455 bytes:
+  https://github.com/artusil/apks/releases/download/veil-gl-bridge-experimental/veil-gl-bridge-experimental.jar
+
 ### What the next log decides
 
 If the client now gets past `resize done`, the passthrough was the fault. If it
