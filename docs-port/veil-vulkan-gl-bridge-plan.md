@@ -661,9 +661,15 @@ log now carries the information to act on them:
 
 ## Status
 
-- Ninth JAR: version `0.5.0-experimental`, the guard layer above (119 guard
+- Tenth JAR published (`veil-gl-bridge-experimental.jar`, 200 207 bytes, CI
+  `48554375230`), version `0.5.0-experimental`, the guard layer above (119 guard
   mixins + 5 hand-written ones). **Not yet loaded by a client.** Its correctness
   rests on jar-level coverage checks, not on a log.
+- Two build failures happened on the way and are worth keeping as CI lessons:
+  `ordinal` belongs to `@At`, not to `@Redirect` (897 generated handlers failed
+  to compile); and a shim helper named `glTexParameteri2D(II)` collided with the
+  real three-argument `glTexParameteri2D(III)` of the GL form. Both were caught
+  by the compile step, neither could have reached a client.
 - Eighth JAR (`0.4.4-experimental`, 117 308 bytes, CI `48549296541`) was loaded
   by a client and **crashed natively**, which is what produced the diagnosis
   above. 0.4.3 (`48547155716`) crashed the same way one call site earlier.
