@@ -501,6 +501,40 @@ public final class VeilGlShim {
         }
     }
 
+    /**
+     * The id of a {@code com.mojang.blaze3d.shaders.Program} Veil is about to
+     * introspect, or {@code -1} when VulkanMod never gave it one.
+     *
+     * <p>This is what {@link VeilGlRedirectTransformer} rewrites Veil's
+     * {@code getId()} calls to. The 0.7.2 log dies because Veil's merged handler
+     * {@code ShaderRecompileShaderInstanceMixin.init} calls
+     * {@code vertexProgram.getId()} and the field is null - VulkanMod overwrites
+     * {@code ShaderInstance.close/apply/setDefaultUniforms} and redirects
+     * {@code ProgramManager.getOrCreate} to null, because it keeps
+     * {@code GraphicsPipeline} objects instead of GL programs.
+     *
+     * <p>Veil only uses the result as a debug label and as a cache key
+     * ({@code veil$programCache.put(programId, id)}), so a stable non-throwing
+     * value is the whole answer: {@code objectLabel} with {@code -1} is a no-op in
+     * GL and in VulkanMod alike, and the cache simply stores {@code -1}. Nothing
+     * downstream dereferences it.
+     *
+     * <p>The program itself may also be null, which is the case that actually
+     * crashes - hence the guard rather than a plain field read.
+     */
+    public static int programId(java.lang.Object program) {
+        if (program == null) {
+            noProgramHandle("a shader program field");
+            return -1;
+        }
+        try {
+            return ((com.mojang.blaze3d.shaders.Program) program).getId();
+        } catch (Throwable missing) {
+            // No GL program behind the handle at all.
+            return -1;
+        }
+    }
+
     private static final java.util.Set<String> NOTED_NEUTRAL =
             java.util.concurrent.ConcurrentHashMap.newKeySet();
 
@@ -819,7 +853,7 @@ public final class VeilGlShim {
     // So the bridge now announces itself once at class load, with the version and
     // the revision, and counts its mixin configs. Anything missing from the log is
     // then a fact about the run rather than about the reporting.
-    public static final String VERSION = "0.7.2-experimental";
+    public static final String VERSION = "0.7.3-experimental";
 
     static {
         System.out.println("[veil_gl_bridge] loaded: " + VERSION

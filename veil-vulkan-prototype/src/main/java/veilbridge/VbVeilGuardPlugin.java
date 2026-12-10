@@ -162,14 +162,20 @@ public final class VbVeilGuardPlugin implements IMixinConfigPlugin {
         // times for one class. The rewrite is idempotent, but running it once and
         // reporting one number keeps the log honest.
         VeilGlRedirectTransformer.Result merged;
+        int programIds = 0;
         if (REWRITTEN.add(targetClassName)) {
             merged = VeilGlRedirectTransformer.rewriteMerged(targetClass);
+            // Veil's shader-recompile handler asks a Program for its GL id; when
+            // VulkanMod owns the pipeline that field is null. Answering -1 keeps
+            // the debug label and the cache key working.
+            programIds = VeilGlRedirectTransformer.rewriteProgramIdCalls(targetClass);
         } else {
             merged = new VeilGlRedirectTransformer.Result(0, 0, java.util.Map.of());
         }
         System.out.println("[veil_gl_bridge] guard applied: " + mixinClassName + " -> "
                 + targetClassName + " | this guard's handlers=" + guardHandlers
                 + " | merged GL calls rewritten=" + merged.rewritten()
+                + " | program ids answered=" + programIds
                 + " | callback handlers in target: "
                 + (veilHandlers.length() == 0 ? "(none)" : veilHandlers));
     }

@@ -181,6 +181,47 @@ public final class VeilGlRedirectTransformer {
         return new VeilGlRedirectTransformer(name -> true, true).transform(node);
     }
 
+    /**
+     * Rewrites Veil's {@code Program.getId()} calls inside merged handlers so a
+     * shader program VulkanMod never created answers instead of throwing.
+     *
+     * <p>Separate from {@link #transform(ClassNode)} on purpose: this is not a GL
+     * entry point, it is a mojang interface call whose result Veil uses as a debug
+     * label and a cache key. Folding it into {@code REDIRECTS} would make
+     * {@link #covers(String, String)} lie about what that table means and would
+     * let the launch-plugin route rewrite every {@code getId()} in a Veil class.
+     */
+    public static int rewriteProgramIdCalls(ClassNode node) {
+        int rewritten = 0;
+        for (var method : node.methods) {
+            if (method.instructions == null) continue;
+            if (!isMergedHandler(method)) continue;
+            for (var instruction : method.instructions) {
+                if (!(instruction instanceof MethodInsnNode call)) continue;
+                if (!PROGRAM.equals(call.owner) || !"getId".equals(call.name)
+                        || !"()I".equals(call.desc)) {
+                    continue;
+                }
+                // The stack at this point holds a Program (Veil's field is typed
+                // Program) right after a `checkcast Program`. Keeping that cast is
+                // correct and cheaper than removing it: a Program is assignable to
+                // the Object parameter of `programId`, and `checkcast` accepts null
+                // - which is exactly the case that has to survive. So only the
+                // owner, name, descriptor and opcode change.
+                call.owner = SHIM;
+                call.name = "programId";
+                call.desc = "(Ljava/lang/Object;)I";
+                call.setOpcode(Opcodes.INVOKESTATIC);
+                call.itf = false;
+                rewritten++;
+            }
+        }
+        return rewritten;
+    }
+
+    /** {@code com.mojang.blaze3d.shaders.Program}, the type Veil introspects. */
+    private static final String PROGRAM = "com/mojang/blaze3d/shaders/Program";
+
     public static boolean covers(String name, String descriptor) {
         return REDIRECTS.containsKey(key(name, descriptor));
     }
