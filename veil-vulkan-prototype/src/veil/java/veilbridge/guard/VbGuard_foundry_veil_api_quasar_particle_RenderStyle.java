@@ -12,10 +12,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * OpenGL function table, so each one would otherwise execute a {@code native}
  * body that dereferences a null pointer and kills the JVM inside
  * {@code lwjgl_opengl.dll} with no Java stack - the failure mode of 0.4.1 to
- * 0.4.4. Every call is now either forwarded to VulkanMod's emulation
- * (1 of them) or skipped with a one-line hint in the log.
- *
- * <p>Forwarded: glBufferData(IJI)V
+ * 0.4.4. Each one is now routed to VulkanMod's GL emulation through
+ * {@code VeilGlSink}, which resolves the entry point at runtime and degrades to
+ * the neutral value only where VulkanMod has no counterpart.
  */
 @Mixin(targets = "foundry.veil.api.quasar.particle.RenderStyle", remap = false)
 public abstract class VbGuard_foundry_veil_api_quasar_particle_RenderStyle {
@@ -26,7 +25,7 @@ public abstract class VbGuard_foundry_veil_api_quasar_particle_RenderStyle {
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, long arg1, int arg2) {
         veilbridge.VeilGlShim.crumb("RenderStyle.render -> GL15C.glBufferData");
-        veilbridge.VeilGlShim.glBufferData(arg0, arg1, arg2);
+        veilbridge.VeilGlSink.call("GL15C", "glBufferData", arg0, arg1, arg2);
     }
 
     /** GL15C.glBufferSubData(IJLjava/nio/ByteBuffer;)V from RenderStyle.render (occurrence 0). */
@@ -35,7 +34,7 @@ public abstract class VbGuard_foundry_veil_api_quasar_particle_RenderStyle {
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, long arg1, java.nio.ByteBuffer arg2) {
         veilbridge.VeilGlShim.crumb("RenderStyle.render -> GL15C.glBufferSubData");
-        veilbridge.VeilGlShim.hint("RenderStyle.render -> GL15C.glBufferSubData");
+        veilbridge.VeilGlSink.call("GL15C", "glBufferSubData", arg0, arg1, arg2);
     }
 
     /** GL15C.nglBufferSubData(IJJJ)V from RenderStyle.render (occurrence 0). */
@@ -44,6 +43,6 @@ public abstract class VbGuard_foundry_veil_api_quasar_particle_RenderStyle {
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, long arg1, long arg2, long arg3) {
         veilbridge.VeilGlShim.crumb("RenderStyle.render -> GL15C.nglBufferSubData");
-        veilbridge.VeilGlShim.hint("RenderStyle.render -> GL15C.nglBufferSubData");
+        veilbridge.VeilGlSink.call("GL15C", "nglBufferSubData", arg0, arg1, arg2, arg3);
     }
 }

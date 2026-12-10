@@ -944,3 +944,76 @@ What this should buy: the guards finally merge after the handlers, so the 73 GL
 calls inside Veil's own mixins get intercepted instead of being executed. Whether
 the native fault after `resize done` is one of them is what the next log decides -
 and if it is not, the breadcrumb file names the last guarded call that ran.
+
+## The 0.6.2 log: the guards ran, and 117 of them were the problem
+
+0.6.2 reached `VeilRenderer.resize done 925x530` and then died in
+`C [lwjgl_opengl.dll+0xe5f5]` with an empty breadcrumb ring. Two things read
+together: the guards applied (no `MixinApplyError`, no `InvalidInjection`), and
+the call that killed the JVM was **not** one of the 851 guarded sites, because a
+guarded site records a crumb before it does anything.
+
+That pointed at the guards themselves. Auditing the generated handlers against
+VulkanMod's own mixins found this: `net.vulkanmod.mixin.render.GlStateManagerM`
+carries 56 `@Overwrite`/`@Redirect` methods, so VulkanMod already replaces the
+body of nearly every `GlStateManager` entry point with a call into its emulation.
+Veil's code calls `GlStateManager` **127** times, and 117 of those entry points
+are in that set - bind framebuffer, texture parameters, pixel-store, bind
+texture, colour/depth mask, gen buffers, clear, use program, active texture.
+The old generator redirected every one of them into `VeilGlSink`. `VeilGlSink`
+looks for the counterpart in `net.vulkanmod.gl.*`, where it does not exist (the
+emulation is in the mixin, reached through vanilla's own wrapper), so it logged a
+`hint` and returned the neutral value. A working framebuffer bind became a
+no-op, 32 times.
+
+So the guards were not protecting those calls; they were unwiring VulkanMod's
+working emulation and replacing it with silence. That is a far better explanation
+of "applied cleanly, resized, then native crash" than any single unguarded call.
+
+### What 0.6.3 changes
+
+- `passed_through_by_vulkanmod()` reads the annotated method set out of
+  `GlStateManagerM` and the generator *skips* those call sites: VulkanMod's
+  rewrite is the correct path, and it is the same path every other mod in the
+  pack takes.
+- Two entry points stay bridged despite being in that set: `_texImage2D` and
+  `_texSubImage2D`. VulkanMod's version is exactly the one that threw
+  `Unexpected type: 5125` in 0.4.3; `VeilGlShim` answers those by allocating an
+  RGBA8 texture instead, which the 0.6.x logs show working
+  (`internal=32856 ... type=5125 ... allocated as RGBA8`).
+- Everything else goes through the new `VeilGlSink` dispatcher. Previously 928 of
+  976 handlers were "hint and return neutral", i.e. no-ops; now every handler that
+  is still generated resolves a real VulkanMod method by reflection, widens
+  primitives the way Java does, and only degrades when there is no counterpart at
+  all (`glBindVertexArray`, sampler objects, DSA, bindless, multi-bind).
+- The `is_interface` duplicate in the generator is gone; interface-ness is
+  decided from the **Veil mixin's own** class file, not from the vanilla class it
+  targets, and an interface-bodied guard omits the `veil$veilMixin` owner field
+  (an interface cannot carry a private field and Mixin refuses a non-private one).
+  In practice all 8 Veil mixins involved are plain classes, so the branch exists
+  for the next Veil update rather than for this one.
+- `guard_gl_call_sites.py` learns the same passthrough set, so the coverage gate
+  still fails the build on an unguarded GL call and no longer demands a guard for
+  the 19 sites VulkanMod handles better than we do.
+
+Gate output for this revision:
+
+```
+guard ok: 54 GL call sites inside Veil's own mixins are guarded by 8 guards over 7 vanilla classes;
+          19 more go straight to VulkanMod's own GlStateManager emulation
+guard ok: 790 Veil GL call sites across 111 classes are guarded; 2 distinct entry points forwarded
+guard syntax ok: 855 redirect handlers have matching signatures and returns
+guard ok: 113 guard mixins registered in veilbridge.guard.mixins.json
+```
+
+The count moves down (968 -> 855 handlers, 976 -> 851 sites) because the sites
+that moved out were the ones doing harm.
+
+### What the next log decides
+
+If the client now gets past `resize done`, the passthrough was the fault. If it
+dies at the same address with the same empty breadcrumb ring, the crashing call
+is one Veil makes *outside* every guarded and passthrough path, and
+`hs_err_pid*.log` (it is written next to the game jar) names the frame that
+returned into native code. `veil-gl-bridge-last-calls.log` in the game directory
+says which guarded call ran last, which is the other half of that picture.

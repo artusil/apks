@@ -12,10 +12,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * OpenGL function table, so each one would otherwise execute a {@code native}
  * body that dereferences a null pointer and kills the JVM inside
  * {@code lwjgl_opengl.dll} with no Java stack - the failure mode of 0.4.1 to
- * 0.4.4. Every call is now either forwarded to VulkanMod's emulation
- * (0 of them) or skipped with a one-line hint in the log.
- *
- * <p>Forwarded: none
+ * 0.4.4. Each one is now routed to VulkanMod's GL emulation through
+ * {@code VeilGlSink}, which resolves the entry point at runtime and degrades to
+ * the neutral value only where VulkanMod has no counterpart.
  */
 @Mixin(targets = "foundry.veil.impl.client.editor.ShaderInspector$SelectedProgram", remap = false)
 public abstract class VbGuard_foundry_veil_impl_client_editor_ShaderInspector_SelectedProgram {
@@ -26,7 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_ShaderInspector_Se
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int[] arg1, int[] arg2) {
         veilbridge.VeilGlShim.crumb("ShaderInspector.create -> GL40C.glGetAttachedShaders");
-        veilbridge.VeilGlShim.hint("ShaderInspector.create -> GL40C.glGetAttachedShaders");
+        veilbridge.VeilGlSink.call("GL40C", "glGetAttachedShaders", arg0, arg1, arg2);
     }
 
     /** GL40C.glGetProgrami(II)I from ShaderInspector.create (occurrence 0). */
@@ -35,8 +34,8 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_ShaderInspector_Se
             require = 0, remap = false)
     private static int veil$gl$guard$1(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderInspector.create -> GL40C.glGetProgrami");
-        veilbridge.VeilGlShim.hint("ShaderInspector.create -> GL40C.glGetProgrami");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL40C", "glGetProgrami", arg0, arg1);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** GL40C.glGetShaderi(II)I from ShaderInspector.create (occurrence 0). */
@@ -45,8 +44,8 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_ShaderInspector_Se
             require = 0, remap = false)
     private static int veil$gl$guard$2(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderInspector.create -> GL40C.glGetShaderi");
-        veilbridge.VeilGlShim.hint("ShaderInspector.create -> GL40C.glGetShaderi");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL40C", "glGetShaderi", arg0, arg1);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** GL40C.glIsProgram(I)Z from ShaderInspector.isShaderInvalid (occurrence 0). */
@@ -55,7 +54,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_ShaderInspector_Se
             require = 0, remap = false)
     private static boolean veil$gl$guard$3(int arg0) {
         veilbridge.VeilGlShim.crumb("ShaderInspector.isShaderInvalid -> GL40C.glIsProgram");
-        veilbridge.VeilGlShim.hint("ShaderInspector.isShaderInvalid -> GL40C.glIsProgram");
-        return false;
+        Object r = veilbridge.VeilGlSink.call("GL40C", "glIsProgram", arg0);
+        return r instanceof Number ? ((Number) r).intValue() != 0 : false;
     }
 }

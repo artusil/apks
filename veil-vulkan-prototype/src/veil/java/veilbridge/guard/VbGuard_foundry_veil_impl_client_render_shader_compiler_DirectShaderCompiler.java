@@ -12,10 +12,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * OpenGL function table, so each one would otherwise execute a {@code native}
  * body that dereferences a null pointer and kills the JVM inside
  * {@code lwjgl_opengl.dll} with no Java stack - the failure mode of 0.4.1 to
- * 0.4.4. Every call is now either forwarded to VulkanMod's emulation
- * (0 of them) or skipped with a one-line hint in the log.
- *
- * <p>Forwarded: none
+ * 0.4.4. Each one is now routed to VulkanMod's GL emulation through
+ * {@code VeilGlSink}, which resolves the entry point at runtime and degrades to
+ * the neutral value only where VulkanMod has no counterpart.
  */
 @Mixin(targets = "foundry.veil.impl.client.render.shader.compiler.DirectShaderCompiler", remap = false)
 public abstract class VbGuard_foundry_veil_impl_client_render_shader_compiler_DirectShaderCompiler {
@@ -26,7 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_compiler_Di
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0) {
         veilbridge.VeilGlShim.crumb("DirectShaderCompiler.compile -> GL20C.glCompileShader");
-        veilbridge.VeilGlShim.hint("DirectShaderCompiler.compile -> GL20C.glCompileShader");
+        veilbridge.VeilGlSink.call("GL20C", "glCompileShader", arg0);
     }
 
     /** GL20C.glCreateShader(I)I from DirectShaderCompiler.compile (occurrence 0). */
@@ -35,8 +34,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_compiler_Di
             require = 0, remap = false)
     private static int veil$gl$guard$1(int arg0) {
         veilbridge.VeilGlShim.crumb("DirectShaderCompiler.compile -> GL20C.glCreateShader");
-        veilbridge.VeilGlShim.hint("DirectShaderCompiler.compile -> GL20C.glCreateShader");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glCreateShader", arg0);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** GL20C.glDeleteShader(I)V from DirectShaderCompiler.compile (occurrence 0). */
@@ -45,7 +44,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_compiler_Di
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0) {
         veilbridge.VeilGlShim.crumb("DirectShaderCompiler.compile -> GL20C.glDeleteShader");
-        veilbridge.VeilGlShim.hint("DirectShaderCompiler.compile -> GL20C.glDeleteShader");
+        veilbridge.VeilGlSink.call("GL20C", "glDeleteShader", arg0);
     }
 
     /** GL20C.glGetShaderInfoLog(I)Ljava/lang/String; from DirectShaderCompiler.compile (occurrence 0). */
@@ -54,8 +53,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_compiler_Di
             require = 0, remap = false)
     private static java.lang.String veil$gl$guard$3(int arg0) {
         veilbridge.VeilGlShim.crumb("DirectShaderCompiler.compile -> GL20C.glGetShaderInfoLog");
-        veilbridge.VeilGlShim.hint("DirectShaderCompiler.compile -> GL20C.glGetShaderInfoLog");
-        return null;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetShaderInfoLog", arg0);
+        return r == null ? null : (java.lang.String) r;
     }
 
     /** GL20C.glGetShaderi(II)I from DirectShaderCompiler.compile (occurrence 0). */
@@ -64,8 +63,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_compiler_Di
             require = 0, remap = false)
     private static int veil$gl$guard$4(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("DirectShaderCompiler.compile -> GL20C.glGetShaderi");
-        veilbridge.VeilGlShim.hint("DirectShaderCompiler.compile -> GL20C.glGetShaderi");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetShaderi", arg0, arg1);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** GlStateManager.glShaderSource(ILjava/util/List;)V from DirectShaderCompiler.compile (occurrence 0). */
@@ -74,6 +73,6 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_compiler_Di
             require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0, java.util.List arg1) {
         veilbridge.VeilGlShim.crumb("DirectShaderCompiler.compile -> GlStateManager.glShaderSource");
-        veilbridge.VeilGlShim.hint("DirectShaderCompiler.compile -> GlStateManager.glShaderSource");
+        veilbridge.VeilGlSink.call("GlStateManager", "glShaderSource", arg0, arg1);
     }
 }

@@ -13,10 +13,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * OpenGL function table, so each one would otherwise execute a {@code native}
  * body that dereferences a null pointer and kills the JVM inside
  * {@code lwjgl_opengl.dll} with no Java stack - the failure mode of 0.4.1 to
- * 0.4.4. Every call is now either forwarded to VulkanMod's emulation
- * (3 of them) or skipped with a one-line hint in the log.
- *
- * <p>Forwarded: getCapabilities()Lorg/lwjgl/opengl/GLCapabilities;
+ * 0.4.4. Each one is now routed to VulkanMod's GL emulation through
+ * {@code VeilGlSink}, which resolves the entry point at runtime and degrades to
+ * the neutral value only where VulkanMod has no counterpart.
  */
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.gl.shader.ShaderLoader", priority = 1001, remap = false)
 public abstract class VbGuard_foundry_veil_forge_mixin_compat_sodium_ShaderLoaderMixin {
@@ -29,7 +28,7 @@ public abstract class VbGuard_foundry_veil_forge_mixin_compat_sodium_ShaderLoade
             require = 0, remap = false)
     private static org.lwjgl.opengl.GLCapabilities veil$veil$guard$0() {
         veilbridge.VeilGlShim.crumb("ShaderLoaderMixin.preLoadShader -> GL.getCapabilities");
-        veilbridge.VeilGlShim.hint("ShaderLoaderMixin.preLoadShader -> GL.getCapabilities");
-        return null;
+        Object r = veilbridge.VeilGlSink.call("GL", "getCapabilities");
+        return r == null ? null : (org.lwjgl.opengl.GLCapabilities) r;
     }
 }

@@ -12,10 +12,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * OpenGL function table, so each one would otherwise execute a {@code native}
  * body that dereferences a null pointer and kills the JVM inside
  * {@code lwjgl_opengl.dll} with no Java stack - the failure mode of 0.4.1 to
- * 0.4.4. Every call is now either forwarded to VulkanMod's emulation
- * (2 of them) or skipped with a one-line hint in the log.
- *
- * <p>Forwarded: glUseProgram(I)V
+ * 0.4.4. Each one is now routed to VulkanMod's GL emulation through
+ * {@code VeilGlSink}, which resolves the entry point at runtime and degrades to
+ * the neutral value only where VulkanMod has no counterpart.
  */
 @Mixin(targets = "foundry.veil.api.client.render.shader.uniform.ShaderUniform$Type$37", remap = false)
 public abstract class VbGuard_foundry_veil_api_client_render_shader_uniform_ShaderUniform_Type_37 {
@@ -26,7 +25,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_uniform_Shad
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1, boolean arg2, java.nio.DoubleBuffer arg3) {
         veilbridge.VeilGlShim.crumb("ShaderUniform.uploadAsMatrix -> ARBSeparateShaderObjects.glProgramUniformMatrix4dv");
-        veilbridge.VeilGlShim.hint("ShaderUniform.uploadAsMatrix -> ARBSeparateShaderObjects.glProgramUniformMatrix4dv");
+        veilbridge.VeilGlSink.call("ARBSeparateShaderObjects", "glProgramUniformMatrix4dv", arg0, arg1, arg2, arg3);
     }
 
     /** ARBGPUShaderFP64.glUniformMatrix4dv(IZLjava/nio/DoubleBuffer;)V from ShaderUniform.uploadAsMatrix (occurrence 0). */
@@ -35,7 +34,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_uniform_Shad
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, boolean arg1, java.nio.DoubleBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniform.uploadAsMatrix -> ARBGPUShaderFP64.glUniformMatrix4dv");
-        veilbridge.VeilGlShim.hint("ShaderUniform.uploadAsMatrix -> ARBGPUShaderFP64.glUniformMatrix4dv");
+        veilbridge.VeilGlSink.call("ARBGPUShaderFP64", "glUniformMatrix4dv", arg0, arg1, arg2);
     }
 
     /** GL30C.glUseProgram(I)V from ShaderUniform.uploadAsMatrix (occurrence 0). */
@@ -44,7 +43,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_uniform_Shad
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0) {
         veilbridge.VeilGlShim.crumb("ShaderUniform.uploadAsMatrix -> GL30C.glUseProgram");
-        veilbridge.VeilGlShim.glUseProgram(arg0);
+        veilbridge.VeilGlSink.call("GL30C", "glUseProgram", arg0);
     }
 
     /** GL30C.glUseProgram(I)V from ShaderUniform.uploadAsMatrix (occurrence 1). */
@@ -53,6 +52,6 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_uniform_Shad
             require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0) {
         veilbridge.VeilGlShim.crumb("ShaderUniform.uploadAsMatrix -> GL30C.glUseProgram");
-        veilbridge.VeilGlShim.glUseProgram(arg0);
+        veilbridge.VeilGlSink.call("GL30C", "glUseProgram", arg0);
     }
 }

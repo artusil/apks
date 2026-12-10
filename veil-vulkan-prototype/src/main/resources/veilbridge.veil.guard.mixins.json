@@ -13,7 +13,6 @@
         "VbGuard_foundry_veil_mixin_debug_client_DebugGlDebugMixin",
         "VbGuard_foundry_veil_mixin_performance_client_PerformanceRenderTargetMixin",
         "VbGuard_foundry_veil_mixin_performance_client_PerformanceScreenEffectRendererMixin",
-        "VbGuard_foundry_veil_mixin_pipeline_client_PipelineRenderTargetMixin",
         "VbGuard_foundry_veil_mixin_pipeline_client_PipelineVertexBufferMixin",
         "VbGuard_foundry_veil_mixin_shader_client_ShaderInstanceMixin",
         "VbGuard_foundry_veil_mixin_shader_recompile_client_ShaderRecompileShaderInstanceMixin"

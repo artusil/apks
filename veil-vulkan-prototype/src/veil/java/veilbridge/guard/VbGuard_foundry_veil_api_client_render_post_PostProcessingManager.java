@@ -12,10 +12,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * OpenGL function table, so each one would otherwise execute a {@code native}
  * body that dereferences a null pointer and kills the JVM inside
  * {@code lwjgl_opengl.dll} with no Java stack - the failure mode of 0.4.1 to
- * 0.4.4. Every call is now either forwarded to VulkanMod's emulation
- * (0 of them) or skipped with a one-line hint in the log.
- *
- * <p>Forwarded: none
+ * 0.4.4. Each one is now routed to VulkanMod's GL emulation through
+ * {@code VeilGlSink}, which resolves the entry point at runtime and degrades to
+ * the neutral value only where VulkanMod has no counterpart.
  */
 @Mixin(targets = "foundry.veil.api.client.render.post.PostProcessingManager", remap = false)
 public abstract class VbGuard_foundry_veil_api_client_render_post_PostProcessingManager {
@@ -26,8 +25,8 @@ public abstract class VbGuard_foundry_veil_api_client_render_post_PostProcessing
             require = 0, remap = false)
     private static int veil$gl$guard$0() {
         veilbridge.VeilGlShim.crumb("PostProcessingManager.runDefaultPipeline -> GlStateManager._getActiveTexture");
-        veilbridge.VeilGlShim.hint("PostProcessingManager.runDefaultPipeline -> GlStateManager._getActiveTexture");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GlStateManager", "_getActiveTexture");
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** GlStateManager._getActiveTexture()I from PostProcessingManager.runPipeline (occurrence 0). */
@@ -36,7 +35,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_post_PostProcessing
             require = 0, remap = false)
     private static int veil$gl$guard$1() {
         veilbridge.VeilGlShim.crumb("PostProcessingManager.runPipeline -> GlStateManager._getActiveTexture");
-        veilbridge.VeilGlShim.hint("PostProcessingManager.runPipeline -> GlStateManager._getActiveTexture");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GlStateManager", "_getActiveTexture");
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 }

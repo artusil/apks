@@ -12,10 +12,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * OpenGL function table, so each one would otherwise execute a {@code native}
  * body that dereferences a null pointer and kills the JVM inside
  * {@code lwjgl_opengl.dll} with no Java stack - the failure mode of 0.4.1 to
- * 0.4.4. Every call is now either forwarded to VulkanMod's emulation
- * (0 of them) or skipped with a one-line hint in the log.
- *
- * <p>Forwarded: none
+ * 0.4.4. Each one is now routed to VulkanMod's GL emulation through
+ * {@code VeilGlSink}, which resolves the entry point at runtime and degrades to
+ * the neutral value only where VulkanMod has no counterpart.
  */
 @Mixin(targets = "foundry.veil.impl.client.render.shader.uniform.ShaderUniformImpl", remap = false)
 public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_ShaderUniformImpl {
@@ -26,8 +25,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static double veil$gl$guard$0(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getDouble -> ARBGPUShaderFP64.glGetUniformd");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getDouble -> ARBGPUShaderFP64.glGetUniformd");
-        return 0.0D;
+        Object r = veilbridge.VeilGlSink.call("ARBGPUShaderFP64", "glGetUniformd", arg0, arg1);
+        return r instanceof Number ? ((Number) r).doubleValue() : 0.0D;
     }
 
     /** GL20C.glGetUniformf(II)F from ShaderUniformImpl.getDouble (occurrence 0). */
@@ -36,8 +35,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static float veil$gl$guard$1(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getDouble -> GL20C.glGetUniformf");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getDouble -> GL20C.glGetUniformf");
-        return 0.0F;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetUniformf", arg0, arg1);
+        return r instanceof Number ? ((Number) r).floatValue() : 0.0F;
     }
 
     /** GL20C.glGetUniformi(II)I from ShaderUniformImpl.getDouble (occurrence 0). */
@@ -46,8 +45,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static int veil$gl$guard$2(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getDouble -> GL20C.glGetUniformi");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getDouble -> GL20C.glGetUniformi");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetUniformi", arg0, arg1);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** GL30C.glGetUniformui(II)I from ShaderUniformImpl.getDouble (occurrence 0). */
@@ -56,8 +55,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static int veil$gl$guard$3(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getDouble -> GL30C.glGetUniformui");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getDouble -> GL30C.glGetUniformui");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL30C", "glGetUniformui", arg0, arg1);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** ARBGPUShaderInt64.glGetnUniformi64vARB(II)J from ShaderUniformImpl.getDouble (occurrence 0). */
@@ -66,8 +65,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static long veil$gl$guard$4(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getDouble -> ARBGPUShaderInt64.glGetnUniformi64vARB");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getDouble -> ARBGPUShaderInt64.glGetnUniformi64vARB");
-        return 0L;
+        Object r = veilbridge.VeilGlSink.call("ARBGPUShaderInt64", "glGetnUniformi64vARB", arg0, arg1);
+        return r instanceof Number ? ((Number) r).longValue() : 0L;
     }
 
     /** ARBGPUShaderInt64.glGetnUniformui64vARB(II)J from ShaderUniformImpl.getDouble (occurrence 0). */
@@ -76,8 +75,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static long veil$gl$guard$5(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getDouble -> ARBGPUShaderInt64.glGetnUniformui64vARB");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getDouble -> ARBGPUShaderInt64.glGetnUniformui64vARB");
-        return 0L;
+        Object r = veilbridge.VeilGlSink.call("ARBGPUShaderInt64", "glGetnUniformui64vARB", arg0, arg1);
+        return r instanceof Number ? ((Number) r).longValue() : 0L;
     }
 
     /** ARBGPUShaderFP64.glGetUniformdv(IILjava/nio/DoubleBuffer;)V from ShaderUniformImpl.getDoubles (occurrence 0). */
@@ -86,7 +85,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$6(int arg0, int arg1, java.nio.DoubleBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getDoubles -> ARBGPUShaderFP64.glGetUniformdv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getDoubles -> ARBGPUShaderFP64.glGetUniformdv");
+        veilbridge.VeilGlSink.call("ARBGPUShaderFP64", "glGetUniformdv", arg0, arg1, arg2);
     }
 
     /** GL20C.glGetUniformfv(IILjava/nio/FloatBuffer;)V from ShaderUniformImpl.getDoubles (occurrence 0). */
@@ -95,7 +94,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$7(int arg0, int arg1, java.nio.FloatBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getDoubles -> GL20C.glGetUniformfv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getDoubles -> GL20C.glGetUniformfv");
+        veilbridge.VeilGlSink.call("GL20C", "glGetUniformfv", arg0, arg1, arg2);
     }
 
     /** GL20C.glGetUniformiv(IILjava/nio/IntBuffer;)V from ShaderUniformImpl.getDoubles (occurrence 0). */
@@ -104,7 +103,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$8(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getDoubles -> GL20C.glGetUniformiv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getDoubles -> GL20C.glGetUniformiv");
+        veilbridge.VeilGlSink.call("GL20C", "glGetUniformiv", arg0, arg1, arg2);
     }
 
     /** GL30C.glGetUniformuiv(IILjava/nio/IntBuffer;)V from ShaderUniformImpl.getDoubles (occurrence 0). */
@@ -113,7 +112,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$9(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getDoubles -> GL30C.glGetUniformuiv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getDoubles -> GL30C.glGetUniformuiv");
+        veilbridge.VeilGlSink.call("GL30C", "glGetUniformuiv", arg0, arg1, arg2);
     }
 
     /** ARBGPUShaderInt64.glGetnUniformi64vARB(IILjava/nio/LongBuffer;)V from ShaderUniformImpl.getDoubles (occurrence 0). */
@@ -122,7 +121,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$10(int arg0, int arg1, java.nio.LongBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getDoubles -> ARBGPUShaderInt64.glGetnUniformi64vARB");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getDoubles -> ARBGPUShaderInt64.glGetnUniformi64vARB");
+        veilbridge.VeilGlSink.call("ARBGPUShaderInt64", "glGetnUniformi64vARB", arg0, arg1, arg2);
     }
 
     /** ARBGPUShaderInt64.glGetnUniformui64vARB(IILjava/nio/LongBuffer;)V from ShaderUniformImpl.getDoubles (occurrence 0). */
@@ -131,7 +130,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$11(int arg0, int arg1, java.nio.LongBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getDoubles -> ARBGPUShaderInt64.glGetnUniformui64vARB");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getDoubles -> ARBGPUShaderInt64.glGetnUniformui64vARB");
+        veilbridge.VeilGlSink.call("ARBGPUShaderInt64", "glGetnUniformui64vARB", arg0, arg1, arg2);
     }
 
     /** ARBGPUShaderFP64.glGetUniformd(II)D from ShaderUniformImpl.getFloat (occurrence 0). */
@@ -140,8 +139,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static double veil$gl$guard$12(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getFloat -> ARBGPUShaderFP64.glGetUniformd");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getFloat -> ARBGPUShaderFP64.glGetUniformd");
-        return 0.0D;
+        Object r = veilbridge.VeilGlSink.call("ARBGPUShaderFP64", "glGetUniformd", arg0, arg1);
+        return r instanceof Number ? ((Number) r).doubleValue() : 0.0D;
     }
 
     /** GL20C.glGetUniformf(II)F from ShaderUniformImpl.getFloat (occurrence 0). */
@@ -150,8 +149,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static float veil$gl$guard$13(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getFloat -> GL20C.glGetUniformf");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getFloat -> GL20C.glGetUniformf");
-        return 0.0F;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetUniformf", arg0, arg1);
+        return r instanceof Number ? ((Number) r).floatValue() : 0.0F;
     }
 
     /** GL20C.glGetUniformi(II)I from ShaderUniformImpl.getFloat (occurrence 0). */
@@ -160,8 +159,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static int veil$gl$guard$14(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getFloat -> GL20C.glGetUniformi");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getFloat -> GL20C.glGetUniformi");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetUniformi", arg0, arg1);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** GL30C.glGetUniformui(II)I from ShaderUniformImpl.getFloat (occurrence 0). */
@@ -170,8 +169,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static int veil$gl$guard$15(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getFloat -> GL30C.glGetUniformui");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getFloat -> GL30C.glGetUniformui");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL30C", "glGetUniformui", arg0, arg1);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** ARBGPUShaderInt64.glGetnUniformi64vARB(II)J from ShaderUniformImpl.getFloat (occurrence 0). */
@@ -180,8 +179,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static long veil$gl$guard$16(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getFloat -> ARBGPUShaderInt64.glGetnUniformi64vARB");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getFloat -> ARBGPUShaderInt64.glGetnUniformi64vARB");
-        return 0L;
+        Object r = veilbridge.VeilGlSink.call("ARBGPUShaderInt64", "glGetnUniformi64vARB", arg0, arg1);
+        return r instanceof Number ? ((Number) r).longValue() : 0L;
     }
 
     /** ARBGPUShaderInt64.glGetnUniformui64vARB(II)J from ShaderUniformImpl.getFloat (occurrence 0). */
@@ -190,8 +189,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static long veil$gl$guard$17(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getFloat -> ARBGPUShaderInt64.glGetnUniformui64vARB");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getFloat -> ARBGPUShaderInt64.glGetnUniformui64vARB");
-        return 0L;
+        Object r = veilbridge.VeilGlSink.call("ARBGPUShaderInt64", "glGetnUniformui64vARB", arg0, arg1);
+        return r instanceof Number ? ((Number) r).longValue() : 0L;
     }
 
     /** ARBGPUShaderFP64.glGetUniformdv(IILjava/nio/DoubleBuffer;)V from ShaderUniformImpl.getFloats (occurrence 0). */
@@ -200,7 +199,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$18(int arg0, int arg1, java.nio.DoubleBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getFloats -> ARBGPUShaderFP64.glGetUniformdv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getFloats -> ARBGPUShaderFP64.glGetUniformdv");
+        veilbridge.VeilGlSink.call("ARBGPUShaderFP64", "glGetUniformdv", arg0, arg1, arg2);
     }
 
     /** GL20C.glGetUniformfv(IILjava/nio/FloatBuffer;)V from ShaderUniformImpl.getFloats (occurrence 0). */
@@ -209,7 +208,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$19(int arg0, int arg1, java.nio.FloatBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getFloats -> GL20C.glGetUniformfv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getFloats -> GL20C.glGetUniformfv");
+        veilbridge.VeilGlSink.call("GL20C", "glGetUniformfv", arg0, arg1, arg2);
     }
 
     /** GL20C.glGetUniformiv(IILjava/nio/IntBuffer;)V from ShaderUniformImpl.getFloats (occurrence 0). */
@@ -218,7 +217,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$20(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getFloats -> GL20C.glGetUniformiv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getFloats -> GL20C.glGetUniformiv");
+        veilbridge.VeilGlSink.call("GL20C", "glGetUniformiv", arg0, arg1, arg2);
     }
 
     /** GL30C.glGetUniformuiv(IILjava/nio/IntBuffer;)V from ShaderUniformImpl.getFloats (occurrence 0). */
@@ -227,7 +226,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$21(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getFloats -> GL30C.glGetUniformuiv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getFloats -> GL30C.glGetUniformuiv");
+        veilbridge.VeilGlSink.call("GL30C", "glGetUniformuiv", arg0, arg1, arg2);
     }
 
     /** ARBGPUShaderInt64.glGetnUniformi64vARB(IILjava/nio/LongBuffer;)V from ShaderUniformImpl.getFloats (occurrence 0). */
@@ -236,7 +235,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$22(int arg0, int arg1, java.nio.LongBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getFloats -> ARBGPUShaderInt64.glGetnUniformi64vARB");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getFloats -> ARBGPUShaderInt64.glGetnUniformi64vARB");
+        veilbridge.VeilGlSink.call("ARBGPUShaderInt64", "glGetnUniformi64vARB", arg0, arg1, arg2);
     }
 
     /** ARBGPUShaderInt64.glGetnUniformui64vARB(IILjava/nio/LongBuffer;)V from ShaderUniformImpl.getFloats (occurrence 0). */
@@ -245,7 +244,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$23(int arg0, int arg1, java.nio.LongBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getFloats -> ARBGPUShaderInt64.glGetnUniformui64vARB");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getFloats -> ARBGPUShaderInt64.glGetnUniformui64vARB");
+        veilbridge.VeilGlSink.call("ARBGPUShaderInt64", "glGetnUniformui64vARB", arg0, arg1, arg2);
     }
 
     /** ARBGPUShaderFP64.glGetUniformd(II)D from ShaderUniformImpl.getInt (occurrence 0). */
@@ -254,8 +253,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static double veil$gl$guard$24(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getInt -> ARBGPUShaderFP64.glGetUniformd");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getInt -> ARBGPUShaderFP64.glGetUniformd");
-        return 0.0D;
+        Object r = veilbridge.VeilGlSink.call("ARBGPUShaderFP64", "glGetUniformd", arg0, arg1);
+        return r instanceof Number ? ((Number) r).doubleValue() : 0.0D;
     }
 
     /** GL20C.glGetUniformf(II)F from ShaderUniformImpl.getInt (occurrence 0). */
@@ -264,8 +263,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static float veil$gl$guard$25(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getInt -> GL20C.glGetUniformf");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getInt -> GL20C.glGetUniformf");
-        return 0.0F;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetUniformf", arg0, arg1);
+        return r instanceof Number ? ((Number) r).floatValue() : 0.0F;
     }
 
     /** GL20C.glGetUniformi(II)I from ShaderUniformImpl.getInt (occurrence 0). */
@@ -274,8 +273,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static int veil$gl$guard$26(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getInt -> GL20C.glGetUniformi");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getInt -> GL20C.glGetUniformi");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetUniformi", arg0, arg1);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** GL30C.glGetUniformui(II)I from ShaderUniformImpl.getInt (occurrence 0). */
@@ -284,8 +283,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static int veil$gl$guard$27(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getInt -> GL30C.glGetUniformui");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getInt -> GL30C.glGetUniformui");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL30C", "glGetUniformui", arg0, arg1);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** ARBGPUShaderInt64.glGetnUniformi64vARB(II)J from ShaderUniformImpl.getInt (occurrence 0). */
@@ -294,8 +293,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static long veil$gl$guard$28(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getInt -> ARBGPUShaderInt64.glGetnUniformi64vARB");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getInt -> ARBGPUShaderInt64.glGetnUniformi64vARB");
-        return 0L;
+        Object r = veilbridge.VeilGlSink.call("ARBGPUShaderInt64", "glGetnUniformi64vARB", arg0, arg1);
+        return r instanceof Number ? ((Number) r).longValue() : 0L;
     }
 
     /** ARBGPUShaderInt64.glGetnUniformui64vARB(II)J from ShaderUniformImpl.getInt (occurrence 0). */
@@ -304,8 +303,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static long veil$gl$guard$29(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getInt -> ARBGPUShaderInt64.glGetnUniformui64vARB");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getInt -> ARBGPUShaderInt64.glGetnUniformui64vARB");
-        return 0L;
+        Object r = veilbridge.VeilGlSink.call("ARBGPUShaderInt64", "glGetnUniformui64vARB", arg0, arg1);
+        return r instanceof Number ? ((Number) r).longValue() : 0L;
     }
 
     /** ARBGPUShaderFP64.glGetUniformdv(IILjava/nio/DoubleBuffer;)V from ShaderUniformImpl.getInts (occurrence 0). */
@@ -314,7 +313,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$30(int arg0, int arg1, java.nio.DoubleBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getInts -> ARBGPUShaderFP64.glGetUniformdv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getInts -> ARBGPUShaderFP64.glGetUniformdv");
+        veilbridge.VeilGlSink.call("ARBGPUShaderFP64", "glGetUniformdv", arg0, arg1, arg2);
     }
 
     /** GL20C.glGetUniformfv(IILjava/nio/FloatBuffer;)V from ShaderUniformImpl.getInts (occurrence 0). */
@@ -323,7 +322,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$31(int arg0, int arg1, java.nio.FloatBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getInts -> GL20C.glGetUniformfv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getInts -> GL20C.glGetUniformfv");
+        veilbridge.VeilGlSink.call("GL20C", "glGetUniformfv", arg0, arg1, arg2);
     }
 
     /** GL20C.glGetUniformiv(IILjava/nio/IntBuffer;)V from ShaderUniformImpl.getInts (occurrence 0). */
@@ -332,7 +331,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$32(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getInts -> GL20C.glGetUniformiv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getInts -> GL20C.glGetUniformiv");
+        veilbridge.VeilGlSink.call("GL20C", "glGetUniformiv", arg0, arg1, arg2);
     }
 
     /** GL30C.glGetUniformuiv(IILjava/nio/IntBuffer;)V from ShaderUniformImpl.getInts (occurrence 0). */
@@ -341,7 +340,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$33(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getInts -> GL30C.glGetUniformuiv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getInts -> GL30C.glGetUniformuiv");
+        veilbridge.VeilGlSink.call("GL30C", "glGetUniformuiv", arg0, arg1, arg2);
     }
 
     /** ARBGPUShaderInt64.glGetnUniformi64vARB(IILjava/nio/LongBuffer;)V from ShaderUniformImpl.getInts (occurrence 0). */
@@ -350,7 +349,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$34(int arg0, int arg1, java.nio.LongBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getInts -> ARBGPUShaderInt64.glGetnUniformi64vARB");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getInts -> ARBGPUShaderInt64.glGetnUniformi64vARB");
+        veilbridge.VeilGlSink.call("ARBGPUShaderInt64", "glGetnUniformi64vARB", arg0, arg1, arg2);
     }
 
     /** ARBGPUShaderInt64.glGetnUniformui64vARB(IILjava/nio/LongBuffer;)V from ShaderUniformImpl.getInts (occurrence 0). */
@@ -359,7 +358,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$35(int arg0, int arg1, java.nio.LongBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getInts -> ARBGPUShaderInt64.glGetnUniformui64vARB");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getInts -> ARBGPUShaderInt64.glGetnUniformui64vARB");
+        veilbridge.VeilGlSink.call("ARBGPUShaderInt64", "glGetnUniformui64vARB", arg0, arg1, arg2);
     }
 
     /** ARBGPUShaderFP64.glGetUniformd(II)D from ShaderUniformImpl.getLong (occurrence 0). */
@@ -368,8 +367,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static double veil$gl$guard$36(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getLong -> ARBGPUShaderFP64.glGetUniformd");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getLong -> ARBGPUShaderFP64.glGetUniformd");
-        return 0.0D;
+        Object r = veilbridge.VeilGlSink.call("ARBGPUShaderFP64", "glGetUniformd", arg0, arg1);
+        return r instanceof Number ? ((Number) r).doubleValue() : 0.0D;
     }
 
     /** GL20C.glGetUniformf(II)F from ShaderUniformImpl.getLong (occurrence 0). */
@@ -378,8 +377,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static float veil$gl$guard$37(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getLong -> GL20C.glGetUniformf");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getLong -> GL20C.glGetUniformf");
-        return 0.0F;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetUniformf", arg0, arg1);
+        return r instanceof Number ? ((Number) r).floatValue() : 0.0F;
     }
 
     /** GL20C.glGetUniformi(II)I from ShaderUniformImpl.getLong (occurrence 0). */
@@ -388,8 +387,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static int veil$gl$guard$38(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getLong -> GL20C.glGetUniformi");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getLong -> GL20C.glGetUniformi");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetUniformi", arg0, arg1);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** GL30C.glGetUniformui(II)I from ShaderUniformImpl.getLong (occurrence 0). */
@@ -398,8 +397,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static int veil$gl$guard$39(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getLong -> GL30C.glGetUniformui");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getLong -> GL30C.glGetUniformui");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL30C", "glGetUniformui", arg0, arg1);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** ARBGPUShaderInt64.glGetnUniformi64vARB(II)J from ShaderUniformImpl.getLong (occurrence 0). */
@@ -408,8 +407,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static long veil$gl$guard$40(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getLong -> ARBGPUShaderInt64.glGetnUniformi64vARB");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getLong -> ARBGPUShaderInt64.glGetnUniformi64vARB");
-        return 0L;
+        Object r = veilbridge.VeilGlSink.call("ARBGPUShaderInt64", "glGetnUniformi64vARB", arg0, arg1);
+        return r instanceof Number ? ((Number) r).longValue() : 0L;
     }
 
     /** ARBGPUShaderInt64.glGetnUniformui64vARB(II)J from ShaderUniformImpl.getLong (occurrence 0). */
@@ -418,8 +417,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static long veil$gl$guard$41(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getLong -> ARBGPUShaderInt64.glGetnUniformui64vARB");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getLong -> ARBGPUShaderInt64.glGetnUniformui64vARB");
-        return 0L;
+        Object r = veilbridge.VeilGlSink.call("ARBGPUShaderInt64", "glGetnUniformui64vARB", arg0, arg1);
+        return r instanceof Number ? ((Number) r).longValue() : 0L;
     }
 
     /** ARBGPUShaderFP64.glGetUniformdv(IILjava/nio/DoubleBuffer;)V from ShaderUniformImpl.getLongs (occurrence 0). */
@@ -428,7 +427,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$42(int arg0, int arg1, java.nio.DoubleBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getLongs -> ARBGPUShaderFP64.glGetUniformdv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getLongs -> ARBGPUShaderFP64.glGetUniformdv");
+        veilbridge.VeilGlSink.call("ARBGPUShaderFP64", "glGetUniformdv", arg0, arg1, arg2);
     }
 
     /** GL20C.glGetUniformfv(IILjava/nio/FloatBuffer;)V from ShaderUniformImpl.getLongs (occurrence 0). */
@@ -437,7 +436,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$43(int arg0, int arg1, java.nio.FloatBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getLongs -> GL20C.glGetUniformfv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getLongs -> GL20C.glGetUniformfv");
+        veilbridge.VeilGlSink.call("GL20C", "glGetUniformfv", arg0, arg1, arg2);
     }
 
     /** GL20C.glGetUniformiv(IILjava/nio/IntBuffer;)V from ShaderUniformImpl.getLongs (occurrence 0). */
@@ -446,7 +445,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$44(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getLongs -> GL20C.glGetUniformiv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getLongs -> GL20C.glGetUniformiv");
+        veilbridge.VeilGlSink.call("GL20C", "glGetUniformiv", arg0, arg1, arg2);
     }
 
     /** GL30C.glGetUniformuiv(IILjava/nio/IntBuffer;)V from ShaderUniformImpl.getLongs (occurrence 0). */
@@ -455,7 +454,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$45(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getLongs -> GL30C.glGetUniformuiv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getLongs -> GL30C.glGetUniformuiv");
+        veilbridge.VeilGlSink.call("GL30C", "glGetUniformuiv", arg0, arg1, arg2);
     }
 
     /** ARBGPUShaderInt64.glGetnUniformi64vARB(IILjava/nio/LongBuffer;)V from ShaderUniformImpl.getLongs (occurrence 0). */
@@ -464,7 +463,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$46(int arg0, int arg1, java.nio.LongBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getLongs -> ARBGPUShaderInt64.glGetnUniformi64vARB");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getLongs -> ARBGPUShaderInt64.glGetnUniformi64vARB");
+        veilbridge.VeilGlSink.call("ARBGPUShaderInt64", "glGetnUniformi64vARB", arg0, arg1, arg2);
     }
 
     /** ARBGPUShaderInt64.glGetnUniformui64vARB(IILjava/nio/LongBuffer;)V from ShaderUniformImpl.getLongs (occurrence 0). */
@@ -473,7 +472,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$47(int arg0, int arg1, java.nio.LongBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getLongs -> ARBGPUShaderInt64.glGetnUniformui64vARB");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getLongs -> ARBGPUShaderInt64.glGetnUniformui64vARB");
+        veilbridge.VeilGlSink.call("ARBGPUShaderInt64", "glGetnUniformui64vARB", arg0, arg1, arg2);
     }
 
     /** GL20C.glGetUniformfv(IILjava/nio/FloatBuffer;)V from ShaderUniformImpl.getMatrix (occurrence 0). */
@@ -482,7 +481,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$48(int arg0, int arg1, java.nio.FloatBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getMatrix -> GL20C.glGetUniformfv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getMatrix -> GL20C.glGetUniformfv");
+        veilbridge.VeilGlSink.call("GL20C", "glGetUniformfv", arg0, arg1, arg2);
     }
 
     /** GL20C.glGetUniformfv(IILjava/nio/FloatBuffer;)V from ShaderUniformImpl.getMatrix (occurrence 0). */
@@ -491,7 +490,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$49(int arg0, int arg1, java.nio.FloatBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getMatrix -> GL20C.glGetUniformfv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getMatrix -> GL20C.glGetUniformfv");
+        veilbridge.VeilGlSink.call("GL20C", "glGetUniformfv", arg0, arg1, arg2);
     }
 
     /** GL20C.glGetUniformfv(IILjava/nio/FloatBuffer;)V from ShaderUniformImpl.getMatrix (occurrence 0). */
@@ -500,7 +499,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$50(int arg0, int arg1, java.nio.FloatBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getMatrix -> GL20C.glGetUniformfv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getMatrix -> GL20C.glGetUniformfv");
+        veilbridge.VeilGlSink.call("GL20C", "glGetUniformfv", arg0, arg1, arg2);
     }
 
     /** GL20C.glGetUniformfv(IILjava/nio/FloatBuffer;)V from ShaderUniformImpl.getMatrix (occurrence 0). */
@@ -509,7 +508,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$51(int arg0, int arg1, java.nio.FloatBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getMatrix -> GL20C.glGetUniformfv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getMatrix -> GL20C.glGetUniformfv");
+        veilbridge.VeilGlSink.call("GL20C", "glGetUniformfv", arg0, arg1, arg2);
     }
 
     /** GL20C.glGetUniformfv(IILjava/nio/FloatBuffer;)V from ShaderUniformImpl.getMatrix (occurrence 0). */
@@ -518,7 +517,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$52(int arg0, int arg1, java.nio.FloatBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getMatrix -> GL20C.glGetUniformfv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getMatrix -> GL20C.glGetUniformfv");
+        veilbridge.VeilGlSink.call("GL20C", "glGetUniformfv", arg0, arg1, arg2);
     }
 
     /** ARBGPUShaderFP64.glGetUniformdv(IILjava/nio/DoubleBuffer;)V from ShaderUniformImpl.getVector (occurrence 0). */
@@ -527,7 +526,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$53(int arg0, int arg1, java.nio.DoubleBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getVector -> ARBGPUShaderFP64.glGetUniformdv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getVector -> ARBGPUShaderFP64.glGetUniformdv");
+        veilbridge.VeilGlSink.call("ARBGPUShaderFP64", "glGetUniformdv", arg0, arg1, arg2);
     }
 
     /** GL20C.glGetUniformfv(IILjava/nio/FloatBuffer;)V from ShaderUniformImpl.getVector (occurrence 0). */
@@ -536,7 +535,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$54(int arg0, int arg1, java.nio.FloatBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getVector -> GL20C.glGetUniformfv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getVector -> GL20C.glGetUniformfv");
+        veilbridge.VeilGlSink.call("GL20C", "glGetUniformfv", arg0, arg1, arg2);
     }
 
     /** GL20C.glGetUniformiv(IILjava/nio/IntBuffer;)V from ShaderUniformImpl.getVector (occurrence 0). */
@@ -545,7 +544,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$55(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getVector -> GL20C.glGetUniformiv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getVector -> GL20C.glGetUniformiv");
+        veilbridge.VeilGlSink.call("GL20C", "glGetUniformiv", arg0, arg1, arg2);
     }
 
     /** GL30C.glGetUniformuiv(IILjava/nio/IntBuffer;)V from ShaderUniformImpl.getVector (occurrence 0). */
@@ -554,7 +553,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$56(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getVector -> GL30C.glGetUniformuiv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getVector -> GL30C.glGetUniformuiv");
+        veilbridge.VeilGlSink.call("GL30C", "glGetUniformuiv", arg0, arg1, arg2);
     }
 
     /** ARBGPUShaderFP64.glGetUniformdv(IILjava/nio/DoubleBuffer;)V from ShaderUniformImpl.getVector (occurrence 0). */
@@ -563,7 +562,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$57(int arg0, int arg1, java.nio.DoubleBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getVector -> ARBGPUShaderFP64.glGetUniformdv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getVector -> ARBGPUShaderFP64.glGetUniformdv");
+        veilbridge.VeilGlSink.call("ARBGPUShaderFP64", "glGetUniformdv", arg0, arg1, arg2);
     }
 
     /** GL20C.glGetUniformfv(IILjava/nio/FloatBuffer;)V from ShaderUniformImpl.getVector (occurrence 0). */
@@ -572,7 +571,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$58(int arg0, int arg1, java.nio.FloatBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getVector -> GL20C.glGetUniformfv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getVector -> GL20C.glGetUniformfv");
+        veilbridge.VeilGlSink.call("GL20C", "glGetUniformfv", arg0, arg1, arg2);
     }
 
     /** GL20C.glGetUniformiv(IILjava/nio/IntBuffer;)V from ShaderUniformImpl.getVector (occurrence 0). */
@@ -581,7 +580,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$59(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getVector -> GL20C.glGetUniformiv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getVector -> GL20C.glGetUniformiv");
+        veilbridge.VeilGlSink.call("GL20C", "glGetUniformiv", arg0, arg1, arg2);
     }
 
     /** GL30C.glGetUniformuiv(IILjava/nio/IntBuffer;)V from ShaderUniformImpl.getVector (occurrence 0). */
@@ -590,7 +589,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$60(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getVector -> GL30C.glGetUniformuiv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getVector -> GL30C.glGetUniformuiv");
+        veilbridge.VeilGlSink.call("GL30C", "glGetUniformuiv", arg0, arg1, arg2);
     }
 
     /** ARBGPUShaderFP64.glGetUniformdv(IILjava/nio/DoubleBuffer;)V from ShaderUniformImpl.getVector (occurrence 0). */
@@ -599,7 +598,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$61(int arg0, int arg1, java.nio.DoubleBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getVector -> ARBGPUShaderFP64.glGetUniformdv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getVector -> ARBGPUShaderFP64.glGetUniformdv");
+        veilbridge.VeilGlSink.call("ARBGPUShaderFP64", "glGetUniformdv", arg0, arg1, arg2);
     }
 
     /** GL20C.glGetUniformfv(IILjava/nio/FloatBuffer;)V from ShaderUniformImpl.getVector (occurrence 0). */
@@ -608,7 +607,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$62(int arg0, int arg1, java.nio.FloatBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getVector -> GL20C.glGetUniformfv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getVector -> GL20C.glGetUniformfv");
+        veilbridge.VeilGlSink.call("GL20C", "glGetUniformfv", arg0, arg1, arg2);
     }
 
     /** GL20C.glGetUniformiv(IILjava/nio/IntBuffer;)V from ShaderUniformImpl.getVector (occurrence 0). */
@@ -617,7 +616,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$63(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getVector -> GL20C.glGetUniformiv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getVector -> GL20C.glGetUniformiv");
+        veilbridge.VeilGlSink.call("GL20C", "glGetUniformiv", arg0, arg1, arg2);
     }
 
     /** GL30C.glGetUniformuiv(IILjava/nio/IntBuffer;)V from ShaderUniformImpl.getVector (occurrence 0). */
@@ -626,7 +625,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$64(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getVector -> GL30C.glGetUniformuiv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getVector -> GL30C.glGetUniformuiv");
+        veilbridge.VeilGlSink.call("GL30C", "glGetUniformuiv", arg0, arg1, arg2);
     }
 
     /** ARBGPUShaderFP64.glGetUniformdv(IILjava/nio/DoubleBuffer;)V from ShaderUniformImpl.getVectori (occurrence 0). */
@@ -635,7 +634,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$65(int arg0, int arg1, java.nio.DoubleBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getVectori -> ARBGPUShaderFP64.glGetUniformdv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getVectori -> ARBGPUShaderFP64.glGetUniformdv");
+        veilbridge.VeilGlSink.call("ARBGPUShaderFP64", "glGetUniformdv", arg0, arg1, arg2);
     }
 
     /** GL20C.glGetUniformfv(IILjava/nio/FloatBuffer;)V from ShaderUniformImpl.getVectori (occurrence 0). */
@@ -644,7 +643,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$66(int arg0, int arg1, java.nio.FloatBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getVectori -> GL20C.glGetUniformfv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getVectori -> GL20C.glGetUniformfv");
+        veilbridge.VeilGlSink.call("GL20C", "glGetUniformfv", arg0, arg1, arg2);
     }
 
     /** GL20C.glGetUniformiv(IILjava/nio/IntBuffer;)V from ShaderUniformImpl.getVectori (occurrence 0). */
@@ -653,7 +652,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$67(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getVectori -> GL20C.glGetUniformiv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getVectori -> GL20C.glGetUniformiv");
+        veilbridge.VeilGlSink.call("GL20C", "glGetUniformiv", arg0, arg1, arg2);
     }
 
     /** GL30C.glGetUniformuiv(IILjava/nio/IntBuffer;)V from ShaderUniformImpl.getVectori (occurrence 0). */
@@ -662,7 +661,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$68(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getVectori -> GL30C.glGetUniformuiv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getVectori -> GL30C.glGetUniformuiv");
+        veilbridge.VeilGlSink.call("GL30C", "glGetUniformuiv", arg0, arg1, arg2);
     }
 
     /** ARBGPUShaderFP64.glGetUniformdv(IILjava/nio/DoubleBuffer;)V from ShaderUniformImpl.getVectori (occurrence 0). */
@@ -671,7 +670,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$69(int arg0, int arg1, java.nio.DoubleBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getVectori -> ARBGPUShaderFP64.glGetUniformdv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getVectori -> ARBGPUShaderFP64.glGetUniformdv");
+        veilbridge.VeilGlSink.call("ARBGPUShaderFP64", "glGetUniformdv", arg0, arg1, arg2);
     }
 
     /** GL20C.glGetUniformfv(IILjava/nio/FloatBuffer;)V from ShaderUniformImpl.getVectori (occurrence 0). */
@@ -680,7 +679,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$70(int arg0, int arg1, java.nio.FloatBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getVectori -> GL20C.glGetUniformfv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getVectori -> GL20C.glGetUniformfv");
+        veilbridge.VeilGlSink.call("GL20C", "glGetUniformfv", arg0, arg1, arg2);
     }
 
     /** GL20C.glGetUniformiv(IILjava/nio/IntBuffer;)V from ShaderUniformImpl.getVectori (occurrence 0). */
@@ -689,7 +688,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$71(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getVectori -> GL20C.glGetUniformiv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getVectori -> GL20C.glGetUniformiv");
+        veilbridge.VeilGlSink.call("GL20C", "glGetUniformiv", arg0, arg1, arg2);
     }
 
     /** GL30C.glGetUniformuiv(IILjava/nio/IntBuffer;)V from ShaderUniformImpl.getVectori (occurrence 0). */
@@ -698,7 +697,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$72(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getVectori -> GL30C.glGetUniformuiv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getVectori -> GL30C.glGetUniformuiv");
+        veilbridge.VeilGlSink.call("GL30C", "glGetUniformuiv", arg0, arg1, arg2);
     }
 
     /** ARBGPUShaderFP64.glGetUniformdv(IILjava/nio/DoubleBuffer;)V from ShaderUniformImpl.getVectori (occurrence 0). */
@@ -707,7 +706,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$73(int arg0, int arg1, java.nio.DoubleBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getVectori -> ARBGPUShaderFP64.glGetUniformdv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getVectori -> ARBGPUShaderFP64.glGetUniformdv");
+        veilbridge.VeilGlSink.call("ARBGPUShaderFP64", "glGetUniformdv", arg0, arg1, arg2);
     }
 
     /** GL20C.glGetUniformfv(IILjava/nio/FloatBuffer;)V from ShaderUniformImpl.getVectori (occurrence 0). */
@@ -716,7 +715,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$74(int arg0, int arg1, java.nio.FloatBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getVectori -> GL20C.glGetUniformfv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getVectori -> GL20C.glGetUniformfv");
+        veilbridge.VeilGlSink.call("GL20C", "glGetUniformfv", arg0, arg1, arg2);
     }
 
     /** GL20C.glGetUniformiv(IILjava/nio/IntBuffer;)V from ShaderUniformImpl.getVectori (occurrence 0). */
@@ -725,7 +724,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$75(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getVectori -> GL20C.glGetUniformiv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getVectori -> GL20C.glGetUniformiv");
+        veilbridge.VeilGlSink.call("GL20C", "glGetUniformiv", arg0, arg1, arg2);
     }
 
     /** GL30C.glGetUniformuiv(IILjava/nio/IntBuffer;)V from ShaderUniformImpl.getVectori (occurrence 0). */
@@ -734,7 +733,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$76(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.getVectori -> GL30C.glGetUniformuiv");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.getVectori -> GL30C.glGetUniformuiv");
+        veilbridge.VeilGlSink.call("GL30C", "glGetUniformuiv", arg0, arg1, arg2);
     }
 
     /** ARBBindlessTexture.glProgramUniformHandleui64vARB(IILjava/nio/LongBuffer;)V from ShaderUniformImpl.setHandle (occurrence 0). */
@@ -743,7 +742,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$77(int arg0, int arg1, java.nio.LongBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.setHandle -> ARBBindlessTexture.glProgramUniformHandleui64vARB");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.setHandle -> ARBBindlessTexture.glProgramUniformHandleui64vARB");
+        veilbridge.VeilGlSink.call("ARBBindlessTexture", "glProgramUniformHandleui64vARB", arg0, arg1, arg2);
     }
 
     /** ARBBindlessTexture.glUniformHandleui64vARB(ILjava/nio/LongBuffer;)V from ShaderUniformImpl.setHandle (occurrence 0). */
@@ -752,7 +751,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$78(int arg0, java.nio.LongBuffer arg1) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.setHandle -> ARBBindlessTexture.glUniformHandleui64vARB");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.setHandle -> ARBBindlessTexture.glUniformHandleui64vARB");
+        veilbridge.VeilGlSink.call("ARBBindlessTexture", "glUniformHandleui64vARB", arg0, arg1);
     }
 
     /** ARBBindlessTexture.glProgramUniformHandleui64vARB(IILjava/nio/LongBuffer;)V from ShaderUniformImpl.setHandles (occurrence 0). */
@@ -761,7 +760,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$79(int arg0, int arg1, java.nio.LongBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.setHandles -> ARBBindlessTexture.glProgramUniformHandleui64vARB");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.setHandles -> ARBBindlessTexture.glProgramUniformHandleui64vARB");
+        veilbridge.VeilGlSink.call("ARBBindlessTexture", "glProgramUniformHandleui64vARB", arg0, arg1, arg2);
     }
 
     /** ARBBindlessTexture.glUniformHandleui64vARB(ILjava/nio/LongBuffer;)V from ShaderUniformImpl.setHandles (occurrence 0). */
@@ -770,6 +769,6 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_uniform_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$80(int arg0, java.nio.LongBuffer arg1) {
         veilbridge.VeilGlShim.crumb("ShaderUniformImpl.setHandles -> ARBBindlessTexture.glUniformHandleui64vARB");
-        veilbridge.VeilGlShim.hint("ShaderUniformImpl.setHandles -> ARBBindlessTexture.glUniformHandleui64vARB");
+        veilbridge.VeilGlSink.call("ARBBindlessTexture", "glUniformHandleui64vARB", arg0, arg1);
     }
 }

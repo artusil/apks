@@ -13,10 +13,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * OpenGL function table, so each one would otherwise execute a {@code native}
  * body that dereferences a null pointer and kills the JVM inside
  * {@code lwjgl_opengl.dll} with no Java stack - the failure mode of 0.4.1 to
- * 0.4.4. Every call is now either forwarded to VulkanMod's emulation
- * (2 of them) or skipped with a one-line hint in the log.
- *
- * <p>Forwarded: getMessage(IJ)Ljava/lang/String;
+ * 0.4.4. Each one is now routed to VulkanMod's GL emulation through
+ * {@code VeilGlSink}, which resolves the entry point at runtime and degrades to
+ * the neutral value only where VulkanMod has no counterpart.
  */
 @Mixin(targets = "com.mojang.blaze3d.platform.GlDebug", priority = 1001, remap = false)
 public abstract class VbGuard_foundry_veil_mixin_debug_client_DebugGlDebugMixin {
@@ -29,7 +28,7 @@ public abstract class VbGuard_foundry_veil_mixin_debug_client_DebugGlDebugMixin 
             require = 0, remap = false)
     private static java.lang.String veil$veil$guard$0(int arg0, long arg1) {
         veilbridge.VeilGlShim.crumb("DebugGlDebugMixin.onGLError -> GLDebugMessageCallback.getMessage");
-        veilbridge.VeilGlShim.hint("DebugGlDebugMixin.onGLError -> GLDebugMessageCallback.getMessage");
-        return null;
+        Object r = veilbridge.VeilGlSink.call("GLDebugMessageCallback", "getMessage", arg0, arg1);
+        return r == null ? null : (java.lang.String) r;
     }
 }

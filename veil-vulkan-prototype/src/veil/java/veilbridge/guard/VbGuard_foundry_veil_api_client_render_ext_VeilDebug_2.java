@@ -12,10 +12,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * OpenGL function table, so each one would otherwise execute a {@code native}
  * body that dereferences a null pointer and kills the JVM inside
  * {@code lwjgl_opengl.dll} with no Java stack - the failure mode of 0.4.1 to
- * 0.4.4. Every call is now either forwarded to VulkanMod's emulation
- * (0 of them) or skipped with a one-line hint in the log.
- *
- * <p>Forwarded: none
+ * 0.4.4. Each one is now routed to VulkanMod's GL emulation through
+ * {@code VeilGlSink}, which resolves the entry point at runtime and degrades to
+ * the neutral value only where VulkanMod has no counterpart.
  */
 @Mixin(targets = "foundry.veil.api.client.render.ext.VeilDebug$2", remap = false)
 public abstract class VbGuard_foundry_veil_api_client_render_ext_VeilDebug_2 {
@@ -26,7 +25,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_ext_VeilDebug_2 {
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1, int arg2, int arg3, java.lang.CharSequence arg4) {
         veilbridge.VeilGlShim.crumb("VeilDebug.debugMessageInsert -> KHRDebug.glDebugMessageInsert");
-        veilbridge.VeilGlShim.hint("VeilDebug.debugMessageInsert -> KHRDebug.glDebugMessageInsert");
+        veilbridge.VeilGlSink.call("KHRDebug", "glDebugMessageInsert", arg0, arg1, arg2, arg3, arg4);
     }
 
     /** KHRDebug.glObjectLabel(IILjava/lang/CharSequence;)V from VeilDebug.objectLabel (occurrence 0). */
@@ -35,7 +34,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_ext_VeilDebug_2 {
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, java.lang.CharSequence arg2) {
         veilbridge.VeilGlShim.crumb("VeilDebug.objectLabel -> KHRDebug.glObjectLabel");
-        veilbridge.VeilGlShim.hint("VeilDebug.objectLabel -> KHRDebug.glObjectLabel");
+        veilbridge.VeilGlSink.call("KHRDebug", "glObjectLabel", arg0, arg1, arg2);
     }
 
     /** KHRDebug.nglObjectLabel(IIIJ)V from VeilDebug.objectLabel (occurrence 0). */
@@ -44,7 +43,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_ext_VeilDebug_2 {
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1, int arg2, long arg3) {
         veilbridge.VeilGlShim.crumb("VeilDebug.objectLabel -> KHRDebug.nglObjectLabel");
-        veilbridge.VeilGlShim.hint("VeilDebug.objectLabel -> KHRDebug.nglObjectLabel");
+        veilbridge.VeilGlSink.call("KHRDebug", "nglObjectLabel", arg0, arg1, arg2, arg3);
     }
 
     /** KHRDebug.glPopDebugGroup()V from VeilDebug.popDebugGroup (occurrence 0). */
@@ -53,7 +52,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_ext_VeilDebug_2 {
             require = 0, remap = false)
     private static void veil$gl$guard$3() {
         veilbridge.VeilGlShim.crumb("VeilDebug.popDebugGroup -> KHRDebug.glPopDebugGroup");
-        veilbridge.VeilGlShim.hint("VeilDebug.popDebugGroup -> KHRDebug.glPopDebugGroup");
+        veilbridge.VeilGlSink.call("KHRDebug", "glPopDebugGroup");
     }
 
     /** KHRDebug.glPushDebugGroup(IILjava/lang/CharSequence;)V from VeilDebug.pushDebugGroup (occurrence 0). */
@@ -62,6 +61,6 @@ public abstract class VbGuard_foundry_veil_api_client_render_ext_VeilDebug_2 {
             require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0, int arg1, java.lang.CharSequence arg2) {
         veilbridge.VeilGlShim.crumb("VeilDebug.pushDebugGroup -> KHRDebug.glPushDebugGroup");
-        veilbridge.VeilGlShim.hint("VeilDebug.pushDebugGroup -> KHRDebug.glPushDebugGroup");
+        veilbridge.VeilGlSink.call("KHRDebug", "glPushDebugGroup", arg0, arg1, arg2);
     }
 }

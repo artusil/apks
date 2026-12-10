@@ -12,10 +12,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * OpenGL function table, so each one would otherwise execute a {@code native}
  * body that dereferences a null pointer and kills the JVM inside
  * {@code lwjgl_opengl.dll} with no Java stack - the failure mode of 0.4.1 to
- * 0.4.4. Every call is now either forwarded to VulkanMod's emulation
- * (0 of them) or skipped with a one-line hint in the log.
- *
- * <p>Forwarded: none
+ * 0.4.4. Each one is now routed to VulkanMod's GL emulation through
+ * {@code VeilGlSink}, which resolves the entry point at runtime and degrades to
+ * the neutral value only where VulkanMod has no counterpart.
  */
 @Mixin(targets = "foundry.veil.impl.client.render.wrapper.VanillaUniformWrapper", remap = false)
 public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_VanillaUniformWrapper {
@@ -26,7 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_VanillaUni
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1, float arg2) {
         veilbridge.VeilGlShim.crumb("VanillaUniformWrapper.set -> GL41C.glProgramUniform1f");
-        veilbridge.VeilGlShim.hint("VanillaUniformWrapper.set -> GL41C.glProgramUniform1f");
+        veilbridge.VeilGlSink.call("GL41C", "glProgramUniform1f", arg0, arg1, arg2);
     }
 
     /** GL41C.glProgramUniform2f(IIFF)V from VanillaUniformWrapper.set (occurrence 0). */
@@ -35,7 +34,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_VanillaUni
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, float arg2, float arg3) {
         veilbridge.VeilGlShim.crumb("VanillaUniformWrapper.set -> GL41C.glProgramUniform2f");
-        veilbridge.VeilGlShim.hint("VanillaUniformWrapper.set -> GL41C.glProgramUniform2f");
+        veilbridge.VeilGlSink.call("GL41C", "glProgramUniform2f", arg0, arg1, arg2, arg3);
     }
 
     /** GL41C.glProgramUniform3f(IIFFF)V from VanillaUniformWrapper.set (occurrence 0). */
@@ -44,7 +43,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_VanillaUni
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1, float arg2, float arg3, float arg4) {
         veilbridge.VeilGlShim.crumb("VanillaUniformWrapper.set -> GL41C.glProgramUniform3f");
-        veilbridge.VeilGlShim.hint("VanillaUniformWrapper.set -> GL41C.glProgramUniform3f");
+        veilbridge.VeilGlSink.call("GL41C", "glProgramUniform3f", arg0, arg1, arg2, arg3, arg4);
     }
 
     /** GL41C.glProgramUniform4f(IIFFFF)V from VanillaUniformWrapper.set (occurrence 0). */
@@ -53,7 +52,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_VanillaUni
             require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1, float arg2, float arg3, float arg4, float arg5) {
         veilbridge.VeilGlShim.crumb("VanillaUniformWrapper.set -> GL41C.glProgramUniform4f");
-        veilbridge.VeilGlShim.hint("VanillaUniformWrapper.set -> GL41C.glProgramUniform4f");
+        veilbridge.VeilGlSink.call("GL41C", "glProgramUniform4f", arg0, arg1, arg2, arg3, arg4, arg5);
     }
 
     /** GL41C.glProgramUniform1i(III)V from VanillaUniformWrapper.set (occurrence 0). */
@@ -62,7 +61,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_VanillaUni
             require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.crumb("VanillaUniformWrapper.set -> GL41C.glProgramUniform1i");
-        veilbridge.VeilGlShim.hint("VanillaUniformWrapper.set -> GL41C.glProgramUniform1i");
+        veilbridge.VeilGlSink.call("GL41C", "glProgramUniform1i", arg0, arg1, arg2);
     }
 
     /** GL41C.glProgramUniform2i(IIII)V from VanillaUniformWrapper.set (occurrence 0). */
@@ -71,7 +70,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_VanillaUni
             require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0, int arg1, int arg2, int arg3) {
         veilbridge.VeilGlShim.crumb("VanillaUniformWrapper.set -> GL41C.glProgramUniform2i");
-        veilbridge.VeilGlShim.hint("VanillaUniformWrapper.set -> GL41C.glProgramUniform2i");
+        veilbridge.VeilGlSink.call("GL41C", "glProgramUniform2i", arg0, arg1, arg2, arg3);
     }
 
     /** GL41C.glProgramUniform3i(IIIII)V from VanillaUniformWrapper.set (occurrence 0). */
@@ -80,7 +79,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_VanillaUni
             require = 0, remap = false)
     private static void veil$gl$guard$6(int arg0, int arg1, int arg2, int arg3, int arg4) {
         veilbridge.VeilGlShim.crumb("VanillaUniformWrapper.set -> GL41C.glProgramUniform3i");
-        veilbridge.VeilGlShim.hint("VanillaUniformWrapper.set -> GL41C.glProgramUniform3i");
+        veilbridge.VeilGlSink.call("GL41C", "glProgramUniform3i", arg0, arg1, arg2, arg3, arg4);
     }
 
     /** GL41C.glProgramUniform4i(IIIIII)V from VanillaUniformWrapper.set (occurrence 0). */
@@ -89,7 +88,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_VanillaUni
             require = 0, remap = false)
     private static void veil$gl$guard$7(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5) {
         veilbridge.VeilGlShim.crumb("VanillaUniformWrapper.set -> GL41C.glProgramUniform4i");
-        veilbridge.VeilGlShim.hint("VanillaUniformWrapper.set -> GL41C.glProgramUniform4i");
+        veilbridge.VeilGlSink.call("GL41C", "glProgramUniform4i", arg0, arg1, arg2, arg3, arg4, arg5);
     }
 
     /** GL41C.glProgramUniformMatrix3fv(IIZLjava/nio/FloatBuffer;)V from VanillaUniformWrapper.set (occurrence 0). */
@@ -98,7 +97,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_VanillaUni
             require = 0, remap = false)
     private static void veil$gl$guard$8(int arg0, int arg1, boolean arg2, java.nio.FloatBuffer arg3) {
         veilbridge.VeilGlShim.crumb("VanillaUniformWrapper.set -> GL41C.glProgramUniformMatrix3fv");
-        veilbridge.VeilGlShim.hint("VanillaUniformWrapper.set -> GL41C.glProgramUniformMatrix3fv");
+        veilbridge.VeilGlSink.call("GL41C", "glProgramUniformMatrix3fv", arg0, arg1, arg2, arg3);
     }
 
     /** GL41C.glProgramUniformMatrix4fv(IIZLjava/nio/FloatBuffer;)V from VanillaUniformWrapper.set (occurrence 0). */
@@ -107,6 +106,6 @@ public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_VanillaUni
             require = 0, remap = false)
     private static void veil$gl$guard$9(int arg0, int arg1, boolean arg2, java.nio.FloatBuffer arg3) {
         veilbridge.VeilGlShim.crumb("VanillaUniformWrapper.set -> GL41C.glProgramUniformMatrix4fv");
-        veilbridge.VeilGlShim.hint("VanillaUniformWrapper.set -> GL41C.glProgramUniformMatrix4fv");
+        veilbridge.VeilGlSink.call("GL41C", "glProgramUniformMatrix4fv", arg0, arg1, arg2, arg3);
     }
 }

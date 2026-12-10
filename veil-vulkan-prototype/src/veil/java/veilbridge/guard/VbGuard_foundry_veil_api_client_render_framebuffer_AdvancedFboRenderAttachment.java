@@ -12,10 +12,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * OpenGL function table, so each one would otherwise execute a {@code native}
  * body that dereferences a null pointer and kills the JVM inside
  * {@code lwjgl_opengl.dll} with no Java stack - the failure mode of 0.4.1 to
- * 0.4.4. Every call is now either forwarded to VulkanMod's emulation
- * (4 of them) or skipped with a one-line hint in the log.
- *
- * <p>Forwarded: glBindRenderbuffer(II)V, glFramebufferRenderbuffer(IIII)V, glRenderbufferStorage(IIII)V
+ * 0.4.4. Each one is now routed to VulkanMod's GL emulation through
+ * {@code VeilGlSink}, which resolves the entry point at runtime and degrades to
+ * the neutral value only where VulkanMod has no counterpart.
  */
 @Mixin(targets = "foundry.veil.api.client.render.framebuffer.AdvancedFboRenderAttachment", remap = false)
 public abstract class VbGuard_foundry_veil_api_client_render_framebuffer_AdvancedFboRenderAttachment {
@@ -26,7 +25,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_framebuffer_Advance
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1, int arg2, int arg3) {
         veilbridge.VeilGlShim.crumb("AdvancedFboRenderAttachment.attach -> GL30.glFramebufferRenderbuffer");
-        veilbridge.VeilGlShim.glFramebufferRenderbuffer(arg0, arg1, arg2, arg3);
+        veilbridge.VeilGlSink.call("GL30", "glFramebufferRenderbuffer", arg0, arg1, arg2, arg3);
     }
 
     /** ARBDirectStateAccess.glNamedFramebufferRenderbuffer(IIII)V from AdvancedFboRenderAttachment.attach (occurrence 0). */
@@ -35,7 +34,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_framebuffer_Advance
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, int arg2, int arg3) {
         veilbridge.VeilGlShim.crumb("AdvancedFboRenderAttachment.attach -> ARBDirectStateAccess.glNamedFramebufferRenderbuffer");
-        veilbridge.VeilGlShim.hint("AdvancedFboRenderAttachment.attach -> ARBDirectStateAccess.glNamedFramebufferRenderbuffer");
+        veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glNamedFramebufferRenderbuffer", arg0, arg1, arg2, arg3);
     }
 
     /** ARBDirectStateAccess.glNamedRenderbufferStorage(IIII)V from AdvancedFboRenderAttachment.create (occurrence 0). */
@@ -44,7 +43,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_framebuffer_Advance
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1, int arg2, int arg3) {
         veilbridge.VeilGlShim.crumb("AdvancedFboRenderAttachment.create -> ARBDirectStateAccess.glNamedRenderbufferStorage");
-        veilbridge.VeilGlShim.hint("AdvancedFboRenderAttachment.create -> ARBDirectStateAccess.glNamedRenderbufferStorage");
+        veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glNamedRenderbufferStorage", arg0, arg1, arg2, arg3);
     }
 
     /** ARBDirectStateAccess.glNamedRenderbufferStorageMultisample(IIIII)V from AdvancedFboRenderAttachment.create (occurrence 0). */
@@ -53,7 +52,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_framebuffer_Advance
             require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1, int arg2, int arg3, int arg4) {
         veilbridge.VeilGlShim.crumb("AdvancedFboRenderAttachment.create -> ARBDirectStateAccess.glNamedRenderbufferStorageMultisample");
-        veilbridge.VeilGlShim.hint("AdvancedFboRenderAttachment.create -> ARBDirectStateAccess.glNamedRenderbufferStorageMultisample");
+        veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glNamedRenderbufferStorageMultisample", arg0, arg1, arg2, arg3, arg4);
     }
 
     /** GL30.glRenderbufferStorage(IIII)V from AdvancedFboRenderAttachment.create (occurrence 0). */
@@ -62,7 +61,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_framebuffer_Advance
             require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0, int arg1, int arg2, int arg3) {
         veilbridge.VeilGlShim.crumb("AdvancedFboRenderAttachment.create -> GL30.glRenderbufferStorage");
-        veilbridge.VeilGlShim.glRenderbufferStorage(arg0, arg1, arg2, arg3);
+        veilbridge.VeilGlSink.call("GL30", "glRenderbufferStorage", arg0, arg1, arg2, arg3);
     }
 
     /** GL30.glRenderbufferStorageMultisample(IIIII)V from AdvancedFboRenderAttachment.create (occurrence 0). */
@@ -71,7 +70,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_framebuffer_Advance
             require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0, int arg1, int arg2, int arg3, int arg4) {
         veilbridge.VeilGlShim.crumb("AdvancedFboRenderAttachment.create -> GL30.glRenderbufferStorageMultisample");
-        veilbridge.VeilGlShim.hint("AdvancedFboRenderAttachment.create -> GL30.glRenderbufferStorageMultisample");
+        veilbridge.VeilGlSink.call("GL30", "glRenderbufferStorageMultisample", arg0, arg1, arg2, arg3, arg4);
     }
 
     /** GL30.glDeleteRenderbuffers(I)V from AdvancedFboRenderAttachment.free (occurrence 0). */
@@ -80,7 +79,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_framebuffer_Advance
             require = 0, remap = false)
     private static void veil$gl$guard$6(int arg0) {
         veilbridge.VeilGlShim.crumb("AdvancedFboRenderAttachment.free -> GL30.glDeleteRenderbuffers");
-        veilbridge.VeilGlShim.hint("AdvancedFboRenderAttachment.free -> GL30.glDeleteRenderbuffers");
+        veilbridge.VeilGlSink.call("GL30", "glDeleteRenderbuffers", arg0);
     }
 
     /** ARBDirectStateAccess.glCreateRenderbuffers()I from AdvancedFboRenderAttachment.getId (occurrence 0). */
@@ -89,8 +88,8 @@ public abstract class VbGuard_foundry_veil_api_client_render_framebuffer_Advance
             require = 0, remap = false)
     private static int veil$gl$guard$7() {
         veilbridge.VeilGlShim.crumb("AdvancedFboRenderAttachment.getId -> ARBDirectStateAccess.glCreateRenderbuffers");
-        veilbridge.VeilGlShim.hint("AdvancedFboRenderAttachment.getId -> ARBDirectStateAccess.glCreateRenderbuffers");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glCreateRenderbuffers");
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** GL30.glGenRenderbuffers()I from AdvancedFboRenderAttachment.getId (occurrence 0). */
@@ -99,8 +98,8 @@ public abstract class VbGuard_foundry_veil_api_client_render_framebuffer_Advance
             require = 0, remap = false)
     private static int veil$gl$guard$8() {
         veilbridge.VeilGlShim.crumb("AdvancedFboRenderAttachment.getId -> GL30.glGenRenderbuffers");
-        veilbridge.VeilGlShim.hint("AdvancedFboRenderAttachment.getId -> GL30.glGenRenderbuffers");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL30", "glGenRenderbuffers");
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** GL30.glBindRenderbuffer(II)V from AdvancedFboRenderAttachment.lambda$bindAttachment$0 (occurrence 0). */
@@ -109,7 +108,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_framebuffer_Advance
             require = 0, remap = false)
     private static void veil$gl$guard$9(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("AdvancedFboRenderAttachment.lambda$bindAttachment$0 -> GL30.glBindRenderbuffer");
-        veilbridge.VeilGlShim.glBindRenderbuffer(arg0, arg1);
+        veilbridge.VeilGlSink.call("GL30", "glBindRenderbuffer", arg0, arg1);
     }
 
     /** GL30.glBindRenderbuffer(II)V from AdvancedFboRenderAttachment.lambda$unbindAttachment$1 (occurrence 0). */
@@ -118,6 +117,6 @@ public abstract class VbGuard_foundry_veil_api_client_render_framebuffer_Advance
             require = 0, remap = false)
     private static void veil$gl$guard$10(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("AdvancedFboRenderAttachment.lambda$unbindAttachment$1 -> GL30.glBindRenderbuffer");
-        veilbridge.VeilGlShim.glBindRenderbuffer(arg0, arg1);
+        veilbridge.VeilGlSink.call("GL30", "glBindRenderbuffer", arg0, arg1);
     }
 }

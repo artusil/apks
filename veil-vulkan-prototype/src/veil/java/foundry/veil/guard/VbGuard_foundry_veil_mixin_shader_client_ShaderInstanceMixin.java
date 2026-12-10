@@ -13,10 +13,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * OpenGL function table, so each one would otherwise execute a {@code native}
  * body that dereferences a null pointer and kills the JVM inside
  * {@code lwjgl_opengl.dll} with no Java stack - the failure mode of 0.4.1 to
- * 0.4.4. Every call is now either forwarded to VulkanMod's emulation
- * (3 of them) or skipped with a one-line hint in the log.
- *
- * <p>Forwarded: glGetActiveUniform(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;)Ljava/lang/String;, glGetProgrami(II)I
+ * 0.4.4. Each one is now routed to VulkanMod's GL emulation through
+ * {@code VeilGlSink}, which resolves the entry point at runtime and degrades to
+ * the neutral value only where VulkanMod has no counterpart.
  */
 @Mixin(targets = "net.minecraft.client.renderer.ShaderInstance", priority = 1001, remap = false)
 public abstract class VbGuard_foundry_veil_mixin_shader_client_ShaderInstanceMixin {
@@ -29,8 +28,8 @@ public abstract class VbGuard_foundry_veil_mixin_shader_client_ShaderInstanceMix
             require = 0, remap = false)
     private static java.lang.String veil$veil$guard$0(int arg0, int arg1, int arg2, java.nio.IntBuffer arg3, java.nio.IntBuffer arg4) {
         veilbridge.VeilGlShim.crumb("ShaderInstanceMixin.updateLocations -> GL20C.glGetActiveUniform");
-        veilbridge.VeilGlShim.hint("ShaderInstanceMixin.updateLocations -> GL20C.glGetActiveUniform");
-        return null;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetActiveUniform", arg0, arg1, arg2, arg3, arg4);
+        return r == null ? null : (java.lang.String) r;
     }
 
     /** GL20C.glGetProgrami(II)I from ShaderInstanceMixin.updateLocations (occurrence 0). */
@@ -39,8 +38,8 @@ public abstract class VbGuard_foundry_veil_mixin_shader_client_ShaderInstanceMix
             require = 0, remap = false)
     private static int veil$veil$guard$1(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderInstanceMixin.updateLocations -> GL20C.glGetProgrami");
-        veilbridge.VeilGlShim.hint("ShaderInstanceMixin.updateLocations -> GL20C.glGetProgrami");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetProgrami", arg0, arg1);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** GL20C.glGetProgrami(II)I from ShaderInstanceMixin.updateLocations (occurrence 1). */
@@ -49,7 +48,7 @@ public abstract class VbGuard_foundry_veil_mixin_shader_client_ShaderInstanceMix
             require = 0, remap = false)
     private static int veil$veil$guard$2(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderInstanceMixin.updateLocations -> GL20C.glGetProgrami");
-        veilbridge.VeilGlShim.hint("ShaderInstanceMixin.updateLocations -> GL20C.glGetProgrami");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetProgrami", arg0, arg1);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 }

@@ -12,10 +12,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * OpenGL function table, so each one would otherwise execute a {@code native}
  * body that dereferences a null pointer and kills the JVM inside
  * {@code lwjgl_opengl.dll} with no Java stack - the failure mode of 0.4.1 to
- * 0.4.4. Every call is now either forwarded to VulkanMod's emulation
- * (0 of them) or skipped with a one-line hint in the log.
- *
- * <p>Forwarded: none
+ * 0.4.4. Each one is now routed to VulkanMod's GL emulation through
+ * {@code VeilGlSink}, which resolves the entry point at runtime and degrades to
+ * the neutral value only where VulkanMod has no counterpart.
  */
 @Mixin(targets = "foundry.veil.forge.compat.sodium.VeilNormalUniform", remap = false)
 public abstract class VbGuard_foundry_veil_forge_compat_sodium_VeilNormalUniform {
@@ -26,6 +25,6 @@ public abstract class VbGuard_foundry_veil_forge_compat_sodium_VeilNormalUniform
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, boolean arg1, java.nio.FloatBuffer arg2) {
         veilbridge.VeilGlShim.crumb("VeilNormalUniform.set -> GL20C.glUniformMatrix3fv");
-        veilbridge.VeilGlShim.hint("VeilNormalUniform.set -> GL20C.glUniformMatrix3fv");
+        veilbridge.VeilGlSink.call("GL20C", "glUniformMatrix3fv", arg0, arg1, arg2);
     }
 }

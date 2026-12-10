@@ -12,10 +12,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * OpenGL function table, so each one would otherwise execute a {@code native}
  * body that dereferences a null pointer and kills the JVM inside
  * {@code lwjgl_opengl.dll} with no Java stack - the failure mode of 0.4.1 to
- * 0.4.4. Every call is now either forwarded to VulkanMod's emulation
- * (0 of them) or skipped with a one-line hint in the log.
- *
- * <p>Forwarded: none
+ * 0.4.4. Each one is now routed to VulkanMod's GL emulation through
+ * {@code VeilGlSink}, which resolves the entry point at runtime and degrades to
+ * the neutral value only where VulkanMod has no counterpart.
  */
 @Mixin(targets = "foundry.veil.impl.client.render.LayoutSerializer", remap = false)
 public abstract class VbGuard_foundry_veil_impl_client_render_LayoutSerializer {
@@ -26,8 +25,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_LayoutSerializer {
             require = 0, remap = false)
     private static int veil$gl$guard$0(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.crumb("LayoutSerializer.create -> GL31C.glGetActiveUniformBlocki");
-        veilbridge.VeilGlShim.hint("LayoutSerializer.create -> GL31C.glGetActiveUniformBlocki");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL31C", "glGetActiveUniformBlocki", arg0, arg1, arg2);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** GL31C.glGetActiveUniformsi(III)I from LayoutSerializer.create (occurrence 0). */
@@ -36,8 +35,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_LayoutSerializer {
             require = 0, remap = false)
     private static int veil$gl$guard$1(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.crumb("LayoutSerializer.create -> GL31C.glGetActiveUniformsi");
-        veilbridge.VeilGlShim.hint("LayoutSerializer.create -> GL31C.glGetActiveUniformsi");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL31C", "glGetActiveUniformsi", arg0, arg1, arg2);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** ARBProgramInterfaceQuery.glGetProgramResourceIndex(IILjava/lang/CharSequence;)I from LayoutSerializer.create (occurrence 0). */
@@ -46,8 +45,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_LayoutSerializer {
             require = 0, remap = false)
     private static int veil$gl$guard$2(int arg0, int arg1, java.lang.CharSequence arg2) {
         veilbridge.VeilGlShim.crumb("LayoutSerializer.create -> ARBProgramInterfaceQuery.glGetProgramResourceIndex");
-        veilbridge.VeilGlShim.hint("LayoutSerializer.create -> ARBProgramInterfaceQuery.glGetProgramResourceIndex");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("ARBProgramInterfaceQuery", "glGetProgramResourceIndex", arg0, arg1, arg2);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** ARBProgramInterfaceQuery.glGetProgramResourceiv(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;Ljava/nio/IntBuffer;)V from LayoutSerializer.create (occurrence 0). */
@@ -56,7 +55,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_LayoutSerializer {
             require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1, int arg2, java.nio.IntBuffer arg3, java.nio.IntBuffer arg4, java.nio.IntBuffer arg5) {
         veilbridge.VeilGlShim.crumb("LayoutSerializer.create -> ARBProgramInterfaceQuery.glGetProgramResourceiv");
-        veilbridge.VeilGlShim.hint("LayoutSerializer.create -> ARBProgramInterfaceQuery.glGetProgramResourceiv");
+        veilbridge.VeilGlSink.call("ARBProgramInterfaceQuery", "glGetProgramResourceiv", arg0, arg1, arg2, arg3, arg4, arg5);
     }
 
     /** ARBProgramInterfaceQuery.glGetProgramResourceiv(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;Ljava/nio/IntBuffer;)V from LayoutSerializer.create (occurrence 1). */
@@ -65,7 +64,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_LayoutSerializer {
             require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0, int arg1, int arg2, java.nio.IntBuffer arg3, java.nio.IntBuffer arg4, java.nio.IntBuffer arg5) {
         veilbridge.VeilGlShim.crumb("LayoutSerializer.create -> ARBProgramInterfaceQuery.glGetProgramResourceiv");
-        veilbridge.VeilGlShim.hint("LayoutSerializer.create -> ARBProgramInterfaceQuery.glGetProgramResourceiv");
+        veilbridge.VeilGlSink.call("ARBProgramInterfaceQuery", "glGetProgramResourceiv", arg0, arg1, arg2, arg3, arg4, arg5);
     }
 
     /** GL31C.glGetUniformIndices(ILjava/lang/CharSequence;)I from LayoutSerializer.create (occurrence 0). */
@@ -74,7 +73,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_LayoutSerializer {
             require = 0, remap = false)
     private static int veil$gl$guard$5(int arg0, java.lang.CharSequence arg1) {
         veilbridge.VeilGlShim.crumb("LayoutSerializer.create -> GL31C.glGetUniformIndices");
-        veilbridge.VeilGlShim.hint("LayoutSerializer.create -> GL31C.glGetUniformIndices");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL31C", "glGetUniformIndices", arg0, arg1);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 }

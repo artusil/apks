@@ -12,10 +12,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * OpenGL function table, so each one would otherwise execute a {@code native}
  * body that dereferences a null pointer and kills the JVM inside
  * {@code lwjgl_opengl.dll} with no Java stack - the failure mode of 0.4.1 to
- * 0.4.4. Every call is now either forwarded to VulkanMod's emulation
- * (0 of them) or skipped with a one-line hint in the log.
- *
- * <p>Forwarded: none
+ * 0.4.4. Each one is now routed to VulkanMod's GL emulation through
+ * {@code VeilGlSink}, which resolves the entry point at runtime and degrades to
+ * the neutral value only where VulkanMod has no counterpart.
  */
 @Mixin(targets = "foundry.veil.impl.client.render.pipeline.PatchStateShard", remap = false)
 public abstract class VbGuard_foundry_veil_impl_client_render_pipeline_PatchStateShard {
@@ -26,7 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_pipeline_PatchStat
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("PatchStateShard.lambda$new$0 -> GL40C.glPatchParameteri");
-        veilbridge.VeilGlShim.hint("PatchStateShard.lambda$new$0 -> GL40C.glPatchParameteri");
+        veilbridge.VeilGlSink.call("GL40C", "glPatchParameteri", arg0, arg1);
     }
 
     /** GL40C.glPatchParameteri(II)V from PatchStateShard.lambda$new$1 (occurrence 0). */
@@ -35,6 +34,6 @@ public abstract class VbGuard_foundry_veil_impl_client_render_pipeline_PatchStat
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("PatchStateShard.lambda$new$1 -> GL40C.glPatchParameteri");
-        veilbridge.VeilGlShim.hint("PatchStateShard.lambda$new$1 -> GL40C.glPatchParameteri");
+        veilbridge.VeilGlSink.call("GL40C", "glPatchParameteri", arg0, arg1);
     }
 }

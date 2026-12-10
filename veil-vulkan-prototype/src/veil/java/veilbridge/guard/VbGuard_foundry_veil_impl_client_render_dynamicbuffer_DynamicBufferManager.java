@@ -12,10 +12,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * OpenGL function table, so each one would otherwise execute a {@code native}
  * body that dereferences a null pointer and kills the JVM inside
  * {@code lwjgl_opengl.dll} with no Java stack - the failure mode of 0.4.1 to
- * 0.4.4. Every call is now either forwarded to VulkanMod's emulation
- * (2 of them) or skipped with a one-line hint in the log.
- *
- * <p>Forwarded: glDeleteTextures(Ljava/nio/IntBuffer;)V, glGenTextures(Ljava/nio/IntBuffer;)V
+ * 0.4.4. Each one is now routed to VulkanMod's GL emulation through
+ * {@code VeilGlSink}, which resolves the entry point at runtime and degrades to
+ * the neutral value only where VulkanMod has no counterpart.
  */
 @Mixin(targets = "foundry.veil.impl.client.render.dynamicbuffer.DynamicBufferManager", remap = false)
 public abstract class VbGuard_foundry_veil_impl_client_render_dynamicbuffer_DynamicBufferManager {
@@ -26,7 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_dynamicbuffer_Dyna
             require = 0, remap = false)
     private static void veil$gl$guard$0(java.nio.IntBuffer arg0) {
         veilbridge.VeilGlShim.crumb("DynamicBufferManager.<init> -> GL12C.glGenTextures");
-        veilbridge.VeilGlShim.glGenTextures(arg0);
+        veilbridge.VeilGlSink.call("GL12C", "glGenTextures", arg0);
     }
 
     /** GL12C.glDeleteTextures(Ljava/nio/IntBuffer;)V from DynamicBufferManager.free (occurrence 0). */
@@ -35,6 +34,6 @@ public abstract class VbGuard_foundry_veil_impl_client_render_dynamicbuffer_Dyna
             require = 0, remap = false)
     private static void veil$gl$guard$1(java.nio.IntBuffer arg0) {
         veilbridge.VeilGlShim.crumb("DynamicBufferManager.free -> GL12C.glDeleteTextures");
-        veilbridge.VeilGlShim.glDeleteTextures(arg0);
+        veilbridge.VeilGlSink.call("GL12C", "glDeleteTextures", arg0);
     }
 }

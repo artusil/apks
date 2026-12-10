@@ -12,10 +12,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * OpenGL function table, so each one would otherwise execute a {@code native}
  * body that dereferences a null pointer and kills the JVM inside
  * {@code lwjgl_opengl.dll} with no Java stack - the failure mode of 0.4.1 to
- * 0.4.4. Every call is now either forwarded to VulkanMod's emulation
- * (8 of them) or skipped with a one-line hint in the log.
- *
- * <p>Forwarded: glFramebufferTexture2D(IIIII)V, glTexImage2D(IIIIIIIILjava/nio/ByteBuffer;)V, glTexParameterf(IIF)V, glTexParameteri(III)V
+ * 0.4.4. Each one is now routed to VulkanMod's GL emulation through
+ * {@code VeilGlSink}, which resolves the entry point at runtime and degrades to
+ * the neutral value only where VulkanMod has no counterpart.
  */
 @Mixin(targets = "foundry.veil.api.client.render.framebuffer.AdvancedFboTextureAttachment", remap = false)
 public abstract class VbGuard_foundry_veil_api_client_render_framebuffer_AdvancedFboTextureAttachment {
@@ -26,7 +25,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_framebuffer_Advance
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1, int arg2, int arg3, int arg4) {
         veilbridge.VeilGlShim.crumb("AdvancedFboTextureAttachment.attach -> GL30C.glFramebufferTexture2D");
-        veilbridge.VeilGlShim.glFramebufferTexture2D(arg0, arg1, arg2, arg3, arg4);
+        veilbridge.VeilGlSink.call("GL30C", "glFramebufferTexture2D", arg0, arg1, arg2, arg3, arg4);
     }
 
     /** ARBDirectStateAccess.glNamedFramebufferTexture(IIII)V from AdvancedFboTextureAttachment.attach (occurrence 0). */
@@ -35,7 +34,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_framebuffer_Advance
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, int arg2, int arg3) {
         veilbridge.VeilGlShim.crumb("AdvancedFboTextureAttachment.attach -> ARBDirectStateAccess.glNamedFramebufferTexture");
-        veilbridge.VeilGlShim.hint("AdvancedFboTextureAttachment.attach -> ARBDirectStateAccess.glNamedFramebufferTexture");
+        veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glNamedFramebufferTexture", arg0, arg1, arg2, arg3);
     }
 
     /** GL30C.glTexImage2D(IIIIIIIILjava/nio/ByteBuffer;)V from AdvancedFboTextureAttachment.create (occurrence 0). */
@@ -44,7 +43,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_framebuffer_Advance
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, java.nio.ByteBuffer arg8) {
         veilbridge.VeilGlShim.crumb("AdvancedFboTextureAttachment.create -> GL30C.glTexImage2D");
-        veilbridge.VeilGlShim.glTexImage2D(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
+        veilbridge.VeilGlSink.call("GL30C", "glTexImage2D", arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
     }
 
     /** GL30C.glTexParameterf(IIF)V from AdvancedFboTextureAttachment.create (occurrence 0). */
@@ -53,7 +52,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_framebuffer_Advance
             require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1, float arg2) {
         veilbridge.VeilGlShim.crumb("AdvancedFboTextureAttachment.create -> GL30C.glTexParameterf");
-        veilbridge.VeilGlShim.glTexParameterf(arg0, arg1, arg2);
+        veilbridge.VeilGlSink.call("GL30C", "glTexParameterf", arg0, arg1, arg2);
     }
 
     /** GL30C.glTexParameteri(III)V from AdvancedFboTextureAttachment.create (occurrence 0). */
@@ -62,7 +61,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_framebuffer_Advance
             require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.crumb("AdvancedFboTextureAttachment.create -> GL30C.glTexParameteri");
-        veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
+        veilbridge.VeilGlSink.call("GL30C", "glTexParameteri", arg0, arg1, arg2);
     }
 
     /** GL30C.glTexParameteri(III)V from AdvancedFboTextureAttachment.create (occurrence 1). */
@@ -71,7 +70,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_framebuffer_Advance
             require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.crumb("AdvancedFboTextureAttachment.create -> GL30C.glTexParameteri");
-        veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
+        veilbridge.VeilGlSink.call("GL30C", "glTexParameteri", arg0, arg1, arg2);
     }
 
     /** GL30C.glTexParameteri(III)V from AdvancedFboTextureAttachment.create (occurrence 2). */
@@ -80,7 +79,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_framebuffer_Advance
             require = 0, remap = false)
     private static void veil$gl$guard$6(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.crumb("AdvancedFboTextureAttachment.create -> GL30C.glTexParameteri");
-        veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
+        veilbridge.VeilGlSink.call("GL30C", "glTexParameteri", arg0, arg1, arg2);
     }
 
     /** GL30C.glTexParameteri(III)V from AdvancedFboTextureAttachment.setFilter (occurrence 0). */
@@ -89,7 +88,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_framebuffer_Advance
             require = 0, remap = false)
     private static void veil$gl$guard$7(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.crumb("AdvancedFboTextureAttachment.setFilter -> GL30C.glTexParameteri");
-        veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
+        veilbridge.VeilGlSink.call("GL30C", "glTexParameteri", arg0, arg1, arg2);
     }
 
     /** GL30C.glTexParameteri(III)V from AdvancedFboTextureAttachment.setFilter (occurrence 1). */
@@ -98,7 +97,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_framebuffer_Advance
             require = 0, remap = false)
     private static void veil$gl$guard$8(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.crumb("AdvancedFboTextureAttachment.setFilter -> GL30C.glTexParameteri");
-        veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
+        veilbridge.VeilGlSink.call("GL30C", "glTexParameteri", arg0, arg1, arg2);
     }
 
     /** ARBDirectStateAccess.glTextureParameteri(III)V from AdvancedFboTextureAttachment.setFilter (occurrence 0). */
@@ -107,7 +106,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_framebuffer_Advance
             require = 0, remap = false)
     private static void veil$gl$guard$9(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.crumb("AdvancedFboTextureAttachment.setFilter -> ARBDirectStateAccess.glTextureParameteri");
-        veilbridge.VeilGlShim.hint("AdvancedFboTextureAttachment.setFilter -> ARBDirectStateAccess.glTextureParameteri");
+        veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glTextureParameteri", arg0, arg1, arg2);
     }
 
     /** ARBDirectStateAccess.glTextureParameteri(III)V from AdvancedFboTextureAttachment.setFilter (occurrence 1). */
@@ -116,6 +115,6 @@ public abstract class VbGuard_foundry_veil_api_client_render_framebuffer_Advance
             require = 0, remap = false)
     private static void veil$gl$guard$10(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.crumb("AdvancedFboTextureAttachment.setFilter -> ARBDirectStateAccess.glTextureParameteri");
-        veilbridge.VeilGlShim.hint("AdvancedFboTextureAttachment.setFilter -> ARBDirectStateAccess.glTextureParameteri");
+        veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glTextureParameteri", arg0, arg1, arg2);
     }
 }

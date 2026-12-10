@@ -44,6 +44,28 @@ OVERWRITTEN = {
     ("foundry/veil/api/quasar/particle/RenderStyle", "init", "()V"),
     ("foundry/veil/api/quasar/particle/RenderStyle", "free", "()V"),
 }
+# Mirrors gen_lwjgl_guards: VulkanMod rewrites most `GlStateManager` entry points
+# to its own emulation, so a Veil call to one of those already reaches the working
+# path and must NOT be redirected by a guard. Only the two uploads stay bridged,
+# because VulkanMod's version of them is the one that throws on Veil's formats.
+VULKANMOD_JAR = "vulkanmod-0.5.5-dev+3.1.jar"
+GL_STATE_MANAGER_M = "net/vulkanmod/mixin/render/GlStateManagerM.class"
+BRIDGED_DESPITE_VULKANMOD = {"_texImage2D", "_texSubImage2D"}
+
+
+def vulkanmod_passthrough():
+    """`GlStateManager` methods VulkanMod itself rewrites to its emulation."""
+    with zipfile.ZipFile(VULKANMOD_JAR) as jar:
+        if GL_STATE_MANAGER_M not in jar.namelist():
+            return set()
+        cf = ClassFile(io.BytesIO(jar.read(GL_STATE_MANAGER_M)))
+    handled = set()
+    for method in cf.methods:
+        if "RuntimeVisibleAnnotations" in {a.name.value for a in (method.attributes or [])}:
+            handled.add(method.name.value)
+    return handled - BRIDGED_DESPITE_VULKANMOD
+
+
 NESTED = "META-INF/jarjar/veil-neoforge-1.21.1-4.3.2.jar"
 GUARD_DIR = "veil-vulkan-prototype/src/veil/java/veilbridge/guard"
 VEIL_GUARD_DIR = "veil-vulkan-prototype/src/veil/java/foundry/veil/guard"
@@ -240,6 +262,8 @@ def veil_mixin_problems(jar_path):
                 for entry in config.get(key) or []:
                     configs[package + "." + entry] = config
 
+        PASSTHROUGH = vulkanmod_passthrough()
+        passed = 0
         wanted = collections.defaultdict(set)
         for mixin, _config in sorted(configs.items()):
             path = mixin.replace(".", "/") + ".class"
@@ -265,6 +289,10 @@ def veil_mixin_problems(jar_path):
                         continue
                     if not call_owner.startswith("org/lwjgl/opengl/") \
                             and call_owner != "com/mojang/blaze3d/platform/GlStateManager":
+                        continue
+                    if call_owner == "com/mojang/blaze3d/platform/GlStateManager" \
+                            and name in PASSTHROUGH:
+                        passed += 1
                         continue
                     key = (method.name.value, method.descriptor.value, call_owner, name, desc,
                            seen[(call_owner, name, desc)])
@@ -304,7 +332,8 @@ def veil_mixin_problems(jar_path):
                     f"UNCOVERED {mixin}.{method}{mdesc}: {call_owner}.{name}{desc} "
                     f"#{ordinal} is copied into {vanilla} with no guard handler")
     print(f"guard ok: {checked} GL call sites inside Veil's own mixins are guarded by "
-          f"{len(by_owner)} guards over {len({v for v, _ in wanted})} vanilla classes")
+          f"{len(by_owner)} guards over {len({v for v, _ in wanted})} vanilla classes; "
+          f"{passed} more go straight to VulkanMod's own GlStateManager emulation")
     return problems
 
 

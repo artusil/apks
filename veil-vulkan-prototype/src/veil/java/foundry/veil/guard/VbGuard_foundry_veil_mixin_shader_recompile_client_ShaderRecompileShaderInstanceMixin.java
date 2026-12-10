@@ -13,10 +13,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * OpenGL function table, so each one would otherwise execute a {@code native}
  * body that dereferences a null pointer and kills the JVM inside
  * {@code lwjgl_opengl.dll} with no Java stack - the failure mode of 0.4.1 to
- * 0.4.4. Every call is now either forwarded to VulkanMod's emulation
- * (4 of them) or skipped with a one-line hint in the log.
- *
- * <p>Forwarded: glBindAttribLocation(IILjava/lang/CharSequence;)V, glCompileShader(I)V, glCreateProgram()I, glCreateShader(I)I, glDeleteProgram(I)V, glDeleteShader(I)V, glGetProgramInfoLog(I)Ljava/lang/String;, glGetProgrami(II)I, glGetShaderInfoLog(I)Ljava/lang/String;, glGetShaderi(II)I, glLinkProgram(I)V, glShaderSource(ILjava/util/List;)V
+ * 0.4.4. Each one is now routed to VulkanMod's GL emulation through
+ * {@code VeilGlSink}, which resolves the entry point at runtime and degrades to
+ * the neutral value only where VulkanMod has no counterpart.
  */
 @Mixin(targets = "net.minecraft.client.renderer.ShaderInstance", priority = 1001, remap = false)
 public abstract class VbGuard_foundry_veil_mixin_shader_recompile_client_ShaderRecompileShaderInstanceMixin {
@@ -29,7 +28,7 @@ public abstract class VbGuard_foundry_veil_mixin_shader_recompile_client_ShaderR
             require = 0, remap = false)
     private static void veil$veil$guard$0(int arg0) {
         veilbridge.VeilGlShim.crumb("ShaderRecompileShaderInstanceMixin.close -> GL20C.glDeleteProgram");
-        veilbridge.VeilGlShim.hint("ShaderRecompileShaderInstanceMixin.close -> GL20C.glDeleteProgram");
+        veilbridge.VeilGlSink.call("GL20C", "glDeleteProgram", arg0);
     }
 
     /** GL20C.glBindAttribLocation(IILjava/lang/CharSequence;)V from ShaderRecompileShaderInstanceMixin.veil$applyCompile (occurrence 0). */
@@ -38,7 +37,7 @@ public abstract class VbGuard_foundry_veil_mixin_shader_recompile_client_ShaderR
             require = 0, remap = false)
     private static void veil$veil$guard$1(int arg0, int arg1, java.lang.CharSequence arg2) {
         veilbridge.VeilGlShim.crumb("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glBindAttribLocation");
-        veilbridge.VeilGlShim.hint("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glBindAttribLocation");
+        veilbridge.VeilGlSink.call("GL20C", "glBindAttribLocation", arg0, arg1, arg2);
     }
 
     /** GL20C.glCompileShader(I)V from ShaderRecompileShaderInstanceMixin.veil$applyCompile (occurrence 0). */
@@ -47,7 +46,7 @@ public abstract class VbGuard_foundry_veil_mixin_shader_recompile_client_ShaderR
             require = 0, remap = false)
     private static void veil$veil$guard$2(int arg0) {
         veilbridge.VeilGlShim.crumb("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glCompileShader");
-        veilbridge.VeilGlShim.hint("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glCompileShader");
+        veilbridge.VeilGlSink.call("GL20C", "glCompileShader", arg0);
     }
 
     /** GL20C.glCompileShader(I)V from ShaderRecompileShaderInstanceMixin.veil$applyCompile (occurrence 1). */
@@ -56,7 +55,7 @@ public abstract class VbGuard_foundry_veil_mixin_shader_recompile_client_ShaderR
             require = 0, remap = false)
     private static void veil$veil$guard$3(int arg0) {
         veilbridge.VeilGlShim.crumb("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glCompileShader");
-        veilbridge.VeilGlShim.hint("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glCompileShader");
+        veilbridge.VeilGlSink.call("GL20C", "glCompileShader", arg0);
     }
 
     /** GL20C.glCreateProgram()I from ShaderRecompileShaderInstanceMixin.veil$applyCompile (occurrence 0). */
@@ -65,7 +64,8 @@ public abstract class VbGuard_foundry_veil_mixin_shader_recompile_client_ShaderR
             require = 0, remap = false)
     private static int veil$veil$guard$4() {
         veilbridge.VeilGlShim.crumb("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glCreateProgram");
-        return veilbridge.VeilGlShim.glCreateProgram();
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glCreateProgram");
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** GL20C.glCreateShader(I)I from ShaderRecompileShaderInstanceMixin.veil$applyCompile (occurrence 0). */
@@ -74,8 +74,8 @@ public abstract class VbGuard_foundry_veil_mixin_shader_recompile_client_ShaderR
             require = 0, remap = false)
     private static int veil$veil$guard$5(int arg0) {
         veilbridge.VeilGlShim.crumb("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glCreateShader");
-        veilbridge.VeilGlShim.hint("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glCreateShader");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glCreateShader", arg0);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** GL20C.glCreateShader(I)I from ShaderRecompileShaderInstanceMixin.veil$applyCompile (occurrence 1). */
@@ -84,8 +84,8 @@ public abstract class VbGuard_foundry_veil_mixin_shader_recompile_client_ShaderR
             require = 0, remap = false)
     private static int veil$veil$guard$6(int arg0) {
         veilbridge.VeilGlShim.crumb("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glCreateShader");
-        veilbridge.VeilGlShim.hint("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glCreateShader");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glCreateShader", arg0);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** GL20C.glDeleteProgram(I)V from ShaderRecompileShaderInstanceMixin.veil$applyCompile (occurrence 0). */
@@ -94,7 +94,7 @@ public abstract class VbGuard_foundry_veil_mixin_shader_recompile_client_ShaderR
             require = 0, remap = false)
     private static void veil$veil$guard$7(int arg0) {
         veilbridge.VeilGlShim.crumb("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glDeleteProgram");
-        veilbridge.VeilGlShim.hint("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glDeleteProgram");
+        veilbridge.VeilGlSink.call("GL20C", "glDeleteProgram", arg0);
     }
 
     /** GL20C.glDeleteProgram(I)V from ShaderRecompileShaderInstanceMixin.veil$applyCompile (occurrence 1). */
@@ -103,7 +103,7 @@ public abstract class VbGuard_foundry_veil_mixin_shader_recompile_client_ShaderR
             require = 0, remap = false)
     private static void veil$veil$guard$8(int arg0) {
         veilbridge.VeilGlShim.crumb("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glDeleteProgram");
-        veilbridge.VeilGlShim.hint("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glDeleteProgram");
+        veilbridge.VeilGlSink.call("GL20C", "glDeleteProgram", arg0);
     }
 
     /** GL20C.glDeleteShader(I)V from ShaderRecompileShaderInstanceMixin.veil$applyCompile (occurrence 0). */
@@ -112,7 +112,7 @@ public abstract class VbGuard_foundry_veil_mixin_shader_recompile_client_ShaderR
             require = 0, remap = false)
     private static void veil$veil$guard$9(int arg0) {
         veilbridge.VeilGlShim.crumb("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glDeleteShader");
-        veilbridge.VeilGlShim.hint("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glDeleteShader");
+        veilbridge.VeilGlSink.call("GL20C", "glDeleteShader", arg0);
     }
 
     /** GL20C.glDeleteShader(I)V from ShaderRecompileShaderInstanceMixin.veil$applyCompile (occurrence 1). */
@@ -121,7 +121,7 @@ public abstract class VbGuard_foundry_veil_mixin_shader_recompile_client_ShaderR
             require = 0, remap = false)
     private static void veil$veil$guard$10(int arg0) {
         veilbridge.VeilGlShim.crumb("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glDeleteShader");
-        veilbridge.VeilGlShim.hint("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glDeleteShader");
+        veilbridge.VeilGlSink.call("GL20C", "glDeleteShader", arg0);
     }
 
     /** GL20C.glDeleteShader(I)V from ShaderRecompileShaderInstanceMixin.veil$applyCompile (occurrence 2). */
@@ -130,7 +130,7 @@ public abstract class VbGuard_foundry_veil_mixin_shader_recompile_client_ShaderR
             require = 0, remap = false)
     private static void veil$veil$guard$11(int arg0) {
         veilbridge.VeilGlShim.crumb("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glDeleteShader");
-        veilbridge.VeilGlShim.hint("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glDeleteShader");
+        veilbridge.VeilGlSink.call("GL20C", "glDeleteShader", arg0);
     }
 
     /** GL20C.glDeleteShader(I)V from ShaderRecompileShaderInstanceMixin.veil$applyCompile (occurrence 3). */
@@ -139,7 +139,7 @@ public abstract class VbGuard_foundry_veil_mixin_shader_recompile_client_ShaderR
             require = 0, remap = false)
     private static void veil$veil$guard$12(int arg0) {
         veilbridge.VeilGlShim.crumb("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glDeleteShader");
-        veilbridge.VeilGlShim.hint("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glDeleteShader");
+        veilbridge.VeilGlSink.call("GL20C", "glDeleteShader", arg0);
     }
 
     /** GL20C.glDeleteShader(I)V from ShaderRecompileShaderInstanceMixin.veil$applyCompile (occurrence 4). */
@@ -148,7 +148,7 @@ public abstract class VbGuard_foundry_veil_mixin_shader_recompile_client_ShaderR
             require = 0, remap = false)
     private static void veil$veil$guard$13(int arg0) {
         veilbridge.VeilGlShim.crumb("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glDeleteShader");
-        veilbridge.VeilGlShim.hint("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glDeleteShader");
+        veilbridge.VeilGlSink.call("GL20C", "glDeleteShader", arg0);
     }
 
     /** GL20C.glDeleteShader(I)V from ShaderRecompileShaderInstanceMixin.veil$applyCompile (occurrence 5). */
@@ -157,7 +157,7 @@ public abstract class VbGuard_foundry_veil_mixin_shader_recompile_client_ShaderR
             require = 0, remap = false)
     private static void veil$veil$guard$14(int arg0) {
         veilbridge.VeilGlShim.crumb("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glDeleteShader");
-        veilbridge.VeilGlShim.hint("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glDeleteShader");
+        veilbridge.VeilGlSink.call("GL20C", "glDeleteShader", arg0);
     }
 
     /** GL20C.glGetProgramInfoLog(I)Ljava/lang/String; from ShaderRecompileShaderInstanceMixin.veil$applyCompile (occurrence 0). */
@@ -166,8 +166,8 @@ public abstract class VbGuard_foundry_veil_mixin_shader_recompile_client_ShaderR
             require = 0, remap = false)
     private static java.lang.String veil$veil$guard$15(int arg0) {
         veilbridge.VeilGlShim.crumb("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glGetProgramInfoLog");
-        veilbridge.VeilGlShim.hint("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glGetProgramInfoLog");
-        return null;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetProgramInfoLog", arg0);
+        return r == null ? null : (java.lang.String) r;
     }
 
     /** GL20C.glGetProgrami(II)I from ShaderRecompileShaderInstanceMixin.veil$applyCompile (occurrence 0). */
@@ -176,8 +176,8 @@ public abstract class VbGuard_foundry_veil_mixin_shader_recompile_client_ShaderR
             require = 0, remap = false)
     private static int veil$veil$guard$16(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glGetProgrami");
-        veilbridge.VeilGlShim.hint("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glGetProgrami");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetProgrami", arg0, arg1);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** GL20C.glGetShaderInfoLog(I)Ljava/lang/String; from ShaderRecompileShaderInstanceMixin.veil$applyCompile (occurrence 0). */
@@ -186,8 +186,8 @@ public abstract class VbGuard_foundry_veil_mixin_shader_recompile_client_ShaderR
             require = 0, remap = false)
     private static java.lang.String veil$veil$guard$17(int arg0) {
         veilbridge.VeilGlShim.crumb("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glGetShaderInfoLog");
-        veilbridge.VeilGlShim.hint("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glGetShaderInfoLog");
-        return null;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetShaderInfoLog", arg0);
+        return r == null ? null : (java.lang.String) r;
     }
 
     /** GL20C.glGetShaderInfoLog(I)Ljava/lang/String; from ShaderRecompileShaderInstanceMixin.veil$applyCompile (occurrence 1). */
@@ -196,8 +196,8 @@ public abstract class VbGuard_foundry_veil_mixin_shader_recompile_client_ShaderR
             require = 0, remap = false)
     private static java.lang.String veil$veil$guard$18(int arg0) {
         veilbridge.VeilGlShim.crumb("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glGetShaderInfoLog");
-        veilbridge.VeilGlShim.hint("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glGetShaderInfoLog");
-        return null;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetShaderInfoLog", arg0);
+        return r == null ? null : (java.lang.String) r;
     }
 
     /** GL20C.glGetShaderi(II)I from ShaderRecompileShaderInstanceMixin.veil$applyCompile (occurrence 0). */
@@ -206,8 +206,8 @@ public abstract class VbGuard_foundry_veil_mixin_shader_recompile_client_ShaderR
             require = 0, remap = false)
     private static int veil$veil$guard$19(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glGetShaderi");
-        veilbridge.VeilGlShim.hint("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glGetShaderi");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetShaderi", arg0, arg1);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** GL20C.glGetShaderi(II)I from ShaderRecompileShaderInstanceMixin.veil$applyCompile (occurrence 1). */
@@ -216,8 +216,8 @@ public abstract class VbGuard_foundry_veil_mixin_shader_recompile_client_ShaderR
             require = 0, remap = false)
     private static int veil$veil$guard$20(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glGetShaderi");
-        veilbridge.VeilGlShim.hint("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glGetShaderi");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetShaderi", arg0, arg1);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** GL20C.glLinkProgram(I)V from ShaderRecompileShaderInstanceMixin.veil$applyCompile (occurrence 0). */
@@ -226,7 +226,7 @@ public abstract class VbGuard_foundry_veil_mixin_shader_recompile_client_ShaderR
             require = 0, remap = false)
     private static void veil$veil$guard$21(int arg0) {
         veilbridge.VeilGlShim.crumb("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glLinkProgram");
-        veilbridge.VeilGlShim.hint("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GL20C.glLinkProgram");
+        veilbridge.VeilGlSink.call("GL20C", "glLinkProgram", arg0);
     }
 
     /** com/mojang/blaze3d/platform/GlStateManager.glShaderSource(ILjava/util/List;)V from ShaderRecompileShaderInstanceMixin.veil$applyCompile (occurrence 0). */
@@ -235,7 +235,7 @@ public abstract class VbGuard_foundry_veil_mixin_shader_recompile_client_ShaderR
             require = 0, remap = false)
     private static void veil$veil$guard$22(int arg0, java.util.List arg1) {
         veilbridge.VeilGlShim.crumb("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GlStateManager.glShaderSource");
-        veilbridge.VeilGlShim.hint("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GlStateManager.glShaderSource");
+        veilbridge.VeilGlSink.call("GlStateManager", "glShaderSource", arg0, arg1);
     }
 
     /** com/mojang/blaze3d/platform/GlStateManager.glShaderSource(ILjava/util/List;)V from ShaderRecompileShaderInstanceMixin.veil$applyCompile (occurrence 1). */
@@ -244,6 +244,6 @@ public abstract class VbGuard_foundry_veil_mixin_shader_recompile_client_ShaderR
             require = 0, remap = false)
     private static void veil$veil$guard$23(int arg0, java.util.List arg1) {
         veilbridge.VeilGlShim.crumb("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GlStateManager.glShaderSource");
-        veilbridge.VeilGlShim.hint("ShaderRecompileShaderInstanceMixin.veil$applyCompile -> GlStateManager.glShaderSource");
+        veilbridge.VeilGlSink.call("GlStateManager", "glShaderSource", arg0, arg1);
     }
 }

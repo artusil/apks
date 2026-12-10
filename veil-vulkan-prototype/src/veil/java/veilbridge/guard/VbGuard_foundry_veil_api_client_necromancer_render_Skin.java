@@ -12,10 +12,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * OpenGL function table, so each one would otherwise execute a {@code native}
  * body that dereferences a null pointer and kills the JVM inside
  * {@code lwjgl_opengl.dll} with no Java stack - the failure mode of 0.4.1 to
- * 0.4.4. Every call is now either forwarded to VulkanMod's emulation
- * (1 of them) or skipped with a one-line hint in the log.
- *
- * <p>Forwarded: glBindBuffer(II)V
+ * 0.4.4. Each one is now routed to VulkanMod's GL emulation through
+ * {@code VeilGlSink}, which resolves the entry point at runtime and degrades to
+ * the neutral value only where VulkanMod has no counterpart.
  */
 @Mixin(targets = "foundry.veil.api.client.necromancer.render.Skin", remap = false)
 public abstract class VbGuard_foundry_veil_api_client_necromancer_render_Skin {
@@ -26,7 +25,7 @@ public abstract class VbGuard_foundry_veil_api_client_necromancer_render_Skin {
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("Skin.render -> GL30C.glUniform1ui");
-        veilbridge.VeilGlShim.hint("Skin.render -> GL30C.glUniform1ui");
+        veilbridge.VeilGlSink.call("GL30C", "glUniform1ui", arg0, arg1);
     }
 
     /** GL15C.glBindBuffer(II)V from Skin.render (occurrence 0). */
@@ -35,7 +34,7 @@ public abstract class VbGuard_foundry_veil_api_client_necromancer_render_Skin {
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("Skin.render -> GL15C.glBindBuffer");
-        veilbridge.VeilGlShim.glBindBuffer(arg0, arg1);
+        veilbridge.VeilGlSink.call("GL15C", "glBindBuffer", arg0, arg1);
     }
 
     /** GL15C.glBufferSubData(IJLjava/nio/ByteBuffer;)V from Skin.render (occurrence 0). */
@@ -44,7 +43,7 @@ public abstract class VbGuard_foundry_veil_api_client_necromancer_render_Skin {
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, long arg1, java.nio.ByteBuffer arg2) {
         veilbridge.VeilGlShim.crumb("Skin.render -> GL15C.glBufferSubData");
-        veilbridge.VeilGlShim.hint("Skin.render -> GL15C.glBufferSubData");
+        veilbridge.VeilGlSink.call("GL15C", "glBufferSubData", arg0, arg1, arg2);
     }
 
     /** ARBDirectStateAccess.glNamedBufferSubData(IJLjava/nio/ByteBuffer;)V from Skin.render (occurrence 0). */
@@ -53,6 +52,6 @@ public abstract class VbGuard_foundry_veil_api_client_necromancer_render_Skin {
             require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, long arg1, java.nio.ByteBuffer arg2) {
         veilbridge.VeilGlShim.crumb("Skin.render -> ARBDirectStateAccess.glNamedBufferSubData");
-        veilbridge.VeilGlShim.hint("Skin.render -> ARBDirectStateAccess.glNamedBufferSubData");
+        veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glNamedBufferSubData", arg0, arg1, arg2);
     }
 }

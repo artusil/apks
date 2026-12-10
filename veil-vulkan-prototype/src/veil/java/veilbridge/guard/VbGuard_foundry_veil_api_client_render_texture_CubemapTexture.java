@@ -12,10 +12,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * OpenGL function table, so each one would otherwise execute a {@code native}
  * body that dereferences a null pointer and kills the JVM inside
  * {@code lwjgl_opengl.dll} with no Java stack - the failure mode of 0.4.1 to
- * 0.4.4. Every call is now either forwarded to VulkanMod's emulation
- * (3 of them) or skipped with a one-line hint in the log.
- *
- * <p>Forwarded: glBindTexture(II)V, glTexParameteri(III)V
+ * 0.4.4. Each one is now routed to VulkanMod's GL emulation through
+ * {@code VeilGlSink}, which resolves the entry point at runtime and degrades to
+ * the neutral value only where VulkanMod has no counterpart.
  */
 @Mixin(targets = "foundry.veil.api.client.render.texture.CubemapTexture", remap = false)
 public abstract class VbGuard_foundry_veil_api_client_render_texture_CubemapTexture {
@@ -26,7 +25,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_CubemapText
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("CubemapTexture.lambda$bind$0 -> GL13C.glBindTexture");
-        veilbridge.VeilGlShim.glBindTexture(arg0, arg1);
+        veilbridge.VeilGlSink.call("GL13C", "glBindTexture", arg0, arg1);
     }
 
     /** GL13C.glTexParameteri(III)V from CubemapTexture.setFilter (occurrence 0). */
@@ -35,7 +34,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_CubemapText
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.crumb("CubemapTexture.setFilter -> GL13C.glTexParameteri");
-        veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
+        veilbridge.VeilGlSink.call("GL13C", "glTexParameteri", arg0, arg1, arg2);
     }
 
     /** GL13C.glTexParameteri(III)V from CubemapTexture.setFilter (occurrence 1). */
@@ -44,7 +43,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_CubemapText
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.crumb("CubemapTexture.setFilter -> GL13C.glTexParameteri");
-        veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
+        veilbridge.VeilGlSink.call("GL13C", "glTexParameteri", arg0, arg1, arg2);
     }
 
     /** ARBDirectStateAccess.glTextureParameteri(III)V from CubemapTexture.setFilter (occurrence 0). */
@@ -53,7 +52,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_CubemapText
             require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.crumb("CubemapTexture.setFilter -> ARBDirectStateAccess.glTextureParameteri");
-        veilbridge.VeilGlShim.hint("CubemapTexture.setFilter -> ARBDirectStateAccess.glTextureParameteri");
+        veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glTextureParameteri", arg0, arg1, arg2);
     }
 
     /** ARBDirectStateAccess.glTextureParameteri(III)V from CubemapTexture.setFilter (occurrence 1). */
@@ -62,6 +61,6 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_CubemapText
             require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.crumb("CubemapTexture.setFilter -> ARBDirectStateAccess.glTextureParameteri");
-        veilbridge.VeilGlShim.hint("CubemapTexture.setFilter -> ARBDirectStateAccess.glTextureParameteri");
+        veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glTextureParameteri", arg0, arg1, arg2);
     }
 }

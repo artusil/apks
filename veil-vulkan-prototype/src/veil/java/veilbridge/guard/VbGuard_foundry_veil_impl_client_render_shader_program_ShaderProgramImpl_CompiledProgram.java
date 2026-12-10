@@ -12,10 +12,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * OpenGL function table, so each one would otherwise execute a {@code native}
  * body that dereferences a null pointer and kills the JVM inside
  * {@code lwjgl_opengl.dll} with no Java stack - the failure mode of 0.4.1 to
- * 0.4.4. Every call is now either forwarded to VulkanMod's emulation
- * (1 of them) or skipped with a one-line hint in the log.
- *
- * <p>Forwarded: glCreateProgram()I
+ * 0.4.4. Each one is now routed to VulkanMod's GL emulation through
+ * {@code VeilGlSink}, which resolves the entry point at runtime and degrades to
+ * the neutral value only where VulkanMod has no counterpart.
  */
 @Mixin(targets = "foundry.veil.impl.client.render.shader.program.ShaderProgramImpl$CompiledProgram", remap = false)
 public abstract class VbGuard_foundry_veil_impl_client_render_shader_program_ShaderProgramImpl_CompiledProgram {
@@ -26,7 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_program_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderProgramImpl.attachShader -> GL20C.glAttachShader");
-        veilbridge.VeilGlShim.hint("ShaderProgramImpl.attachShader -> GL20C.glAttachShader");
+        veilbridge.VeilGlSink.call("GL20C", "glAttachShader", arg0, arg1);
     }
 
     /** GL20C.glCreateProgram()I from ShaderProgramImpl.create (occurrence 0). */
@@ -35,7 +34,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_program_Sha
             require = 0, remap = false)
     private static int veil$gl$guard$1() {
         veilbridge.VeilGlShim.crumb("ShaderProgramImpl.create -> GL20C.glCreateProgram");
-        return veilbridge.VeilGlShim.glCreateProgram();
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glCreateProgram");
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** GL20C.glGetActiveAttrib(IILjava/nio/IntBuffer;Ljava/nio/IntBuffer;)Ljava/lang/String; from ShaderProgramImpl.detectVertexFormat (occurrence 0). */
@@ -44,8 +44,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_program_Sha
             require = 0, remap = false)
     private static java.lang.String veil$gl$guard$2(int arg0, int arg1, java.nio.IntBuffer arg2, java.nio.IntBuffer arg3) {
         veilbridge.VeilGlShim.crumb("ShaderProgramImpl.detectVertexFormat -> GL20C.glGetActiveAttrib");
-        veilbridge.VeilGlShim.hint("ShaderProgramImpl.detectVertexFormat -> GL20C.glGetActiveAttrib");
-        return null;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetActiveAttrib", arg0, arg1, arg2, arg3);
+        return r == null ? null : (java.lang.String) r;
     }
 
     /** GL20C.glGetAttribLocation(ILjava/lang/CharSequence;)I from ShaderProgramImpl.detectVertexFormat (occurrence 0). */
@@ -54,8 +54,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_program_Sha
             require = 0, remap = false)
     private static int veil$gl$guard$3(int arg0, java.lang.CharSequence arg1) {
         veilbridge.VeilGlShim.crumb("ShaderProgramImpl.detectVertexFormat -> GL20C.glGetAttribLocation");
-        veilbridge.VeilGlShim.hint("ShaderProgramImpl.detectVertexFormat -> GL20C.glGetAttribLocation");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetAttribLocation", arg0, arg1);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** GL20C.glGetProgrami(II)I from ShaderProgramImpl.detectVertexFormat (occurrence 0). */
@@ -64,8 +64,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_program_Sha
             require = 0, remap = false)
     private static int veil$gl$guard$4(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderProgramImpl.detectVertexFormat -> GL20C.glGetProgrami");
-        veilbridge.VeilGlShim.hint("ShaderProgramImpl.detectVertexFormat -> GL20C.glGetProgrami");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetProgrami", arg0, arg1);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** GL20C.glDeleteProgram(I)V from ShaderProgramImpl.free (occurrence 0). */
@@ -74,7 +74,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_program_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0) {
         veilbridge.VeilGlShim.crumb("ShaderProgramImpl.free -> GL20C.glDeleteProgram");
-        veilbridge.VeilGlShim.hint("ShaderProgramImpl.free -> GL20C.glDeleteProgram");
+        veilbridge.VeilGlSink.call("GL20C", "glDeleteProgram", arg0);
     }
 
     /** GL20C.glGetProgramInfoLog(I)Ljava/lang/String; from ShaderProgramImpl.link (occurrence 0). */
@@ -83,8 +83,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_program_Sha
             require = 0, remap = false)
     private static java.lang.String veil$gl$guard$6(int arg0) {
         veilbridge.VeilGlShim.crumb("ShaderProgramImpl.link -> GL20C.glGetProgramInfoLog");
-        veilbridge.VeilGlShim.hint("ShaderProgramImpl.link -> GL20C.glGetProgramInfoLog");
-        return null;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetProgramInfoLog", arg0);
+        return r == null ? null : (java.lang.String) r;
     }
 
     /** GL20C.glGetProgrami(II)I from ShaderProgramImpl.link (occurrence 0). */
@@ -93,8 +93,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_program_Sha
             require = 0, remap = false)
     private static int veil$gl$guard$7(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderProgramImpl.link -> GL20C.glGetProgrami");
-        veilbridge.VeilGlShim.hint("ShaderProgramImpl.link -> GL20C.glGetProgrami");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetProgrami", arg0, arg1);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** GL20C.glLinkProgram(I)V from ShaderProgramImpl.link (occurrence 0). */
@@ -103,7 +103,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_program_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$8(int arg0) {
         veilbridge.VeilGlShim.crumb("ShaderProgramImpl.link -> GL20C.glLinkProgram");
-        veilbridge.VeilGlShim.hint("ShaderProgramImpl.link -> GL20C.glLinkProgram");
+        veilbridge.VeilGlSink.call("GL20C", "glLinkProgram", arg0);
     }
 
     /** GL20C.glGetProgramInfoLog(I)Ljava/lang/String; from ShaderProgramImpl.validate (occurrence 0). */
@@ -112,8 +112,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_program_Sha
             require = 0, remap = false)
     private static java.lang.String veil$gl$guard$9(int arg0) {
         veilbridge.VeilGlShim.crumb("ShaderProgramImpl.validate -> GL20C.glGetProgramInfoLog");
-        veilbridge.VeilGlShim.hint("ShaderProgramImpl.validate -> GL20C.glGetProgramInfoLog");
-        return null;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetProgramInfoLog", arg0);
+        return r == null ? null : (java.lang.String) r;
     }
 
     /** GL20C.glGetProgrami(II)I from ShaderProgramImpl.validate (occurrence 0). */
@@ -122,8 +122,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_program_Sha
             require = 0, remap = false)
     private static int veil$gl$guard$10(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderProgramImpl.validate -> GL20C.glGetProgrami");
-        veilbridge.VeilGlShim.hint("ShaderProgramImpl.validate -> GL20C.glGetProgrami");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetProgrami", arg0, arg1);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** GL20C.glValidateProgram(I)V from ShaderProgramImpl.validate (occurrence 0). */
@@ -132,6 +132,6 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_program_Sha
             require = 0, remap = false)
     private static void veil$gl$guard$11(int arg0) {
         veilbridge.VeilGlShim.crumb("ShaderProgramImpl.validate -> GL20C.glValidateProgram");
-        veilbridge.VeilGlShim.hint("ShaderProgramImpl.validate -> GL20C.glValidateProgram");
+        veilbridge.VeilGlSink.call("GL20C", "glValidateProgram", arg0);
     }
 }

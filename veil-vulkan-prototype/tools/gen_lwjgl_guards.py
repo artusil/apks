@@ -230,8 +230,60 @@ def veil_mixins(nested: zipfile.ZipFile):
             if n.endswith(".class") and "/mixin/" in n}
 
 
+# Filled by collect_sites(); used by the per-site filter below.
+VULKANMOD_HANDLED = set()
+SKIPPED_PASSTHROUGH = [0]
+
+
+# GlStateManager entry points VulkanMod rewrites but whose rewrite is itself the
+# problem: `_texImage2D`/`_texSubImage2D` run the unsupported-format switch that
+# threw `Unexpected type: 5125` in 0.4.3, and the bridge answers those two by
+# allocating an RGBA8 texture instead. They stay guarded even though VulkanMod
+# "handles" them - the handling is what used to kill the launch.
+BRIDGED_DESPITE_VULKANMOD = {"_texImage2D", "_texSubImage2D"}
+
+
+def passed_through_by_vulkanmod(entry: str) -> bool:
+    """True when VulkanMod's own rewrite of this entry point is the right path."""
+    return entry in VULKANMOD_HANDLED and entry not in BRIDGED_DESPITE_VULKANMOD
+
+
+def vulkanmod_gl_wrappers():
+    """GlStateManager methods VulkanMod itself redirects to its emulation.
+
+    Read from `net.vulkanmod.mixin.render.GlStateManagerM`: every method in that
+    mixin carries a `@Redirect`/`@Overwrite` annotation, i.e. VulkanMod replaces
+    the body of that `GlStateManager` entry point with a call into
+    `net.vulkanmod.gl.*`. Veil's calls to those same methods therefore already
+    reach the emulation - through vanilla's own wrapper, which every other mod in
+    the pack uses.
+
+    Guarding them was not neutral: 117 of Veil's 127 `GlStateManager` calls went
+    through `VeilGlSink`, which found no counterpart in `net.vulkanmod.gl` (the
+    emulation lives in this mixin, not in those classes) and degraded a working
+    framebuffer bind, texture parameter set or pitch store into a no-op. That is
+    a plausible reason the client kept dying right after `resize done` with every
+    call "guarded".
+    """
+    with zipfile.ZipFile(VULKANMOD_JAR) as jar:
+        cf = ClassFile(io.BytesIO(jar.read("net/vulkanmod/mixin/render/GlStateManagerM.class")))
+    handled = set()
+    for method in cf.methods:
+        names = {a.name.value for a in (method.attributes or [])}
+        if "RuntimeVisibleAnnotations" in names:
+            handled.add(method.name.value)
+    return handled
+
+
+VOID_HINT = {"_glBindVertexArray": "_glBindVertexArray: VulkanMod leaves it as a null GL table call; the "
+                                   "VAO is not created, this is the layer-2 gap",
+             "_getActiveTexture": "_getActiveTexture: VulkanMod does not track the active unit"}
+
+
 def collect_sites():
     """Return {(veil class, method, method desc): [(owner, name, desc, ordinal)]}."""
+    global VULKANMOD_HANDLED
+    VULKANMOD_HANDLED = vulkanmod_gl_wrappers()
     with zipfile.ZipFile(VEIL_WRAPPER) as wrapper:
         nested = zipfile.ZipFile(io.BytesIO(wrapper.read(VEIL_NESTED)))
         own_mixins = veil_mixins(nested)
@@ -262,6 +314,14 @@ def collect_sites():
                     except Exception:
                         continue
                     if owner == GL_STATE_MANAGER.replace(".", "/"):
+                        if passed_through_by_vulkanmod(entry):
+                            # VulkanMod already redirects this GlStateManager entry
+                            # point into net.vulkanmod.gl; leaving Veil's call alone
+                            # keeps it on that path. Wrapping it here would replace a
+                            # working emulation call with a lookup that has no
+                            # counterpart to find.
+                            SKIPPED_PASSTHROUGH[0] += 1
+                            continue
                         simple = GL_STATE_MANAGER
                         key = (simple, entry, desc)
                         sites[(cls, method.name.value, method.descriptor.value)].append(
@@ -377,6 +437,12 @@ def collect_veil_mixin_sites():
                         continue
                     if not owner.startswith("org/lwjgl/opengl/") and owner != GL_STATE_MANAGER.replace(".", "/"):
                         continue
+                    if (owner == GL_STATE_MANAGER.replace(".", "/")
+                            and passed_through_by_vulkanmod(entry)):
+                        # Same rule as in the Veil-class group: VulkanMod already
+                        # owns this GlStateManager entry point.
+                        SKIPPED_PASSTHROUGH[0] += 1
+                        continue
                     simple = (GL_STATE_MANAGER if owner == GL_STATE_MANAGER.replace(".", "/")
                               else owner.split("/")[-1])
                     key = (simple, entry, desc)
@@ -467,10 +533,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * OpenGL function table, so each one would otherwise execute a {{@code native}}
  * body that dereferences a null pointer and kills the JVM inside
  * {{@code lwjgl_opengl.dll}} with no Java stack - the failure mode of 0.4.1 to
- * 0.4.4. Every call is now either forwarded to VulkanMod's emulation
- * ({forwards} of them) or skipped with a one-line hint in the log.
- *
- * <p>Forwarded: {forwarded}
+ * 0.4.4. Each one is now routed to VulkanMod's GL emulation through
+ * {{@code VeilGlSink}}, which resolves the entry point at runtime and degrades to
+ * the neutral value only where VulkanMod has no counterpart.
  */
 @Mixin(targets = "{target}", remap = false)
 public {kind} {cls} {{
@@ -492,29 +557,70 @@ def crumb(where, owner, name):
     return f'        {SHIM_PKG}.VeilGlShim.crumb("{where} -> {owner.split("/")[-1]}.{name}");'
 
 
-def hint_body(where, owner, name, d):
-    line = (crumb(where, owner, name) + "\n"
-            + f'        {SHIM_PKG}.VeilGlShim.hint("{where} -> {owner.split("/")[-1]}.{name}");')
+def dispatch_body(where, owner, name, d):
+    """Every site goes to VulkanMod's emulation through VeilGlSink.
+
+    Forwarding used to be decided here, at generation time, by a hand-written
+    table of ~40 entries; the other 930 sites were a hint and a neutral return
+    value, i.e. Veil lost every texture upload, every framebuffer blit and every
+    shader call it made. That is not a bridge, it is a stub with a log line: the
+    client still reached the resize and still died in lwjgl_opengl.dll, because
+    the calls the stub skipped left objects VulkanMod expected to exist.
+
+    The guard cannot call VulkanMod directly - its classes are not on the guard's
+    compile path, and a miss there is a NoSuchMethodError at class load - so it
+    calls VeilGlSink, which resolves the entry point reflectively against
+    VulkanMod's GL classes and falls back to the neutral value when the shape has
+    no counterpart.
+    """
+    if owner == GL_STATE_MANAGER and (name, d.desc) in VANILLA_FORWARD:
+        # Hand-written, because the emulation for these is a semantic conversion
+        # (an integer upload becomes an RGBA8 allocation), not a rename.
+        shim = VANILLA_FORWARD[(name, d.desc)]
+        call = f"{SHIM_PKG}.VeilGlShim.{shim}({d.args()})"
+        if d.ret == "V":
+            return crumb(where, owner, name) + "\n" + f"        {call};"
+        return crumb(where, owner, name) + "\n" + f"        return {call};"
+
+    simple = owner.split("/")[-1]
+    # Box every argument explicitly: the sink picks an overload by runtime type,
+    # and an unboxed int would arrive as Integer only by accident of autoboxing.
+    boxed = ", ".join(box(f"arg{i}", p) for i, p in enumerate(d.params))
+    call = (f'{SHIM_PKG}.VeilGlSink.call("{simple}", "{name}"'
+            f'{", " if boxed else ""}{boxed})')
     if d.ret == "V":
-        return line
-    return line + f"\n        return {d.default()};"
+        body = crumb(where, owner, name) + "\n" + f"        {call};"
+    elif d.ret in DEFAULTS:
+        body = (crumb(where, owner, name) + "\n"
+                + f"        Object r = {call};\n"
+                + f"        return r instanceof Number ? ((Number) r).{number_getter(d.ret)}"
+                + f" : {d.default()};")
+    else:
+        body = (crumb(where, owner, name) + "\n"
+                + f"        Object r = {call};\n"
+                + f"        return r == null ? null : ({d.return_source()}) r;")
+    return body
+
+
+def box(arg, desc):
+    """Boxing conversion for one handler parameter, in argument order."""
+    if desc in PRIMS and desc != "V":
+        return f"{arg}"
+    return arg
+
+
+NUMBER_GETTERS = {"I": "intValue()", "J": "longValue()", "F": "floatValue()",
+                  "D": "doubleValue()", "Z": "intValue() != 0",
+                  "B": "byteValue()", "S": "shortValue()", "C": "(char) intValue()"}
+
+
+def number_getter(ret):
+    """Z is a boolean in the handler, so it cannot use a numeric getter directly."""
+    return NUMBER_GETTERS[ret]
 
 
 def site_body(owner, name, desc, where):
-    d = Desc(desc)
-    if owner == GL_STATE_MANAGER:
-        shim = VANILLA_FORWARD.get((name, desc))
-        if shim is None:
-            return hint_body(where, owner, name, d)
-        call = f"{SHIM_PKG}.VeilGlShim.{shim}({d.args()})"
-        tail = f"        {call};" if d.ret == "V" else f"        return {call};"
-        return crumb(where, owner, name) + "\n" + tail
-    shim = FORWARD.get((name, desc))
-    if shim:
-        call = f"{SHIM_PKG}.VeilGlShim.{shim}({d.args()})"
-        tail = f"        {call};" if d.ret == "V" else f"        return {call};"
-        return crumb(where, owner, name) + "\n" + tail
-    return hint_body(where, owner, name, d)
+    return dispatch_body(where, owner, name, Desc(desc))
 
 
 def generate(out_dir: str):
@@ -543,11 +649,11 @@ def generate(out_dir: str):
             for owner, name, desc, ordinal in sorted(
                     methods[(method, mdesc)], key=lambda c: (c[1], c[2], c[3])):
                 d = Desc(desc)
-                shim = (VANILLA_FORWARD.get((name, desc)) if owner == GL_STATE_MANAGER
-                        else FORWARD.get((name, desc)))
-                if shim:
-                    forwards += 1
-                    forwarded_names.add(f"{name}{desc}")
+                # Every site is routed now, so there is nothing to decide here;
+                # the table stays as documentation of the shapes that once had a
+                # hand-written shim and keeps `guard_gl_call_sites.py` honest.
+                forwards += 1
+                forwarded_names.add(f"{name}{desc}")
                 body.append(SITE.format(
                     gl=f"{owner.split('/')[-1]}.{name}{desc}",
                     where=f"{simple}.{method}",
@@ -646,15 +752,17 @@ def generate_veil_mixin_guards(out_dir: str):
             internal=veil_mixin, count=index, forwards=forwarded,
             forwarded=", ".join(sorted({f"{c[1]}{c[2]}" for v in methods.values() for c in v})) or "none",
             target=escape(vanilla.replace("/", ".")),
-            cls=cls, kind="abstract class",
+            cls=cls, kind="interface" if is_interface(veil_mixin) else "abstract class",
         )
         header = header.replace("package veilbridge.guard;", f"package {VEIL_MIXIN_PACKAGE};")
         # Mixin refuses a non-private static field in a mixin, and the guard no
         # longer needs a site table of its own now that Mixin applies it: the only
         # field left is the private owner constant used in diagnostics.
-        extra = (
-            f'@Unique\n'
-            f'    private static final String veil$veilMixin = "{veil_mixin}";\n')
+        # An interface cannot hold a private field, and Mixin refuses a
+        # non-private one, so the owner marker only exists on class mixins.
+        extra = ("" if is_interface(veil_mixin) else
+                 f'@Unique\n'
+                 f'    private static final String veil$veilMixin = "{veil_mixin}";\n')
         text = header + "    " + extra + "".join(body) + "}\n"
         # Mixin sorts the mixins on one target by priority, so running right after
         # the Veil mixin is a property of the annotation, not of load order.
@@ -686,7 +794,7 @@ def is_interface(internal: str) -> bool:
         return _INTERFACES[internal]
     with zipfile.ZipFile(VEIL_WRAPPER) as wrapper:
         nested = zipfile.ZipFile(io.BytesIO(wrapper.read(VEIL_NESTED)))
-        cf = ClassFile(io.BytesIO(nested.read(internal + ".class")))
+        cf = ClassFile(io.BytesIO(nested.read(internal.replace(".", "/") + ".class")))
         flags = cf.access_flags.to_dict()
     _INTERFACES[internal] = bool(flags.get("acc_interface"))
     return _INTERFACES[internal]

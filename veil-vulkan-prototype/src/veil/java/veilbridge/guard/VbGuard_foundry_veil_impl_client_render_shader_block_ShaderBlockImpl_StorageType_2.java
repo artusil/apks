@@ -12,10 +12,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * OpenGL function table, so each one would otherwise execute a {@code native}
  * body that dereferences a null pointer and kills the JVM inside
  * {@code lwjgl_opengl.dll} with no Java stack - the failure mode of 0.4.1 to
- * 0.4.4. Every call is now either forwarded to VulkanMod's emulation
- * (0 of them) or skipped with a one-line hint in the log.
- *
- * <p>Forwarded: none
+ * 0.4.4. Each one is now routed to VulkanMod's GL emulation through
+ * {@code VeilGlSink}, which resolves the entry point at runtime and degrades to
+ * the neutral value only where VulkanMod has no counterpart.
  */
 @Mixin(targets = "foundry.veil.impl.client.render.shader.block.ShaderBlockImpl$StorageType$2", remap = false)
 public abstract class VbGuard_foundry_veil_impl_client_render_shader_block_ShaderBlockImpl_StorageType_2 {
@@ -26,8 +25,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_block_Shade
             require = 0, remap = false)
     private static int veil$gl$guard$0() {
         veilbridge.VeilGlShim.crumb("ShaderBlockImpl.createBuffer -> ARBDirectStateAccess.glCreateBuffers");
-        veilbridge.VeilGlShim.hint("ShaderBlockImpl.createBuffer -> ARBDirectStateAccess.glCreateBuffers");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glCreateBuffers");
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** ARBDirectStateAccess.glNamedBufferData(IJI)V from ShaderBlockImpl.resize (occurrence 0). */
@@ -36,7 +35,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_block_Shade
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, long arg1, int arg2) {
         veilbridge.VeilGlShim.crumb("ShaderBlockImpl.resize -> ARBDirectStateAccess.glNamedBufferData");
-        veilbridge.VeilGlShim.hint("ShaderBlockImpl.resize -> ARBDirectStateAccess.glNamedBufferData");
+        veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glNamedBufferData", arg0, arg1, arg2);
     }
 
     /** ARBDirectStateAccess.glNamedBufferSubData(IJLjava/nio/ByteBuffer;)V from ShaderBlockImpl.write (occurrence 0). */
@@ -45,6 +44,6 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_block_Shade
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, long arg1, java.nio.ByteBuffer arg2) {
         veilbridge.VeilGlShim.crumb("ShaderBlockImpl.write -> ARBDirectStateAccess.glNamedBufferSubData");
-        veilbridge.VeilGlShim.hint("ShaderBlockImpl.write -> ARBDirectStateAccess.glNamedBufferSubData");
+        veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glNamedBufferSubData", arg0, arg1, arg2);
     }
 }

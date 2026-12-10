@@ -12,10 +12,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * OpenGL function table, so each one would otherwise execute a {@code native}
  * body that dereferences a null pointer and kills the JVM inside
  * {@code lwjgl_opengl.dll} with no Java stack - the failure mode of 0.4.1 to
- * 0.4.4. Every call is now either forwarded to VulkanMod's emulation
- * (0 of them) or skipped with a one-line hint in the log.
- *
- * <p>Forwarded: none
+ * 0.4.4. Each one is now routed to VulkanMod's GL emulation through
+ * {@code VeilGlSink}, which resolves the entry point at runtime and degrades to
+ * the neutral value only where VulkanMod has no counterpart.
  */
 @Mixin(targets = "foundry.veil.impl.client.render.profiler.VeilRenderProfilerImpl$PathEntry", remap = false)
 public abstract class VbGuard_foundry_veil_impl_client_render_profiler_VeilRenderProfilerImpl_PathEntry {
@@ -26,7 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_profiler_VeilRende
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("VeilRenderProfilerImpl.begin -> GL15C.glBeginQuery");
-        veilbridge.VeilGlShim.hint("VeilRenderProfilerImpl.begin -> GL15C.glBeginQuery");
+        veilbridge.VeilGlSink.call("GL15C", "glBeginQuery", arg0, arg1);
     }
 
     /** GL15C.glGenQueries([I)V from VeilRenderProfilerImpl.begin (occurrence 0). */
@@ -35,7 +34,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_profiler_VeilRende
             require = 0, remap = false)
     private static void veil$gl$guard$1(int[] arg0) {
         veilbridge.VeilGlShim.crumb("VeilRenderProfilerImpl.begin -> GL15C.glGenQueries");
-        veilbridge.VeilGlShim.hint("VeilRenderProfilerImpl.begin -> GL15C.glGenQueries");
+        veilbridge.VeilGlSink.call("GL15C", "glGenQueries", arg0);
     }
 
     /** GL15C.glEndQuery(I)V from VeilRenderProfilerImpl.end (occurrence 0). */
@@ -44,7 +43,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_profiler_VeilRende
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0) {
         veilbridge.VeilGlShim.crumb("VeilRenderProfilerImpl.end -> GL15C.glEndQuery");
-        veilbridge.VeilGlShim.hint("VeilRenderProfilerImpl.end -> GL15C.glEndQuery");
+        veilbridge.VeilGlSink.call("GL15C", "glEndQuery", arg0);
     }
 
     /** GL33C.glGetQueryObjecti64(II)J from VeilRenderProfilerImpl.end (occurrence 0). */
@@ -53,8 +52,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_profiler_VeilRende
             require = 0, remap = false)
     private static long veil$gl$guard$3(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("VeilRenderProfilerImpl.end -> GL33C.glGetQueryObjecti64");
-        veilbridge.VeilGlShim.hint("VeilRenderProfilerImpl.end -> GL33C.glGetQueryObjecti64");
-        return 0L;
+        Object r = veilbridge.VeilGlSink.call("GL33C", "glGetQueryObjecti64", arg0, arg1);
+        return r instanceof Number ? ((Number) r).longValue() : 0L;
     }
 
     /** GL15C.glEndQuery(I)V from VeilRenderProfilerImpl.stop (occurrence 0). */
@@ -63,7 +62,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_profiler_VeilRende
             require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0) {
         veilbridge.VeilGlShim.crumb("VeilRenderProfilerImpl.stop -> GL15C.glEndQuery");
-        veilbridge.VeilGlShim.hint("VeilRenderProfilerImpl.stop -> GL15C.glEndQuery");
+        veilbridge.VeilGlSink.call("GL15C", "glEndQuery", arg0);
     }
 
     /** GL33C.glGetQueryObjecti64(II)J from VeilRenderProfilerImpl.stop (occurrence 0). */
@@ -72,7 +71,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_profiler_VeilRende
             require = 0, remap = false)
     private static long veil$gl$guard$5(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("VeilRenderProfilerImpl.stop -> GL33C.glGetQueryObjecti64");
-        veilbridge.VeilGlShim.hint("VeilRenderProfilerImpl.stop -> GL33C.glGetQueryObjecti64");
-        return 0L;
+        Object r = veilbridge.VeilGlSink.call("GL33C", "glGetQueryObjecti64", arg0, arg1);
+        return r instanceof Number ? ((Number) r).longValue() : 0L;
     }
 }

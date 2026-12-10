@@ -13,10 +13,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * OpenGL function table, so each one would otherwise execute a {@code native}
  * body that dereferences a null pointer and kills the JVM inside
  * {@code lwjgl_opengl.dll} with no Java stack - the failure mode of 0.4.1 to
- * 0.4.4. Every call is now either forwarded to VulkanMod's emulation
- * (3 of them) or skipped with a one-line hint in the log.
- *
- * <p>Forwarded: glBindBuffer(II)V, glDrawArraysInstanced(IIII)V, glDrawElementsInstanced(IIIJI)V, glGetInteger(I)I, glMultiDrawElementsIndirect(IIJII)V
+ * 0.4.4. Each one is now routed to VulkanMod's GL emulation through
+ * {@code VeilGlSink}, which resolves the entry point at runtime and degrades to
+ * the neutral value only where VulkanMod has no counterpart.
  */
 @Mixin(targets = "com.mojang.blaze3d.vertex.VertexBuffer", priority = 1001, remap = false)
 public abstract class VbGuard_foundry_veil_mixin_pipeline_client_PipelineVertexBufferMixin {
@@ -29,7 +28,7 @@ public abstract class VbGuard_foundry_veil_mixin_pipeline_client_PipelineVertexB
             require = 0, remap = false)
     private static void veil$veil$guard$0(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("PipelineVertexBufferMixin._veil$drawIndirect -> GL15C.glBindBuffer");
-        veilbridge.VeilGlShim.glBindBuffer(arg0, arg1);
+        veilbridge.VeilGlSink.call("GL15C", "glBindBuffer", arg0, arg1);
     }
 
     /** ARBMultiDrawIndirect.glMultiDrawElementsIndirect(IIJII)V from PipelineVertexBufferMixin._veil$drawIndirect (occurrence 0). */
@@ -38,7 +37,7 @@ public abstract class VbGuard_foundry_veil_mixin_pipeline_client_PipelineVertexB
             require = 0, remap = false)
     private static void veil$veil$guard$1(int arg0, int arg1, long arg2, int arg3, int arg4) {
         veilbridge.VeilGlShim.crumb("PipelineVertexBufferMixin._veil$drawIndirect -> ARBMultiDrawIndirect.glMultiDrawElementsIndirect");
-        veilbridge.VeilGlShim.hint("PipelineVertexBufferMixin._veil$drawIndirect -> ARBMultiDrawIndirect.glMultiDrawElementsIndirect");
+        veilbridge.VeilGlSink.call("ARBMultiDrawIndirect", "glMultiDrawElementsIndirect", arg0, arg1, arg2, arg3, arg4);
     }
 
     /** ARBMultiDrawIndirect.glMultiDrawElementsIndirect(IIJII)V from PipelineVertexBufferMixin._veil$drawIndirect (occurrence 1). */
@@ -47,7 +46,7 @@ public abstract class VbGuard_foundry_veil_mixin_pipeline_client_PipelineVertexB
             require = 0, remap = false)
     private static void veil$veil$guard$2(int arg0, int arg1, long arg2, int arg3, int arg4) {
         veilbridge.VeilGlShim.crumb("PipelineVertexBufferMixin._veil$drawIndirect -> ARBMultiDrawIndirect.glMultiDrawElementsIndirect");
-        veilbridge.VeilGlShim.hint("PipelineVertexBufferMixin._veil$drawIndirect -> ARBMultiDrawIndirect.glMultiDrawElementsIndirect");
+        veilbridge.VeilGlSink.call("ARBMultiDrawIndirect", "glMultiDrawElementsIndirect", arg0, arg1, arg2, arg3, arg4);
     }
 
     /** GL31C.glDrawArraysInstanced(IIII)V from PipelineVertexBufferMixin._veil$drawInstanced (occurrence 0). */
@@ -56,7 +55,7 @@ public abstract class VbGuard_foundry_veil_mixin_pipeline_client_PipelineVertexB
             require = 0, remap = false)
     private static void veil$veil$guard$3(int arg0, int arg1, int arg2, int arg3) {
         veilbridge.VeilGlShim.crumb("PipelineVertexBufferMixin._veil$drawInstanced -> GL31C.glDrawArraysInstanced");
-        veilbridge.VeilGlShim.hint("PipelineVertexBufferMixin._veil$drawInstanced -> GL31C.glDrawArraysInstanced");
+        veilbridge.VeilGlSink.call("GL31C", "glDrawArraysInstanced", arg0, arg1, arg2, arg3);
     }
 
     /** GL31C.glDrawElementsInstanced(IIIJI)V from PipelineVertexBufferMixin._veil$drawInstanced (occurrence 0). */
@@ -65,7 +64,7 @@ public abstract class VbGuard_foundry_veil_mixin_pipeline_client_PipelineVertexB
             require = 0, remap = false)
     private static void veil$veil$guard$4(int arg0, int arg1, int arg2, long arg3, int arg4) {
         veilbridge.VeilGlShim.crumb("PipelineVertexBufferMixin._veil$drawInstanced -> GL31C.glDrawElementsInstanced");
-        veilbridge.VeilGlShim.hint("PipelineVertexBufferMixin._veil$drawInstanced -> GL31C.glDrawElementsInstanced");
+        veilbridge.VeilGlSink.call("GL31C", "glDrawElementsInstanced", arg0, arg1, arg2, arg3, arg4);
     }
 
     /** GL11C.glGetInteger(I)I from PipelineVertexBufferMixin._veil$drawInstanced (occurrence 0). */
@@ -74,8 +73,8 @@ public abstract class VbGuard_foundry_veil_mixin_pipeline_client_PipelineVertexB
             require = 0, remap = false)
     private static int veil$veil$guard$5(int arg0) {
         veilbridge.VeilGlShim.crumb("PipelineVertexBufferMixin._veil$drawInstanced -> GL11C.glGetInteger");
-        veilbridge.VeilGlShim.hint("PipelineVertexBufferMixin._veil$drawInstanced -> GL11C.glGetInteger");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL11C", "glGetInteger", arg0);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** GL11C.glGetInteger(I)I from PipelineVertexBufferMixin.veil$getDrawMode (occurrence 0). */
@@ -84,7 +83,7 @@ public abstract class VbGuard_foundry_veil_mixin_pipeline_client_PipelineVertexB
             require = 0, remap = false)
     private static int veil$veil$guard$6(int arg0) {
         veilbridge.VeilGlShim.crumb("PipelineVertexBufferMixin.veil$getDrawMode -> GL11C.glGetInteger");
-        veilbridge.VeilGlShim.hint("PipelineVertexBufferMixin.veil$getDrawMode -> GL11C.glGetInteger");
-        return 0;
+        Object r = veilbridge.VeilGlSink.call("GL11C", "glGetInteger", arg0);
+        return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 }
