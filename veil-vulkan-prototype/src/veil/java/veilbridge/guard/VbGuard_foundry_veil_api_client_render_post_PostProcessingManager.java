@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_post_PostProcessing
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_getActiveTexture()I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$0() {
+        veilbridge.VeilGlShim.crumb("PostProcessingManager.runDefaultPipeline -> GlStateManager._getActiveTexture");
         veilbridge.VeilGlShim.hint("PostProcessingManager.runDefaultPipeline -> GlStateManager._getActiveTexture");
         return 0;
     }
@@ -34,6 +35,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_post_PostProcessing
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_getActiveTexture()I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$1() {
+        veilbridge.VeilGlShim.crumb("PostProcessingManager.runPipeline -> GlStateManager._getActiveTexture");
         veilbridge.VeilGlShim.hint("PostProcessingManager.runPipeline -> GlStateManager._getActiveTexture");
         return 0;
     }

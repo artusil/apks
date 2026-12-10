@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_ext_VeilDebug_2 {
             target = "Lorg/lwjgl/opengl/KHRDebug;glDebugMessageInsert(IIIILjava/lang/CharSequence;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1, int arg2, int arg3, java.lang.CharSequence arg4) {
+        veilbridge.VeilGlShim.crumb("VeilDebug.debugMessageInsert -> KHRDebug.glDebugMessageInsert");
         veilbridge.VeilGlShim.hint("VeilDebug.debugMessageInsert -> KHRDebug.glDebugMessageInsert");
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_ext_VeilDebug_2 {
             target = "Lorg/lwjgl/opengl/KHRDebug;glObjectLabel(IILjava/lang/CharSequence;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, java.lang.CharSequence arg2) {
+        veilbridge.VeilGlShim.crumb("VeilDebug.objectLabel -> KHRDebug.glObjectLabel");
         veilbridge.VeilGlShim.hint("VeilDebug.objectLabel -> KHRDebug.glObjectLabel");
     }
 
@@ -41,6 +43,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_ext_VeilDebug_2 {
             target = "Lorg/lwjgl/opengl/KHRDebug;nglObjectLabel(IIIJ)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1, int arg2, long arg3) {
+        veilbridge.VeilGlShim.crumb("VeilDebug.objectLabel -> KHRDebug.nglObjectLabel");
         veilbridge.VeilGlShim.hint("VeilDebug.objectLabel -> KHRDebug.nglObjectLabel");
     }
 
@@ -49,6 +52,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_ext_VeilDebug_2 {
             target = "Lorg/lwjgl/opengl/KHRDebug;glPopDebugGroup()V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$3() {
+        veilbridge.VeilGlShim.crumb("VeilDebug.popDebugGroup -> KHRDebug.glPopDebugGroup");
         veilbridge.VeilGlShim.hint("VeilDebug.popDebugGroup -> KHRDebug.glPopDebugGroup");
     }
 
@@ -57,6 +61,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_ext_VeilDebug_2 {
             target = "Lorg/lwjgl/opengl/KHRDebug;glPushDebugGroup(IILjava/lang/CharSequence;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0, int arg1, java.lang.CharSequence arg2) {
+        veilbridge.VeilGlShim.crumb("VeilDebug.pushDebugGroup -> KHRDebug.glPushDebugGroup");
         veilbridge.VeilGlShim.hint("VeilDebug.pushDebugGroup -> KHRDebug.glPushDebugGroup");
     }
 }

@@ -25,6 +25,7 @@ public interface VbGuard_foundry_veil_api_client_render_framebuffer_AdvancedFbo 
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("AdvancedFbo.bindRead -> GlStateManager._glBindFramebuffer");
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 
@@ -33,6 +34,7 @@ public interface VbGuard_foundry_veil_api_client_render_framebuffer_AdvancedFbo 
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("AdvancedFbo.lambda$unbind$0 -> GlStateManager._glBindFramebuffer");
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 
@@ -41,6 +43,7 @@ public interface VbGuard_foundry_veil_api_client_render_framebuffer_AdvancedFbo 
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("AdvancedFbo.lambda$unbindDraw$2 -> GlStateManager._glBindFramebuffer");
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 
@@ -49,6 +52,7 @@ public interface VbGuard_foundry_veil_api_client_render_framebuffer_AdvancedFbo 
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("AdvancedFbo.lambda$unbindRead$1 -> GlStateManager._glBindFramebuffer");
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 }

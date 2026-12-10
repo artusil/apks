@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_DynamicCube
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(IIF)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1, float arg2) {
+        veilbridge.VeilGlShim.crumb("DynamicCubemapTexture.init -> GlStateManager._texParameter");
         veilbridge.VeilGlShim.glTexParameterfState(arg0, arg1, arg2);
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_DynamicCube
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("DynamicCubemapTexture.init -> GlStateManager._texParameter");
         veilbridge.VeilGlShim.glTexParameteriState(arg0, arg1, arg2);
     }
 
@@ -41,6 +43,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_DynamicCube
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("DynamicCubemapTexture.init -> GlStateManager._texParameter");
         veilbridge.VeilGlShim.glTexParameteriState(arg0, arg1, arg2);
     }
 
@@ -49,6 +52,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_DynamicCube
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 2),
             require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("DynamicCubemapTexture.init -> GlStateManager._texParameter");
         veilbridge.VeilGlShim.glTexParameteriState(arg0, arg1, arg2);
     }
 
@@ -57,6 +61,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_DynamicCube
             target = "Lorg/lwjgl/opengl/GL12C;glTexImage2D(IIIIIIIIJ)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, long arg8) {
+        veilbridge.VeilGlShim.crumb("DynamicCubemapTexture.init -> GL12C.glTexImage2D");
         veilbridge.VeilGlShim.hint("DynamicCubemapTexture.init -> GL12C.glTexImage2D");
     }
 
@@ -65,6 +70,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_DynamicCube
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("DynamicCubemapTexture.upload -> GlStateManager._pixelStore");
         veilbridge.VeilGlShim.glPixelStorei(arg0, arg1);
     }
 
@@ -73,6 +79,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_DynamicCube
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$6(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("DynamicCubemapTexture.upload -> GlStateManager._pixelStore");
         veilbridge.VeilGlShim.glPixelStorei(arg0, arg1);
     }
 
@@ -81,6 +88,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_DynamicCube
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V", ordinal = 2),
             require = 0, remap = false)
     private static void veil$gl$guard$7(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("DynamicCubemapTexture.upload -> GlStateManager._pixelStore");
         veilbridge.VeilGlShim.glPixelStorei(arg0, arg1);
     }
 
@@ -89,6 +97,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_DynamicCube
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texSubImage2D(IIIIIIIIJ)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$8(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, long arg8) {
+        veilbridge.VeilGlShim.crumb("DynamicCubemapTexture.upload -> GlStateManager._texSubImage2D");
         veilbridge.VeilGlShim.glTexSubImage2DLong(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
     }
 
@@ -97,6 +106,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_DynamicCube
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$9(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("DynamicCubemapTexture.upload -> GlStateManager._pixelStore");
         veilbridge.VeilGlShim.glPixelStorei(arg0, arg1);
     }
 
@@ -105,6 +115,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_DynamicCube
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$10(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("DynamicCubemapTexture.upload -> GlStateManager._pixelStore");
         veilbridge.VeilGlShim.glPixelStorei(arg0, arg1);
     }
 
@@ -113,6 +124,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_DynamicCube
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V", ordinal = 2),
             require = 0, remap = false)
     private static void veil$gl$guard$11(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("DynamicCubemapTexture.upload -> GlStateManager._pixelStore");
         veilbridge.VeilGlShim.glPixelStorei(arg0, arg1);
     }
 
@@ -121,6 +133,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_DynamicCube
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texSubImage2D(IIIIIIIIJ)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$12(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, long arg8) {
+        veilbridge.VeilGlShim.crumb("DynamicCubemapTexture.upload -> GlStateManager._texSubImage2D");
         veilbridge.VeilGlShim.glTexSubImage2DLong(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
     }
 }

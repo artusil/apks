@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_ShaderInspector_Se
             target = "Lorg/lwjgl/opengl/GL40C;glGetAttachedShaders(I[I[I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int[] arg1, int[] arg2) {
+        veilbridge.VeilGlShim.crumb("ShaderInspector.create -> GL40C.glGetAttachedShaders");
         veilbridge.VeilGlShim.hint("ShaderInspector.create -> GL40C.glGetAttachedShaders");
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_ShaderInspector_Se
             target = "Lorg/lwjgl/opengl/GL40C;glGetProgrami(II)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$1(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("ShaderInspector.create -> GL40C.glGetProgrami");
         veilbridge.VeilGlShim.hint("ShaderInspector.create -> GL40C.glGetProgrami");
         return 0;
     }
@@ -42,6 +44,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_ShaderInspector_Se
             target = "Lorg/lwjgl/opengl/GL40C;glGetShaderi(II)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$2(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("ShaderInspector.create -> GL40C.glGetShaderi");
         veilbridge.VeilGlShim.hint("ShaderInspector.create -> GL40C.glGetShaderi");
         return 0;
     }
@@ -51,6 +54,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_ShaderInspector_Se
             target = "Lorg/lwjgl/opengl/GL40C;glIsProgram(I)Z", ordinal = 0),
             require = 0, remap = false)
     private static boolean veil$gl$guard$3(int arg0) {
+        veilbridge.VeilGlShim.crumb("ShaderInspector.isShaderInvalid -> GL40C.glIsProgram");
         veilbridge.VeilGlShim.hint("ShaderInspector.isShaderInvalid -> GL40C.glIsProgram");
         return false;
     }

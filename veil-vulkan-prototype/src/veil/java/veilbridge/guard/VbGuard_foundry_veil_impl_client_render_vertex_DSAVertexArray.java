@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_DSAVertexAr
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glVertexArrayElementBuffer(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("DSAVertexArray.uploadIndexBuffer -> ARBDirectStateAccess.glVertexArrayElementBuffer");
         veilbridge.VeilGlShim.hint("DSAVertexArray.uploadIndexBuffer -> ARBDirectStateAccess.glVertexArrayElementBuffer");
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_DSAVertexAr
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glNamedBufferData(ILjava/nio/ByteBuffer;I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, java.nio.ByteBuffer arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("DSAVertexArray.uploadIndexBuffer -> ARBDirectStateAccess.glNamedBufferData");
         veilbridge.VeilGlShim.hint("DSAVertexArray.uploadIndexBuffer -> ARBDirectStateAccess.glNamedBufferData");
     }
 
@@ -41,6 +43,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_DSAVertexAr
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glVertexArrayElementBuffer(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("DSAVertexArray.uploadIndexBuffer -> ARBDirectStateAccess.glVertexArrayElementBuffer");
         veilbridge.VeilGlShim.hint("DSAVertexArray.uploadIndexBuffer -> ARBDirectStateAccess.glVertexArrayElementBuffer");
     }
 }

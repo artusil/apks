@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_api_client_util_TextureDownloader {
             target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("TextureDownloader.save -> GL11C.glBindTexture");
         veilbridge.VeilGlShim.glBindTexture(arg0, arg1);
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_api_client_util_TextureDownloader {
             target = "Lorg/lwjgl/opengl/GL11C;glGetTexImage(IIIILjava/nio/ByteBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, int arg2, int arg3, java.nio.ByteBuffer arg4) {
+        veilbridge.VeilGlShim.crumb("TextureDownloader.save -> GL11C.glGetTexImage");
         veilbridge.VeilGlShim.hint("TextureDownloader.save -> GL11C.glGetTexImage");
     }
 
@@ -41,6 +43,7 @@ public abstract class VbGuard_foundry_veil_api_client_util_TextureDownloader {
             target = "Lorg/lwjgl/opengl/GL11C;glGetTexLevelParameteri(III)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$2(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("TextureDownloader.save -> GL11C.glGetTexLevelParameteri");
         veilbridge.VeilGlShim.hint("TextureDownloader.save -> GL11C.glGetTexLevelParameteri");
         return 0;
     }
@@ -50,6 +53,7 @@ public abstract class VbGuard_foundry_veil_api_client_util_TextureDownloader {
             target = "Lorg/lwjgl/opengl/GL11C;glGetTexLevelParameteri(III)I", ordinal = 1),
             require = 0, remap = false)
     private static int veil$gl$guard$3(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("TextureDownloader.save -> GL11C.glGetTexLevelParameteri");
         veilbridge.VeilGlShim.hint("TextureDownloader.save -> GL11C.glGetTexLevelParameteri");
         return 0;
     }
@@ -59,6 +63,7 @@ public abstract class VbGuard_foundry_veil_api_client_util_TextureDownloader {
             target = "Lorg/lwjgl/opengl/GL11C;glGetTexLevelParameteri(III)I", ordinal = 2),
             require = 0, remap = false)
     private static int veil$gl$guard$4(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("TextureDownloader.save -> GL11C.glGetTexLevelParameteri");
         veilbridge.VeilGlShim.hint("TextureDownloader.save -> GL11C.glGetTexLevelParameteri");
         return 0;
     }
@@ -68,6 +73,7 @@ public abstract class VbGuard_foundry_veil_api_client_util_TextureDownloader {
             target = "Lorg/lwjgl/opengl/GL11C;glGetTexParameteri(II)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$5(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("TextureDownloader.save -> GL11C.glGetTexParameteri");
         veilbridge.VeilGlShim.hint("TextureDownloader.save -> GL11C.glGetTexParameteri");
         return 0;
     }
@@ -77,6 +83,7 @@ public abstract class VbGuard_foundry_veil_api_client_util_TextureDownloader {
             target = "Lorg/lwjgl/opengl/GL11C;glGetTexParameteri(II)I", ordinal = 1),
             require = 0, remap = false)
     private static int veil$gl$guard$6(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("TextureDownloader.save -> GL11C.glGetTexParameteri");
         veilbridge.VeilGlShim.hint("TextureDownloader.save -> GL11C.glGetTexParameteri");
         return 0;
     }

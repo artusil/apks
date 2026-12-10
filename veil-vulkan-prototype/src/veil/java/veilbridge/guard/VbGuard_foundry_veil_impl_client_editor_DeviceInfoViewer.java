@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_DeviceInfoViewer {
             target = "Lorg/lwjgl/opengl/GL;getCapabilities()Lorg/lwjgl/opengl/GLCapabilities;", ordinal = 0),
             require = 0, remap = false)
     private static org.lwjgl.opengl.GLCapabilities veil$gl$guard$0() {
+        veilbridge.VeilGlShim.crumb("DeviceInfoViewer.renderOpenGL -> GL.getCapabilities");
         veilbridge.VeilGlShim.hint("DeviceInfoViewer.renderOpenGL -> GL.getCapabilities");
         return null;
     }
@@ -34,6 +35,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_DeviceInfoViewer {
             target = "Lorg/lwjgl/opengl/GL43C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$1(int arg0) {
+        veilbridge.VeilGlShim.crumb("DeviceInfoViewer.renderOpenGL -> GL43C.glGetInteger");
         veilbridge.VeilGlShim.hint("DeviceInfoViewer.renderOpenGL -> GL43C.glGetInteger");
         return 0;
     }
@@ -43,6 +45,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_DeviceInfoViewer {
             target = "Lorg/lwjgl/opengl/GL43C;glGetInteger(I)I", ordinal = 1),
             require = 0, remap = false)
     private static int veil$gl$guard$2(int arg0) {
+        veilbridge.VeilGlShim.crumb("DeviceInfoViewer.renderOpenGL -> GL43C.glGetInteger");
         veilbridge.VeilGlShim.hint("DeviceInfoViewer.renderOpenGL -> GL43C.glGetInteger");
         return 0;
     }
@@ -52,6 +55,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_DeviceInfoViewer {
             target = "Lorg/lwjgl/opengl/GL43C;glGetInteger(I)I", ordinal = 2),
             require = 0, remap = false)
     private static int veil$gl$guard$3(int arg0) {
+        veilbridge.VeilGlShim.crumb("DeviceInfoViewer.renderOpenGL -> GL43C.glGetInteger");
         veilbridge.VeilGlShim.hint("DeviceInfoViewer.renderOpenGL -> GL43C.glGetInteger");
         return 0;
     }
@@ -61,6 +65,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_DeviceInfoViewer {
             target = "Lorg/lwjgl/opengl/GL43C;glGetInteger(I)I", ordinal = 3),
             require = 0, remap = false)
     private static int veil$gl$guard$4(int arg0) {
+        veilbridge.VeilGlShim.crumb("DeviceInfoViewer.renderOpenGL -> GL43C.glGetInteger");
         veilbridge.VeilGlShim.hint("DeviceInfoViewer.renderOpenGL -> GL43C.glGetInteger");
         return 0;
     }
@@ -70,6 +75,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_DeviceInfoViewer {
             target = "Lorg/lwjgl/opengl/GL43C;glGetInteger(I)I", ordinal = 4),
             require = 0, remap = false)
     private static int veil$gl$guard$5(int arg0) {
+        veilbridge.VeilGlShim.crumb("DeviceInfoViewer.renderOpenGL -> GL43C.glGetInteger");
         veilbridge.VeilGlShim.hint("DeviceInfoViewer.renderOpenGL -> GL43C.glGetInteger");
         return 0;
     }
@@ -79,6 +85,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_DeviceInfoViewer {
             target = "Lorg/lwjgl/opengl/GL43C;glGetInteger(I)I", ordinal = 5),
             require = 0, remap = false)
     private static int veil$gl$guard$6(int arg0) {
+        veilbridge.VeilGlShim.crumb("DeviceInfoViewer.renderOpenGL -> GL43C.glGetInteger");
         veilbridge.VeilGlShim.hint("DeviceInfoViewer.renderOpenGL -> GL43C.glGetInteger");
         return 0;
     }
@@ -88,6 +95,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_DeviceInfoViewer {
             target = "Lorg/lwjgl/opengl/GL43C;glGetInteger(I)I", ordinal = 6),
             require = 0, remap = false)
     private static int veil$gl$guard$7(int arg0) {
+        veilbridge.VeilGlShim.crumb("DeviceInfoViewer.renderOpenGL -> GL43C.glGetInteger");
         veilbridge.VeilGlShim.hint("DeviceInfoViewer.renderOpenGL -> GL43C.glGetInteger");
         return 0;
     }
@@ -97,6 +105,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_DeviceInfoViewer {
             target = "Lorg/lwjgl/opengl/GL43C;glGetInteger(I)I", ordinal = 7),
             require = 0, remap = false)
     private static int veil$gl$guard$8(int arg0) {
+        veilbridge.VeilGlShim.crumb("DeviceInfoViewer.renderOpenGL -> GL43C.glGetInteger");
         veilbridge.VeilGlShim.hint("DeviceInfoViewer.renderOpenGL -> GL43C.glGetInteger");
         return 0;
     }
@@ -106,6 +115,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_DeviceInfoViewer {
             target = "Lorg/lwjgl/opengl/GL43C;glGetString(I)Ljava/lang/String;", ordinal = 0),
             require = 0, remap = false)
     private static java.lang.String veil$gl$guard$9(int arg0) {
+        veilbridge.VeilGlShim.crumb("DeviceInfoViewer.renderOpenGL -> GL43C.glGetString");
         veilbridge.VeilGlShim.hint("DeviceInfoViewer.renderOpenGL -> GL43C.glGetString");
         return null;
     }
@@ -115,6 +125,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_DeviceInfoViewer {
             target = "Lorg/lwjgl/opengl/GL43C;glGetString(I)Ljava/lang/String;", ordinal = 1),
             require = 0, remap = false)
     private static java.lang.String veil$gl$guard$10(int arg0) {
+        veilbridge.VeilGlShim.crumb("DeviceInfoViewer.renderOpenGL -> GL43C.glGetString");
         veilbridge.VeilGlShim.hint("DeviceInfoViewer.renderOpenGL -> GL43C.glGetString");
         return null;
     }
@@ -124,6 +135,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_DeviceInfoViewer {
             target = "Lorg/lwjgl/opengl/GL43C;glGetString(I)Ljava/lang/String;", ordinal = 2),
             require = 0, remap = false)
     private static java.lang.String veil$gl$guard$11(int arg0) {
+        veilbridge.VeilGlShim.crumb("DeviceInfoViewer.renderOpenGL -> GL43C.glGetString");
         veilbridge.VeilGlShim.hint("DeviceInfoViewer.renderOpenGL -> GL43C.glGetString");
         return null;
     }

@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_ext_VeilMultiBind {
             target = "Lorg/lwjgl/opengl/GL;getCapabilities()Lorg/lwjgl/opengl/GLCapabilities;", ordinal = 0),
             require = 0, remap = false)
     private static org.lwjgl.opengl.GLCapabilities veil$gl$guard$0() {
+        veilbridge.VeilGlShim.crumb("VeilMultiBind.get -> GL.getCapabilities");
         veilbridge.VeilGlShim.hint("VeilMultiBind.get -> GL.getCapabilities");
         return null;
     }

@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_ShaderInspector_Ta
             target = "Lorg/lwjgl/opengl/GL40C;glIsProgram(I)Z", ordinal = 0),
             require = 0, remap = false)
     private static boolean veil$gl$guard$0(int arg0) {
+        veilbridge.VeilGlShim.crumb("ShaderInspector.addShaders -> GL40C.glIsProgram");
         veilbridge.VeilGlShim.hint("ShaderInspector.addShaders -> GL40C.glIsProgram");
         return false;
     }

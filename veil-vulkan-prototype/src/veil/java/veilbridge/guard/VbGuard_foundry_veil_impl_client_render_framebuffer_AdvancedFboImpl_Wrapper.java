@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Advanc
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_bindTexture(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0) {
+        veilbridge.VeilGlShim.crumb("AdvancedFboImpl.setFilterMode -> GlStateManager._bindTexture");
         veilbridge.VeilGlShim.glBindTexture2DState(arg0);
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Advanc
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("AdvancedFboImpl.setFilterMode -> GlStateManager._texParameter");
         veilbridge.VeilGlShim.glTexParameteriState(arg0, arg1, arg2);
     }
 
@@ -41,6 +43,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Advanc
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("AdvancedFboImpl.setFilterMode -> GlStateManager._texParameter");
         veilbridge.VeilGlShim.glTexParameteriState(arg0, arg1, arg2);
     }
 
@@ -49,6 +52,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Advanc
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 2),
             require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("AdvancedFboImpl.setFilterMode -> GlStateManager._texParameter");
         veilbridge.VeilGlShim.glTexParameteriState(arg0, arg1, arg2);
     }
 
@@ -57,6 +61,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Advanc
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 3),
             require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("AdvancedFboImpl.setFilterMode -> GlStateManager._texParameter");
         veilbridge.VeilGlShim.glTexParameteriState(arg0, arg1, arg2);
     }
 
@@ -65,6 +70,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Advanc
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("AdvancedFboImpl.setFilterMode -> ARBDirectStateAccess.glTextureParameteri");
         veilbridge.VeilGlShim.hint("AdvancedFboImpl.setFilterMode -> ARBDirectStateAccess.glTextureParameteri");
     }
 
@@ -73,6 +79,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Advanc
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$6(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("AdvancedFboImpl.setFilterMode -> ARBDirectStateAccess.glTextureParameteri");
         veilbridge.VeilGlShim.hint("AdvancedFboImpl.setFilterMode -> ARBDirectStateAccess.glTextureParameteri");
     }
 
@@ -81,6 +88,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Advanc
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 2),
             require = 0, remap = false)
     private static void veil$gl$guard$7(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("AdvancedFboImpl.setFilterMode -> ARBDirectStateAccess.glTextureParameteri");
         veilbridge.VeilGlShim.hint("AdvancedFboImpl.setFilterMode -> ARBDirectStateAccess.glTextureParameteri");
     }
 
@@ -89,6 +97,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Advanc
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 3),
             require = 0, remap = false)
     private static void veil$gl$guard$8(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("AdvancedFboImpl.setFilterMode -> ARBDirectStateAccess.glTextureParameteri");
         veilbridge.VeilGlShim.hint("AdvancedFboImpl.setFilterMode -> ARBDirectStateAccess.glTextureParameteri");
     }
 }

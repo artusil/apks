@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_resource_VeilPackResources {
             target = "Lorg/lwjgl/opengl/GL11C;glDeleteTextures(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilPackResources.free -> GL11C.glDeleteTextures");
         veilbridge.VeilGlShim.glDeleteTexture(arg0);
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_impl_resource_VeilPackResources {
             target = "Lorg/lwjgl/opengl/GL11C;glGenTextures()I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$1() {
+        veilbridge.VeilGlShim.crumb("VeilPackResources.loadIcon -> GL11C.glGenTextures");
         veilbridge.VeilGlShim.hint("VeilPackResources.loadIcon -> GL11C.glGenTextures");
         return 0;
     }
@@ -42,6 +44,7 @@ public abstract class VbGuard_foundry_veil_impl_resource_VeilPackResources {
             target = "Lorg/lwjgl/opengl/GL11C;glTexParameteri(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("VeilPackResources.loadIcon -> GL11C.glTexParameteri");
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
@@ -50,6 +53,7 @@ public abstract class VbGuard_foundry_veil_impl_resource_VeilPackResources {
             target = "Lorg/lwjgl/opengl/GL11C;glTexParameteri(III)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("VeilPackResources.loadIcon -> GL11C.glTexParameteri");
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 }

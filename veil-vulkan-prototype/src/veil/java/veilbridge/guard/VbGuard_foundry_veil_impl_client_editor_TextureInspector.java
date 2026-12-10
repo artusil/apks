@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
             target = "Lorg/lwjgl/opengl/GL11C;glGetTexLevelParameteri(III)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$0(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("TextureInspector.addImage -> GL11C.glGetTexLevelParameteri");
         veilbridge.VeilGlShim.hint("TextureInspector.addImage -> GL11C.glGetTexLevelParameteri");
         return 0;
     }
@@ -34,6 +35,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
             target = "Lorg/lwjgl/opengl/GL11C;glGetTexLevelParameteri(III)I", ordinal = 1),
             require = 0, remap = false)
     private static int veil$gl$guard$1(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("TextureInspector.addImage -> GL11C.glGetTexLevelParameteri");
         veilbridge.VeilGlShim.hint("TextureInspector.addImage -> GL11C.glGetTexLevelParameteri");
         return 0;
     }
@@ -43,6 +45,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
             target = "Lorg/lwjgl/opengl/GL11C;glGetTexLevelParameteri(III)I", ordinal = 2),
             require = 0, remap = false)
     private static int veil$gl$guard$2(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("TextureInspector.addImage -> GL11C.glGetTexLevelParameteri");
         veilbridge.VeilGlShim.hint("TextureInspector.addImage -> GL11C.glGetTexLevelParameteri");
         return 0;
     }
@@ -52,6 +55,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
             target = "Lorg/lwjgl/opengl/GL11C;glGetTexLevelParameteri(III)I", ordinal = 3),
             require = 0, remap = false)
     private static int veil$gl$guard$3(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("TextureInspector.addImage -> GL11C.glGetTexLevelParameteri");
         veilbridge.VeilGlShim.hint("TextureInspector.addImage -> GL11C.glGetTexLevelParameteri");
         return 0;
     }
@@ -61,6 +65,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
             target = "Lorg/lwjgl/opengl/GL11C;glGetTexLevelParameteri(III)I", ordinal = 4),
             require = 0, remap = false)
     private static int veil$gl$guard$4(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("TextureInspector.addImage -> GL11C.glGetTexLevelParameteri");
         veilbridge.VeilGlShim.hint("TextureInspector.addImage -> GL11C.glGetTexLevelParameteri");
         return 0;
     }
@@ -70,6 +75,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_bindTexture(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0) {
+        veilbridge.VeilGlShim.crumb("TextureInspector.bindTexture -> GlStateManager._bindTexture");
         veilbridge.VeilGlShim.glBindTexture2DState(arg0);
     }
 
@@ -78,6 +84,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_bindTexture(I)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$6(int arg0) {
+        veilbridge.VeilGlShim.crumb("TextureInspector.bindTexture -> GlStateManager._bindTexture");
         veilbridge.VeilGlShim.glBindTexture2DState(arg0);
     }
 
@@ -86,6 +93,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_bindTexture(I)V", ordinal = 2),
             require = 0, remap = false)
     private static void veil$gl$guard$7(int arg0) {
+        veilbridge.VeilGlShim.crumb("TextureInspector.bindTexture -> GlStateManager._bindTexture");
         veilbridge.VeilGlShim.glBindTexture2DState(arg0);
     }
 
@@ -94,6 +102,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
             target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$8(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("TextureInspector.bindTexture -> GL11C.glBindTexture");
         veilbridge.VeilGlShim.glBindTexture(arg0, arg1);
     }
 
@@ -102,6 +111,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
             target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$9(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("TextureInspector.bindTexture -> GL11C.glBindTexture");
         veilbridge.VeilGlShim.glBindTexture(arg0, arg1);
     }
 
@@ -110,6 +120,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
             target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V", ordinal = 2),
             require = 0, remap = false)
     private static void veil$gl$guard$10(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("TextureInspector.bindTexture -> GL11C.glBindTexture");
         veilbridge.VeilGlShim.glBindTexture(arg0, arg1);
     }
 
@@ -118,6 +129,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
             target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V", ordinal = 3),
             require = 0, remap = false)
     private static void veil$gl$guard$11(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("TextureInspector.bindTexture -> GL11C.glBindTexture");
         veilbridge.VeilGlShim.glBindTexture(arg0, arg1);
     }
 
@@ -126,6 +138,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
             target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V", ordinal = 4),
             require = 0, remap = false)
     private static void veil$gl$guard$12(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("TextureInspector.bindTexture -> GL11C.glBindTexture");
         veilbridge.VeilGlShim.glBindTexture(arg0, arg1);
     }
 
@@ -134,6 +147,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
             target = "Lorg/lwjgl/opengl/GL11C;glGetError()I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$13() {
+        veilbridge.VeilGlShim.crumb("TextureInspector.bindTexture -> GL11C.glGetError");
         veilbridge.VeilGlShim.hint("TextureInspector.bindTexture -> GL11C.glGetError");
         return 0;
     }
@@ -143,6 +157,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
             target = "Lorg/lwjgl/opengl/GL11C;glGetError()I", ordinal = 1),
             require = 0, remap = false)
     private static int veil$gl$guard$14() {
+        veilbridge.VeilGlShim.crumb("TextureInspector.bindTexture -> GL11C.glGetError");
         veilbridge.VeilGlShim.hint("TextureInspector.bindTexture -> GL11C.glGetError");
         return 0;
     }
@@ -152,6 +167,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
             target = "Lorg/lwjgl/opengl/GL11C;glGetError()I", ordinal = 2),
             require = 0, remap = false)
     private static int veil$gl$guard$15() {
+        veilbridge.VeilGlShim.crumb("TextureInspector.bindTexture -> GL11C.glGetError");
         veilbridge.VeilGlShim.hint("TextureInspector.bindTexture -> GL11C.glGetError");
         return 0;
     }
@@ -161,6 +177,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
             target = "Lorg/lwjgl/opengl/GL11C;glGetError()I", ordinal = 3),
             require = 0, remap = false)
     private static int veil$gl$guard$16() {
+        veilbridge.VeilGlShim.crumb("TextureInspector.bindTexture -> GL11C.glGetError");
         veilbridge.VeilGlShim.hint("TextureInspector.bindTexture -> GL11C.glGetError");
         return 0;
     }
@@ -170,6 +187,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$17(int arg0) {
+        veilbridge.VeilGlShim.crumb("TextureInspector.bindTexture -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("TextureInspector.bindTexture -> GL11C.glGetInteger");
         return 0;
     }
@@ -179,6 +197,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 1),
             require = 0, remap = false)
     private static int veil$gl$guard$18(int arg0) {
+        veilbridge.VeilGlShim.crumb("TextureInspector.bindTexture -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("TextureInspector.bindTexture -> GL11C.glGetInteger");
         return 0;
     }
@@ -188,6 +207,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 2),
             require = 0, remap = false)
     private static int veil$gl$guard$19(int arg0) {
+        veilbridge.VeilGlShim.crumb("TextureInspector.bindTexture -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("TextureInspector.bindTexture -> GL11C.glGetInteger");
         return 0;
     }
@@ -197,6 +217,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
             target = "Lorg/lwjgl/opengl/GL45C;glGetTextureParameteri(II)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$20(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("TextureInspector.bindTexture -> GL45C.glGetTextureParameteri");
         veilbridge.VeilGlShim.hint("TextureInspector.bindTexture -> GL45C.glGetTextureParameteri");
         return 0;
     }
@@ -206,6 +227,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
             target = "Lorg/lwjgl/opengl/GL20C;glIsTexture(I)Z", ordinal = 0),
             require = 0, remap = false)
     private static boolean veil$gl$guard$21(int arg0) {
+        veilbridge.VeilGlShim.crumb("TextureInspector.scanTextures -> GL20C.glIsTexture");
         veilbridge.VeilGlShim.hint("TextureInspector.scanTextures -> GL20C.glIsTexture");
         return false;
     }

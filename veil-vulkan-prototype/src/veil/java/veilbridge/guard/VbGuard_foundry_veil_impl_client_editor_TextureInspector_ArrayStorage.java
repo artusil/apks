@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector_A
             target = "Lorg/lwjgl/opengl/GL11C;glDeleteTextures([I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int[] arg0) {
+        veilbridge.VeilGlShim.crumb("TextureInspector.free -> GL11C.glDeleteTextures");
         veilbridge.VeilGlShim.glDeleteTextures(arg0);
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector_A
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_bindTexture(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0) {
+        veilbridge.VeilGlShim.crumb("TextureInspector.render -> GlStateManager._bindTexture");
         veilbridge.VeilGlShim.glBindTexture2DState(arg0);
     }
 
@@ -41,6 +43,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector_A
             target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("TextureInspector.render -> GL11C.glBindTexture");
         veilbridge.VeilGlShim.glBindTexture(arg0, arg1);
     }
 
@@ -49,6 +52,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector_A
             target = "Lorg/lwjgl/opengl/GL11C;glDeleteTextures([I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$3(int[] arg0) {
+        veilbridge.VeilGlShim.crumb("TextureInspector.render -> GL11C.glDeleteTextures");
         veilbridge.VeilGlShim.glDeleteTextures(arg0);
     }
 }

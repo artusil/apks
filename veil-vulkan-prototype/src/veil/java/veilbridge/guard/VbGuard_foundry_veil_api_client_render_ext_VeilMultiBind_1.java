@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_ext_VeilMultiBind_1
             target = "Lorg/lwjgl/opengl/GL33C;glBindSampler(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("VeilMultiBind.bindSamplers -> GL33C.glBindSampler");
         veilbridge.VeilGlShim.hint("VeilMultiBind.bindSamplers -> GL33C.glBindSampler");
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_ext_VeilMultiBind_1
             target = "Lorg/lwjgl/opengl/GL33C;glBindSampler(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("VeilMultiBind.bindSamplers -> GL33C.glBindSampler");
         veilbridge.VeilGlShim.hint("VeilMultiBind.bindSamplers -> GL33C.glBindSampler");
     }
 
@@ -41,6 +43,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_ext_VeilMultiBind_1
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_getActiveTexture()I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$2() {
+        veilbridge.VeilGlShim.crumb("VeilMultiBind.bindTextures -> GlStateManager._getActiveTexture");
         veilbridge.VeilGlShim.hint("VeilMultiBind.bindTextures -> GlStateManager._getActiveTexture");
         return 0;
     }
@@ -50,6 +53,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_ext_VeilMultiBind_1
             target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("VeilMultiBind.bindTextures -> GL11C.glBindTexture");
         veilbridge.VeilGlShim.glBindTexture(arg0, arg1);
     }
 
@@ -58,6 +62,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_ext_VeilMultiBind_1
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_getActiveTexture()I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$4() {
+        veilbridge.VeilGlShim.crumb("VeilMultiBind.bindTextures -> GlStateManager._getActiveTexture");
         veilbridge.VeilGlShim.hint("VeilMultiBind.bindTextures -> GlStateManager._getActiveTexture");
         return 0;
     }
@@ -67,6 +72,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_ext_VeilMultiBind_1
             target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("VeilMultiBind.bindTextures -> GL11C.glBindTexture");
         veilbridge.VeilGlShim.glBindTexture(arg0, arg1);
     }
 }

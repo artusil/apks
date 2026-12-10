@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glCreateVertexArrays()I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$0() {
+        veilbridge.VeilGlShim.crumb("VertexArray.create -> ARBDirectStateAccess.glCreateVertexArrays");
         veilbridge.VeilGlShim.hint("VertexArray.create -> ARBDirectStateAccess.glCreateVertexArrays");
         return 0;
     }
@@ -34,6 +35,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
             target = "Lorg/lwjgl/opengl/GL30C;glGenVertexArrays()I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$1() {
+        veilbridge.VeilGlShim.crumb("VertexArray.create -> GL30C.glGenVertexArrays");
         veilbridge.VeilGlShim.hint("VertexArray.create -> GL30C.glGenVertexArrays");
         return 0;
     }
@@ -43,6 +45,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glCreateVertexArrays(Ljava/nio/IntBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$2(java.nio.IntBuffer arg0) {
+        veilbridge.VeilGlShim.crumb("VertexArray.create -> ARBDirectStateAccess.glCreateVertexArrays");
         veilbridge.VeilGlShim.hint("VertexArray.create -> ARBDirectStateAccess.glCreateVertexArrays");
     }
 
@@ -51,6 +54,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
             target = "Lorg/lwjgl/opengl/GL30C;glGenVertexArrays(Ljava/nio/IntBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$3(java.nio.IntBuffer arg0) {
+        veilbridge.VeilGlShim.crumb("VertexArray.create -> GL30C.glGenVertexArrays");
         veilbridge.VeilGlShim.hint("VertexArray.create -> GL30C.glGenVertexArrays");
     }
 
@@ -59,6 +63,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
             target = "Lorg/lwjgl/opengl/GL15C;glDrawArrays(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("VertexArray.draw -> GL15C.glDrawArrays");
         veilbridge.VeilGlShim.hint("VertexArray.draw -> GL15C.glDrawArrays");
     }
 
@@ -67,6 +72,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
             target = "Lorg/lwjgl/opengl/GL15C;glDrawElements(IIIJ)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0, int arg1, int arg2, long arg3) {
+        veilbridge.VeilGlShim.crumb("VertexArray.draw -> GL15C.glDrawElements");
         veilbridge.VeilGlShim.hint("VertexArray.draw -> GL15C.glDrawElements");
     }
 
@@ -75,6 +81,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
             target = "Lorg/lwjgl/opengl/GL15C;glDrawElements(IIIJ)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$6(int arg0, int arg1, int arg2, long arg3) {
+        veilbridge.VeilGlShim.crumb("VertexArray.draw -> GL15C.glDrawElements");
         veilbridge.VeilGlShim.hint("VertexArray.draw -> GL15C.glDrawElements");
     }
 
@@ -83,6 +90,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
             target = "Lorg/lwjgl/opengl/GL15C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$7(int arg0) {
+        veilbridge.VeilGlShim.crumb("VertexArray.draw -> GL15C.glGetInteger");
         veilbridge.VeilGlShim.hint("VertexArray.draw -> GL15C.glGetInteger");
         return 0;
     }
@@ -92,6 +100,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
             target = "Lorg/lwjgl/opengl/ARBMultiDrawIndirect;glMultiDrawElementsIndirect(IIJII)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$8(int arg0, int arg1, long arg2, int arg3, int arg4) {
+        veilbridge.VeilGlShim.crumb("VertexArray.drawIndirect -> ARBMultiDrawIndirect.glMultiDrawElementsIndirect");
         veilbridge.VeilGlShim.hint("VertexArray.drawIndirect -> ARBMultiDrawIndirect.glMultiDrawElementsIndirect");
     }
 
@@ -100,6 +109,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
             target = "Lorg/lwjgl/opengl/GL31C;glDrawArraysInstanced(IIII)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$9(int arg0, int arg1, int arg2, int arg3) {
+        veilbridge.VeilGlShim.crumb("VertexArray.drawInstanced -> GL31C.glDrawArraysInstanced");
         veilbridge.VeilGlShim.hint("VertexArray.drawInstanced -> GL31C.glDrawArraysInstanced");
     }
 
@@ -108,6 +118,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
             target = "Lorg/lwjgl/opengl/GL31C;glDrawElementsInstanced(IIIJI)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$10(int arg0, int arg1, int arg2, long arg3, int arg4) {
+        veilbridge.VeilGlShim.crumb("VertexArray.drawInstanced -> GL31C.glDrawElementsInstanced");
         veilbridge.VeilGlShim.hint("VertexArray.drawInstanced -> GL31C.glDrawElementsInstanced");
     }
 
@@ -116,6 +127,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
             target = "Lorg/lwjgl/opengl/GL31C;glDrawElementsInstanced(IIIJI)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$11(int arg0, int arg1, int arg2, long arg3, int arg4) {
+        veilbridge.VeilGlShim.crumb("VertexArray.drawInstanced -> GL31C.glDrawElementsInstanced");
         veilbridge.VeilGlShim.hint("VertexArray.drawInstanced -> GL31C.glDrawElementsInstanced");
     }
 
@@ -124,6 +136,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
             target = "Lorg/lwjgl/opengl/GL15C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$12(int arg0) {
+        veilbridge.VeilGlShim.crumb("VertexArray.drawInstanced -> GL15C.glGetInteger");
         veilbridge.VeilGlShim.hint("VertexArray.drawInstanced -> GL15C.glGetInteger");
         return 0;
     }
@@ -133,6 +146,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
             target = "Lorg/lwjgl/opengl/GL15C;glDeleteBuffers([I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$13(int[] arg0) {
+        veilbridge.VeilGlShim.crumb("VertexArray.free -> GL15C.glDeleteBuffers");
         veilbridge.VeilGlShim.hint("VertexArray.free -> GL15C.glDeleteBuffers");
     }
 
@@ -141,6 +155,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
             target = "Lorg/lwjgl/opengl/GL30C;glDeleteVertexArrays(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$14(int arg0) {
+        veilbridge.VeilGlShim.crumb("VertexArray.free -> GL30C.glDeleteVertexArrays");
         veilbridge.VeilGlShim.hint("VertexArray.free -> GL30C.glDeleteVertexArrays");
     }
 
@@ -149,6 +164,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glGenBuffers()I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$15() {
+        veilbridge.VeilGlShim.crumb("VertexArray.lambda$getOrCreateBuffer$0 -> GlStateManager._glGenBuffers");
         return veilbridge.VeilGlShim.glGenBuffer();
     }
 
@@ -157,6 +173,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
             target = "Lorg/lwjgl/opengl/GL;getCapabilities()Lorg/lwjgl/opengl/GLCapabilities;", ordinal = 0),
             require = 0, remap = false)
     private static org.lwjgl.opengl.GLCapabilities veil$gl$guard$16() {
+        veilbridge.VeilGlShim.crumb("VertexArray.loadType -> GL.getCapabilities");
         veilbridge.VeilGlShim.hint("VertexArray.loadType -> GL.getCapabilities");
         return null;
     }
@@ -166,6 +183,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
             target = "Lorg/lwjgl/opengl/GL15C;glBindBuffer(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$17(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("VertexArray.upload -> GL15C.glBindBuffer");
         veilbridge.VeilGlShim.glBindBuffer(arg0, arg1);
     }
 
@@ -174,6 +192,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
             target = "Lorg/lwjgl/opengl/GL15C;glBindBuffer(II)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$18(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("VertexArray.upload -> GL15C.glBindBuffer");
         veilbridge.VeilGlShim.glBindBuffer(arg0, arg1);
     }
 
@@ -182,6 +201,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
             target = "Lorg/lwjgl/opengl/GL15C;glBufferData(ILjava/nio/ByteBuffer;I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$19(int arg0, java.nio.ByteBuffer arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("VertexArray.upload -> GL15C.glBufferData");
         veilbridge.VeilGlShim.glBufferData(arg0, arg1, arg2);
     }
 
@@ -190,6 +210,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glNamedBufferData(ILjava/nio/ByteBuffer;I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$20(int arg0, java.nio.ByteBuffer arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("VertexArray.upload -> ARBDirectStateAccess.glNamedBufferData");
         veilbridge.VeilGlShim.hint("VertexArray.upload -> ARBDirectStateAccess.glNamedBufferData");
     }
 
@@ -198,6 +219,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindBuffer(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$21(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("VertexArray.uploadIndexBuffer -> GlStateManager._glBindBuffer");
         veilbridge.VeilGlShim.glBindBuffer(arg0, arg1);
     }
 }

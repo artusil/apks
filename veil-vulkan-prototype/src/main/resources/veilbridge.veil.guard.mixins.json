@@ -1,0 +1,21 @@
+{
+    "required": true,
+    "minVersion": "0.8",
+    "package": "foundry.veil.guard",
+    "compatibilityLevel": "JAVA_21",
+    "injectors": {
+        "defaultRequire": 0
+    },
+    "plugin": "veilbridge.VbVeilGuardPlugin",
+    "mixins": [
+        "VbGuard_foundry_veil_forge_mixin_compat_sodium_ShaderChunkRendererMixin",
+        "VbGuard_foundry_veil_forge_mixin_compat_sodium_ShaderLoaderMixin",
+        "VbGuard_foundry_veil_mixin_debug_client_DebugGlDebugMixin",
+        "VbGuard_foundry_veil_mixin_performance_client_PerformanceRenderTargetMixin",
+        "VbGuard_foundry_veil_mixin_performance_client_PerformanceScreenEffectRendererMixin",
+        "VbGuard_foundry_veil_mixin_pipeline_client_PipelineRenderTargetMixin",
+        "VbGuard_foundry_veil_mixin_pipeline_client_PipelineVertexBufferMixin",
+        "VbGuard_foundry_veil_mixin_shader_client_ShaderInstanceMixin",
+        "VbGuard_foundry_veil_mixin_shader_recompile_client_ShaderRecompileShaderInstanceMixin"
+    ]
+}

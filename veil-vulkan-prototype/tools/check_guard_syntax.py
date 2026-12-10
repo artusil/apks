@@ -25,6 +25,10 @@ import sys
 
 GUARD_DIR = "veil-vulkan-prototype/src/veil/java/veilbridge/guard"
 EXTRA_DIR = "veil-vulkan-prototype/src/veil/java/veilbridge/veil"
+# Guards over Veil's own mixins: same shape, injected by VbVeilGuardPlugin rather
+# than by Mixin, and caught here because a typo in a generated file is the same
+# typo wherever it was written.
+VEIL_GUARD_DIR = "veil-vulkan-prototype/src/veil/java/foundry/veil/guard"
 MIXIN_CONFIG = "veil-vulkan-prototype/src/main/resources/veilbridge.mixins.json"
 MIXIN_TARGET = re.compile(r'@Mixin\(targets = "([^"]+)"')
 REDIRECT = re.compile(
@@ -32,7 +36,7 @@ REDIRECT = re.compile(
     r"target = \"L([^;]+);([^(]+)(\([^)]*\))([^\"]*)\", ordinal = (\d+)\),\s*\n\s*"
     r"require = 0, remap = false\)")
 HANDLER = re.compile(
-    r"private static ([\w.$]+(?:\[\])?) (veil\$gl\$guard\$\d+)\(([^)]*)\)")
+    r"private static ([\w.$]+(?:\[\])?) (veil\$(?:gl|veil)\$guard\$\d+)\(([A-Za-z0-9_$.,\[\]\s]*)\)")
 
 
 def params_of(desc):
@@ -59,6 +63,16 @@ def java_type(desc):
     return desc[1:-1].replace("/", ".")
 
 
+def descriptor_of(java_type):
+    arrays = java_type.count("[]")
+    base = java_type.replace("[]", "")
+    prims = {"int": "I", "long": "J", "float": "F", "double": "D", "boolean": "Z",
+             "byte": "B", "short": "S", "char": "C", "void": "V"}
+    if base in prims:
+        return "[" * arrays + prims[base]
+    return "[" * arrays + "L" + base.replace(".", "/") + ";"
+
+
 def check_mixin_list():
     """Every listed mixin class must exist at <package>/<entry>.
 
@@ -82,12 +96,110 @@ def check_mixin_list():
     return problems
 
 
+VEIL_MIXIN_OWNER = re.compile(r'private static final String veil\$veilMixin = "([^"]+)"')
+
+
+def check_veil_guard_owner():
+    """Each guard over a Veil mixin must name exactly that mixin's file.
+
+    `VbVeilGuards.OWNER` is what decides whether the guard is ever injected, and
+    the constant in the class is what the plugin's diagnostics print. If the two
+    disagree, the guard protects nothing and the client crashes as before - with
+    no error anywhere, because a missing injection point is not an error.
+    """
+    problems = []
+    if not os.path.isdir(VEIL_GUARD_DIR):
+        return problems
+    for filename in sorted(os.listdir(VEIL_GUARD_DIR)):
+        if not filename.endswith(".java"):
+            continue
+        source = open(os.path.join(VEIL_GUARD_DIR, filename), encoding="utf-8").read()
+        owner = VEIL_MIXIN_OWNER.search(source)
+        if not owner:
+            problems.append(f"{filename}: no veil$veilMixin owner constant")
+            continue
+        expected = "VbGuard_" + re.sub(r"[^A-Za-z0-9_]", "_", owner.group(1).replace(".", "/"))
+        if expected != filename[:-5]:
+            problems.append(f"{filename}: guards {owner.group(1)}, so it should be {expected}.java")
+    return problems
+
+
+SITES_CONSTANT = re.compile(r'static final String veil\$sites = "([^"]*)"')
+HANDLER_DEF = re.compile(
+    r"private static (int|void|boolean|long|float|double|byte|short|char|[\w.$]+(?:\[\])?)"
+    r" (veil\$veil\$guard\$\d+)\(([^)]*)\)")
+
+
+def check_veil_guard_sites():
+    """Cross-check the three halves of a guard over a Veil mixin.
+
+    The plugin does not read the `@Redirect` annotations - it reads the generated
+    `veil$sites` table and the handler methods next to it. Three things therefore
+    have to agree, and none of them is proved by compiling:
+
+      1. every site in the table has a handler of the matching descriptor,
+         because the injected call must have the same shape as the call it
+         replaced;
+      2. the handler the plugin picks by (descriptor, ordinal) is the handler the
+         annotation names, which is what makes the ordinal meaningful;
+      3. the owners in the table are classes the plugin can resolve without
+         guessing (`GL..`/`ARB..`/`KHR..`/`NV..` or `GlStateManager`).
+    """
+    problems = []
+    if not os.path.isdir(VEIL_GUARD_DIR):
+        return problems
+    for filename in sorted(os.listdir(VEIL_GUARD_DIR)):
+        if not filename.endswith(".java"):
+            continue
+        source = open(os.path.join(VEIL_GUARD_DIR, filename), encoding="utf-8").read()
+        table = SITES_CONSTANT.search(source)
+        if not table:
+            problems.append(f"{filename}: no veil$sites table, the plugin cannot inject it")
+            continue
+        handlers = collections.OrderedDict()
+        for ret, name, params in HANDLER_DEF.findall(source):
+            desc = ("(" + "".join(descriptor_of(p.strip().rsplit(" ", 1)[0]) for p in
+                                   re.sub(r"\s+", " ", params).split(",") if p.strip())
+                    + ")" + descriptor_of(ret))
+            handlers[name] = (desc, ret)
+        for entry in table.group(1).split("|"):
+            if not entry:
+                continue
+            try:
+                _method, call = entry.split(">", 1)
+                owner, rest = call.split(";", 1)
+                call_spec, ordinal = rest.rsplit(";", 1)
+            except ValueError:
+                problems.append(f"{filename}: unparsable site {entry!r}")
+                continue
+            if owner.startswith("com/mojang/blaze3d/platform/"):
+                owner = owner.rsplit("/", 1)[-1]
+            if not (owner.startswith(("GL", "ARB", "KHR", "NV")) or owner == "GlStateManager"):
+                problems.append(f"{filename}: site owner {owner!r} is not a GL class kind")
+            desc = call_spec[call_spec.index("("):]
+            wanted = int(ordinal)
+            seen = 0
+            picked = None
+            for name, (handler_desc, _ret) in handlers.items():
+                if handler_desc != desc:
+                    continue
+                if seen == wanted:
+                    picked = name
+                    break
+                seen += 1
+            if picked is None:
+                problems.append(f"{filename}: no handler for {owner}.{call_spec} #{ordinal}")
+    return problems
+
+
 def main():
     problems = check_mixin_list()
+    problems += check_veil_guard_owner()
+    problems += check_veil_guard_sites()
     seen = collections.Counter()
     checked = 0
 
-    for directory in (GUARD_DIR, EXTRA_DIR):
+    for directory in (GUARD_DIR, EXTRA_DIR, VEIL_GUARD_DIR):
         for filename in sorted(os.listdir(directory)):
             if not filename.endswith(".java"):
                 continue

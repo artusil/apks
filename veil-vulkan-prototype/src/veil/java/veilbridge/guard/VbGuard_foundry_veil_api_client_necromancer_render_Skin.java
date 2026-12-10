@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_api_client_necromancer_render_Skin {
             target = "Lorg/lwjgl/opengl/GL30C;glUniform1ui(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("Skin.render -> GL30C.glUniform1ui");
         veilbridge.VeilGlShim.hint("Skin.render -> GL30C.glUniform1ui");
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_api_client_necromancer_render_Skin {
             target = "Lorg/lwjgl/opengl/GL15C;glBindBuffer(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("Skin.render -> GL15C.glBindBuffer");
         veilbridge.VeilGlShim.glBindBuffer(arg0, arg1);
     }
 
@@ -41,6 +43,7 @@ public abstract class VbGuard_foundry_veil_api_client_necromancer_render_Skin {
             target = "Lorg/lwjgl/opengl/GL15C;glBufferSubData(IJLjava/nio/ByteBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, long arg1, java.nio.ByteBuffer arg2) {
+        veilbridge.VeilGlShim.crumb("Skin.render -> GL15C.glBufferSubData");
         veilbridge.VeilGlShim.hint("Skin.render -> GL15C.glBufferSubData");
     }
 
@@ -49,6 +52,7 @@ public abstract class VbGuard_foundry_veil_api_client_necromancer_render_Skin {
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glNamedBufferSubData(IJLjava/nio/ByteBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, long arg1, java.nio.ByteBuffer arg2) {
+        veilbridge.VeilGlShim.crumb("Skin.render -> ARBDirectStateAccess.glNamedBufferSubData");
         veilbridge.VeilGlShim.hint("Skin.render -> ARBDirectStateAccess.glNamedBufferSubData");
     }
 }

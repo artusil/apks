@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindVertexArray(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.bindVertexArray -> GlStateManager._glBindVertexArray");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.bindVertexArray -> GlStateManager._glBindVertexArray");
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL43C;glDeleteVertexArrays(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.close -> GL43C.glDeleteVertexArrays");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.close -> GL43C.glDeleteVertexArrays");
     }
 
@@ -41,6 +43,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glCreateTextures(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$2(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.createTextures -> ARBDirectStateAccess.glCreateTextures");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.createTextures -> ARBDirectStateAccess.glCreateTextures");
         return 0;
     }
@@ -50,6 +53,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL43C;glGenTextures()I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$3() {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.createTextures -> GL43C.glGenTextures");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.createTextures -> GL43C.glGenTextures");
         return 0;
     }
@@ -59,6 +63,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glCreateTextures(ILjava/nio/IntBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0, java.nio.IntBuffer arg1) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.createTextures -> ARBDirectStateAccess.glCreateTextures");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.createTextures -> ARBDirectStateAccess.glCreateTextures");
     }
 
@@ -67,6 +72,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL43C;glGenTextures(Ljava/nio/IntBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$5(java.nio.IntBuffer arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.createTextures -> GL43C.glGenTextures");
         veilbridge.VeilGlShim.glGenTextures(arg0);
     }
 
@@ -75,6 +81,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glCreateTextures(I[I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$6(int arg0, int[] arg1) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.createTextures -> ARBDirectStateAccess.glCreateTextures");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.createTextures -> ARBDirectStateAccess.glCreateTextures");
     }
 
@@ -83,6 +90,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL43C;glGenTextures([I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$7(int[] arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.createTextures -> GL43C.glGenTextures");
         veilbridge.VeilGlShim.glGenTextures(arg0);
     }
 
@@ -91,6 +99,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL43C;glGetString(I)Ljava/lang/String;", ordinal = 0),
             require = 0, remap = false)
     private static java.lang.String veil$gl$guard$8(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.detectVendor -> GL43C.glGetString");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.detectVendor -> GL43C.glGetString");
         return null;
     }
@@ -100,6 +109,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindVertexArray(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$9(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.drawScreenQuad -> GlStateManager._glBindVertexArray");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.drawScreenQuad -> GlStateManager._glBindVertexArray");
     }
 
@@ -108,6 +118,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL43C;glDrawArrays(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$10(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.drawScreenQuad -> GL43C.glDrawArrays");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.drawScreenQuad -> GL43C.glDrawArrays");
     }
 
@@ -116,6 +127,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$11(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.getBoundTexture -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.getBoundTexture -> GL11C.glGetInteger");
         return 0;
     }
@@ -125,6 +137,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 1),
             require = 0, remap = false)
     private static int veil$gl$guard$12(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.getBoundTexture -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.getBoundTexture -> GL11C.glGetInteger");
         return 0;
     }
@@ -134,6 +147,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 2),
             require = 0, remap = false)
     private static int veil$gl$guard$13(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.getBoundTexture -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.getBoundTexture -> GL11C.glGetInteger");
         return 0;
     }
@@ -143,6 +157,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 3),
             require = 0, remap = false)
     private static int veil$gl$guard$14(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.getBoundTexture -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.getBoundTexture -> GL11C.glGetInteger");
         return 0;
     }
@@ -152,6 +167,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 4),
             require = 0, remap = false)
     private static int veil$gl$guard$15(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.getBoundTexture -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.getBoundTexture -> GL11C.glGetInteger");
         return 0;
     }
@@ -161,6 +177,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 5),
             require = 0, remap = false)
     private static int veil$gl$guard$16(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.getBoundTexture -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.getBoundTexture -> GL11C.glGetInteger");
         return 0;
     }
@@ -170,6 +187,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 6),
             require = 0, remap = false)
     private static int veil$gl$guard$17(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.getBoundTexture -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.getBoundTexture -> GL11C.glGetInteger");
         return 0;
     }
@@ -179,6 +197,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 7),
             require = 0, remap = false)
     private static int veil$gl$guard$18(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.getBoundTexture -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.getBoundTexture -> GL11C.glGetInteger");
         return 0;
     }
@@ -188,6 +207,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 8),
             require = 0, remap = false)
     private static int veil$gl$guard$19(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.getBoundTexture -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.getBoundTexture -> GL11C.glGetInteger");
         return 0;
     }
@@ -197,6 +217,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 9),
             require = 0, remap = false)
     private static int veil$gl$guard$20(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.getBoundTexture -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.getBoundTexture -> GL11C.glGetInteger");
         return 0;
     }
@@ -206,6 +227,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 10),
             require = 0, remap = false)
     private static int veil$gl$guard$21(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.getBoundTexture -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.getBoundTexture -> GL11C.glGetInteger");
         return 0;
     }
@@ -215,6 +237,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glCreateVertexArrays()I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$22() {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.init -> ARBDirectStateAccess.glCreateVertexArrays");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.init -> ARBDirectStateAccess.glCreateVertexArrays");
         return 0;
     }
@@ -224,6 +247,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL43C;glGenVertexArrays()I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$23() {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.init -> GL43C.glGenVertexArrays");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.init -> GL43C.glGenVertexArrays");
         return 0;
     }
@@ -233,6 +257,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$24(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$26 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$26 -> GL11C.glGetInteger");
         return 0;
     }
@@ -242,6 +267,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$25(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$27 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$27 -> GL11C.glGetInteger");
         return 0;
     }
@@ -251,6 +277,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$26(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$28 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$28 -> GL11C.glGetInteger");
         return 0;
     }
@@ -260,6 +287,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$27(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$29 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$29 -> GL11C.glGetInteger");
         return 0;
     }
@@ -269,6 +297,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$28(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$30 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$30 -> GL11C.glGetInteger");
         return 0;
     }
@@ -278,6 +307,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$29(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$31 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$31 -> GL11C.glGetInteger");
         return 0;
     }
@@ -287,6 +317,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$30(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$32 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$32 -> GL11C.glGetInteger");
         return 0;
     }
@@ -296,6 +327,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$31(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$33 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$33 -> GL11C.glGetInteger");
         return 0;
     }
@@ -305,6 +337,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL43C;glGetFloat(I)F", ordinal = 0),
             require = 0, remap = false)
     private static float veil$gl$guard$32(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$34 -> GL43C.glGetFloat");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$34 -> GL43C.glGetFloat");
         return 0.0F;
     }
@@ -314,6 +347,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$33(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$35 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$35 -> GL11C.glGetInteger");
         return 0;
     }
@@ -323,6 +357,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$34(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$36 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$36 -> GL11C.glGetInteger");
         return 0;
     }
@@ -332,6 +367,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL;getCapabilities()Lorg/lwjgl/opengl/GLCapabilities;", ordinal = 0),
             require = 0, remap = false)
     private static org.lwjgl.opengl.GLCapabilities veil$gl$guard$35() {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$37 -> GL.getCapabilities");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$37 -> GL.getCapabilities");
         return null;
     }
@@ -341,6 +377,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$36(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$37 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$37 -> GL11C.glGetInteger");
         return 0;
     }
@@ -350,6 +387,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 1),
             require = 0, remap = false)
     private static int veil$gl$guard$37(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$37 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$37 -> GL11C.glGetInteger");
         return 0;
     }
@@ -359,6 +397,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 2),
             require = 0, remap = false)
     private static int veil$gl$guard$38(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$37 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$37 -> GL11C.glGetInteger");
         return 0;
     }
@@ -368,6 +407,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 3),
             require = 0, remap = false)
     private static int veil$gl$guard$39(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$37 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$37 -> GL11C.glGetInteger");
         return 0;
     }
@@ -377,6 +417,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 4),
             require = 0, remap = false)
     private static int veil$gl$guard$40(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$37 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$37 -> GL11C.glGetInteger");
         return 0;
     }
@@ -386,6 +427,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL;getCapabilities()Lorg/lwjgl/opengl/GLCapabilities;", ordinal = 0),
             require = 0, remap = false)
     private static org.lwjgl.opengl.GLCapabilities veil$gl$guard$41() {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$38 -> GL.getCapabilities");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$38 -> GL.getCapabilities");
         return null;
     }
@@ -395,6 +437,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$42(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$38 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$38 -> GL11C.glGetInteger");
         return 0;
     }
@@ -404,6 +447,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 1),
             require = 0, remap = false)
     private static int veil$gl$guard$43(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$38 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$38 -> GL11C.glGetInteger");
         return 0;
     }
@@ -413,6 +457,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 2),
             require = 0, remap = false)
     private static int veil$gl$guard$44(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$38 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$38 -> GL11C.glGetInteger");
         return 0;
     }
@@ -422,6 +467,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 3),
             require = 0, remap = false)
     private static int veil$gl$guard$45(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$38 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$38 -> GL11C.glGetInteger");
         return 0;
     }
@@ -431,6 +477,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 4),
             require = 0, remap = false)
     private static int veil$gl$guard$46(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$38 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$38 -> GL11C.glGetInteger");
         return 0;
     }
@@ -440,6 +487,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL;getCapabilities()Lorg/lwjgl/opengl/GLCapabilities;", ordinal = 0),
             require = 0, remap = false)
     private static org.lwjgl.opengl.GLCapabilities veil$gl$guard$47() {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$39 -> GL.getCapabilities");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$39 -> GL.getCapabilities");
         return null;
     }
@@ -449,6 +497,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$48(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$39 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$39 -> GL11C.glGetInteger");
         return 0;
     }
@@ -458,6 +507,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 1),
             require = 0, remap = false)
     private static int veil$gl$guard$49(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$39 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$39 -> GL11C.glGetInteger");
         return 0;
     }
@@ -467,6 +517,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 2),
             require = 0, remap = false)
     private static int veil$gl$guard$50(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$39 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$39 -> GL11C.glGetInteger");
         return 0;
     }
@@ -476,6 +527,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 3),
             require = 0, remap = false)
     private static int veil$gl$guard$51(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$39 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$39 -> GL11C.glGetInteger");
         return 0;
     }
@@ -485,6 +537,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 4),
             require = 0, remap = false)
     private static int veil$gl$guard$52(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$39 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$39 -> GL11C.glGetInteger");
         return 0;
     }
@@ -494,6 +547,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL;getCapabilities()Lorg/lwjgl/opengl/GLCapabilities;", ordinal = 0),
             require = 0, remap = false)
     private static org.lwjgl.opengl.GLCapabilities veil$gl$guard$53() {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$40 -> GL.getCapabilities");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$40 -> GL.getCapabilities");
         return null;
     }
@@ -503,6 +557,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$54(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$40 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$40 -> GL11C.glGetInteger");
         return 0;
     }
@@ -512,6 +567,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 1),
             require = 0, remap = false)
     private static int veil$gl$guard$55(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$40 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$40 -> GL11C.glGetInteger");
         return 0;
     }
@@ -521,6 +577,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 2),
             require = 0, remap = false)
     private static int veil$gl$guard$56(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$40 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$40 -> GL11C.glGetInteger");
         return 0;
     }
@@ -530,6 +587,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 3),
             require = 0, remap = false)
     private static int veil$gl$guard$57(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$40 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$40 -> GL11C.glGetInteger");
         return 0;
     }
@@ -539,6 +597,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 4),
             require = 0, remap = false)
     private static int veil$gl$guard$58(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$40 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$40 -> GL11C.glGetInteger");
         return 0;
     }
@@ -548,6 +607,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL;getCapabilities()Lorg/lwjgl/opengl/GLCapabilities;", ordinal = 0),
             require = 0, remap = false)
     private static org.lwjgl.opengl.GLCapabilities veil$gl$guard$59() {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$41 -> GL.getCapabilities");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$41 -> GL.getCapabilities");
         return null;
     }
@@ -557,6 +617,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$60(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$41 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$41 -> GL11C.glGetInteger");
         return 0;
     }
@@ -566,6 +627,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 1),
             require = 0, remap = false)
     private static int veil$gl$guard$61(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$41 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$41 -> GL11C.glGetInteger");
         return 0;
     }
@@ -575,6 +637,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 2),
             require = 0, remap = false)
     private static int veil$gl$guard$62(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$41 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$41 -> GL11C.glGetInteger");
         return 0;
     }
@@ -584,6 +647,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 3),
             require = 0, remap = false)
     private static int veil$gl$guard$63(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$41 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$41 -> GL11C.glGetInteger");
         return 0;
     }
@@ -593,6 +657,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 4),
             require = 0, remap = false)
     private static int veil$gl$guard$64(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$41 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$41 -> GL11C.glGetInteger");
         return 0;
     }
@@ -602,6 +667,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL;getCapabilities()Lorg/lwjgl/opengl/GLCapabilities;", ordinal = 0),
             require = 0, remap = false)
     private static org.lwjgl.opengl.GLCapabilities veil$gl$guard$65() {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$42 -> GL.getCapabilities");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$42 -> GL.getCapabilities");
         return null;
     }
@@ -611,6 +677,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$66(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$42 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$42 -> GL11C.glGetInteger");
         return 0;
     }
@@ -620,6 +687,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 1),
             require = 0, remap = false)
     private static int veil$gl$guard$67(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$42 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$42 -> GL11C.glGetInteger");
         return 0;
     }
@@ -629,6 +697,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 2),
             require = 0, remap = false)
     private static int veil$gl$guard$68(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$42 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$42 -> GL11C.glGetInteger");
         return 0;
     }
@@ -638,6 +707,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL;getCapabilities()Lorg/lwjgl/opengl/GLCapabilities;", ordinal = 0),
             require = 0, remap = false)
     private static org.lwjgl.opengl.GLCapabilities veil$gl$guard$69() {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$43 -> GL.getCapabilities");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$43 -> GL.getCapabilities");
         return null;
     }
@@ -647,6 +717,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$70(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$43 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$43 -> GL11C.glGetInteger");
         return 0;
     }
@@ -656,6 +727,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 1),
             require = 0, remap = false)
     private static int veil$gl$guard$71(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$43 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$43 -> GL11C.glGetInteger");
         return 0;
     }
@@ -665,6 +737,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL43C;glGetIntegeri(II)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$72(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$44 -> GL43C.glGetIntegeri");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$44 -> GL43C.glGetIntegeri");
         return 0;
     }
@@ -674,6 +747,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL43C;glGetIntegeri(II)I", ordinal = 1),
             require = 0, remap = false)
     private static int veil$gl$guard$73(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$44 -> GL43C.glGetIntegeri");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$44 -> GL43C.glGetIntegeri");
         return 0;
     }
@@ -683,6 +757,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL43C;glGetIntegeri(II)I", ordinal = 2),
             require = 0, remap = false)
     private static int veil$gl$guard$74(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$44 -> GL43C.glGetIntegeri");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$44 -> GL43C.glGetIntegeri");
         return 0;
     }
@@ -692,6 +767,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL43C;glGetIntegeri(II)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$75(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$45 -> GL43C.glGetIntegeri");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$45 -> GL43C.glGetIntegeri");
         return 0;
     }
@@ -701,6 +777,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL43C;glGetIntegeri(II)I", ordinal = 1),
             require = 0, remap = false)
     private static int veil$gl$guard$76(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$45 -> GL43C.glGetIntegeri");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$45 -> GL43C.glGetIntegeri");
         return 0;
     }
@@ -710,6 +787,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL43C;glGetIntegeri(II)I", ordinal = 2),
             require = 0, remap = false)
     private static int veil$gl$guard$77(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$45 -> GL43C.glGetIntegeri");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$45 -> GL43C.glGetIntegeri");
         return 0;
     }
@@ -719,6 +797,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$78(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$46 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$46 -> GL11C.glGetInteger");
         return 0;
     }
@@ -728,6 +807,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL43C;glGetInteger64(I)J", ordinal = 0),
             require = 0, remap = false)
     private static long veil$gl$guard$79(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$47 -> GL43C.glGetInteger64");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$47 -> GL43C.glGetInteger64");
         return 0L;
     }
@@ -737,6 +817,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$80(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$48 -> GL11C.glGetInteger");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$48 -> GL11C.glGetInteger");
         return 0;
     }
@@ -746,6 +827,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lorg/lwjgl/opengl/GL43C;glGetInteger64(I)J", ordinal = 0),
             require = 0, remap = false)
     private static long veil$gl$guard$81(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.lambda$static$49 -> GL43C.glGetInteger64");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.lambda$static$49 -> GL43C.glGetInteger64");
         return 0L;
     }
@@ -755,6 +837,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_getError()I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$82() {
+        veilbridge.VeilGlShim.crumb("VeilRenderSystem.printGlErrors -> GlStateManager._getError");
         veilbridge.VeilGlShim.hint("VeilRenderSystem.printGlErrors -> GlStateManager._getError");
         return 0;
     }

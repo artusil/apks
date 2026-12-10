@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_clear(IZ)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, boolean arg1) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.clear -> GlStateManager._clear");
         veilbridge.VeilGlShim.hint("LegacyAdvancedFboImpl.clear -> GlStateManager._clear");
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.clear -> GlStateManager._glBindFramebuffer");
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 
@@ -41,6 +43,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lorg/lwjgl/opengl/GL30C;glClearColor(FFFF)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$2(float arg0, float arg1, float arg2, float arg3) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.clear -> GL30C.glClearColor");
         veilbridge.VeilGlShim.hint("LegacyAdvancedFboImpl.clear -> GL30C.glClearColor");
     }
 
@@ -49,6 +52,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lorg/lwjgl/opengl/GL30C;glClearColor(FFFF)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$3(float arg0, float arg1, float arg2, float arg3) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.clear -> GL30C.glClearColor");
         veilbridge.VeilGlShim.hint("LegacyAdvancedFboImpl.clear -> GL30C.glClearColor");
     }
 
@@ -57,6 +61,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lorg/lwjgl/opengl/GL30C;glClearDepth(D)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$4(double arg0) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.clear -> GL30C.glClearDepth");
         veilbridge.VeilGlShim.hint("LegacyAdvancedFboImpl.clear -> GL30C.glClearDepth");
     }
 
@@ -65,6 +70,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lorg/lwjgl/opengl/GL30C;glClearDepth(D)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$5(double arg0) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.clear -> GL30C.glClearDepth");
         veilbridge.VeilGlShim.hint("LegacyAdvancedFboImpl.clear -> GL30C.glClearDepth");
     }
 
@@ -73,6 +79,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lorg/lwjgl/opengl/GL30C;glGetError()I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$6() {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.clear -> GL30C.glGetError");
         veilbridge.VeilGlShim.hint("LegacyAdvancedFboImpl.clear -> GL30C.glGetError");
         return 0;
     }
@@ -82,6 +89,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lorg/lwjgl/opengl/GL30C;glGetFloatv(ILjava/nio/FloatBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$7(int arg0, java.nio.FloatBuffer arg1) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.clear -> GL30C.glGetFloatv");
         veilbridge.VeilGlShim.hint("LegacyAdvancedFboImpl.clear -> GL30C.glGetFloatv");
     }
 
@@ -90,6 +98,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lorg/lwjgl/opengl/GL30C;glGetFloatv(ILjava/nio/FloatBuffer;)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$8(int arg0, java.nio.FloatBuffer arg1) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.clear -> GL30C.glGetFloatv");
         veilbridge.VeilGlShim.hint("LegacyAdvancedFboImpl.clear -> GL30C.glGetFloatv");
     }
 
@@ -98,6 +107,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lorg/lwjgl/opengl/GL30C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$9(int arg0) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.clear -> GL30C.glGetInteger");
         veilbridge.VeilGlShim.hint("LegacyAdvancedFboImpl.clear -> GL30C.glGetInteger");
         return 0;
     }
@@ -107,6 +117,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$10(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.create -> GlStateManager._glBindFramebuffer");
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 
@@ -115,6 +126,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lorg/lwjgl/opengl/GL30C;glCheckFramebufferStatus(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$11(int arg0) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.create -> GL30C.glCheckFramebufferStatus");
         return veilbridge.VeilGlShim.glCheckFramebufferStatus(arg0);
     }
 
@@ -123,6 +135,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lorg/lwjgl/opengl/GL30C;glGenFramebuffers()I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$12() {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.create -> GL30C.glGenFramebuffers");
         veilbridge.VeilGlShim.hint("LegacyAdvancedFboImpl.create -> GL30C.glGenFramebuffers");
         return 0;
     }
@@ -132,6 +145,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lorg/lwjgl/opengl/GL30C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$13(int arg0) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.create -> GL30C.glGetInteger");
         veilbridge.VeilGlShim.hint("LegacyAdvancedFboImpl.create -> GL30C.glGetInteger");
         return 0;
     }
@@ -141,6 +155,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$14(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.resolveToAdvancedFbo -> GlStateManager._glBindFramebuffer");
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 
@@ -149,6 +164,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$15(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.resolveToAdvancedFbo -> GlStateManager._glBindFramebuffer");
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 
@@ -157,6 +173,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lorg/lwjgl/opengl/GL30C;glBlitFramebuffer(IIIIIIIIII)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$16(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.resolveToAdvancedFbo -> GL30C.glBlitFramebuffer");
         veilbridge.VeilGlShim.glBlitFramebuffer(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
     }
 
@@ -165,6 +182,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lorg/lwjgl/opengl/GL30C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$17(int arg0) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.resolveToAdvancedFbo -> GL30C.glGetInteger");
         veilbridge.VeilGlShim.hint("LegacyAdvancedFboImpl.resolveToAdvancedFbo -> GL30C.glGetInteger");
         return 0;
     }
@@ -174,6 +192,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lorg/lwjgl/opengl/GL30C;glGetInteger(I)I", ordinal = 1),
             require = 0, remap = false)
     private static int veil$gl$guard$18(int arg0) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.resolveToAdvancedFbo -> GL30C.glGetInteger");
         veilbridge.VeilGlShim.hint("LegacyAdvancedFboImpl.resolveToAdvancedFbo -> GL30C.glGetInteger");
         return 0;
     }
@@ -183,6 +202,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$19(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.resolveToFbo -> GlStateManager._glBindFramebuffer");
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 
@@ -191,6 +211,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$20(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.resolveToFbo -> GlStateManager._glBindFramebuffer");
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 
@@ -199,6 +220,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 2),
             require = 0, remap = false)
     private static void veil$gl$guard$21(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.resolveToFbo -> GlStateManager._glBindFramebuffer");
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 
@@ -207,6 +229,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lorg/lwjgl/opengl/GL30C;glBlitFramebuffer(IIIIIIIIII)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$22(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.resolveToFbo -> GL30C.glBlitFramebuffer");
         veilbridge.VeilGlShim.glBlitFramebuffer(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
     }
 
@@ -215,6 +238,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lorg/lwjgl/opengl/GL30C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$23(int arg0) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.resolveToFbo -> GL30C.glGetInteger");
         veilbridge.VeilGlShim.hint("LegacyAdvancedFboImpl.resolveToFbo -> GL30C.glGetInteger");
         return 0;
     }
@@ -224,6 +248,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lorg/lwjgl/opengl/GL30C;glGetInteger(I)I", ordinal = 1),
             require = 0, remap = false)
     private static int veil$gl$guard$24(int arg0) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.resolveToFbo -> GL30C.glGetInteger");
         veilbridge.VeilGlShim.hint("LegacyAdvancedFboImpl.resolveToFbo -> GL30C.glGetInteger");
         return 0;
     }
@@ -233,6 +258,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$25(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.resolveToRenderTarget -> GlStateManager._glBindFramebuffer");
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 
@@ -241,6 +267,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$26(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.resolveToRenderTarget -> GlStateManager._glBindFramebuffer");
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 
@@ -249,6 +276,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 2),
             require = 0, remap = false)
     private static void veil$gl$guard$27(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.resolveToRenderTarget -> GlStateManager._glBindFramebuffer");
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 
@@ -257,6 +285,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lorg/lwjgl/opengl/GL30C;glBlitFramebuffer(IIIIIIIIII)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$28(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.resolveToRenderTarget -> GL30C.glBlitFramebuffer");
         veilbridge.VeilGlShim.glBlitFramebuffer(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
     }
 
@@ -265,6 +294,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lorg/lwjgl/opengl/GL30C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$29(int arg0) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.resolveToRenderTarget -> GL30C.glGetInteger");
         veilbridge.VeilGlShim.hint("LegacyAdvancedFboImpl.resolveToRenderTarget -> GL30C.glGetInteger");
         return 0;
     }
@@ -274,6 +304,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lorg/lwjgl/opengl/GL30C;glGetInteger(I)I", ordinal = 1),
             require = 0, remap = false)
     private static int veil$gl$guard$30(int arg0) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.resolveToRenderTarget -> GL30C.glGetInteger");
         veilbridge.VeilGlShim.hint("LegacyAdvancedFboImpl.resolveToRenderTarget -> GL30C.glGetInteger");
         return 0;
     }
@@ -283,6 +314,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$31(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.setColorAttachmentTexture -> GlStateManager._glBindFramebuffer");
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 
@@ -291,6 +323,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lorg/lwjgl/opengl/GL30C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$32(int arg0) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.setColorAttachmentTexture -> GL30C.glGetInteger");
         veilbridge.VeilGlShim.hint("LegacyAdvancedFboImpl.setColorAttachmentTexture -> GL30C.glGetInteger");
         return 0;
     }
@@ -300,6 +333,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$33(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.setDepthAttachmentTexture -> GlStateManager._glBindFramebuffer");
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 
@@ -308,6 +342,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lorg/lwjgl/opengl/GL30C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$34(int arg0) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.setDepthAttachmentTexture -> GL30C.glGetInteger");
         veilbridge.VeilGlShim.hint("LegacyAdvancedFboImpl.setDepthAttachmentTexture -> GL30C.glGetInteger");
         return 0;
     }
@@ -317,6 +352,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$35(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.setDrawBuffers -> GlStateManager._glBindFramebuffer");
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 
@@ -325,6 +361,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lorg/lwjgl/opengl/GL20C;glDrawBuffers([I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$36(int[] arg0) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.setDrawBuffers -> GL20C.glDrawBuffers");
         veilbridge.VeilGlShim.hint("LegacyAdvancedFboImpl.setDrawBuffers -> GL20C.glDrawBuffers");
     }
 
@@ -333,6 +370,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Legacy
             target = "Lorg/lwjgl/opengl/GL30C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$37(int arg0) {
+        veilbridge.VeilGlShim.crumb("LegacyAdvancedFboImpl.setDrawBuffers -> GL30C.glGetInteger");
         veilbridge.VeilGlShim.hint("LegacyAdvancedFboImpl.setDrawBuffers -> GL30C.glGetInteger");
         return 0;
     }

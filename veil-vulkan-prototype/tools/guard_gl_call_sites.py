@@ -46,6 +46,7 @@ OVERWRITTEN = {
 }
 NESTED = "META-INF/jarjar/veil-neoforge-1.21.1-4.3.2.jar"
 GUARD_DIR = "veil-vulkan-prototype/src/veil/java/veilbridge/guard"
+VEIL_GUARD_DIR = "veil-vulkan-prototype/src/veil/java/foundry/veil/guard"
 MIXIN_CONFIG = "veil-vulkan-prototype/src/main/resources/veilbridge.mixins.json"
 SHIM = "veil-vulkan-prototype/src/main/java/veilbridge/VeilGlShim.java"
 
@@ -99,14 +100,15 @@ def call_sites(classes):
 
 
 MIXIN_TARGET = re.compile(r'@Mixin\(targets = "([^"]+)"')
+VEIL_MIXIN_OWNER = re.compile(r'private static final String veil\$veilMixin = "([^"]+)"')
 
 
-def declared_redirects():
+def declared_redirects(directory=GUARD_DIR):
     """Parse the committed guard sources into the same tuples."""
     declared = collections.defaultdict(set)
-    files = sorted(f for f in os.listdir(GUARD_DIR) if f.endswith(".java"))
+    files = sorted(f for f in os.listdir(directory) if f.endswith(".java"))
     for filename in files:
-        path = os.path.join(GUARD_DIR, filename)
+        path = os.path.join(directory, filename)
         with open(path, encoding="utf-8") as handle:
             lines = handle.read().splitlines()
         body = "\n".join(lines)
@@ -191,8 +193,10 @@ def main():
                     f"UNCOVERED {internal}.{method}{mdesc}: "
                     f"{owner.split('/')[-1]}.{name}{desc} #{ordinal} has no guard handler")
 
+    problems += veil_mixin_problems(jar)
+
     shim = shim_methods()
-    for name in ("trace", "hint"):
+    for name in ("trace", "hint", "crumb"):
         if not any(k.startswith(name + "(") for k in shim):
             problems.append(f"BROKEN VeilGlShim has no {name}(...) method")
     for name in shim_calls():
@@ -206,9 +210,167 @@ def main():
               "in lwjgl_opengl.dll, not an exception")
         sys.exit(1)
 
-    forwarded = sum(1 for name in shim_calls() if not name.startswith(("trace", "hint")))
+    forwarded = sum(1 for name in shim_calls() if not name.startswith(("trace", "hint", "crumb")))
     print(f"guard ok: {covered} Veil GL call sites across {len(sites)} classes are guarded; "
           f"{forwarded} distinct entry points forwarded to VulkanMod")
+
+
+def veil_mixin_problems(jar_path):
+    """Coverage proof for the GL calls Veil makes from inside its own mixins.
+
+    Those calls land in vanilla classes, so `veilbridge.guard` cannot redirect
+    them (Mixin refuses a mixin on a mixin). They are guarded by
+    `foundry.veil.guard`, one class per (vanilla target, Veil mixin), injected by
+    VbVeilGuardPlugin. The check is per Veil mixin and per call site, so a Veil
+    update that adds a GL call to one of those handlers fails the build instead of
+    faulting a native call in the client.
+    """
+    import json
+    import struct
+
+    with zipfile.ZipFile(jar_path) as wrapper:
+        inside = zipfile.ZipFile(io.BytesIO(wrapper.read(NESTED)))
+        configs = {}
+        for name in sorted(inside.namelist()):
+            if not name.endswith(".mixins.json"):
+                continue
+            config = json.loads(inside.read(name))
+            package = config.get("package", "")
+            for key in ("client", "server", "mixins"):
+                for entry in config.get(key) or []:
+                    configs[package + "." + entry] = config
+
+        wanted = collections.defaultdict(set)
+        for mixin, _config in sorted(configs.items()):
+            path = mixin.replace(".", "/") + ".class"
+            if path not in inside.namelist():
+                continue
+            cf = ClassFile(io.BytesIO(inside.read(path)))
+            owner = _veil_mixin_owner(cf)
+            if not owner:
+                continue
+            for method in cf.methods:
+                if not method.code:
+                    continue
+                seen = collections.Counter()
+                for insn in method.code.disassemble():
+                    if insn.mnemonic != "invokestatic":
+                        continue
+                    try:
+                        ref = cf.constants.get(insn.operands[0].value)
+                        call_owner = ref.class_.name.value
+                        name = ref.name_and_type.name.value
+                        desc = ref.name_and_type.descriptor.value
+                    except Exception:
+                        continue
+                    if not call_owner.startswith("org/lwjgl/opengl/") \
+                            and call_owner != "com/mojang/blaze3d/platform/GlStateManager":
+                        continue
+                    key = (method.name.value, method.descriptor.value, call_owner, name, desc,
+                           seen[(call_owner, name, desc)])
+                    seen[(call_owner, name, desc)] += 1
+                    for vanilla in owner:
+                        wanted[(vanilla, mixin)].add(key)
+
+    if not wanted:
+        return [f"UNCOVERED no GL call sites found inside Veil's own mixins in {jar_path}"]
+
+    declared = collections.defaultdict(set)
+    by_owner = {}
+    for filename in sorted(os.listdir(VEIL_GUARD_DIR)):
+        if not filename.endswith(".java"):
+            continue
+        source = open(os.path.join(VEIL_GUARD_DIR, filename), encoding="utf-8").read()
+        const = VEIL_MIXIN_OWNER.search(source)
+        if const:
+            by_owner[const.group(1)] = filename
+    for internal, method, mdesc, call_owner, name, desc, ordinal in declared_redirects(VEIL_GUARD_DIR):
+        declared[internal].add((method, mdesc, call_owner, name, desc, ordinal))
+
+    problems = []
+    checked = 0
+    for (vanilla, mixin), sites in sorted(wanted.items()):
+        filename = by_owner.get(mixin)
+        if not filename:
+            problems.append(f"UNCOVERED {mixin}: {len(sites)} GL call(s) inside a Veil mixin "
+                            "and no guard over it")
+            continue
+        have = declared.get(vanilla, set())
+        for method, mdesc, call_owner, name, desc, ordinal in sorted(sites):
+            checked += 1
+            key = (method, mdesc, call_owner, name, desc, ordinal)
+            if key not in have:
+                problems.append(
+                    f"UNCOVERED {mixin}.{method}{mdesc}: {call_owner}.{name}{desc} "
+                    f"#{ordinal} is copied into {vanilla} with no guard handler")
+    print(f"guard ok: {checked} GL call sites inside Veil's own mixins are guarded by "
+          f"{len(by_owner)} guards over {len({v for v, _ in wanted})} vanilla classes")
+    return problems
+
+
+def mixin_class_name(internal):
+    return "VbGuard_" + re.sub(r"[^A-Za-z0-9_]", "_", internal)
+
+
+def _veil_mixin_owner(cf):
+    """`@Mixin(targets = ...)` of a Veil mixin, as internal names, or [] if absent."""
+    import struct
+    for attribute in cf.attributes:
+        if attribute.name.value not in ("RuntimeInvisibleAnnotations", "RuntimeVisibleAnnotations"):
+            continue
+        data = attribute.info
+        count = struct.unpack(">H", data[:2])[0]
+        offset = 2
+        for _ in range(count):
+            type_index = struct.unpack(">H", data[offset:offset + 2])[0]
+            offset += 2
+            pairs = struct.unpack(">H", data[offset:offset + 2])[0]
+            offset += 2
+            values = {}
+            for _ in range(pairs):
+                name_index = struct.unpack(">H", data[offset:offset + 2])[0]
+                offset += 2
+                key = cf.constants.get(name_index).value
+                value, offset = _annotation_value(cf, data, offset)
+                values[key] = value
+            if cf.constants.get(type_index).value != "Lorg/spongepowered/asm/mixin/Mixin;":
+                continue
+            raw = values.get("targets") or values.get("value") or []
+            if isinstance(raw, tuple):
+                raw = [raw]
+            out = []
+            for item in raw:
+                text = item[1] if isinstance(item, tuple) else item
+                if text.startswith("L") and text.endswith(";"):
+                    text = text[1:-1]
+                else:
+                    text = text.replace(".", "/")
+                out.append(text)
+            return out
+    return []
+
+
+def _annotation_value(cf, data, offset):
+    import struct
+    tag = chr(data[offset])
+    offset += 1
+    if tag in "BCDFIJSZs":
+        index = struct.unpack(">H", data[offset:offset + 2])[0]
+        return cf.constants.get(index).value, offset + 2
+    if tag == "e":
+        return ("enum",), offset + 4
+    if tag == "c":
+        index = struct.unpack(">H", data[offset:offset + 2])[0]
+        return ("class", cf.constants.get(index).value), offset + 2
+    if tag == "[":
+        count = struct.unpack(">H", data[offset:offset + 2])[0]
+        offset += 2
+        items = []
+        for _ in range(count):
+            value, offset = _annotation_value(cf, data, offset)
+            items.append(value)
+        return items, offset
+    raise SystemExit(f"::error::GUARD cannot parse annotation element {tag!r}")
 
 
 if __name__ == "__main__":

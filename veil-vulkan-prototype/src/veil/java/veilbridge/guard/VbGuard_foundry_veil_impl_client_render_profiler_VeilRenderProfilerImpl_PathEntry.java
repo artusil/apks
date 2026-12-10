@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_profiler_VeilRende
             target = "Lorg/lwjgl/opengl/GL15C;glBeginQuery(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("VeilRenderProfilerImpl.begin -> GL15C.glBeginQuery");
         veilbridge.VeilGlShim.hint("VeilRenderProfilerImpl.begin -> GL15C.glBeginQuery");
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_profiler_VeilRende
             target = "Lorg/lwjgl/opengl/GL15C;glGenQueries([I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int[] arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderProfilerImpl.begin -> GL15C.glGenQueries");
         veilbridge.VeilGlShim.hint("VeilRenderProfilerImpl.begin -> GL15C.glGenQueries");
     }
 
@@ -41,6 +43,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_profiler_VeilRende
             target = "Lorg/lwjgl/opengl/GL15C;glEndQuery(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderProfilerImpl.end -> GL15C.glEndQuery");
         veilbridge.VeilGlShim.hint("VeilRenderProfilerImpl.end -> GL15C.glEndQuery");
     }
 
@@ -49,6 +52,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_profiler_VeilRende
             target = "Lorg/lwjgl/opengl/GL33C;glGetQueryObjecti64(II)J", ordinal = 0),
             require = 0, remap = false)
     private static long veil$gl$guard$3(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("VeilRenderProfilerImpl.end -> GL33C.glGetQueryObjecti64");
         veilbridge.VeilGlShim.hint("VeilRenderProfilerImpl.end -> GL33C.glGetQueryObjecti64");
         return 0L;
     }
@@ -58,6 +62,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_profiler_VeilRende
             target = "Lorg/lwjgl/opengl/GL15C;glEndQuery(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderProfilerImpl.stop -> GL15C.glEndQuery");
         veilbridge.VeilGlShim.hint("VeilRenderProfilerImpl.stop -> GL15C.glEndQuery");
     }
 
@@ -66,6 +71,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_profiler_VeilRende
             target = "Lorg/lwjgl/opengl/GL33C;glGetQueryObjecti64(II)J", ordinal = 0),
             require = 0, remap = false)
     private static long veil$gl$guard$5(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("VeilRenderProfilerImpl.stop -> GL33C.glGetQueryObjecti64");
         veilbridge.VeilGlShim.hint("VeilRenderProfilerImpl.stop -> GL33C.glGetQueryObjecti64");
         return 0L;
     }

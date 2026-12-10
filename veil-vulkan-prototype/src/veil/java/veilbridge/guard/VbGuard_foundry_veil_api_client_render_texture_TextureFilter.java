@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_TextureFilt
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameterIiv(IILjava/nio/IntBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1, java.nio.IntBuffer arg2) {
+        veilbridge.VeilGlShim.crumb("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameterIiv");
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameterIiv");
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_TextureFilt
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameterIuiv(IILjava/nio/IntBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, java.nio.IntBuffer arg2) {
+        veilbridge.VeilGlShim.crumb("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameterIuiv");
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameterIuiv");
     }
 
@@ -41,6 +43,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_TextureFilt
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameterf(IIF)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1, float arg2) {
+        veilbridge.VeilGlShim.crumb("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameterf");
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameterf");
     }
 
@@ -49,6 +52,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_TextureFilt
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameterfv(IILjava/nio/FloatBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1, java.nio.FloatBuffer arg2) {
+        veilbridge.VeilGlShim.crumb("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameterfv");
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameterfv");
     }
 
@@ -57,6 +61,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_TextureFilt
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameteri");
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameteri");
     }
 
@@ -65,6 +70,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_TextureFilt
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameteri");
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameteri");
     }
 
@@ -73,6 +79,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_TextureFilt
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 2),
             require = 0, remap = false)
     private static void veil$gl$guard$6(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameteri");
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameteri");
     }
 
@@ -81,6 +88,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_TextureFilt
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 3),
             require = 0, remap = false)
     private static void veil$gl$guard$7(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameteri");
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameteri");
     }
 
@@ -89,6 +97,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_TextureFilt
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 4),
             require = 0, remap = false)
     private static void veil$gl$guard$8(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameteri");
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameteri");
     }
 
@@ -97,6 +106,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_TextureFilt
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 5),
             require = 0, remap = false)
     private static void veil$gl$guard$9(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameteri");
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameteri");
     }
 
@@ -105,6 +115,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_TextureFilt
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 6),
             require = 0, remap = false)
     private static void veil$gl$guard$10(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameteri");
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameteri");
     }
 
@@ -113,6 +124,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_TextureFilt
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 7),
             require = 0, remap = false)
     private static void veil$gl$guard$11(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameteri");
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameteri");
     }
 
@@ -121,6 +133,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_TextureFilt
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 8),
             require = 0, remap = false)
     private static void veil$gl$guard$12(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameteri");
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameteri");
     }
 
@@ -129,6 +142,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_TextureFilt
             target = "Lorg/lwjgl/opengl/GL33C;glTexParameterIiv(IILjava/nio/IntBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$13(int arg0, int arg1, java.nio.IntBuffer arg2) {
+        veilbridge.VeilGlShim.crumb("TextureFilter.applyToTextureTarget -> GL33C.glTexParameterIiv");
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTextureTarget -> GL33C.glTexParameterIiv");
     }
 
@@ -137,6 +151,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_TextureFilt
             target = "Lorg/lwjgl/opengl/GL33C;glTexParameterIuiv(IILjava/nio/IntBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$14(int arg0, int arg1, java.nio.IntBuffer arg2) {
+        veilbridge.VeilGlShim.crumb("TextureFilter.applyToTextureTarget -> GL33C.glTexParameterIuiv");
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTextureTarget -> GL33C.glTexParameterIuiv");
     }
 
@@ -145,6 +160,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_TextureFilt
             target = "Lorg/lwjgl/opengl/GL14C;glTexParameterf(IIF)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$15(int arg0, int arg1, float arg2) {
+        veilbridge.VeilGlShim.crumb("TextureFilter.applyToTextureTarget -> GL14C.glTexParameterf");
         veilbridge.VeilGlShim.glTexParameterf(arg0, arg1, arg2);
     }
 
@@ -153,6 +169,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_TextureFilt
             target = "Lorg/lwjgl/opengl/GL14C;glTexParameterfv(IILjava/nio/FloatBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$16(int arg0, int arg1, java.nio.FloatBuffer arg2) {
+        veilbridge.VeilGlShim.crumb("TextureFilter.applyToTextureTarget -> GL14C.glTexParameterfv");
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTextureTarget -> GL14C.glTexParameterfv");
     }
 
@@ -161,6 +178,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_TextureFilt
             target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$17(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("TextureFilter.applyToTextureTarget -> GL14C.glTexParameteri");
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
@@ -169,6 +187,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_TextureFilt
             target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$18(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("TextureFilter.applyToTextureTarget -> GL14C.glTexParameteri");
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
@@ -177,6 +196,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_TextureFilt
             target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V", ordinal = 2),
             require = 0, remap = false)
     private static void veil$gl$guard$19(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("TextureFilter.applyToTextureTarget -> GL14C.glTexParameteri");
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
@@ -185,6 +205,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_TextureFilt
             target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V", ordinal = 3),
             require = 0, remap = false)
     private static void veil$gl$guard$20(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("TextureFilter.applyToTextureTarget -> GL14C.glTexParameteri");
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
@@ -193,6 +214,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_TextureFilt
             target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V", ordinal = 4),
             require = 0, remap = false)
     private static void veil$gl$guard$21(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("TextureFilter.applyToTextureTarget -> GL14C.glTexParameteri");
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
@@ -201,6 +223,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_TextureFilt
             target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V", ordinal = 5),
             require = 0, remap = false)
     private static void veil$gl$guard$22(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("TextureFilter.applyToTextureTarget -> GL14C.glTexParameteri");
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
@@ -209,6 +232,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_TextureFilt
             target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V", ordinal = 6),
             require = 0, remap = false)
     private static void veil$gl$guard$23(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("TextureFilter.applyToTextureTarget -> GL14C.glTexParameteri");
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
@@ -217,6 +241,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_TextureFilt
             target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V", ordinal = 7),
             require = 0, remap = false)
     private static void veil$gl$guard$24(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("TextureFilter.applyToTextureTarget -> GL14C.glTexParameteri");
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
@@ -225,6 +250,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_TextureFilt
             target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V", ordinal = 8),
             require = 0, remap = false)
     private static void veil$gl$guard$25(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("TextureFilter.applyToTextureTarget -> GL14C.glTexParameteri");
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 }

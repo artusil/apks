@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_block_Sized
             target = "Lorg/lwjgl/opengl/GL30C;glBindBufferBase(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("SizedShaderBlockImpl.bind -> GL30C.glBindBufferBase");
         veilbridge.VeilGlShim.hint("SizedShaderBlockImpl.bind -> GL30C.glBindBufferBase");
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_block_Sized
             target = "Lorg/lwjgl/opengl/GL30C;glBindBufferBase(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("SizedShaderBlockImpl.unbind -> GL30C.glBindBufferBase");
         veilbridge.VeilGlShim.hint("SizedShaderBlockImpl.unbind -> GL30C.glBindBufferBase");
     }
 }

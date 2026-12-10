@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_ArrayTextur
             target = "Lorg/lwjgl/opengl/GL12C;glBindTexture(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("ArrayTexture.bind -> GL12C.glBindTexture");
         veilbridge.VeilGlShim.glBindTexture(arg0, arg1);
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_ArrayTextur
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(IIF)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, float arg2) {
+        veilbridge.VeilGlShim.crumb("ArrayTexture.init -> GlStateManager._texParameter");
         veilbridge.VeilGlShim.glTexParameterfState(arg0, arg1, arg2);
     }
 
@@ -41,6 +43,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_ArrayTextur
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("ArrayTexture.init -> GlStateManager._texParameter");
         veilbridge.VeilGlShim.glTexParameteriState(arg0, arg1, arg2);
     }
 
@@ -49,6 +52,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_ArrayTextur
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("ArrayTexture.init -> GlStateManager._texParameter");
         veilbridge.VeilGlShim.glTexParameteriState(arg0, arg1, arg2);
     }
 
@@ -57,6 +61,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_ArrayTextur
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 2),
             require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("ArrayTexture.init -> GlStateManager._texParameter");
         veilbridge.VeilGlShim.glTexParameteriState(arg0, arg1, arg2);
     }
 
@@ -65,6 +70,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_ArrayTextur
             target = "Lorg/lwjgl/opengl/GL12C;glTexImage3D(IIIIIIIIIJ)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, long arg9) {
+        veilbridge.VeilGlShim.crumb("ArrayTexture.init -> GL12C.glTexImage3D");
         veilbridge.VeilGlShim.hint("ArrayTexture.init -> GL12C.glTexImage3D");
     }
 
@@ -73,6 +79,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_ArrayTextur
             target = "Lorg/lwjgl/opengl/GL12C;glTexParameteri(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$6(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("ArrayTexture.setFilter -> GL12C.glTexParameteri");
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
@@ -81,6 +88,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_ArrayTextur
             target = "Lorg/lwjgl/opengl/GL12C;glTexParameteri(III)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$7(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("ArrayTexture.setFilter -> GL12C.glTexParameteri");
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
@@ -89,6 +97,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_ArrayTextur
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$8(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("ArrayTexture.setFilter -> ARBDirectStateAccess.glTextureParameteri");
         veilbridge.VeilGlShim.hint("ArrayTexture.setFilter -> ARBDirectStateAccess.glTextureParameteri");
     }
 
@@ -97,6 +106,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_ArrayTextur
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$9(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("ArrayTexture.setFilter -> ARBDirectStateAccess.glTextureParameteri");
         veilbridge.VeilGlShim.hint("ArrayTexture.setFilter -> ARBDirectStateAccess.glTextureParameteri");
     }
 
@@ -105,6 +115,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_ArrayTextur
             target = "Lorg/lwjgl/opengl/GL12C;glTexSubImage3D(IIIIIIIIIIJ)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$10(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9, long arg10) {
+        veilbridge.VeilGlShim.crumb("ArrayTexture.upload -> GL12C.glTexSubImage3D");
         veilbridge.VeilGlShim.hint("ArrayTexture.upload -> GL12C.glTexSubImage3D");
     }
 }

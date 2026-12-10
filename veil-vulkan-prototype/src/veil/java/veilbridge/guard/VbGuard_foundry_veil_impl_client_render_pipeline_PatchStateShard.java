@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_pipeline_PatchStat
             target = "Lorg/lwjgl/opengl/GL40C;glPatchParameteri(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("PatchStateShard.lambda$new$0 -> GL40C.glPatchParameteri");
         veilbridge.VeilGlShim.hint("PatchStateShard.lambda$new$0 -> GL40C.glPatchParameteri");
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_pipeline_PatchStat
             target = "Lorg/lwjgl/opengl/GL40C;glPatchParameteri(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("PatchStateShard.lambda$new$1 -> GL40C.glPatchParameteri");
         veilbridge.VeilGlShim.hint("PatchStateShard.lambda$new$1 -> GL40C.glPatchParameteri");
     }
 }

@@ -79,6 +79,17 @@ SHIM_PKG = "veilbridge"
 GUARD_PACKAGE = "veilbridge.guard"
 OUT_DIR = "veil-vulkan-prototype/src/veil/java/veilbridge/guard"
 GUARD_CONFIG = "veil-vulkan-prototype/src/main/resources/veilbridge.guard.mixins.json"
+# Veil's own mixins copy GL calls into vanilla classes, so the guard layer cannot
+# reach them from the side of the Veil class that makes the call: Mixin refuses a
+# mixin on a mixin. They are guarded instead by a mixin at lower priority on the
+# same *vanilla* target, which by then contains the copied handler. That is the
+# remaining hole 0.5.1 and 0.5.2 left open - 55 call sites across 9 Veil mixins,
+# including every call in PerformanceRenderTargetMixin, which is exactly the
+# code that runs when the client dies right after VeilRenderer.resize.
+VEIL_MIXIN_PACKAGE = "foundry.veil.guard"
+VEIL_MIXIN_DIR = "veil-vulkan-prototype/src/veil/java/foundry/veil/guard"
+VEIL_MIXIN_CONFIG = "veil-vulkan-prototype/src/main/resources/veilbridge.veil.guard.mixins.json"
+MIXIN_PLUGIN = "veilbridge.VbVeilGuardPlugin"
 
 # ---------------------------------------------------------------------------
 # Forwarding table: (GL entry, descriptor) -> VeilGlShim method with the same
@@ -263,6 +274,160 @@ def collect_sites():
         return sites
 
 
+def veil_mixin_targets(nested):
+    """{veil mixin internal name: [vanilla target internal names]}, from the configs.
+
+    Read from the shipped `veil.*.mixins.json` files rather than from the
+    `@Mixin` annotation, because the configs are what actually decides whether a
+    mixin is applied: the `VeilMixinPluginImpl` disables whole groups (sodium vs
+    vanilla compat, iris, three performance incompatibilities).
+    """
+    import json
+    out = collections.defaultdict(list)
+    for name in sorted(nested.namelist()):
+        if not name.endswith(".mixins.json"):
+            continue
+        config = json.loads(nested.read(name))
+        package = config.get("package", "")
+        for key in ("client", "server", "mixins"):
+            for entry in config.get(key) or []:
+                cls = package + "." + entry
+                out[cls] = config
+    return out
+
+
+def collect_veil_mixin_sites():
+    """Call sites inside Veil's own mixins, grouped by the vanilla class they land in.
+
+    Returns {(vanilla target, veil mixin, handler method, handler desc):
+             [(owner, name, desc, ordinal)]}.
+    """
+    with zipfile.ZipFile(VEIL_WRAPPER) as wrapper:
+        nested = zipfile.ZipFile(io.BytesIO(wrapper.read(VEIL_NESTED)))
+        configs = {}
+        for name in sorted(nested.namelist()):
+            if not name.endswith(".mixins.json"):
+                continue
+            import json
+            config = json.loads(nested.read(name))
+            package = config.get("package", "")
+            for key in ("client", "server", "mixins"):
+                for entry in config.get(key) or []:
+                    configs[package + "." + entry] = config
+        targets = {}
+        sites = collections.defaultdict(list)
+        for cls, config in sorted(configs.items()):
+            path = cls.replace(".", "/") + ".class"
+            if path not in nested.namelist():
+                continue
+            cf = ClassFile(io.BytesIO(nested.read(path)))
+            annotation = class_annotation(cf, "Lorg/spongepowered/asm/mixin/Mixin;")
+            if not annotation:
+                continue
+            raw = annotation.get("targets") or annotation.get("value")
+            if isinstance(raw, list) and raw and isinstance(raw[0], tuple):
+                raw = [v[1] for v in raw]
+            elif isinstance(raw, tuple):
+                raw = [raw[1]]
+            resolved = []
+            for value in raw or []:
+                text = value
+                if text.startswith("L") and text.endswith(";"):
+                    text = text[1:-1]
+                else:
+                    text = text.replace(".", "/")
+                resolved.append(text)
+            targets[cls] = resolved
+        for cls, target in sorted(targets.items()):
+            cf = ClassFile(io.BytesIO(nested.read(cls.replace(".", "/") + ".class")))
+            for method in cf.methods:
+                if not method.code:
+                    continue
+                seen = collections.Counter()
+                for insn in method.code.disassemble():
+                    if insn.mnemonic != "invokestatic":
+                        continue
+                    try:
+                        ref = cf.constants.get(insn.operands[0].value)
+                        owner = ref.class_.name.value
+                        entry = ref.name_and_type.name.value
+                        desc = ref.name_and_type.descriptor.value
+                    except Exception:
+                        continue
+                    if not owner.startswith("org/lwjgl/opengl/") and owner != GL_STATE_MANAGER.replace(".", "/"):
+                        continue
+                    simple = (GL_STATE_MANAGER if owner == GL_STATE_MANAGER.replace(".", "/")
+                              else owner.split("/")[-1])
+                    key = (simple, entry, desc)
+                    for vanilla in target:
+                        sites[(vanilla, cls, method.name.value, method.descriptor.value)].append(
+                            (simple, entry, desc, seen[key]))
+                    seen[key] += 1
+        return sites
+
+
+def class_annotation(cf, descriptor):
+    """The named values of one class-level annotation, or {} if absent."""
+    import struct
+    for attribute in cf.attributes:
+        if attribute.name.value not in ("RuntimeInvisibleAnnotations", "RuntimeVisibleAnnotations"):
+            continue
+        data = attribute.info
+        count = struct.unpack(">H", data[:2])[0]
+        offset = 2
+        for _ in range(count):
+            type_index = struct.unpack(">H", data[offset:offset + 2])[0]
+            offset += 2
+            pairs = struct.unpack(">H", data[offset:offset + 2])[0]
+            offset += 2
+            values = {}
+            for _ in range(pairs):
+                name_index = struct.unpack(">H", data[offset:offset + 2])[0]
+                offset += 2
+                key = cf.constants.get(name_index).value
+                value, offset = _annotation_value(cf, data, offset)
+                values[key] = value
+            if cf.constants.get(type_index).value == descriptor:
+                return values
+    return {}
+
+
+def _annotation_value(cf, data, offset):
+    import struct
+    tag = chr(data[offset])
+    offset += 1
+    if tag in "BCDFIJSZs":
+        index = struct.unpack(">H", data[offset:offset + 2])[0]
+        return cf.constants.get(index).value, offset + 2
+    if tag == "e":
+        return ("enum",), offset + 4
+    if tag == "c":
+        index = struct.unpack(">H", data[offset:offset + 2])[0]
+        return ("class", cf.constants.get(index).value), offset + 2
+    if tag == "@":
+        type_index = struct.unpack(">H", data[offset:offset + 2])[0]
+        offset += 2
+        pairs = struct.unpack(">H", data[offset:offset + 2])[0]
+        offset += 2
+        values = {}
+        for _ in range(pairs):
+            name_index = struct.unpack(">H", data[offset:offset + 2])[0]
+            offset += 2
+            key = cf.constants.get(name_index).value
+            value, offset = _annotation_value(cf, data, offset)
+            values[key] = value
+        return ("annotation", cf.constants.get(type_index).value, values), offset
+    if tag == "[":
+        count = struct.unpack(">H", data[offset:offset + 2])[0]
+        offset += 2
+        items = []
+        for _ in range(count):
+            value, offset = _annotation_value(cf, data, offset)
+            items.append(value)
+        return items, offset
+    raise SystemExit(f"::error::generator: unknown annotation element tag {tag!r}")
+
+
 def mixin_class_name(internal: str) -> str:
     return "VbGuard_" + re.sub(r"[^A-Za-z0-9_]", "_", internal)
 
@@ -301,8 +466,14 @@ SITE = """
 """
 
 
+def crumb(where, owner, name):
+    """Every handled call records itself, so a native crash names its culprit."""
+    return f'        {SHIM_PKG}.VeilGlShim.crumb("{where} -> {owner.split("/")[-1]}.{name}");'
+
+
 def hint_body(where, owner, name, d):
-    line = f'        {SHIM_PKG}.VeilGlShim.hint("{where} -> {owner.split("/")[-1]}.{name}");'
+    line = (crumb(where, owner, name) + "\n"
+            + f'        {SHIM_PKG}.VeilGlShim.hint("{where} -> {owner.split("/")[-1]}.{name}");')
     if d.ret == "V":
         return line
     return line + f"\n        return {d.default()};"
@@ -315,13 +486,13 @@ def site_body(owner, name, desc, where):
         if shim is None:
             return hint_body(where, owner, name, d)
         call = f"{SHIM_PKG}.VeilGlShim.{shim}({d.args()})"
-        return f"        {call};" if d.ret == "V" else f"        return {call};"
+        tail = f"        {call};" if d.ret == "V" else f"        return {call};"
+        return crumb(where, owner, name) + "\n" + tail
     shim = FORWARD.get((name, desc))
     if shim:
         call = f"{SHIM_PKG}.VeilGlShim.{shim}({d.args()})"
-        if d.ret == "V":
-            return f"        {call};"
-        return f"        return {call};"
+        tail = f"        {call};" if d.ret == "V" else f"        return {call};"
+        return crumb(where, owner, name) + "\n" + tail
     return hint_body(where, owner, name, d)
 
 
@@ -385,6 +556,131 @@ def generate(out_dir: str):
     return names, total_sites, total_forwarded
 
 
+def generate_veil_mixin_guards(out_dir: str):
+    """One guard mixin per (vanilla target, Veil mixin) pair.
+
+    The generated class targets the vanilla class and remembers which Veil mixin
+    its handlers came from. `VbVeilGuardPlugin` compares that against the class
+    being transformed: the mixins land on the same target at different
+    priorities, so a `@Redirect` may only be injected for the Veil mixin that was
+    just merged - see `veilbridge.veil_guard_prio`.
+    """
+    sites = collect_veil_mixin_sites()
+    if not sites:
+        raise SystemExit("::error::generator: no GL call sites found inside Veil's own mixins")
+
+    grouped = collections.defaultdict(dict)
+    for (vanilla, veil_mixin, method, mdesc), calls in sites.items():
+        grouped[(vanilla, veil_mixin)][(method, mdesc)] = calls
+
+    if os.path.isdir(out_dir):
+        shutil.rmtree(out_dir)
+    os.makedirs(out_dir)
+
+    total = forwarded = 0
+    names = []
+    priorities = {}
+    for (vanilla, veil_mixin) in sorted(grouped):
+        methods = grouped[(vanilla, veil_mixin)]
+        short = veil_mixin.split(".")[-1]
+        cls = mixin_class_name(veil_mixin)
+        names.append(cls)
+        body = []
+        index = 0
+        for (method, mdesc) in sorted(methods):
+            for owner, name, desc, ordinal in sorted(
+                    methods[(method, mdesc)], key=lambda c: (c[1], c[2], c[3])):
+                d = Desc(desc)
+                shim = (VANILLA_FORWARD.get((name, desc)) if owner == GL_STATE_MANAGER
+                        else FORWARD.get((name, desc)))
+                if shim:
+                    forwarded += 1
+                body.append(SITE.format(
+                    gl=f"{owner}.{name}{desc}",
+                    where=f"{short}.{method}",
+                    ordinal=ordinal,
+                    method=escape(method + mdesc),
+                    owner=owner, name=name, desc=escape(desc),
+                    target_owner=("com/mojang/blaze3d/platform/GlStateManager"
+                                  if owner == GL_STATE_MANAGER else "org/lwjgl/opengl/" + owner),
+                    ret=d.return_source(), handler=f"veil$veil$guard${index}",
+                    abstract="",
+                    params=d.param_source(),
+                    body=site_body(owner, name, desc, f"{short}.{method}"),
+                ))
+                index += 1
+        total += index
+        header = FILE_HEADER.format(
+            internal=veil_mixin, count=index, forwards=forwarded,
+            forwarded=", ".join(sorted({f"{c[1]}{c[2]}" for v in methods.values() for c in v})) or "none",
+            target=escape(vanilla.replace("/", ".")),
+            cls=cls, kind="abstract class",
+        )
+        header = header.replace("package veilbridge.guard;", f"package {VEIL_MIXIN_PACKAGE};")
+        # The plugin injects these handlers by hand, so what it needs from the
+        # class is the target method, the redirected call and the ordinal - as
+        # plain constants. Reading them back from the @Redirect annotation would
+        # work too, but only as long as the compile keeps annotations, and a
+        # reflection failure there would silently disable the whole layer.
+        sites_spec = "|".join(
+            f"{method}{mdesc}>{owner};{name}{desc};{ordinal}"
+            for (method, mdesc) in sorted(methods)
+            for owner, name, desc, ordinal in sorted(
+                methods[(method, mdesc)], key=lambda c: (c[1], c[2], c[3])))
+        extra = (
+            f'@Unique\n'
+            f'    private static final String veil$veilMixin = "{veil_mixin}";\n'
+            '    /** Generated site table: method(mdesc)>owner;call(desc);ordinal. */\n'
+            f'    static final String veil$sites = "{sites_spec}";\n')
+        text = header + "    " + extra + "".join(body) + "}\n"
+        text = text.replace(
+            "import org.spongepowered.asm.mixin.Mixin;",
+            "import org.spongepowered.asm.mixin.Mixin;\nimport org.spongepowered.asm.mixin.Unique;")
+        with open(os.path.join(out_dir, cls + ".java"), "w", encoding="utf-8") as handle:
+            handle.write(text)
+        priorities[cls] = veil_mixin
+
+    # The plugin needs the same table the generator just wrote, and it has to be
+    # checked too: a generated class whose entry is missing there would simply
+    # never apply, which looks exactly like a clean launch until the crash.
+    write_veil_guard_table(priorities)
+    return names, total, forwarded, priorities
+
+
+VEIL_GUARD_TABLE = "veil-vulkan-prototype/src/main/java/veilbridge/VbVeilGuards.java"
+
+
+def write_veil_guard_table(priorities):
+    """Generated Java table: generated guard class -> Veil mixin it protects."""
+    lines = [
+        "package veilbridge;",
+        "",
+        "/**",
+        " * Generated by veil-vulkan-prototype/tools/gen_lwjgl_guards.py, do not edit.",
+        " *",
+        " * <p>Each guard mixin in {@code foundry.veil.guard} sits on the same vanilla",
+        " * class as the Veil mixin whose GL calls it wraps. Those two apply to that class",
+        " * at the same time, so a {@code @Redirect} from the guard may only be injected",
+        " * while the Veil mixin is the one being merged - see",
+        " * {@link VbVeilGuardPlugin}. This class is the generated half of that decision.",
+        " */",
+        "final class VbVeilGuards {",
+        "    private VbVeilGuards() {}",
+        "",
+        "    /** {guard simple class name -> Veil mixin class name}. */",
+        "    static final java.util.Map<String, String> OWNER = java.util.Map.ofEntries(",
+    ]
+    entries = [f'        java.util.Map.entry("{cls}", "{mixin}")'
+               for cls, mixin in sorted(priorities.items())]
+    lines.append(",\n".join(entries))
+    lines.append("    );")
+    lines.append("}")
+    text = "\n".join(lines) + "\n"
+    with open(VEIL_GUARD_TABLE, "w", encoding="utf-8") as handle:
+        handle.write(text)
+    return VEIL_GUARD_TABLE
+
+
 _INTERFACES = {}
 
 
@@ -443,24 +739,72 @@ CONFIG_TEMPLATE = """{
 }"""
 
 
-def mixin_config_check(names) -> None:
+def mixin_config_check(names, path=GUARD_CONFIG, package=GUARD_PACKAGE, plugin=None) -> None:
     import json
-    with open(GUARD_CONFIG, encoding="utf-8") as handle:
+    with open(path, encoding="utf-8") as handle:
         config = json.load(handle)
     problems = []
-    if config.get("package") != GUARD_PACKAGE:
-        problems.append(f"package is {config.get('package')!r}, expected {GUARD_PACKAGE!r}")
-    if sorted(config.get("client", [])) != sorted(names):
-        missing = set(names) - set(config.get("client", []))
-        extra = set(config.get("client", [])) - set(names)
+    if config.get("package") != package:
+        problems.append(f"package is {config.get('package')!r}, expected {package!r}")
+    if plugin is not None and config.get("plugin") != plugin:
+        problems.append(f"plugin is {config.get('plugin')!r}, expected {plugin!r}")
+    # The main guard config lists its mixins under "client"; the guards over
+    # Veil's own mixins are declared as common ("mixins") because they only exist
+    # where Minecraft's class loader resolves the target.
+    listed = config.get("mixins")
+    if listed is None:
+        listed = config.get("client", [])
+    if sorted(listed) != sorted(names):
+        missing = set(names) - set(listed)
+        extra = set(listed) - set(names)
         problems.append(f"{len(missing)} guard mixin(s) missing, {len(extra)} stale")
     if problems:
         for problem in problems:
-            print(f"::error::GUARD {GUARD_CONFIG}: {problem}")
+            print(f"::error::GUARD {path}: {problem}")
         print("::error::GUARD run tools/gen_lwjgl_guards.py and commit the result")
         sys.exit(1)
-    print(f"guard ok: {len(names)} guard mixins are registered in {GUARD_CONFIG} "
-          f"under package {GUARD_PACKAGE}")
+    print(f"guard ok: {len(names)} guard mixins are registered in {path} "
+          f"under package {package}")
+
+
+def diff_tree(committed_dir, generated_dir, label):
+    """Byte-for-byte diff of a committed generated tree against a fresh one."""
+    problems = []
+    committed = sorted(f for f in os.listdir(committed_dir) if f.endswith(".java")
+                       ) if os.path.isdir(committed_dir) else []
+    generated = sorted(f for f in os.listdir(generated_dir) if f.endswith(".java"))
+    if committed != generated:
+        problems.append(f"{label}: file set differs: {len(committed)} committed, "
+                        f"{len(generated)} generated")
+    for name in set(committed) & set(generated):
+        with open(os.path.join(committed_dir, name), encoding="utf-8") as a, \
+                open(os.path.join(generated_dir, name), encoding="utf-8") as b:
+            if a.read() != b.read():
+                problems.append(f"{label}: {name} is stale")
+    return problems
+
+
+def write_veil_mixin_config(names, path=VEIL_MIXIN_CONFIG):
+    """Its own config, because these mixins live in Veil's package tree.
+
+    They have to sit in `foundry.veil.guard` to be able to extend/see Veil's own
+    mixin state, and Mixin resolves entries relative to `package`, which 0.5.0
+    already proved the hard way.
+    """
+    import json
+    config = json.loads(CONFIG_TEMPLATE)
+    config["package"] = VEIL_MIXIN_PACKAGE
+    config["plugin"] = MIXIN_PLUGIN
+    # Not "client": this config is only really loaded when Minecraft's class
+    # loader resolves the target. Declaring it as a common config means it also
+    # exists on a dedicated server, where Veil's client mixins are absent and every
+    # guard simply finds nothing to protect.
+    config.pop("client", None)
+    config["mixins"] = sorted(names)
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(config, handle, indent=4)
+        handle.write("\n")
+    return path
 
 
 def main():
@@ -468,6 +812,9 @@ def main():
     if "--check-mixin-list" in sys.argv:
         names, _total, _forwarded = generate(tempfile.mkdtemp())
         mixin_config_check(names)
+        veil_names, _t, _f, _p = generate_veil_mixin_guards(tempfile.mkdtemp())
+        mixin_config_check(veil_names, VEIL_MIXIN_CONFIG, VEIL_MIXIN_PACKAGE,
+                           plugin=MIXIN_PLUGIN)
         return
     if not os.path.exists(VEIL_WRAPPER):
         raise SystemExit(f"::error::generator: missing {VEIL_WRAPPER}")
@@ -476,26 +823,21 @@ def main():
     print(f"generated {len(names)} guard mixins, {total} call sites, "
           f"{forwarded} forwarded, {total - forwarded} degraded")
 
+    tmp_veil = tempfile.mkdtemp()
+    veil_names, veil_total, veil_forwarded, prioritised = generate_veil_mixin_guards(tmp_veil)
+    print(f"generated {len(veil_names)} guards over Veil's own mixins, {veil_total} call sites, "
+          f"{veil_forwarded} forwarded, {veil_total - veil_forwarded} degraded")
+
     if check:
-        problems = []
-        committed = sorted(f for f in os.listdir(OUT_DIR) if f.endswith(".java")
-                           ) if os.path.isdir(OUT_DIR) else []
-        generated = sorted(os.listdir(tmp))
-        if committed != generated:
-            problems.append(f"file set differs: {len(committed)} committed, "
-                            f"{len(generated)} generated")
-        for name in set(committed) & set(generated):
-            with open(os.path.join(OUT_DIR, name), encoding="utf-8") as a, \
-                    open(os.path.join(tmp, name), encoding="utf-8") as b:
-                if a.read() != b.read():
-                    problems.append(f"{name} is stale")
+        problems = diff_tree(OUT_DIR, tmp, "guard")
+        problems += diff_tree(VEIL_MIXIN_DIR, tmp_veil, "veil-guard")
         if problems:
             for problem in problems:
                 print(f"::error::GUARD {problem}")
             print("::error::GUARD run tools/gen_lwjgl_guards.py and commit the result")
             sys.exit(1)
-        print(f"guard ok: {len(generated)} guard mixins match the Veil jar")
-        return
+        print(f"guard ok: {len(os.listdir(tmp))} generated guard mixins match the Veil jar")
+        print(f"guard ok: {len(os.listdir(tmp_veil))} guards over Veil's own mixins match the Veil jar")
 
     if os.path.isdir(OUT_DIR):
         shutil.rmtree(OUT_DIR)
@@ -503,6 +845,13 @@ def main():
     write_mixin_config(names)
     print(f"wrote {GUARD_CONFIG} with {len(names)} entries")
     print(f"wrote {OUT_DIR}")
+
+    if os.path.isdir(VEIL_MIXIN_DIR):
+        shutil.rmtree(VEIL_MIXIN_DIR)
+    shutil.copytree(tmp_veil, VEIL_MIXIN_DIR)
+    write_veil_mixin_config(veil_names)
+    print(f"wrote {VEIL_MIXIN_CONFIG} with {len(veil_names)} entries")
+    print(f"wrote {VEIL_MIXIN_DIR}")
 
 
 if __name__ == "__main__":

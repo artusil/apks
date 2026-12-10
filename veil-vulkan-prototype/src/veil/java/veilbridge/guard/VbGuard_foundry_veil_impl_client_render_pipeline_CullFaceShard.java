@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_pipeline_CullFaceS
             target = "Lorg/lwjgl/opengl/GL11C;glCullFace(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0) {
+        veilbridge.VeilGlShim.crumb("CullFaceShard.lambda$new$0 -> GL11C.glCullFace");
         veilbridge.VeilGlShim.hint("CullFaceShard.lambda$new$0 -> GL11C.glCullFace");
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_pipeline_CullFaceS
             target = "Lorg/lwjgl/opengl/GL11C;glCullFace(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0) {
+        veilbridge.VeilGlShim.crumb("CullFaceShard.lambda$new$1 -> GL11C.glCullFace");
         veilbridge.VeilGlShim.hint("CullFaceShard.lambda$new$1 -> GL11C.glCullFace");
     }
 }

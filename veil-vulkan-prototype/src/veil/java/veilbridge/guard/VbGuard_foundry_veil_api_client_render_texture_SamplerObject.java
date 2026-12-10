@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
             target = "Lorg/lwjgl/opengl/GL33C;glBindSampler(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("SamplerObject.bind -> GL33C.glBindSampler");
         veilbridge.VeilGlShim.hint("SamplerObject.bind -> GL33C.glBindSampler");
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glCreateSamplers()I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$1() {
+        veilbridge.VeilGlShim.crumb("SamplerObject.create -> ARBDirectStateAccess.glCreateSamplers");
         veilbridge.VeilGlShim.hint("SamplerObject.create -> ARBDirectStateAccess.glCreateSamplers");
         return 0;
     }
@@ -42,6 +44,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
             target = "Lorg/lwjgl/opengl/GL33C;glGenSamplers()I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$2() {
+        veilbridge.VeilGlShim.crumb("SamplerObject.create -> GL33C.glGenSamplers");
         veilbridge.VeilGlShim.hint("SamplerObject.create -> GL33C.glGenSamplers");
         return 0;
     }
@@ -51,6 +54,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glCreateSamplers(Ljava/nio/IntBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$3(java.nio.IntBuffer arg0) {
+        veilbridge.VeilGlShim.crumb("SamplerObject.create -> ARBDirectStateAccess.glCreateSamplers");
         veilbridge.VeilGlShim.hint("SamplerObject.create -> ARBDirectStateAccess.glCreateSamplers");
     }
 
@@ -59,6 +63,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
             target = "Lorg/lwjgl/opengl/GL33C;glGenSamplers(Ljava/nio/IntBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$4(java.nio.IntBuffer arg0) {
+        veilbridge.VeilGlShim.crumb("SamplerObject.create -> GL33C.glGenSamplers");
         veilbridge.VeilGlShim.hint("SamplerObject.create -> GL33C.glGenSamplers");
     }
 
@@ -67,6 +72,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
             target = "Lorg/lwjgl/opengl/GL33C;glDeleteSamplers(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0) {
+        veilbridge.VeilGlShim.crumb("SamplerObject.free -> GL33C.glDeleteSamplers");
         veilbridge.VeilGlShim.hint("SamplerObject.free -> GL33C.glDeleteSamplers");
     }
 
@@ -75,6 +81,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
             target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameterf(IIF)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$6(int arg0, int arg1, float arg2) {
+        veilbridge.VeilGlShim.crumb("SamplerObject.setAnisotropy -> GL33C.glSamplerParameterf");
         veilbridge.VeilGlShim.hint("SamplerObject.setAnisotropy -> GL33C.glSamplerParameterf");
     }
 
@@ -83,6 +90,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
             target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameterfv(IILjava/nio/FloatBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$7(int arg0, int arg1, java.nio.FloatBuffer arg2) {
+        veilbridge.VeilGlShim.crumb("SamplerObject.setBorderColor -> GL33C.glSamplerParameterfv");
         veilbridge.VeilGlShim.hint("SamplerObject.setBorderColor -> GL33C.glSamplerParameterfv");
     }
 
@@ -91,6 +99,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
             target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteriv(IILjava/nio/IntBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$8(int arg0, int arg1, java.nio.IntBuffer arg2) {
+        veilbridge.VeilGlShim.crumb("SamplerObject.setBorderColor -> GL33C.glSamplerParameteriv");
         veilbridge.VeilGlShim.hint("SamplerObject.setBorderColor -> GL33C.glSamplerParameteriv");
     }
 
@@ -99,6 +108,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
             target = "Lorg/lwjgl/opengl/GL33C;glGetSamplerParameterIiv(IILjava/nio/IntBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$9(int arg0, int arg1, java.nio.IntBuffer arg2) {
+        veilbridge.VeilGlShim.crumb("SamplerObject.setBorderColorI -> GL33C.glGetSamplerParameterIiv");
         veilbridge.VeilGlShim.hint("SamplerObject.setBorderColorI -> GL33C.glGetSamplerParameterIiv");
     }
 
@@ -107,6 +117,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
             target = "Lorg/lwjgl/opengl/GL33C;glGetSamplerParameterIuiv(IILjava/nio/IntBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$10(int arg0, int arg1, java.nio.IntBuffer arg2) {
+        veilbridge.VeilGlShim.crumb("SamplerObject.setBorderColorUI -> GL33C.glGetSamplerParameterIuiv");
         veilbridge.VeilGlShim.hint("SamplerObject.setBorderColorUI -> GL33C.glGetSamplerParameterIuiv");
     }
 
@@ -115,6 +126,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
             target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$11(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("SamplerObject.setCompareFunc -> GL33C.glSamplerParameteri");
         veilbridge.VeilGlShim.hint("SamplerObject.setCompareFunc -> GL33C.glSamplerParameteri");
     }
 
@@ -123,6 +135,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
             target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$12(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("SamplerObject.setCompareFunc -> GL33C.glSamplerParameteri");
         veilbridge.VeilGlShim.hint("SamplerObject.setCompareFunc -> GL33C.glSamplerParameteri");
     }
 
@@ -131,6 +144,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
             target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V", ordinal = 2),
             require = 0, remap = false)
     private static void veil$gl$guard$13(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("SamplerObject.setCompareFunc -> GL33C.glSamplerParameteri");
         veilbridge.VeilGlShim.hint("SamplerObject.setCompareFunc -> GL33C.glSamplerParameteri");
     }
 
@@ -139,6 +153,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
             target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$14(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("SamplerObject.setCubeMapSeamless -> GL33C.glSamplerParameteri");
         veilbridge.VeilGlShim.hint("SamplerObject.setCubeMapSeamless -> GL33C.glSamplerParameteri");
     }
 
@@ -147,6 +162,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
             target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$15(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("SamplerObject.setFilter -> GL33C.glSamplerParameteri");
         veilbridge.VeilGlShim.hint("SamplerObject.setFilter -> GL33C.glSamplerParameteri");
     }
 
@@ -155,6 +171,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
             target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$16(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("SamplerObject.setFilter -> GL33C.glSamplerParameteri");
         veilbridge.VeilGlShim.hint("SamplerObject.setFilter -> GL33C.glSamplerParameteri");
     }
 
@@ -163,6 +180,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
             target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$17(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("SamplerObject.setFilter -> GL33C.glSamplerParameteri");
         veilbridge.VeilGlShim.hint("SamplerObject.setFilter -> GL33C.glSamplerParameteri");
     }
 
@@ -171,6 +189,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
             target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$18(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("SamplerObject.setFilter -> GL33C.glSamplerParameteri");
         veilbridge.VeilGlShim.hint("SamplerObject.setFilter -> GL33C.glSamplerParameteri");
     }
 
@@ -179,6 +198,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
             target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$19(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("SamplerObject.setWrap -> GL33C.glSamplerParameteri");
         veilbridge.VeilGlShim.hint("SamplerObject.setWrap -> GL33C.glSamplerParameteri");
     }
 
@@ -187,6 +207,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
             target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$20(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("SamplerObject.setWrap -> GL33C.glSamplerParameteri");
         veilbridge.VeilGlShim.hint("SamplerObject.setWrap -> GL33C.glSamplerParameteri");
     }
 
@@ -195,6 +216,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
             target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V", ordinal = 2),
             require = 0, remap = false)
     private static void veil$gl$guard$21(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("SamplerObject.setWrap -> GL33C.glSamplerParameteri");
         veilbridge.VeilGlShim.hint("SamplerObject.setWrap -> GL33C.glSamplerParameteri");
     }
 
@@ -203,6 +225,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
             target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$22(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("SamplerObject.setWrapX -> GL33C.glSamplerParameteri");
         veilbridge.VeilGlShim.hint("SamplerObject.setWrapX -> GL33C.glSamplerParameteri");
     }
 
@@ -211,6 +234,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
             target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$23(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("SamplerObject.setWrapY -> GL33C.glSamplerParameteri");
         veilbridge.VeilGlShim.hint("SamplerObject.setWrapY -> GL33C.glSamplerParameteri");
     }
 
@@ -219,6 +243,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
             target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$24(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("SamplerObject.setWrapZ -> GL33C.glSamplerParameteri");
         veilbridge.VeilGlShim.hint("SamplerObject.setWrapZ -> GL33C.glSamplerParameteri");
     }
 
@@ -227,6 +252,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
             target = "Lorg/lwjgl/opengl/GL33C;glBindSampler(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$25(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("SamplerObject.unbind -> GL33C.glBindSampler");
         veilbridge.VeilGlShim.hint("SamplerObject.unbind -> GL33C.glBindSampler");
     }
 }

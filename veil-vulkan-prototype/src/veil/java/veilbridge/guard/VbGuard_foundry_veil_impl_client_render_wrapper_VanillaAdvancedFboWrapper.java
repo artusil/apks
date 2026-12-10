@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_VanillaAdv
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("VanillaAdvancedFboWrapper.bindDraw -> GlStateManager._glBindFramebuffer");
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_VanillaAdv
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_bindTexture(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0) {
+        veilbridge.VeilGlShim.crumb("VanillaAdvancedFboWrapper.hasStencilAttachment -> GlStateManager._bindTexture");
         veilbridge.VeilGlShim.glBindTexture2DState(arg0);
     }
 
@@ -41,6 +43,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_VanillaAdv
             target = "Lorg/lwjgl/opengl/GL30C;glGetTexLevelParameteri(III)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$2(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("VanillaAdvancedFboWrapper.hasStencilAttachment -> GL30C.glGetTexLevelParameteri");
         veilbridge.VeilGlShim.hint("VanillaAdvancedFboWrapper.hasStencilAttachment -> GL30C.glGetTexLevelParameteri");
         return 0;
     }

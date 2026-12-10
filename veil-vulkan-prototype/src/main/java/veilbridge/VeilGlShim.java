@@ -232,6 +232,82 @@ public final class VeilGlShim {
     }
     private static final java.util.Set<String> TRACE_LOGGED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
+    // ---- breadcrumbs: name the call the JVM died on ----------------------
+    //
+    // The 0.5.2 client log stops on the last line the bridge itself printed and
+    // then only shows `C [lwjgl_opengl.dll+0xe5f5]`. A native fault leaves no
+    // Java stack in the log - the frames that would name the offending call go
+    // to hs_err_pid*.log, which is exactly the blindness that made 0.4.1-0.4.4
+    // move the crash one call site at a time. So every guarded call records
+    // itself in a small ring buffer and a daemon thread keeps the tail of that
+    // buffer in `veil-gl-bridge-last-calls.log` in the game directory, which
+    // survives a native crash.
+    //
+    // Recording is a volatile write and an increment: the description is a
+    // constant baked into the generated handler, so nothing is allocated per
+    // frame and the hot path stays a couple of nanoseconds.
+    public static final String BREADCRUMB_FILE = "veil-gl-bridge-last-calls.log";
+    private static final int BREADCRUMB_SLOTS = 128;
+    private static final String[] BREADCRUMBS = new String[BREADCRUMB_SLOTS];
+    private static final java.util.concurrent.atomic.AtomicLong BREADCRUMB_COUNT =
+            new java.util.concurrent.atomic.AtomicLong();
+    private static final java.util.concurrent.atomic.AtomicLong BREADCRUMB_FLUSHED =
+            new java.util.concurrent.atomic.AtomicLong(-1);
+
+    /** Records one handled GL call. Called from every generated guard handler. */
+    public static void crumb(String what) {
+        long n = BREADCRUMB_COUNT.incrementAndGet();
+        BREADCRUMBS[(int) (n & (BREADCRUMB_SLOTS - 1))] = what;
+        arm();
+    }
+
+    private static volatile boolean armed;
+
+    private static synchronized void arm() {
+        if (armed) {
+            return;
+        }
+        armed = true;
+        Thread watcher = new Thread(VeilGlShim::breadcrumbLoop, "veil-gl-bridge-breadcrumbs");
+        watcher.setDaemon(true);
+        watcher.start();
+    }
+
+    /**
+     * Keeps the last calls on disk without touching the render thread. The file
+     * is rewritten only when new calls arrived, at most a few times a second, so
+     * a crash found in the next log can be read back without asking for an
+     * hs_err dump.
+     */
+    private static void breadcrumbLoop() {
+        while (true) {
+            try {
+                Thread.sleep(500L);
+            } catch (InterruptedException e) {
+                return;
+            }
+            long seen = BREADCRUMB_COUNT.get();
+            if (seen == BREADCRUMB_FLUSHED.get()) {
+                continue;
+            }
+            BREADCRUMB_FLUSHED.set(seen);
+            StringBuilder out = new StringBuilder(4096);
+            out.append("veil_gl_bridge: last guarded Veil GL calls, oldest first\n");
+            for (int i = 0; i < BREADCRUMB_SLOTS; i++) {
+                String crumb = BREADCRUMBS[(int) ((seen - BREADCRUMB_SLOTS + 1 + i) & (BREADCRUMB_SLOTS - 1))];
+                if (crumb != null) {
+                    out.append("  ").append(crumb).append('\n');
+                }
+            }
+            try (java.io.Writer writer = new java.io.OutputStreamWriter(
+                    new java.io.FileOutputStream(BREADCRUMB_FILE), java.nio.charset.StandardCharsets.UTF_8)) {
+                writer.write(out.toString());
+            } catch (Throwable ignored) {
+                // A read-only game directory is not a reason to break rendering.
+            }
+        }
+    }
+
     /**
      * Pixel upload into a cube-map face, used by {@code DynamicCubemapTexture}
      * (sky and other Veil cubemaps). VulkanMod binds and stores cube maps under

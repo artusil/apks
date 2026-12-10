@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_block_Shade
             target = "Lorg/lwjgl/opengl/GL15C;glGenBuffers()I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$0() {
+        veilbridge.VeilGlShim.crumb("ShaderBlockImpl.createBuffer -> GL15C.glGenBuffers");
         veilbridge.VeilGlShim.hint("ShaderBlockImpl.createBuffer -> GL15C.glGenBuffers");
         return 0;
     }
@@ -34,6 +35,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_block_Shade
             target = "Lorg/lwjgl/opengl/GL15C;glBufferData(IJI)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, long arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("ShaderBlockImpl.resize -> GL15C.glBufferData");
         veilbridge.VeilGlShim.glBufferData(arg0, arg1, arg2);
     }
 
@@ -42,6 +44,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_block_Shade
             target = "Lorg/lwjgl/opengl/GL15C;glBufferSubData(IJLjava/nio/ByteBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, long arg1, java.nio.ByteBuffer arg2) {
+        veilbridge.VeilGlShim.crumb("ShaderBlockImpl.write -> GL15C.glBufferSubData");
         veilbridge.VeilGlShim.hint("ShaderBlockImpl.write -> GL15C.glBufferSubData");
     }
 }

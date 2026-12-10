@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_block_Shade
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glCreateBuffers()I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$0() {
+        veilbridge.VeilGlShim.crumb("ShaderBlockImpl.createBuffer -> ARBDirectStateAccess.glCreateBuffers");
         veilbridge.VeilGlShim.hint("ShaderBlockImpl.createBuffer -> ARBDirectStateAccess.glCreateBuffers");
         return 0;
     }
@@ -34,6 +35,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_block_Shade
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glNamedBufferData(IJI)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, long arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("ShaderBlockImpl.resize -> ARBDirectStateAccess.glNamedBufferData");
         veilbridge.VeilGlShim.hint("ShaderBlockImpl.resize -> ARBDirectStateAccess.glNamedBufferData");
     }
 
@@ -42,6 +44,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_block_Shade
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glNamedBufferSubData(IJLjava/nio/ByteBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, long arg1, java.nio.ByteBuffer arg2) {
+        veilbridge.VeilGlShim.crumb("ShaderBlockImpl.write -> ARBDirectStateAccess.glNamedBufferSubData");
         veilbridge.VeilGlShim.hint("ShaderBlockImpl.write -> ARBDirectStateAccess.glNamedBufferSubData");
     }
 }

@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_LegacyVerte
             target = "Lorg/lwjgl/opengl/GL33C;glDisableVertexAttribArray(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0) {
+        veilbridge.VeilGlShim.crumb("LegacyVertexAttribBindingBuilder.clearVertexAttributes -> GL33C.glDisableVertexAttribArray");
         veilbridge.VeilGlShim.hint("LegacyVertexAttribBindingBuilder.clearVertexAttributes -> GL33C.glDisableVertexAttribArray");
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_LegacyVerte
             target = "Lorg/lwjgl/opengl/GL33C;glDisableVertexAttribArray(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0) {
+        veilbridge.VeilGlShim.crumb("LegacyVertexAttribBindingBuilder.removeAttribute -> GL33C.glDisableVertexAttribArray");
         veilbridge.VeilGlShim.hint("LegacyVertexAttribBindingBuilder.removeAttribute -> GL33C.glDisableVertexAttribArray");
     }
 
@@ -41,6 +43,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_LegacyVerte
             target = "Lorg/lwjgl/opengl/GL33C;glEnableVertexAttribArray(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0) {
+        veilbridge.VeilGlShim.crumb("LegacyVertexAttribBindingBuilder.setVertexAttribute -> GL33C.glEnableVertexAttribArray");
         veilbridge.VeilGlShim.hint("LegacyVertexAttribBindingBuilder.setVertexAttribute -> GL33C.glEnableVertexAttribArray");
     }
 
@@ -49,6 +52,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_LegacyVerte
             target = "Lorg/lwjgl/opengl/GL33C;glEnableVertexAttribArray(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0) {
+        veilbridge.VeilGlShim.crumb("LegacyVertexAttribBindingBuilder.setVertexIAttribute -> GL33C.glEnableVertexAttribArray");
         veilbridge.VeilGlShim.hint("LegacyVertexAttribBindingBuilder.setVertexIAttribute -> GL33C.glEnableVertexAttribArray");
     }
 
@@ -57,6 +61,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_LegacyVerte
             target = "Lorg/lwjgl/opengl/GL33C;glEnableVertexAttribArray(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0) {
+        veilbridge.VeilGlShim.crumb("LegacyVertexAttribBindingBuilder.setVertexLAttribute -> GL33C.glEnableVertexAttribArray");
         veilbridge.VeilGlShim.hint("LegacyVertexAttribBindingBuilder.setVertexLAttribute -> GL33C.glEnableVertexAttribArray");
     }
 }

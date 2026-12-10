@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/GL42C;glGetActiveUniform(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;)Ljava/lang/String;", ordinal = 0),
             require = 0, remap = false)
     private static java.lang.String veil$gl$guard$0(int arg0, int arg1, int arg2, java.nio.IntBuffer arg3, java.nio.IntBuffer arg4) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> GL42C.glGetActiveUniform");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> GL42C.glGetActiveUniform");
         return null;
     }
@@ -34,6 +35,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/GL42C;glGetActiveUniform(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;)Ljava/lang/String;", ordinal = 1),
             require = 0, remap = false)
     private static java.lang.String veil$gl$guard$1(int arg0, int arg1, int arg2, java.nio.IntBuffer arg3, java.nio.IntBuffer arg4) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> GL42C.glGetActiveUniform");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> GL42C.glGetActiveUniform");
         return null;
     }
@@ -43,6 +45,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/GL42C;glGetActiveUniformBlockName(III)Ljava/lang/String;", ordinal = 0),
             require = 0, remap = false)
     private static java.lang.String veil$gl$guard$2(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> GL42C.glGetActiveUniformBlockName");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> GL42C.glGetActiveUniformBlockName");
         return null;
     }
@@ -52,6 +55,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/GL42C;glGetActiveUniformBlocki(III)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$3(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> GL42C.glGetActiveUniformBlocki");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> GL42C.glGetActiveUniformBlocki");
         return 0;
     }
@@ -61,6 +65,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/GL42C;glGetActiveUniformBlocki(III)I", ordinal = 1),
             require = 0, remap = false)
     private static int veil$gl$guard$4(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> GL42C.glGetActiveUniformBlocki");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> GL42C.glGetActiveUniformBlocki");
         return 0;
     }
@@ -70,6 +75,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/GL42C;glGetActiveUniformBlockiv(IIILjava/nio/IntBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0, int arg1, int arg2, java.nio.IntBuffer arg3) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> GL42C.glGetActiveUniformBlockiv");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> GL42C.glGetActiveUniformBlockiv");
     }
 
@@ -78,6 +84,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/GL42C;glGetActiveUniformsi(III)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$6(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> GL42C.glGetActiveUniformsi");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> GL42C.glGetActiveUniformsi");
         return 0;
     }
@@ -87,6 +94,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/ARBProgramInterfaceQuery;glGetProgramInterfacei(III)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$7(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramInterfacei");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramInterfacei");
         return 0;
     }
@@ -96,6 +104,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/ARBProgramInterfaceQuery;glGetProgramInterfacei(III)I", ordinal = 1),
             require = 0, remap = false)
     private static int veil$gl$guard$8(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramInterfacei");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramInterfacei");
         return 0;
     }
@@ -105,6 +114,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/ARBProgramInterfaceQuery;glGetProgramInterfacei(III)I", ordinal = 2),
             require = 0, remap = false)
     private static int veil$gl$guard$9(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramInterfacei");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramInterfacei");
         return 0;
     }
@@ -114,6 +124,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/ARBProgramInterfaceQuery;glGetProgramResourceName(IIII)Ljava/lang/String;", ordinal = 0),
             require = 0, remap = false)
     private static java.lang.String veil$gl$guard$10(int arg0, int arg1, int arg2, int arg3) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramResourceName");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramResourceName");
         return null;
     }
@@ -123,6 +134,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/ARBProgramInterfaceQuery;glGetProgramResourceName(IIII)Ljava/lang/String;", ordinal = 1),
             require = 0, remap = false)
     private static java.lang.String veil$gl$guard$11(int arg0, int arg1, int arg2, int arg3) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramResourceName");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramResourceName");
         return null;
     }
@@ -132,6 +144,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/ARBProgramInterfaceQuery;glGetProgramResourceName(IIII)Ljava/lang/String;", ordinal = 2),
             require = 0, remap = false)
     private static java.lang.String veil$gl$guard$12(int arg0, int arg1, int arg2, int arg3) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramResourceName");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramResourceName");
         return null;
     }
@@ -141,6 +154,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/ARBProgramInterfaceQuery;glGetProgramResourceName(IIII)Ljava/lang/String;", ordinal = 3),
             require = 0, remap = false)
     private static java.lang.String veil$gl$guard$13(int arg0, int arg1, int arg2, int arg3) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramResourceName");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramResourceName");
         return null;
     }
@@ -150,6 +164,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/ARBProgramInterfaceQuery;glGetProgramResourceName(IIII)Ljava/lang/String;", ordinal = 4),
             require = 0, remap = false)
     private static java.lang.String veil$gl$guard$14(int arg0, int arg1, int arg2, int arg3) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramResourceName");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramResourceName");
         return null;
     }
@@ -159,6 +174,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/ARBProgramInterfaceQuery;glGetProgramResourceiv(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;Ljava/nio/IntBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$15(int arg0, int arg1, int arg2, java.nio.IntBuffer arg3, java.nio.IntBuffer arg4, java.nio.IntBuffer arg5) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramResourceiv");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramResourceiv");
     }
 
@@ -167,6 +183,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/ARBProgramInterfaceQuery;glGetProgramResourceiv(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;Ljava/nio/IntBuffer;)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$16(int arg0, int arg1, int arg2, java.nio.IntBuffer arg3, java.nio.IntBuffer arg4, java.nio.IntBuffer arg5) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramResourceiv");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramResourceiv");
     }
 
@@ -175,6 +192,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/ARBProgramInterfaceQuery;glGetProgramResourceiv(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;Ljava/nio/IntBuffer;)V", ordinal = 2),
             require = 0, remap = false)
     private static void veil$gl$guard$17(int arg0, int arg1, int arg2, java.nio.IntBuffer arg3, java.nio.IntBuffer arg4, java.nio.IntBuffer arg5) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramResourceiv");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramResourceiv");
     }
 
@@ -183,6 +201,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/ARBProgramInterfaceQuery;glGetProgramResourceiv(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;Ljava/nio/IntBuffer;)V", ordinal = 3),
             require = 0, remap = false)
     private static void veil$gl$guard$18(int arg0, int arg1, int arg2, java.nio.IntBuffer arg3, java.nio.IntBuffer arg4, java.nio.IntBuffer arg5) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramResourceiv");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramResourceiv");
     }
 
@@ -191,6 +210,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/ARBProgramInterfaceQuery;glGetProgramResourceiv(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;Ljava/nio/IntBuffer;)V", ordinal = 4),
             require = 0, remap = false)
     private static void veil$gl$guard$19(int arg0, int arg1, int arg2, java.nio.IntBuffer arg3, java.nio.IntBuffer arg4, java.nio.IntBuffer arg5) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramResourceiv");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramResourceiv");
     }
 
@@ -199,6 +219,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/ARBProgramInterfaceQuery;glGetProgramResourceiv(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;Ljava/nio/IntBuffer;)V", ordinal = 5),
             require = 0, remap = false)
     private static void veil$gl$guard$20(int arg0, int arg1, int arg2, java.nio.IntBuffer arg3, java.nio.IntBuffer arg4, java.nio.IntBuffer arg5) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramResourceiv");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramResourceiv");
     }
 
@@ -207,6 +228,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/ARBProgramInterfaceQuery;glGetProgramResourceiv(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;Ljava/nio/IntBuffer;)V", ordinal = 6),
             require = 0, remap = false)
     private static void veil$gl$guard$21(int arg0, int arg1, int arg2, java.nio.IntBuffer arg3, java.nio.IntBuffer arg4, java.nio.IntBuffer arg5) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramResourceiv");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> ARBProgramInterfaceQuery.glGetProgramResourceiv");
     }
 
@@ -215,6 +237,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/GL42C;glGetProgrami(II)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$22(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> GL42C.glGetProgrami");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> GL42C.glGetProgrami");
         return 0;
     }
@@ -224,6 +247,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/GL42C;glGetProgrami(II)I", ordinal = 1),
             require = 0, remap = false)
     private static int veil$gl$guard$23(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> GL42C.glGetProgrami");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> GL42C.glGetProgrami");
         return 0;
     }
@@ -233,6 +257,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/GL42C;glGetProgrami(II)I", ordinal = 2),
             require = 0, remap = false)
     private static int veil$gl$guard$24(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> GL42C.glGetProgrami");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> GL42C.glGetProgrami");
         return 0;
     }
@@ -242,6 +267,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/GL42C;glGetProgrami(II)I", ordinal = 3),
             require = 0, remap = false)
     private static int veil$gl$guard$25(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> GL42C.glGetProgrami");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> GL42C.glGetProgrami");
         return 0;
     }
@@ -251,6 +277,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/GL42C;glGetUniformLocation(ILjava/lang/CharSequence;)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$26(int arg0, java.lang.CharSequence arg1) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> GL42C.glGetUniformLocation");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> GL42C.glGetUniformLocation");
         return 0;
     }
@@ -260,6 +287,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/GL42C;glGetUniformLocation(ILjava/lang/CharSequence;)I", ordinal = 1),
             require = 0, remap = false)
     private static int veil$gl$guard$27(int arg0, java.lang.CharSequence arg1) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> GL42C.glGetUniformLocation");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> GL42C.glGetUniformLocation");
         return 0;
     }
@@ -269,6 +297,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
             target = "Lorg/lwjgl/opengl/GL42C;glGetUniformLocation(ILjava/lang/CharSequence;)I", ordinal = 2),
             require = 0, remap = false)
     private static int veil$gl$guard$28(int arg0, java.lang.CharSequence arg1) {
+        veilbridge.VeilGlShim.crumb("ShaderUniformCache.updateUniforms -> GL42C.glGetUniformLocation");
         veilbridge.VeilGlShim.hint("ShaderUniformCache.updateUniforms -> GL42C.glGetUniformLocation");
         return 0;
     }

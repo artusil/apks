@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_dynamicbuffer_Dyna
             target = "Lorg/lwjgl/opengl/GL12C;glGenTextures(Ljava/nio/IntBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(java.nio.IntBuffer arg0) {
+        veilbridge.VeilGlShim.crumb("DynamicBufferManager.<init> -> GL12C.glGenTextures");
         veilbridge.VeilGlShim.glGenTextures(arg0);
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_dynamicbuffer_Dyna
             target = "Lorg/lwjgl/opengl/GL12C;glDeleteTextures(Ljava/nio/IntBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(java.nio.IntBuffer arg0) {
+        veilbridge.VeilGlShim.crumb("DynamicBufferManager.free -> GL12C.glDeleteTextures");
         veilbridge.VeilGlShim.glDeleteTextures(arg0);
     }
 }

@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_api_quasar_particle_RenderStyle {
             target = "Lorg/lwjgl/opengl/GL15C;glBufferData(IJI)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, long arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("RenderStyle.render -> GL15C.glBufferData");
         veilbridge.VeilGlShim.glBufferData(arg0, arg1, arg2);
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_api_quasar_particle_RenderStyle {
             target = "Lorg/lwjgl/opengl/GL15C;glBufferSubData(IJLjava/nio/ByteBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, long arg1, java.nio.ByteBuffer arg2) {
+        veilbridge.VeilGlShim.crumb("RenderStyle.render -> GL15C.glBufferSubData");
         veilbridge.VeilGlShim.hint("RenderStyle.render -> GL15C.glBufferSubData");
     }
 
@@ -41,6 +43,7 @@ public abstract class VbGuard_foundry_veil_api_quasar_particle_RenderStyle {
             target = "Lorg/lwjgl/opengl/GL15C;nglBufferSubData(IJJJ)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, long arg1, long arg2, long arg3) {
+        veilbridge.VeilGlShim.crumb("RenderStyle.render -> GL15C.nglBufferSubData");
         veilbridge.VeilGlShim.hint("RenderStyle.render -> GL15C.nglBufferSubData");
     }
 }

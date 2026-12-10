@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_ARBVertexAt
             target = "Lorg/lwjgl/opengl/GL20C;glDisableVertexAttribArray(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0) {
+        veilbridge.VeilGlShim.crumb("ARBVertexAttribBindingBuilder.clearVertexAttributes -> GL20C.glDisableVertexAttribArray");
         veilbridge.VeilGlShim.hint("ARBVertexAttribBindingBuilder.clearVertexAttributes -> GL20C.glDisableVertexAttribArray");
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_ARBVertexAt
             target = "Lorg/lwjgl/opengl/ARBVertexAttribBinding;glBindVertexBuffer(IIJI)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, long arg2, int arg3) {
+        veilbridge.VeilGlShim.crumb("ARBVertexAttribBindingBuilder.clearVertexBuffers -> ARBVertexAttribBinding.glBindVertexBuffer");
         veilbridge.VeilGlShim.hint("ARBVertexAttribBindingBuilder.clearVertexBuffers -> ARBVertexAttribBinding.glBindVertexBuffer");
     }
 
@@ -41,6 +43,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_ARBVertexAt
             target = "Lorg/lwjgl/opengl/ARBVertexAttribBinding;glBindVertexBuffer(IIJI)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1, long arg2, int arg3) {
+        veilbridge.VeilGlShim.crumb("ARBVertexAttribBindingBuilder.defineVertexBuffer -> ARBVertexAttribBinding.glBindVertexBuffer");
         veilbridge.VeilGlShim.hint("ARBVertexAttribBindingBuilder.defineVertexBuffer -> ARBVertexAttribBinding.glBindVertexBuffer");
     }
 
@@ -49,6 +52,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_ARBVertexAt
             target = "Lorg/lwjgl/opengl/ARBVertexAttribBinding;glVertexBindingDivisor(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("ARBVertexAttribBindingBuilder.defineVertexBuffer -> ARBVertexAttribBinding.glVertexBindingDivisor");
         veilbridge.VeilGlShim.hint("ARBVertexAttribBindingBuilder.defineVertexBuffer -> ARBVertexAttribBinding.glVertexBindingDivisor");
     }
 
@@ -57,6 +61,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_ARBVertexAt
             target = "Lorg/lwjgl/opengl/GL20C;glDisableVertexAttribArray(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0) {
+        veilbridge.VeilGlShim.crumb("ARBVertexAttribBindingBuilder.removeAttribute -> GL20C.glDisableVertexAttribArray");
         veilbridge.VeilGlShim.hint("ARBVertexAttribBindingBuilder.removeAttribute -> GL20C.glDisableVertexAttribArray");
     }
 
@@ -65,6 +70,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_ARBVertexAt
             target = "Lorg/lwjgl/opengl/ARBVertexAttribBinding;glBindVertexBuffer(IIJI)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0, int arg1, long arg2, int arg3) {
+        veilbridge.VeilGlShim.crumb("ARBVertexAttribBindingBuilder.removeVertexBuffer -> ARBVertexAttribBinding.glBindVertexBuffer");
         veilbridge.VeilGlShim.hint("ARBVertexAttribBindingBuilder.removeVertexBuffer -> ARBVertexAttribBinding.glBindVertexBuffer");
     }
 
@@ -73,6 +79,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_ARBVertexAt
             target = "Lorg/lwjgl/opengl/GL20C;glEnableVertexAttribArray(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$6(int arg0) {
+        veilbridge.VeilGlShim.crumb("ARBVertexAttribBindingBuilder.setVertexAttribute -> GL20C.glEnableVertexAttribArray");
         veilbridge.VeilGlShim.hint("ARBVertexAttribBindingBuilder.setVertexAttribute -> GL20C.glEnableVertexAttribArray");
     }
 
@@ -81,6 +88,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_ARBVertexAt
             target = "Lorg/lwjgl/opengl/ARBVertexAttribBinding;glVertexAttribBinding(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$7(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("ARBVertexAttribBindingBuilder.setVertexAttribute -> ARBVertexAttribBinding.glVertexAttribBinding");
         veilbridge.VeilGlShim.hint("ARBVertexAttribBindingBuilder.setVertexAttribute -> ARBVertexAttribBinding.glVertexAttribBinding");
     }
 
@@ -89,6 +97,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_ARBVertexAt
             target = "Lorg/lwjgl/opengl/ARBVertexAttribBinding;glVertexAttribFormat(IIIZI)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$8(int arg0, int arg1, int arg2, boolean arg3, int arg4) {
+        veilbridge.VeilGlShim.crumb("ARBVertexAttribBindingBuilder.setVertexAttribute -> ARBVertexAttribBinding.glVertexAttribFormat");
         veilbridge.VeilGlShim.hint("ARBVertexAttribBindingBuilder.setVertexAttribute -> ARBVertexAttribBinding.glVertexAttribFormat");
     }
 
@@ -97,6 +106,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_ARBVertexAt
             target = "Lorg/lwjgl/opengl/GL20C;glEnableVertexAttribArray(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$9(int arg0) {
+        veilbridge.VeilGlShim.crumb("ARBVertexAttribBindingBuilder.setVertexIAttribute -> GL20C.glEnableVertexAttribArray");
         veilbridge.VeilGlShim.hint("ARBVertexAttribBindingBuilder.setVertexIAttribute -> GL20C.glEnableVertexAttribArray");
     }
 
@@ -105,6 +115,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_ARBVertexAt
             target = "Lorg/lwjgl/opengl/ARBVertexAttribBinding;glVertexAttribBinding(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$10(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("ARBVertexAttribBindingBuilder.setVertexIAttribute -> ARBVertexAttribBinding.glVertexAttribBinding");
         veilbridge.VeilGlShim.hint("ARBVertexAttribBindingBuilder.setVertexIAttribute -> ARBVertexAttribBinding.glVertexAttribBinding");
     }
 
@@ -113,6 +124,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_ARBVertexAt
             target = "Lorg/lwjgl/opengl/ARBVertexAttribBinding;glVertexAttribIFormat(IIII)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$11(int arg0, int arg1, int arg2, int arg3) {
+        veilbridge.VeilGlShim.crumb("ARBVertexAttribBindingBuilder.setVertexIAttribute -> ARBVertexAttribBinding.glVertexAttribIFormat");
         veilbridge.VeilGlShim.hint("ARBVertexAttribBindingBuilder.setVertexIAttribute -> ARBVertexAttribBinding.glVertexAttribIFormat");
     }
 
@@ -121,6 +133,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_ARBVertexAt
             target = "Lorg/lwjgl/opengl/GL20C;glEnableVertexAttribArray(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$12(int arg0) {
+        veilbridge.VeilGlShim.crumb("ARBVertexAttribBindingBuilder.setVertexLAttribute -> GL20C.glEnableVertexAttribArray");
         veilbridge.VeilGlShim.hint("ARBVertexAttribBindingBuilder.setVertexLAttribute -> GL20C.glEnableVertexAttribArray");
     }
 
@@ -129,6 +142,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_ARBVertexAt
             target = "Lorg/lwjgl/opengl/ARBVertexAttribBinding;glVertexAttribBinding(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$13(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("ARBVertexAttribBindingBuilder.setVertexLAttribute -> ARBVertexAttribBinding.glVertexAttribBinding");
         veilbridge.VeilGlShim.hint("ARBVertexAttribBindingBuilder.setVertexLAttribute -> ARBVertexAttribBinding.glVertexAttribBinding");
     }
 
@@ -137,6 +151,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_ARBVertexAt
             target = "Lorg/lwjgl/opengl/ARBVertexAttribBinding;glVertexAttribLFormat(IIII)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$14(int arg0, int arg1, int arg2, int arg3) {
+        veilbridge.VeilGlShim.crumb("ARBVertexAttribBindingBuilder.setVertexLAttribute -> ARBVertexAttribBinding.glVertexAttribLFormat");
         veilbridge.VeilGlShim.hint("ARBVertexAttribBindingBuilder.setVertexLAttribute -> ARBVertexAttribBinding.glVertexAttribLFormat");
     }
 }

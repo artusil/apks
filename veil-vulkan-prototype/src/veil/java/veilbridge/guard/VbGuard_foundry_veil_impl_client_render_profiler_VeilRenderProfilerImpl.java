@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_profiler_VeilRende
             target = "Lorg/lwjgl/opengl/GL15C;glDeleteQueries([I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int[] arg0) {
+        veilbridge.VeilGlShim.crumb("VeilRenderProfilerImpl.endFrame -> GL15C.glDeleteQueries");
         veilbridge.VeilGlShim.hint("VeilRenderProfilerImpl.endFrame -> GL15C.glDeleteQueries");
     }
 }

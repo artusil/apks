@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_CubemapText
             target = "Lorg/lwjgl/opengl/GL13C;glBindTexture(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("CubemapTexture.lambda$bind$0 -> GL13C.glBindTexture");
         veilbridge.VeilGlShim.glBindTexture(arg0, arg1);
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_CubemapText
             target = "Lorg/lwjgl/opengl/GL13C;glTexParameteri(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("CubemapTexture.setFilter -> GL13C.glTexParameteri");
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
@@ -41,6 +43,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_CubemapText
             target = "Lorg/lwjgl/opengl/GL13C;glTexParameteri(III)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("CubemapTexture.setFilter -> GL13C.glTexParameteri");
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
@@ -49,6 +52,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_CubemapText
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("CubemapTexture.setFilter -> ARBDirectStateAccess.glTextureParameteri");
         veilbridge.VeilGlShim.hint("CubemapTexture.setFilter -> ARBDirectStateAccess.glTextureParameteri");
     }
 
@@ -57,6 +61,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_CubemapText
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("CubemapTexture.setFilter -> ARBDirectStateAccess.glTextureParameteri");
         veilbridge.VeilGlShim.hint("CubemapTexture.setFilter -> ARBDirectStateAccess.glTextureParameteri");
     }
 }

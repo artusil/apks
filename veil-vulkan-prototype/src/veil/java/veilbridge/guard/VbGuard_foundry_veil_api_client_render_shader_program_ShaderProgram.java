@@ -25,6 +25,7 @@ public interface VbGuard_foundry_veil_api_client_render_shader_program_ShaderPro
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glUseProgram(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0) {
+        veilbridge.VeilGlShim.crumb("ShaderProgram.bind -> GlStateManager._glUseProgram");
         veilbridge.VeilGlShim.glUseProgram(arg0);
     }
 
@@ -33,6 +34,7 @@ public interface VbGuard_foundry_veil_api_client_render_shader_program_ShaderPro
             target = "Lorg/lwjgl/opengl/GL43C;glShaderStorageBlockBinding(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("ShaderProgram.setStorageBlock -> GL43C.glShaderStorageBlockBinding");
         veilbridge.VeilGlShim.hint("ShaderProgram.setStorageBlock -> GL43C.glShaderStorageBlockBinding");
     }
 
@@ -41,6 +43,7 @@ public interface VbGuard_foundry_veil_api_client_render_shader_program_ShaderPro
             target = "Lorg/lwjgl/opengl/GL31C;glUniformBlockBinding(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("ShaderProgram.setUniformBlock -> GL31C.glUniformBlockBinding");
         veilbridge.VeilGlShim.hint("ShaderProgram.setUniformBlock -> GL31C.glUniformBlockBinding");
     }
 
@@ -49,6 +52,7 @@ public interface VbGuard_foundry_veil_api_client_render_shader_program_ShaderPro
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glUseProgram(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0) {
+        veilbridge.VeilGlShim.crumb("ShaderProgram.unbind -> GlStateManager._glUseProgram");
         veilbridge.VeilGlShim.glUseProgram(arg0);
     }
 }

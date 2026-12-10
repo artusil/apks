@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_ext_VeilMultiBind_2
             target = "Lorg/lwjgl/opengl/ARBMultiBind;glBindSamplers(ILjava/nio/IntBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, java.nio.IntBuffer arg1) {
+        veilbridge.VeilGlShim.crumb("VeilMultiBind.bindSamplers -> ARBMultiBind.glBindSamplers");
         veilbridge.VeilGlShim.hint("VeilMultiBind.bindSamplers -> ARBMultiBind.glBindSamplers");
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_ext_VeilMultiBind_2
             target = "Lorg/lwjgl/opengl/ARBMultiBind;glBindSamplers(I[I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int[] arg1) {
+        veilbridge.VeilGlShim.crumb("VeilMultiBind.bindSamplers -> ARBMultiBind.glBindSamplers");
         veilbridge.VeilGlShim.hint("VeilMultiBind.bindSamplers -> ARBMultiBind.glBindSamplers");
     }
 
@@ -41,6 +43,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_ext_VeilMultiBind_2
             target = "Lorg/lwjgl/opengl/ARBMultiBind;glBindTextures(ILjava/nio/IntBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, java.nio.IntBuffer arg1) {
+        veilbridge.VeilGlShim.crumb("VeilMultiBind.bindTextures -> ARBMultiBind.glBindTextures");
         veilbridge.VeilGlShim.hint("VeilMultiBind.bindTextures -> ARBMultiBind.glBindTextures");
     }
 
@@ -49,6 +52,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_ext_VeilMultiBind_2
             target = "Lorg/lwjgl/opengl/ARBMultiBind;glBindTextures(I[I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int[] arg1) {
+        veilbridge.VeilGlShim.crumb("VeilMultiBind.bindTextures -> ARBMultiBind.glBindTextures");
         veilbridge.VeilGlShim.hint("VeilMultiBind.bindTextures -> ARBMultiBind.glBindTextures");
     }
 }

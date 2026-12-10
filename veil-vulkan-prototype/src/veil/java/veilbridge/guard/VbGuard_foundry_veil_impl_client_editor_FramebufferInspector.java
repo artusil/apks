@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_FramebufferInspect
             target = "Lorg/lwjgl/opengl/GL11C;glGetTexLevelParameteri(III)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$0(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("FramebufferInspector.getAttachmentName -> GL11C.glGetTexLevelParameteri");
         veilbridge.VeilGlShim.hint("FramebufferInspector.getAttachmentName -> GL11C.glGetTexLevelParameteri");
         return 0;
     }

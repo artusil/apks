@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_DSAVanilla
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glClearNamedFramebufferfi(IIIFI)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1, int arg2, float arg3, int arg4) {
+        veilbridge.VeilGlShim.crumb("DSAVanillaAdvancedFboWrapper.clear -> ARBDirectStateAccess.glClearNamedFramebufferfi");
         veilbridge.VeilGlShim.hint("DSAVanillaAdvancedFboWrapper.clear -> ARBDirectStateAccess.glClearNamedFramebufferfi");
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_DSAVanilla
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glClearNamedFramebufferfv(IIILjava/nio/FloatBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, int arg2, java.nio.FloatBuffer arg3) {
+        veilbridge.VeilGlShim.crumb("DSAVanillaAdvancedFboWrapper.clear -> ARBDirectStateAccess.glClearNamedFramebufferfv");
         veilbridge.VeilGlShim.hint("DSAVanillaAdvancedFboWrapper.clear -> ARBDirectStateAccess.glClearNamedFramebufferfv");
     }
 
@@ -41,6 +43,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_DSAVanilla
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glClearNamedFramebufferfv(IIILjava/nio/FloatBuffer;)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1, int arg2, java.nio.FloatBuffer arg3) {
+        veilbridge.VeilGlShim.crumb("DSAVanillaAdvancedFboWrapper.clear -> ARBDirectStateAccess.glClearNamedFramebufferfv");
         veilbridge.VeilGlShim.hint("DSAVanillaAdvancedFboWrapper.clear -> ARBDirectStateAccess.glClearNamedFramebufferfv");
     }
 
@@ -49,6 +52,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_DSAVanilla
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glClearNamedFramebufferfv(IIILjava/nio/FloatBuffer;)V", ordinal = 2),
             require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1, int arg2, java.nio.FloatBuffer arg3) {
+        veilbridge.VeilGlShim.crumb("DSAVanillaAdvancedFboWrapper.clear -> ARBDirectStateAccess.glClearNamedFramebufferfv");
         veilbridge.VeilGlShim.hint("DSAVanillaAdvancedFboWrapper.clear -> ARBDirectStateAccess.glClearNamedFramebufferfv");
     }
 
@@ -57,6 +61,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_DSAVanilla
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glClearNamedFramebufferiv(IIILjava/nio/IntBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0, int arg1, int arg2, java.nio.IntBuffer arg3) {
+        veilbridge.VeilGlShim.crumb("DSAVanillaAdvancedFboWrapper.clear -> ARBDirectStateAccess.glClearNamedFramebufferiv");
         veilbridge.VeilGlShim.hint("DSAVanillaAdvancedFboWrapper.clear -> ARBDirectStateAccess.glClearNamedFramebufferiv");
     }
 
@@ -65,6 +70,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_DSAVanilla
             target = "Lorg/lwjgl/opengl/ARBClearTexture;glClearTexImage(IIIILjava/nio/ByteBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0, int arg1, int arg2, int arg3, java.nio.ByteBuffer arg4) {
+        veilbridge.VeilGlShim.crumb("DSAVanillaAdvancedFboWrapper.clear -> ARBClearTexture.glClearTexImage");
         veilbridge.VeilGlShim.hint("DSAVanillaAdvancedFboWrapper.clear -> ARBClearTexture.glClearTexImage");
     }
 
@@ -73,6 +79,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_DSAVanilla
             target = "Lorg/lwjgl/opengl/ARBClearTexture;glClearTexImage(IIIILjava/nio/FloatBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$6(int arg0, int arg1, int arg2, int arg3, java.nio.FloatBuffer arg4) {
+        veilbridge.VeilGlShim.crumb("DSAVanillaAdvancedFboWrapper.clear -> ARBClearTexture.glClearTexImage");
         veilbridge.VeilGlShim.hint("DSAVanillaAdvancedFboWrapper.clear -> ARBClearTexture.glClearTexImage");
     }
 
@@ -81,6 +88,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_DSAVanilla
             target = "Lorg/lwjgl/opengl/ARBClearTexture;glClearTexImage(IIIILjava/nio/FloatBuffer;)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$7(int arg0, int arg1, int arg2, int arg3, java.nio.FloatBuffer arg4) {
+        veilbridge.VeilGlShim.crumb("DSAVanillaAdvancedFboWrapper.clear -> ARBClearTexture.glClearTexImage");
         veilbridge.VeilGlShim.hint("DSAVanillaAdvancedFboWrapper.clear -> ARBClearTexture.glClearTexImage");
     }
 
@@ -89,6 +97,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_DSAVanilla
             target = "Lorg/lwjgl/opengl/GL30C;glGetError()I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$8() {
+        veilbridge.VeilGlShim.crumb("DSAVanillaAdvancedFboWrapper.clear -> GL30C.glGetError");
         veilbridge.VeilGlShim.hint("DSAVanillaAdvancedFboWrapper.clear -> GL30C.glGetError");
         return 0;
     }
@@ -98,6 +107,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_DSAVanilla
             target = "Lorg/lwjgl/opengl/GL30C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$9(int arg0) {
+        veilbridge.VeilGlShim.crumb("DSAVanillaAdvancedFboWrapper.clear -> GL30C.glGetInteger");
         veilbridge.VeilGlShim.hint("DSAVanillaAdvancedFboWrapper.clear -> GL30C.glGetInteger");
         return 0;
     }
@@ -107,6 +117,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_DSAVanilla
             target = "Lorg/lwjgl/opengl/GL30C;glGetInteger(I)I", ordinal = 1),
             require = 0, remap = false)
     private static int veil$gl$guard$10(int arg0) {
+        veilbridge.VeilGlShim.crumb("DSAVanillaAdvancedFboWrapper.clear -> GL30C.glGetInteger");
         veilbridge.VeilGlShim.hint("DSAVanillaAdvancedFboWrapper.clear -> GL30C.glGetInteger");
         return 0;
     }
@@ -116,6 +127,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_DSAVanilla
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glBlitNamedFramebuffer(IIIIIIIIIIII)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$11(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9, int arg10, int arg11) {
+        veilbridge.VeilGlShim.crumb("DSAVanillaAdvancedFboWrapper.resolveToAdvancedFbo -> ARBDirectStateAccess.glBlitNamedFramebuffer");
         veilbridge.VeilGlShim.hint("DSAVanillaAdvancedFboWrapper.resolveToAdvancedFbo -> ARBDirectStateAccess.glBlitNamedFramebuffer");
     }
 
@@ -124,6 +136,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_DSAVanilla
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glBlitNamedFramebuffer(IIIIIIIIIIII)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$12(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9, int arg10, int arg11) {
+        veilbridge.VeilGlShim.crumb("DSAVanillaAdvancedFboWrapper.resolveToFbo -> ARBDirectStateAccess.glBlitNamedFramebuffer");
         veilbridge.VeilGlShim.hint("DSAVanillaAdvancedFboWrapper.resolveToFbo -> ARBDirectStateAccess.glBlitNamedFramebuffer");
     }
 
@@ -132,6 +145,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_DSAVanilla
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glBlitNamedFramebuffer(IIIIIIIIIIII)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$13(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9, int arg10, int arg11) {
+        veilbridge.VeilGlShim.crumb("DSAVanillaAdvancedFboWrapper.resolveToRenderTarget -> ARBDirectStateAccess.glBlitNamedFramebuffer");
         veilbridge.VeilGlShim.hint("DSAVanillaAdvancedFboWrapper.resolveToRenderTarget -> ARBDirectStateAccess.glBlitNamedFramebuffer");
     }
 }

@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_light_VoxelShadowG
             target = "Lorg/lwjgl/opengl/GL15C;glDeleteBuffers(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0) {
+        veilbridge.VeilGlShim.crumb("VoxelShadowGrid.close -> GL15C.glDeleteBuffers");
         veilbridge.VeilGlShim.glDeleteBuffer(arg0);
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_light_VoxelShadowG
             target = "Lorg/lwjgl/opengl/GL15C;glDeleteTextures(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0) {
+        veilbridge.VeilGlShim.crumb("VoxelShadowGrid.close -> GL15C.glDeleteTextures");
         veilbridge.VeilGlShim.glDeleteTexture(arg0);
     }
 
@@ -41,6 +43,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_light_VoxelShadowG
             target = "Lorg/lwjgl/opengl/GL15C;glBindBuffer(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("VoxelShadowGrid.ensureTexture -> GL15C.glBindBuffer");
         veilbridge.VeilGlShim.glBindBuffer(arg0, arg1);
     }
 
@@ -49,6 +52,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_light_VoxelShadowG
             target = "Lorg/lwjgl/opengl/GL15C;glBindBuffer(II)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("VoxelShadowGrid.ensureTexture -> GL15C.glBindBuffer");
         veilbridge.VeilGlShim.glBindBuffer(arg0, arg1);
     }
 
@@ -57,6 +61,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_light_VoxelShadowG
             target = "Lorg/lwjgl/opengl/GL15C;glBindTexture(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("VoxelShadowGrid.ensureTexture -> GL15C.glBindTexture");
         veilbridge.VeilGlShim.glBindTexture(arg0, arg1);
     }
 
@@ -65,6 +70,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_light_VoxelShadowG
             target = "Lorg/lwjgl/opengl/GL15C;glBindTexture(II)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("VoxelShadowGrid.ensureTexture -> GL15C.glBindTexture");
         veilbridge.VeilGlShim.glBindTexture(arg0, arg1);
     }
 
@@ -73,6 +79,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_light_VoxelShadowG
             target = "Lorg/lwjgl/opengl/GL15C;glBufferData(IJI)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$6(int arg0, long arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("VoxelShadowGrid.ensureTexture -> GL15C.glBufferData");
         veilbridge.VeilGlShim.glBufferData(arg0, arg1, arg2);
     }
 
@@ -81,6 +88,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_light_VoxelShadowG
             target = "Lorg/lwjgl/opengl/GL15C;glGenBuffers()I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$7() {
+        veilbridge.VeilGlShim.crumb("VoxelShadowGrid.ensureTexture -> GL15C.glGenBuffers");
         veilbridge.VeilGlShim.hint("VoxelShadowGrid.ensureTexture -> GL15C.glGenBuffers");
         return 0;
     }
@@ -90,6 +98,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_light_VoxelShadowG
             target = "Lorg/lwjgl/opengl/GL15C;glGenTextures()I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$8() {
+        veilbridge.VeilGlShim.crumb("VoxelShadowGrid.ensureTexture -> GL15C.glGenTextures");
         veilbridge.VeilGlShim.hint("VoxelShadowGrid.ensureTexture -> GL15C.glGenTextures");
         return 0;
     }
@@ -99,6 +108,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_light_VoxelShadowG
             target = "Lorg/lwjgl/opengl/GL15C;glTexImage3D(IIIIIIIIILjava/nio/ByteBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$9(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, java.nio.ByteBuffer arg9) {
+        veilbridge.VeilGlShim.crumb("VoxelShadowGrid.ensureTexture -> GL15C.glTexImage3D");
         veilbridge.VeilGlShim.hint("VoxelShadowGrid.ensureTexture -> GL15C.glTexImage3D");
     }
 
@@ -107,6 +117,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_light_VoxelShadowG
             target = "Lorg/lwjgl/opengl/GL15C;glTexParameteri(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$10(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("VoxelShadowGrid.ensureTexture -> GL15C.glTexParameteri");
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
@@ -115,6 +126,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_light_VoxelShadowG
             target = "Lorg/lwjgl/opengl/GL15C;glTexParameteri(III)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$11(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("VoxelShadowGrid.ensureTexture -> GL15C.glTexParameteri");
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
@@ -123,6 +135,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_light_VoxelShadowG
             target = "Lorg/lwjgl/opengl/GL15C;glTexParameteri(III)V", ordinal = 2),
             require = 0, remap = false)
     private static void veil$gl$guard$12(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("VoxelShadowGrid.ensureTexture -> GL15C.glTexParameteri");
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
@@ -131,6 +144,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_light_VoxelShadowG
             target = "Lorg/lwjgl/opengl/GL15C;glTexParameteri(III)V", ordinal = 3),
             require = 0, remap = false)
     private static void veil$gl$guard$13(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("VoxelShadowGrid.ensureTexture -> GL15C.glTexParameteri");
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
@@ -139,6 +153,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_light_VoxelShadowG
             target = "Lorg/lwjgl/opengl/GL15C;glTexParameteri(III)V", ordinal = 4),
             require = 0, remap = false)
     private static void veil$gl$guard$14(int arg0, int arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("VoxelShadowGrid.ensureTexture -> GL15C.glTexParameteri");
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
@@ -147,6 +162,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_light_VoxelShadowG
             target = "Lorg/lwjgl/opengl/GL15C;glBindBuffer(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$15(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("VoxelShadowGrid.uploadBuffer -> GL15C.glBindBuffer");
         veilbridge.VeilGlShim.glBindBuffer(arg0, arg1);
     }
 
@@ -155,6 +171,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_light_VoxelShadowG
             target = "Lorg/lwjgl/opengl/GL15C;glBindBuffer(II)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$16(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("VoxelShadowGrid.uploadBuffer -> GL15C.glBindBuffer");
         veilbridge.VeilGlShim.glBindBuffer(arg0, arg1);
     }
 
@@ -163,6 +180,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_light_VoxelShadowG
             target = "Lorg/lwjgl/opengl/GL15C;glBindTexture(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$17(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("VoxelShadowGrid.uploadBuffer -> GL15C.glBindTexture");
         veilbridge.VeilGlShim.glBindTexture(arg0, arg1);
     }
 
@@ -171,6 +189,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_light_VoxelShadowG
             target = "Lorg/lwjgl/opengl/GL15C;glBindTexture(II)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$18(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("VoxelShadowGrid.uploadBuffer -> GL15C.glBindTexture");
         veilbridge.VeilGlShim.glBindTexture(arg0, arg1);
     }
 
@@ -179,6 +198,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_light_VoxelShadowG
             target = "Lorg/lwjgl/opengl/GL15C;glBufferData(ILjava/nio/ByteBuffer;I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$19(int arg0, java.nio.ByteBuffer arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("VoxelShadowGrid.uploadBuffer -> GL15C.glBufferData");
         veilbridge.VeilGlShim.glBufferData(arg0, arg1, arg2);
     }
 
@@ -187,6 +207,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_light_VoxelShadowG
             target = "Lorg/lwjgl/opengl/GL15C;glGetInteger(I)I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$20(int arg0) {
+        veilbridge.VeilGlShim.crumb("VoxelShadowGrid.uploadBuffer -> GL15C.glGetInteger");
         veilbridge.VeilGlShim.hint("VoxelShadowGrid.uploadBuffer -> GL15C.glGetInteger");
         return 0;
     }
@@ -196,6 +217,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_light_VoxelShadowG
             target = "Lorg/lwjgl/opengl/GL15C;glPixelStorei(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$21(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("VoxelShadowGrid.uploadBuffer -> GL15C.glPixelStorei");
         veilbridge.VeilGlShim.glPixelStorei(arg0, arg1);
     }
 
@@ -204,6 +226,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_light_VoxelShadowG
             target = "Lorg/lwjgl/opengl/GL15C;glPixelStorei(II)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$22(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("VoxelShadowGrid.uploadBuffer -> GL15C.glPixelStorei");
         veilbridge.VeilGlShim.glPixelStorei(arg0, arg1);
     }
 
@@ -212,6 +235,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_light_VoxelShadowG
             target = "Lorg/lwjgl/opengl/GL15C;glTexSubImage3D(IIIIIIIIIIJ)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$23(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9, long arg10) {
+        veilbridge.VeilGlShim.crumb("VoxelShadowGrid.uploadBuffer -> GL15C.glTexSubImage3D");
         veilbridge.VeilGlShim.hint("VoxelShadowGrid.uploadBuffer -> GL15C.glTexSubImage3D");
     }
 }

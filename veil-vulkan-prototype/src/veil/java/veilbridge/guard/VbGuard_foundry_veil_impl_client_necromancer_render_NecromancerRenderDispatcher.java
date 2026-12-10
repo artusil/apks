@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_necromancer_render_Necrom
             target = "Lorg/lwjgl/opengl/GL15C;glDeleteBuffers(Ljava/nio/IntBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(java.nio.IntBuffer arg0) {
+        veilbridge.VeilGlShim.crumb("NecromancerRenderDispatcher.delete -> GL15C.glDeleteBuffers");
         veilbridge.VeilGlShim.glDeleteBuffers(arg0);
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_impl_client_necromancer_render_Necrom
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glGenBuffers()I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$gl$guard$1() {
+        veilbridge.VeilGlShim.crumb("NecromancerRenderDispatcher.updateBlockSize -> GlStateManager._glGenBuffers");
         return veilbridge.VeilGlShim.glGenBuffer();
     }
 
@@ -41,6 +43,7 @@ public abstract class VbGuard_foundry_veil_impl_client_necromancer_render_Necrom
             target = "Lorg/lwjgl/opengl/GL15C;glBindBuffer(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("NecromancerRenderDispatcher.updateBlockSize -> GL15C.glBindBuffer");
         veilbridge.VeilGlShim.glBindBuffer(arg0, arg1);
     }
 
@@ -49,6 +52,7 @@ public abstract class VbGuard_foundry_veil_impl_client_necromancer_render_Necrom
             target = "Lorg/lwjgl/opengl/GL15C;glBindBuffer(II)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("NecromancerRenderDispatcher.updateBlockSize -> GL15C.glBindBuffer");
         veilbridge.VeilGlShim.glBindBuffer(arg0, arg1);
     }
 
@@ -57,6 +61,7 @@ public abstract class VbGuard_foundry_veil_impl_client_necromancer_render_Necrom
             target = "Lorg/lwjgl/opengl/GL15C;glBufferData(IJI)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0, long arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("NecromancerRenderDispatcher.updateBlockSize -> GL15C.glBufferData");
         veilbridge.VeilGlShim.glBufferData(arg0, arg1, arg2);
     }
 
@@ -65,6 +70,7 @@ public abstract class VbGuard_foundry_veil_impl_client_necromancer_render_Necrom
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glNamedBufferData(IJI)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0, long arg1, int arg2) {
+        veilbridge.VeilGlShim.crumb("NecromancerRenderDispatcher.updateBlockSize -> ARBDirectStateAccess.glNamedBufferData");
         veilbridge.VeilGlShim.hint("NecromancerRenderDispatcher.updateBlockSize -> ARBDirectStateAccess.glNamedBufferData");
     }
 }

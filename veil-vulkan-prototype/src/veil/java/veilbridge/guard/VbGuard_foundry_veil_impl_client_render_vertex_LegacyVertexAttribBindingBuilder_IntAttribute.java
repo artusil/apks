@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_LegacyVerte
             target = "Lorg/lwjgl/opengl/GL33C;glVertexAttribDivisor(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("LegacyVertexAttribBindingBuilder.apply -> GL33C.glVertexAttribDivisor");
         veilbridge.VeilGlShim.hint("LegacyVertexAttribBindingBuilder.apply -> GL33C.glVertexAttribDivisor");
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_LegacyVerte
             target = "Lorg/lwjgl/opengl/GL33C;glVertexAttribIPointer(IIIIJ)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, int arg2, int arg3, long arg4) {
+        veilbridge.VeilGlShim.crumb("LegacyVertexAttribBindingBuilder.apply -> GL33C.glVertexAttribIPointer");
         veilbridge.VeilGlShim.hint("LegacyVertexAttribBindingBuilder.apply -> GL33C.glVertexAttribIPointer");
     }
 }

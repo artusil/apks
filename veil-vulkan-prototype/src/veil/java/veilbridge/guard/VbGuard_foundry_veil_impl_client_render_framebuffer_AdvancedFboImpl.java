@@ -25,6 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Advanc
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("AdvancedFboImpl.bind -> GlStateManager._glBindFramebuffer");
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 
@@ -33,6 +34,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Advanc
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1) {
+        veilbridge.VeilGlShim.crumb("AdvancedFboImpl.bindDraw -> GlStateManager._glBindFramebuffer");
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 
@@ -41,6 +43,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Advanc
             target = "Lorg/lwjgl/opengl/GL30C;glDeleteFramebuffers(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0) {
+        veilbridge.VeilGlShim.crumb("AdvancedFboImpl.free -> GL30C.glDeleteFramebuffers");
         veilbridge.VeilGlShim.glDeleteFramebuffer(arg0);
     }
 }
