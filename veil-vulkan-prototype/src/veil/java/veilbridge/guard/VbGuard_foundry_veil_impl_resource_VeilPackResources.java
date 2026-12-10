@@ -22,16 +22,16 @@ public abstract class VbGuard_foundry_veil_impl_resource_VeilPackResources {
 
     /** GL11C.glDeleteTextures(I)V from VeilPackResources.free (occurrence 0). */
     @Redirect(method = "free()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glDeleteTextures(I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glDeleteTextures(I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0) {
         veilbridge.VeilGlShim.glDeleteTexture(arg0);
     }
 
     /** GL11C.glGenTextures()I from VeilPackResources.loadIcon (occurrence 0). */
     @Redirect(method = "loadIcon(Lcom/mojang/blaze3d/platform/NativeImage;Z)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glGenTextures()I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glGenTextures()I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$1() {
         veilbridge.VeilGlShim.hint("VeilPackResources.loadIcon -> GL11C.glGenTextures");
         return 0;
@@ -39,16 +39,16 @@ public abstract class VbGuard_foundry_veil_impl_resource_VeilPackResources {
 
     /** GL11C.glTexParameteri(III)V from VeilPackResources.loadIcon (occurrence 0). */
     @Redirect(method = "loadIcon(Lcom/mojang/blaze3d/platform/NativeImage;Z)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glTexParameteri(III)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glTexParameteri(III)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
     /** GL11C.glTexParameteri(III)V from VeilPackResources.loadIcon (occurrence 1). */
     @Redirect(method = "loadIcon(Lcom/mojang/blaze3d/platform/NativeImage;Z)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glTexParameteri(III)V"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glTexParameteri(III)V", ordinal = 1),
+            require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }

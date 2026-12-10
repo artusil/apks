@@ -22,8 +22,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_dynamicbuffer_Vani
 
     /** GL.getCapabilities()Lorg/lwjgl/opengl/GLCapabilities; from VanillaShaderCompiler.reload (occurrence 0). */
     @Redirect(method = "reload(Ljava/util/Collection;)Ljava/util/concurrent/CompletableFuture;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL;getCapabilities()Lorg/lwjgl/opengl/GLCapabilities;"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL;getCapabilities()Lorg/lwjgl/opengl/GLCapabilities;", ordinal = 0),
+            require = 0, remap = false)
     private static org.lwjgl.opengl.GLCapabilities veil$gl$guard$0() {
         veilbridge.VeilGlShim.hint("VanillaShaderCompiler.reload -> GL.getCapabilities");
         return null;

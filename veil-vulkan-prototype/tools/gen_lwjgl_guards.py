@@ -277,8 +277,8 @@ public {kind} {cls} {{
 SITE = """
     /** {gl} from {where} (occurrence {ordinal}). */
     @Redirect{abstract}(method = "{method}", at = @At(value = "INVOKE",
-            target = "L{target_owner};{name}{desc}"),
-            ordinal = {ordinal}, require = 0, remap = false)
+            target = "L{target_owner};{name}{desc}", ordinal = {ordinal}),
+            require = 0, remap = false)
     private static {ret} {handler}({params}) {{
 {body}
     }}

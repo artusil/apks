@@ -22,8 +22,8 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
 
     /** GL11C.glGetTexLevelParameteri(III)I from TextureInspector.addImage (occurrence 0). */
     @Redirect(method = "addImage(IZZ)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glGetTexLevelParameteri(III)I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glGetTexLevelParameteri(III)I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$0(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("TextureInspector.addImage -> GL11C.glGetTexLevelParameteri");
         return 0;
@@ -31,8 +31,8 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
 
     /** GL11C.glGetTexLevelParameteri(III)I from TextureInspector.addImage (occurrence 1). */
     @Redirect(method = "addImage(IZZ)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glGetTexLevelParameteri(III)I"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glGetTexLevelParameteri(III)I", ordinal = 1),
+            require = 0, remap = false)
     private static int veil$gl$guard$1(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("TextureInspector.addImage -> GL11C.glGetTexLevelParameteri");
         return 0;
@@ -40,8 +40,8 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
 
     /** GL11C.glGetTexLevelParameteri(III)I from TextureInspector.addImage (occurrence 2). */
     @Redirect(method = "addImage(IZZ)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glGetTexLevelParameteri(III)I"),
-            ordinal = 2, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glGetTexLevelParameteri(III)I", ordinal = 2),
+            require = 0, remap = false)
     private static int veil$gl$guard$2(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("TextureInspector.addImage -> GL11C.glGetTexLevelParameteri");
         return 0;
@@ -49,8 +49,8 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
 
     /** GL11C.glGetTexLevelParameteri(III)I from TextureInspector.addImage (occurrence 3). */
     @Redirect(method = "addImage(IZZ)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glGetTexLevelParameteri(III)I"),
-            ordinal = 3, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glGetTexLevelParameteri(III)I", ordinal = 3),
+            require = 0, remap = false)
     private static int veil$gl$guard$3(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("TextureInspector.addImage -> GL11C.glGetTexLevelParameteri");
         return 0;
@@ -58,8 +58,8 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
 
     /** GL11C.glGetTexLevelParameteri(III)I from TextureInspector.addImage (occurrence 4). */
     @Redirect(method = "addImage(IZZ)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glGetTexLevelParameteri(III)I"),
-            ordinal = 4, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glGetTexLevelParameteri(III)I", ordinal = 4),
+            require = 0, remap = false)
     private static int veil$gl$guard$4(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("TextureInspector.addImage -> GL11C.glGetTexLevelParameteri");
         return 0;
@@ -67,72 +67,72 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
 
     /** GlStateManager._bindTexture(I)V from TextureInspector.bindTexture (occurrence 0). */
     @Redirect(method = "bindTexture(I)I", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_bindTexture(I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_bindTexture(I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0) {
         veilbridge.VeilGlShim.glBindTexture2DState(arg0);
     }
 
     /** GlStateManager._bindTexture(I)V from TextureInspector.bindTexture (occurrence 1). */
     @Redirect(method = "bindTexture(I)I", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_bindTexture(I)V"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_bindTexture(I)V", ordinal = 1),
+            require = 0, remap = false)
     private static void veil$gl$guard$6(int arg0) {
         veilbridge.VeilGlShim.glBindTexture2DState(arg0);
     }
 
     /** GlStateManager._bindTexture(I)V from TextureInspector.bindTexture (occurrence 2). */
     @Redirect(method = "bindTexture(I)I", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_bindTexture(I)V"),
-            ordinal = 2, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_bindTexture(I)V", ordinal = 2),
+            require = 0, remap = false)
     private static void veil$gl$guard$7(int arg0) {
         veilbridge.VeilGlShim.glBindTexture2DState(arg0);
     }
 
     /** GL11C.glBindTexture(II)V from TextureInspector.bindTexture (occurrence 0). */
     @Redirect(method = "bindTexture(I)I", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$8(int arg0, int arg1) {
         veilbridge.VeilGlShim.glBindTexture(arg0, arg1);
     }
 
     /** GL11C.glBindTexture(II)V from TextureInspector.bindTexture (occurrence 1). */
     @Redirect(method = "bindTexture(I)I", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V", ordinal = 1),
+            require = 0, remap = false)
     private static void veil$gl$guard$9(int arg0, int arg1) {
         veilbridge.VeilGlShim.glBindTexture(arg0, arg1);
     }
 
     /** GL11C.glBindTexture(II)V from TextureInspector.bindTexture (occurrence 2). */
     @Redirect(method = "bindTexture(I)I", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V"),
-            ordinal = 2, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V", ordinal = 2),
+            require = 0, remap = false)
     private static void veil$gl$guard$10(int arg0, int arg1) {
         veilbridge.VeilGlShim.glBindTexture(arg0, arg1);
     }
 
     /** GL11C.glBindTexture(II)V from TextureInspector.bindTexture (occurrence 3). */
     @Redirect(method = "bindTexture(I)I", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V"),
-            ordinal = 3, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V", ordinal = 3),
+            require = 0, remap = false)
     private static void veil$gl$guard$11(int arg0, int arg1) {
         veilbridge.VeilGlShim.glBindTexture(arg0, arg1);
     }
 
     /** GL11C.glBindTexture(II)V from TextureInspector.bindTexture (occurrence 4). */
     @Redirect(method = "bindTexture(I)I", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V"),
-            ordinal = 4, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V", ordinal = 4),
+            require = 0, remap = false)
     private static void veil$gl$guard$12(int arg0, int arg1) {
         veilbridge.VeilGlShim.glBindTexture(arg0, arg1);
     }
 
     /** GL11C.glGetError()I from TextureInspector.bindTexture (occurrence 0). */
     @Redirect(method = "bindTexture(I)I", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glGetError()I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glGetError()I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$13() {
         veilbridge.VeilGlShim.hint("TextureInspector.bindTexture -> GL11C.glGetError");
         return 0;
@@ -140,8 +140,8 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
 
     /** GL11C.glGetError()I from TextureInspector.bindTexture (occurrence 1). */
     @Redirect(method = "bindTexture(I)I", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glGetError()I"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glGetError()I", ordinal = 1),
+            require = 0, remap = false)
     private static int veil$gl$guard$14() {
         veilbridge.VeilGlShim.hint("TextureInspector.bindTexture -> GL11C.glGetError");
         return 0;
@@ -149,8 +149,8 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
 
     /** GL11C.glGetError()I from TextureInspector.bindTexture (occurrence 2). */
     @Redirect(method = "bindTexture(I)I", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glGetError()I"),
-            ordinal = 2, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glGetError()I", ordinal = 2),
+            require = 0, remap = false)
     private static int veil$gl$guard$15() {
         veilbridge.VeilGlShim.hint("TextureInspector.bindTexture -> GL11C.glGetError");
         return 0;
@@ -158,8 +158,8 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
 
     /** GL11C.glGetError()I from TextureInspector.bindTexture (occurrence 3). */
     @Redirect(method = "bindTexture(I)I", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glGetError()I"),
-            ordinal = 3, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glGetError()I", ordinal = 3),
+            require = 0, remap = false)
     private static int veil$gl$guard$16() {
         veilbridge.VeilGlShim.hint("TextureInspector.bindTexture -> GL11C.glGetError");
         return 0;
@@ -167,8 +167,8 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
 
     /** GL11C.glGetInteger(I)I from TextureInspector.bindTexture (occurrence 0). */
     @Redirect(method = "bindTexture(I)I", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$17(int arg0) {
         veilbridge.VeilGlShim.hint("TextureInspector.bindTexture -> GL11C.glGetInteger");
         return 0;
@@ -176,8 +176,8 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
 
     /** GL11C.glGetInteger(I)I from TextureInspector.bindTexture (occurrence 1). */
     @Redirect(method = "bindTexture(I)I", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 1),
+            require = 0, remap = false)
     private static int veil$gl$guard$18(int arg0) {
         veilbridge.VeilGlShim.hint("TextureInspector.bindTexture -> GL11C.glGetInteger");
         return 0;
@@ -185,8 +185,8 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
 
     /** GL11C.glGetInteger(I)I from TextureInspector.bindTexture (occurrence 2). */
     @Redirect(method = "bindTexture(I)I", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I"),
-            ordinal = 2, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 2),
+            require = 0, remap = false)
     private static int veil$gl$guard$19(int arg0) {
         veilbridge.VeilGlShim.hint("TextureInspector.bindTexture -> GL11C.glGetInteger");
         return 0;
@@ -194,8 +194,8 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
 
     /** GL45C.glGetTextureParameteri(II)I from TextureInspector.bindTexture (occurrence 0). */
     @Redirect(method = "bindTexture(I)I", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL45C;glGetTextureParameteri(II)I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL45C;glGetTextureParameteri(II)I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$20(int arg0, int arg1) {
         veilbridge.VeilGlShim.hint("TextureInspector.bindTexture -> GL45C.glGetTextureParameteri");
         return 0;
@@ -203,8 +203,8 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector {
 
     /** GL20C.glIsTexture(I)Z from TextureInspector.scanTextures (occurrence 0). */
     @Redirect(method = "scanTextures()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL20C;glIsTexture(I)Z"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL20C;glIsTexture(I)Z", ordinal = 0),
+            require = 0, remap = false)
     private static boolean veil$gl$guard$21(int arg0) {
         veilbridge.VeilGlShim.hint("TextureInspector.scanTextures -> GL20C.glIsTexture");
         return false;

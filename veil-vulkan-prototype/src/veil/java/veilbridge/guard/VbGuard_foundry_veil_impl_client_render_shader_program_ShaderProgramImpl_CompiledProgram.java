@@ -22,24 +22,24 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_program_Sha
 
     /** GL20C.glAttachShader(II)V from ShaderProgramImpl.attachShader (occurrence 0). */
     @Redirect(method = "attachShader(ILfoundry/veil/api/client/render/shader/compiler/CompiledShader;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL20C;glAttachShader(II)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL20C;glAttachShader(II)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
         veilbridge.VeilGlShim.hint("ShaderProgramImpl.attachShader -> GL20C.glAttachShader");
     }
 
     /** GL20C.glCreateProgram()I from ShaderProgramImpl.create (occurrence 0). */
     @Redirect(method = "create(Lnet/minecraft/resources/ResourceLocation;I)Lfoundry/veil/impl/client/render/shader/program/ShaderProgramImpl$CompiledProgram;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL20C;glCreateProgram()I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL20C;glCreateProgram()I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$1() {
         return veilbridge.VeilGlShim.glCreateProgram();
     }
 
     /** GL20C.glGetActiveAttrib(IILjava/nio/IntBuffer;Ljava/nio/IntBuffer;)Ljava/lang/String; from ShaderProgramImpl.detectVertexFormat (occurrence 0). */
     @Redirect(method = "detectVertexFormat()Lcom/mojang/blaze3d/vertex/VertexFormat;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL20C;glGetActiveAttrib(IILjava/nio/IntBuffer;Ljava/nio/IntBuffer;)Ljava/lang/String;"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL20C;glGetActiveAttrib(IILjava/nio/IntBuffer;Ljava/nio/IntBuffer;)Ljava/lang/String;", ordinal = 0),
+            require = 0, remap = false)
     private static java.lang.String veil$gl$guard$2(int arg0, int arg1, java.nio.IntBuffer arg2, java.nio.IntBuffer arg3) {
         veilbridge.VeilGlShim.hint("ShaderProgramImpl.detectVertexFormat -> GL20C.glGetActiveAttrib");
         return null;
@@ -47,8 +47,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_program_Sha
 
     /** GL20C.glGetAttribLocation(ILjava/lang/CharSequence;)I from ShaderProgramImpl.detectVertexFormat (occurrence 0). */
     @Redirect(method = "detectVertexFormat()Lcom/mojang/blaze3d/vertex/VertexFormat;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL20C;glGetAttribLocation(ILjava/lang/CharSequence;)I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL20C;glGetAttribLocation(ILjava/lang/CharSequence;)I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$3(int arg0, java.lang.CharSequence arg1) {
         veilbridge.VeilGlShim.hint("ShaderProgramImpl.detectVertexFormat -> GL20C.glGetAttribLocation");
         return 0;
@@ -56,8 +56,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_program_Sha
 
     /** GL20C.glGetProgrami(II)I from ShaderProgramImpl.detectVertexFormat (occurrence 0). */
     @Redirect(method = "detectVertexFormat()Lcom/mojang/blaze3d/vertex/VertexFormat;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL20C;glGetProgrami(II)I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL20C;glGetProgrami(II)I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$4(int arg0, int arg1) {
         veilbridge.VeilGlShim.hint("ShaderProgramImpl.detectVertexFormat -> GL20C.glGetProgrami");
         return 0;
@@ -65,16 +65,16 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_program_Sha
 
     /** GL20C.glDeleteProgram(I)V from ShaderProgramImpl.free (occurrence 0). */
     @Redirect(method = "free()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL20C;glDeleteProgram(I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL20C;glDeleteProgram(I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0) {
         veilbridge.VeilGlShim.hint("ShaderProgramImpl.free -> GL20C.glDeleteProgram");
     }
 
     /** GL20C.glGetProgramInfoLog(I)Ljava/lang/String; from ShaderProgramImpl.link (occurrence 0). */
     @Redirect(method = "link()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL20C;glGetProgramInfoLog(I)Ljava/lang/String;"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL20C;glGetProgramInfoLog(I)Ljava/lang/String;", ordinal = 0),
+            require = 0, remap = false)
     private static java.lang.String veil$gl$guard$6(int arg0) {
         veilbridge.VeilGlShim.hint("ShaderProgramImpl.link -> GL20C.glGetProgramInfoLog");
         return null;
@@ -82,8 +82,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_program_Sha
 
     /** GL20C.glGetProgrami(II)I from ShaderProgramImpl.link (occurrence 0). */
     @Redirect(method = "link()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL20C;glGetProgrami(II)I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL20C;glGetProgrami(II)I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$7(int arg0, int arg1) {
         veilbridge.VeilGlShim.hint("ShaderProgramImpl.link -> GL20C.glGetProgrami");
         return 0;
@@ -91,16 +91,16 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_program_Sha
 
     /** GL20C.glLinkProgram(I)V from ShaderProgramImpl.link (occurrence 0). */
     @Redirect(method = "link()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL20C;glLinkProgram(I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL20C;glLinkProgram(I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$8(int arg0) {
         veilbridge.VeilGlShim.hint("ShaderProgramImpl.link -> GL20C.glLinkProgram");
     }
 
     /** GL20C.glGetProgramInfoLog(I)Ljava/lang/String; from ShaderProgramImpl.validate (occurrence 0). */
     @Redirect(method = "validate(Lfoundry/veil/api/client/render/shader/program/ShaderProgram;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL20C;glGetProgramInfoLog(I)Ljava/lang/String;"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL20C;glGetProgramInfoLog(I)Ljava/lang/String;", ordinal = 0),
+            require = 0, remap = false)
     private static java.lang.String veil$gl$guard$9(int arg0) {
         veilbridge.VeilGlShim.hint("ShaderProgramImpl.validate -> GL20C.glGetProgramInfoLog");
         return null;
@@ -108,8 +108,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_program_Sha
 
     /** GL20C.glGetProgrami(II)I from ShaderProgramImpl.validate (occurrence 0). */
     @Redirect(method = "validate(Lfoundry/veil/api/client/render/shader/program/ShaderProgram;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL20C;glGetProgrami(II)I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL20C;glGetProgrami(II)I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$10(int arg0, int arg1) {
         veilbridge.VeilGlShim.hint("ShaderProgramImpl.validate -> GL20C.glGetProgrami");
         return 0;
@@ -117,8 +117,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_program_Sha
 
     /** GL20C.glValidateProgram(I)V from ShaderProgramImpl.validate (occurrence 0). */
     @Redirect(method = "validate(Lfoundry/veil/api/client/render/shader/program/ShaderProgram;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL20C;glValidateProgram(I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL20C;glValidateProgram(I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$11(int arg0) {
         veilbridge.VeilGlShim.hint("ShaderProgramImpl.validate -> GL20C.glValidateProgram");
     }

@@ -28,8 +28,8 @@ EXTRA_DIR = "veil-vulkan-prototype/src/veil/java/veilbridge/veil"
 MIXIN_TARGET = re.compile(r'@Mixin\(targets = "([^"]+)"')
 REDIRECT = re.compile(
     r"@Redirect\(method = \"([^\"]+)\", at = @At\(value = \"INVOKE\",\s*\n\s*"
-    r"target = \"L([^;]+);([^(]+)(\([^)]*\))([^\"]*)\"\),\s*\n\s*"
-    r"ordinal = (\d+)")
+    r"target = \"L([^;]+);([^(]+)(\([^)]*\))([^\"]*)\", ordinal = (\d+)\),\s*\n\s*"
+    r"require = 0, remap = false\)")
 HANDLER = re.compile(
     r"private static ([\w.$]+(?:\[\])?) (veil\$gl\$guard\$\d+)\(([^)]*)\)")
 

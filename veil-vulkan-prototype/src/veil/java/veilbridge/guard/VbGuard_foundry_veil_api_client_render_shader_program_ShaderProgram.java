@@ -22,32 +22,32 @@ public interface VbGuard_foundry_veil_api_client_render_shader_program_ShaderPro
 
     /** GlStateManager._glUseProgram(I)V from ShaderProgram.bind (occurrence 0). */
     @Redirect(method = "bind()V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glUseProgram(I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glUseProgram(I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0) {
         veilbridge.VeilGlShim.glUseProgram(arg0);
     }
 
     /** GL43C.glShaderStorageBlockBinding(III)V from ShaderProgram.setStorageBlock (occurrence 0). */
     @Redirect(method = "setStorageBlock(Ljava/lang/CharSequence;I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL43C;glShaderStorageBlockBinding(III)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL43C;glShaderStorageBlockBinding(III)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("ShaderProgram.setStorageBlock -> GL43C.glShaderStorageBlockBinding");
     }
 
     /** GL31C.glUniformBlockBinding(III)V from ShaderProgram.setUniformBlock (occurrence 0). */
     @Redirect(method = "setUniformBlock(Ljava/lang/CharSequence;I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL31C;glUniformBlockBinding(III)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL31C;glUniformBlockBinding(III)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("ShaderProgram.setUniformBlock -> GL31C.glUniformBlockBinding");
     }
 
     /** GlStateManager._glUseProgram(I)V from ShaderProgram.unbind (occurrence 0). */
     @Redirect(method = "unbind()V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glUseProgram(I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glUseProgram(I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0) {
         veilbridge.VeilGlShim.glUseProgram(arg0);
     }

@@ -22,16 +22,16 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_compiler_Di
 
     /** GL20C.glCompileShader(I)V from DirectShaderCompiler.compile (occurrence 0). */
     @Redirect(method = "compile(ILfoundry/veil/api/client/render/shader/compiler/VeilShaderSource;)Lfoundry/veil/api/client/render/shader/compiler/CompiledShader;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL20C;glCompileShader(I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL20C;glCompileShader(I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0) {
         veilbridge.VeilGlShim.hint("DirectShaderCompiler.compile -> GL20C.glCompileShader");
     }
 
     /** GL20C.glCreateShader(I)I from DirectShaderCompiler.compile (occurrence 0). */
     @Redirect(method = "compile(ILfoundry/veil/api/client/render/shader/compiler/VeilShaderSource;)Lfoundry/veil/api/client/render/shader/compiler/CompiledShader;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL20C;glCreateShader(I)I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL20C;glCreateShader(I)I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$1(int arg0) {
         veilbridge.VeilGlShim.hint("DirectShaderCompiler.compile -> GL20C.glCreateShader");
         return 0;
@@ -39,16 +39,16 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_compiler_Di
 
     /** GL20C.glDeleteShader(I)V from DirectShaderCompiler.compile (occurrence 0). */
     @Redirect(method = "compile(ILfoundry/veil/api/client/render/shader/compiler/VeilShaderSource;)Lfoundry/veil/api/client/render/shader/compiler/CompiledShader;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL20C;glDeleteShader(I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL20C;glDeleteShader(I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0) {
         veilbridge.VeilGlShim.hint("DirectShaderCompiler.compile -> GL20C.glDeleteShader");
     }
 
     /** GL20C.glGetShaderInfoLog(I)Ljava/lang/String; from DirectShaderCompiler.compile (occurrence 0). */
     @Redirect(method = "compile(ILfoundry/veil/api/client/render/shader/compiler/VeilShaderSource;)Lfoundry/veil/api/client/render/shader/compiler/CompiledShader;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL20C;glGetShaderInfoLog(I)Ljava/lang/String;"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL20C;glGetShaderInfoLog(I)Ljava/lang/String;", ordinal = 0),
+            require = 0, remap = false)
     private static java.lang.String veil$gl$guard$3(int arg0) {
         veilbridge.VeilGlShim.hint("DirectShaderCompiler.compile -> GL20C.glGetShaderInfoLog");
         return null;
@@ -56,8 +56,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_compiler_Di
 
     /** GL20C.glGetShaderi(II)I from DirectShaderCompiler.compile (occurrence 0). */
     @Redirect(method = "compile(ILfoundry/veil/api/client/render/shader/compiler/VeilShaderSource;)Lfoundry/veil/api/client/render/shader/compiler/CompiledShader;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL20C;glGetShaderi(II)I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL20C;glGetShaderi(II)I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$4(int arg0, int arg1) {
         veilbridge.VeilGlShim.hint("DirectShaderCompiler.compile -> GL20C.glGetShaderi");
         return 0;
@@ -65,8 +65,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_compiler_Di
 
     /** GlStateManager.glShaderSource(ILjava/util/List;)V from DirectShaderCompiler.compile (occurrence 0). */
     @Redirect(method = "compile(ILfoundry/veil/api/client/render/shader/compiler/VeilShaderSource;)Lfoundry/veil/api/client/render/shader/compiler/CompiledShader;", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;glShaderSource(ILjava/util/List;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;glShaderSource(ILjava/util/List;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0, java.util.List arg1) {
         veilbridge.VeilGlShim.hint("DirectShaderCompiler.compile -> GlStateManager.glShaderSource");
     }

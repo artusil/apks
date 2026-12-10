@@ -22,40 +22,40 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_ShaderInspector {
 
     /** GL40C.glGetUniformdv(IILjava/nio/DoubleBuffer;)V from ShaderInspector.formatUniformDoubles (occurrence 0). */
     @Redirect(method = "formatUniformDoubles(Lorg/lwjgl/system/MemoryStack;Ljava/lang/String;IIII)Ljava/lang/String;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL40C;glGetUniformdv(IILjava/nio/DoubleBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL40C;glGetUniformdv(IILjava/nio/DoubleBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1, java.nio.DoubleBuffer arg2) {
         veilbridge.VeilGlShim.hint("ShaderInspector.formatUniformDoubles -> GL40C.glGetUniformdv");
     }
 
     /** GL40C.glGetUniformfv(IILjava/nio/FloatBuffer;)V from ShaderInspector.formatUniformFloats (occurrence 0). */
     @Redirect(method = "formatUniformFloats(Lorg/lwjgl/system/MemoryStack;Ljava/lang/String;IIII)Ljava/lang/String;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL40C;glGetUniformfv(IILjava/nio/FloatBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL40C;glGetUniformfv(IILjava/nio/FloatBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, java.nio.FloatBuffer arg2) {
         veilbridge.VeilGlShim.hint("ShaderInspector.formatUniformFloats -> GL40C.glGetUniformfv");
     }
 
     /** GL40C.glGetUniformiv(IILjava/nio/IntBuffer;)V from ShaderInspector.formatUniformInts (occurrence 0). */
     @Redirect(method = "formatUniformInts(Lorg/lwjgl/system/MemoryStack;Ljava/lang/String;III)Ljava/lang/String;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL40C;glGetUniformiv(IILjava/nio/IntBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL40C;glGetUniformiv(IILjava/nio/IntBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.hint("ShaderInspector.formatUniformInts -> GL40C.glGetUniformiv");
     }
 
     /** GL40C.glGetUniformuiv(IILjava/nio/IntBuffer;)V from ShaderInspector.formatUniformUInts (occurrence 0). */
     @Redirect(method = "formatUniformUInts(Lorg/lwjgl/system/MemoryStack;Ljava/lang/String;III)Ljava/lang/String;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL40C;glGetUniformuiv(IILjava/nio/IntBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL40C;glGetUniformuiv(IILjava/nio/IntBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.hint("ShaderInspector.formatUniformUInts -> GL40C.glGetUniformuiv");
     }
 
     /** GL40C.glGetActiveUniformBlocki(III)I from ShaderInspector.render (occurrence 0). */
     @Redirect(method = "render()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL40C;glGetActiveUniformBlocki(III)I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL40C;glGetActiveUniformBlocki(III)I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$4(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("ShaderInspector.render -> GL40C.glGetActiveUniformBlocki");
         return 0;
@@ -63,8 +63,8 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_ShaderInspector {
 
     /** GL40C.glGetBufferParameteri(II)I from ShaderInspector.render (occurrence 0). */
     @Redirect(method = "render()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL40C;glGetBufferParameteri(II)I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL40C;glGetBufferParameteri(II)I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$5(int arg0, int arg1) {
         veilbridge.VeilGlShim.hint("ShaderInspector.render -> GL40C.glGetBufferParameteri");
         return 0;
@@ -72,8 +72,8 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_ShaderInspector {
 
     /** GL40C.glGetIntegeri(II)I from ShaderInspector.render (occurrence 0). */
     @Redirect(method = "render()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL40C;glGetIntegeri(II)I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL40C;glGetIntegeri(II)I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$6(int arg0, int arg1) {
         veilbridge.VeilGlShim.hint("ShaderInspector.render -> GL40C.glGetIntegeri");
         return 0;
@@ -81,16 +81,16 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_ShaderInspector {
 
     /** ARBProgramInterfaceQuery.glGetProgramResourceiv(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;Ljava/nio/IntBuffer;)V from ShaderInspector.render (occurrence 0). */
     @Redirect(method = "render()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBProgramInterfaceQuery;glGetProgramResourceiv(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;Ljava/nio/IntBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBProgramInterfaceQuery;glGetProgramResourceiv(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;Ljava/nio/IntBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$7(int arg0, int arg1, int arg2, java.nio.IntBuffer arg3, java.nio.IntBuffer arg4, java.nio.IntBuffer arg5) {
         veilbridge.VeilGlShim.hint("ShaderInspector.render -> ARBProgramInterfaceQuery.glGetProgramResourceiv");
     }
 
     /** GL40C.glGetUniformi(II)I from ShaderInspector.render (occurrence 0). */
     @Redirect(method = "render()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL40C;glGetUniformi(II)I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL40C;glGetUniformi(II)I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$8(int arg0, int arg1) {
         veilbridge.VeilGlShim.hint("ShaderInspector.render -> GL40C.glGetUniformi");
         return 0;
@@ -98,8 +98,8 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_ShaderInspector {
 
     /** GL40C.glMapBuffer(IIJLjava/nio/ByteBuffer;)Ljava/nio/ByteBuffer; from ShaderInspector.render (occurrence 0). */
     @Redirect(method = "render()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL40C;glMapBuffer(IIJLjava/nio/ByteBuffer;)Ljava/nio/ByteBuffer;"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL40C;glMapBuffer(IIJLjava/nio/ByteBuffer;)Ljava/nio/ByteBuffer;", ordinal = 0),
+            require = 0, remap = false)
     private static java.nio.ByteBuffer veil$gl$guard$9(int arg0, int arg1, long arg2, java.nio.ByteBuffer arg3) {
         veilbridge.VeilGlShim.hint("ShaderInspector.render -> GL40C.glMapBuffer");
         return null;
@@ -107,8 +107,8 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_ShaderInspector {
 
     /** GL40C.glMapBuffer(IIJLjava/nio/ByteBuffer;)Ljava/nio/ByteBuffer; from ShaderInspector.render (occurrence 1). */
     @Redirect(method = "render()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL40C;glMapBuffer(IIJLjava/nio/ByteBuffer;)Ljava/nio/ByteBuffer;"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL40C;glMapBuffer(IIJLjava/nio/ByteBuffer;)Ljava/nio/ByteBuffer;", ordinal = 1),
+            require = 0, remap = false)
     private static java.nio.ByteBuffer veil$gl$guard$10(int arg0, int arg1, long arg2, java.nio.ByteBuffer arg3) {
         veilbridge.VeilGlShim.hint("ShaderInspector.render -> GL40C.glMapBuffer");
         return null;
@@ -116,8 +116,8 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_ShaderInspector {
 
     /** GL40C.glUnmapBuffer(I)Z from ShaderInspector.render (occurrence 0). */
     @Redirect(method = "render()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL40C;glUnmapBuffer(I)Z"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL40C;glUnmapBuffer(I)Z", ordinal = 0),
+            require = 0, remap = false)
     private static boolean veil$gl$guard$11(int arg0) {
         veilbridge.VeilGlShim.hint("ShaderInspector.render -> GL40C.glUnmapBuffer");
         return false;
@@ -125,8 +125,8 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_ShaderInspector {
 
     /** GL40C.glUnmapBuffer(I)Z from ShaderInspector.render (occurrence 1). */
     @Redirect(method = "render()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL40C;glUnmapBuffer(I)Z"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL40C;glUnmapBuffer(I)Z", ordinal = 1),
+            require = 0, remap = false)
     private static boolean veil$gl$guard$12(int arg0) {
         veilbridge.VeilGlShim.hint("ShaderInspector.render -> GL40C.glUnmapBuffer");
         return false;
@@ -134,8 +134,8 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_ShaderInspector {
 
     /** GL40C.glIsProgram(I)Z from ShaderInspector.setSelectedProgram (occurrence 0). */
     @Redirect(method = "setSelectedProgram(Lnet/minecraft/resources/ResourceLocation;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL40C;glIsProgram(I)Z"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL40C;glIsProgram(I)Z", ordinal = 0),
+            require = 0, remap = false)
     private static boolean veil$gl$guard$13(int arg0) {
         veilbridge.VeilGlShim.hint("ShaderInspector.setSelectedProgram -> GL40C.glIsProgram");
         return false;

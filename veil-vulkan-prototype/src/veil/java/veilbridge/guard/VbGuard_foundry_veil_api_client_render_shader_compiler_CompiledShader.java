@@ -22,8 +22,8 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_compiler_Com
 
     /** GL20C.glDeleteShader(I)V from CompiledShader.free (occurrence 0). */
     @Redirect(method = "free()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL20C;glDeleteShader(I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL20C;glDeleteShader(I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0) {
         veilbridge.VeilGlShim.hint("CompiledShader.free -> GL20C.glDeleteShader");
     }

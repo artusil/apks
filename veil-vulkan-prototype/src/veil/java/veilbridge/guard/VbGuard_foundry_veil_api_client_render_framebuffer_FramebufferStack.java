@@ -22,32 +22,32 @@ public abstract class VbGuard_foundry_veil_api_client_render_framebuffer_Framebu
 
     /** GlStateManager._glBindFramebuffer(II)V from FramebufferStack.pop (occurrence 0). */
     @Redirect(method = "pop(Lnet/minecraft/resources/ResourceLocation;)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 
     /** GlStateManager._glBindFramebuffer(II)V from FramebufferStack.pop (occurrence 1). */
     @Redirect(method = "pop(Lnet/minecraft/resources/ResourceLocation;)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 1),
+            require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1) {
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 
     /** GlStateManager._glBindFramebuffer(II)V from FramebufferStack.pop (occurrence 2). */
     @Redirect(method = "pop(Lnet/minecraft/resources/ResourceLocation;)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V"),
-            ordinal = 2, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 2),
+            require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1) {
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 
     /** GL30C.glGetInteger(I)I from FramebufferStack.push (occurrence 0). */
     @Redirect(method = "push(Lnet/minecraft/resources/ResourceLocation;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL30C;glGetInteger(I)I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL30C;glGetInteger(I)I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$3(int arg0) {
         veilbridge.VeilGlShim.hint("FramebufferStack.push -> GL30C.glGetInteger");
         return 0;
@@ -55,8 +55,8 @@ public abstract class VbGuard_foundry_veil_api_client_render_framebuffer_Framebu
 
     /** GL30C.glGetInteger(I)I from FramebufferStack.push (occurrence 1). */
     @Redirect(method = "push(Lnet/minecraft/resources/ResourceLocation;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL30C;glGetInteger(I)I"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL30C;glGetInteger(I)I", ordinal = 1),
+            require = 0, remap = false)
     private static int veil$gl$guard$4(int arg0) {
         veilbridge.VeilGlShim.hint("FramebufferStack.push -> GL30C.glGetInteger");
         return 0;
@@ -64,8 +64,8 @@ public abstract class VbGuard_foundry_veil_api_client_render_framebuffer_Framebu
 
     /** GL30C.glGetInteger(I)I from FramebufferStack.push (occurrence 2). */
     @Redirect(method = "push(Lnet/minecraft/resources/ResourceLocation;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL30C;glGetInteger(I)I"),
-            ordinal = 2, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL30C;glGetInteger(I)I", ordinal = 2),
+            require = 0, remap = false)
     private static int veil$gl$guard$5(int arg0) {
         veilbridge.VeilGlShim.hint("FramebufferStack.push -> GL30C.glGetInteger");
         return 0;
@@ -73,8 +73,8 @@ public abstract class VbGuard_foundry_veil_api_client_render_framebuffer_Framebu
 
     /** GL30C.glGetIntegerv(ILjava/nio/IntBuffer;)V from FramebufferStack.push (occurrence 0). */
     @Redirect(method = "push(Lnet/minecraft/resources/ResourceLocation;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL30C;glGetIntegerv(ILjava/nio/IntBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL30C;glGetIntegerv(ILjava/nio/IntBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$6(int arg0, java.nio.IntBuffer arg1) {
         veilbridge.VeilGlShim.hint("FramebufferStack.push -> GL30C.glGetIntegerv");
     }

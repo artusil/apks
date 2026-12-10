@@ -22,24 +22,24 @@ public abstract class VbGuard_foundry_veil_impl_client_render_wrapper_VanillaAdv
 
     /** GlStateManager._glBindFramebuffer(II)V from VanillaAdvancedFboWrapper.bindDraw (occurrence 0). */
     @Redirect(method = "bindDraw(Z)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 
     /** GlStateManager._bindTexture(I)V from VanillaAdvancedFboWrapper.hasStencilAttachment (occurrence 0). */
     @Redirect(method = "hasStencilAttachment()Z", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_bindTexture(I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_bindTexture(I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0) {
         veilbridge.VeilGlShim.glBindTexture2DState(arg0);
     }
 
     /** GL30C.glGetTexLevelParameteri(III)I from VanillaAdvancedFboWrapper.hasStencilAttachment (occurrence 0). */
     @Redirect(method = "hasStencilAttachment()Z", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL30C;glGetTexLevelParameteri(III)I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL30C;glGetTexLevelParameteri(III)I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$2(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("VanillaAdvancedFboWrapper.hasStencilAttachment -> GL30C.glGetTexLevelParameteri");
         return 0;

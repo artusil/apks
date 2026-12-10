@@ -22,8 +22,8 @@ public abstract class VbGuard_foundry_veil_impl_client_necromancer_render_Necrom
 
     /** GlStateManager._glGenBuffers()I from NecromancerRenderDispatcher.draw (occurrence 0). */
     @Redirect(method = "draw(Lnet/minecraft/client/renderer/RenderType;Lfoundry/veil/api/client/necromancer/Skeleton;Lfoundry/veil/api/client/necromancer/render/Skin;F)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glGenBuffers()I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glGenBuffers()I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$0() {
         return veilbridge.VeilGlShim.glGenBuffer();
     }

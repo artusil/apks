@@ -22,8 +22,8 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilShaderLimits {
 
     /** GL11C.glGetInteger(I)I from VeilShaderLimits.<init> (occurrence 0). */
     @Redirect(method = "<init>(Lorg/lwjgl/opengl/GLCapabilities;IIIIIIIII)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$0(int arg0) {
         veilbridge.VeilGlShim.hint("VeilShaderLimits.<init> -> GL11C.glGetInteger");
         return 0;
@@ -31,8 +31,8 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilShaderLimits {
 
     /** GL11C.glGetInteger(I)I from VeilShaderLimits.<init> (occurrence 1). */
     @Redirect(method = "<init>(Lorg/lwjgl/opengl/GLCapabilities;IIIIIIIII)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 1),
+            require = 0, remap = false)
     private static int veil$gl$guard$1(int arg0) {
         veilbridge.VeilGlShim.hint("VeilShaderLimits.<init> -> GL11C.glGetInteger");
         return 0;
@@ -40,8 +40,8 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilShaderLimits {
 
     /** GL11C.glGetInteger(I)I from VeilShaderLimits.<init> (occurrence 2). */
     @Redirect(method = "<init>(Lorg/lwjgl/opengl/GLCapabilities;IIIIIIIII)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I"),
-            ordinal = 2, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 2),
+            require = 0, remap = false)
     private static int veil$gl$guard$2(int arg0) {
         veilbridge.VeilGlShim.hint("VeilShaderLimits.<init> -> GL11C.glGetInteger");
         return 0;
@@ -49,8 +49,8 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilShaderLimits {
 
     /** GL11C.glGetInteger(I)I from VeilShaderLimits.<init> (occurrence 3). */
     @Redirect(method = "<init>(Lorg/lwjgl/opengl/GLCapabilities;IIIIIIIII)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I"),
-            ordinal = 3, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glGetInteger(I)I", ordinal = 3),
+            require = 0, remap = false)
     private static int veil$gl$guard$3(int arg0) {
         veilbridge.VeilGlShim.hint("VeilShaderLimits.<init> -> GL11C.glGetInteger");
         return 0;

@@ -22,8 +22,8 @@ public abstract class VbGuard_foundry_veil_api_client_render_ext_VeilDebug {
 
     /** GL.getCapabilities()Lorg/lwjgl/opengl/GLCapabilities; from VeilDebug.get (occurrence 0). */
     @Redirect(method = "get()Lfoundry/veil/api/client/render/ext/VeilDebug;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL;getCapabilities()Lorg/lwjgl/opengl/GLCapabilities;"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL;getCapabilities()Lorg/lwjgl/opengl/GLCapabilities;", ordinal = 0),
+            require = 0, remap = false)
     private static org.lwjgl.opengl.GLCapabilities veil$gl$guard$0() {
         veilbridge.VeilGlShim.hint("VeilDebug.get -> GL.getCapabilities");
         return null;

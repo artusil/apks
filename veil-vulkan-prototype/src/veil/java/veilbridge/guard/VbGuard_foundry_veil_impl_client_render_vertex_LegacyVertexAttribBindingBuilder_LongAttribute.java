@@ -22,16 +22,16 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_LegacyVerte
 
     /** GL33C.glVertexAttribDivisor(II)V from LegacyVertexAttribBindingBuilder.apply (occurrence 0). */
     @Redirect(method = "apply(ILfoundry/veil/impl/client/render/vertex/LegacyVertexAttribBindingBuilder$VertexBufferRegion;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glVertexAttribDivisor(II)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glVertexAttribDivisor(II)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
         veilbridge.VeilGlShim.hint("LegacyVertexAttribBindingBuilder.apply -> GL33C.glVertexAttribDivisor");
     }
 
     /** ARBVertexAttrib64Bit.glVertexAttribLPointer(IIIIJ)V from LegacyVertexAttribBindingBuilder.apply (occurrence 0). */
     @Redirect(method = "apply(ILfoundry/veil/impl/client/render/vertex/LegacyVertexAttribBindingBuilder$VertexBufferRegion;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBVertexAttrib64Bit;glVertexAttribLPointer(IIIIJ)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBVertexAttrib64Bit;glVertexAttribLPointer(IIIIJ)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, int arg2, int arg3, long arg4) {
         veilbridge.VeilGlShim.hint("LegacyVertexAttribBindingBuilder.apply -> ARBVertexAttrib64Bit.glVertexAttribLPointer");
     }

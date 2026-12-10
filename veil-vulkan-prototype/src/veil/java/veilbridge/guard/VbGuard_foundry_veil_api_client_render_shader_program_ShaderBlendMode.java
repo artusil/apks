@@ -22,8 +22,8 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_program_Shad
 
     /** GL20C.glBlendEquationSeparate(II)V from ShaderBlendMode.apply (occurrence 0). */
     @Redirect(method = "apply()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL20C;glBlendEquationSeparate(II)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL20C;glBlendEquationSeparate(II)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
         veilbridge.VeilGlShim.hint("ShaderBlendMode.apply -> GL20C.glBlendEquationSeparate");
     }

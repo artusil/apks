@@ -22,40 +22,40 @@ public abstract class VbGuard_foundry_veil_api_client_render_ext_VeilDebug_2 {
 
     /** KHRDebug.glDebugMessageInsert(IIIILjava/lang/CharSequence;)V from VeilDebug.debugMessageInsert (occurrence 0). */
     @Redirect(method = "debugMessageInsert(IIILjava/lang/CharSequence;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/KHRDebug;glDebugMessageInsert(IIIILjava/lang/CharSequence;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/KHRDebug;glDebugMessageInsert(IIIILjava/lang/CharSequence;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1, int arg2, int arg3, java.lang.CharSequence arg4) {
         veilbridge.VeilGlShim.hint("VeilDebug.debugMessageInsert -> KHRDebug.glDebugMessageInsert");
     }
 
     /** KHRDebug.glObjectLabel(IILjava/lang/CharSequence;)V from VeilDebug.objectLabel (occurrence 0). */
     @Redirect(method = "objectLabel(IILjava/lang/CharSequence;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/KHRDebug;glObjectLabel(IILjava/lang/CharSequence;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/KHRDebug;glObjectLabel(IILjava/lang/CharSequence;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, java.lang.CharSequence arg2) {
         veilbridge.VeilGlShim.hint("VeilDebug.objectLabel -> KHRDebug.glObjectLabel");
     }
 
     /** KHRDebug.nglObjectLabel(IIIJ)V from VeilDebug.objectLabel (occurrence 0). */
     @Redirect(method = "objectLabel(IILjava/lang/CharSequence;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/KHRDebug;nglObjectLabel(IIIJ)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/KHRDebug;nglObjectLabel(IIIJ)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1, int arg2, long arg3) {
         veilbridge.VeilGlShim.hint("VeilDebug.objectLabel -> KHRDebug.nglObjectLabel");
     }
 
     /** KHRDebug.glPopDebugGroup()V from VeilDebug.popDebugGroup (occurrence 0). */
     @Redirect(method = "popDebugGroup()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/KHRDebug;glPopDebugGroup()V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/KHRDebug;glPopDebugGroup()V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$3() {
         veilbridge.VeilGlShim.hint("VeilDebug.popDebugGroup -> KHRDebug.glPopDebugGroup");
     }
 
     /** KHRDebug.glPushDebugGroup(IILjava/lang/CharSequence;)V from VeilDebug.pushDebugGroup (occurrence 0). */
     @Redirect(method = "pushDebugGroup(Ljava/lang/CharSequence;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/KHRDebug;glPushDebugGroup(IILjava/lang/CharSequence;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/KHRDebug;glPushDebugGroup(IILjava/lang/CharSequence;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0, int arg1, java.lang.CharSequence arg2) {
         veilbridge.VeilGlShim.hint("VeilDebug.pushDebugGroup -> KHRDebug.glPushDebugGroup");
     }

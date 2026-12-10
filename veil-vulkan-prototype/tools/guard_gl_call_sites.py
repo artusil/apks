@@ -40,7 +40,7 @@ MIXIN_CONFIG = "veil-vulkan-prototype/src/main/resources/veilbridge.mixins.json"
 SHIM = "veil-vulkan-prototype/src/main/java/veilbridge/VeilGlShim.java"
 
 METHOD_HEADER = re.compile(r'@Redirect\(method = "((?:[^"\\]|\\.)*)",')
-AT_TARGET = re.compile(r'target = "L([^;]+);([^(]+)((?:[^"\\]|\\.)*)"')
+AT_TARGET = re.compile(r'target = "L([^;]+);([^(]+)((?:[^"\\]|\\.)*)", ordinal = (\d+)\)')
 ORDINAL = re.compile(r"ordinal = (\d+)")
 HANDLER = re.compile(r"private static \S+ (veil\$gl\$guard\$\d+)\(")
 
@@ -105,8 +105,9 @@ def declared_redirects():
         for block in body.split("@Redirect(")[1:]:
             method_match = METHOD_HEADER.search("@Redirect(" + block)
             target_match = AT_TARGET.search(block)
-            ordinal_match = ORDINAL.search(block)
-            if not (method_match and target_match and ordinal_match):
+            if not (method_match and target_match):
+                raise SystemExit(f"::error::GUARD cannot parse a @Redirect in {filename}")
+            if False:
                 raise SystemExit(f"::error::GUARD cannot parse a @Redirect in {filename}")
             method_spec = un_escape(method_match.group(1))
             method_name, method_desc = method_spec.split("(", 1)
@@ -115,7 +116,7 @@ def declared_redirects():
                    target_match.group(1),
                    target_match.group(2),
                    un_escape(target_match.group(3)),
-                   int(ordinal_match.group(1)))
+                   int(target_match.group(4)))
 
 
 def un_escape(text):

@@ -22,32 +22,32 @@ public interface VbGuard_foundry_veil_api_client_render_framebuffer_AdvancedFbo 
 
     /** GlStateManager._glBindFramebuffer(II)V from AdvancedFbo.bindRead (occurrence 0). */
     @Redirect(method = "bindRead()V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 
     /** GlStateManager._glBindFramebuffer(II)V from AdvancedFbo.lambda$unbind$0 (occurrence 0). */
     @Redirect(method = "lambda$unbind$0()V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1) {
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 
     /** GlStateManager._glBindFramebuffer(II)V from AdvancedFbo.lambda$unbindDraw$2 (occurrence 0). */
     @Redirect(method = "lambda$unbindDraw$2()V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1) {
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 
     /** GlStateManager._glBindFramebuffer(II)V from AdvancedFbo.lambda$unbindRead$1 (occurrence 0). */
     @Redirect(method = "lambda$unbindRead$1()V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1) {
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }

@@ -22,8 +22,8 @@ public abstract class VbGuard_foundry_veil_api_client_render_post_PostProcessing
 
     /** GlStateManager._getActiveTexture()I from PostProcessingManager.runDefaultPipeline (occurrence 0). */
     @Redirect(method = "runDefaultPipeline(Lfoundry/veil/api/event/VeilRenderLevelStageEvent$Stage;)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_getActiveTexture()I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_getActiveTexture()I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$0() {
         veilbridge.VeilGlShim.hint("PostProcessingManager.runDefaultPipeline -> GlStateManager._getActiveTexture");
         return 0;
@@ -31,8 +31,8 @@ public abstract class VbGuard_foundry_veil_api_client_render_post_PostProcessing
 
     /** GlStateManager._getActiveTexture()I from PostProcessingManager.runPipeline (occurrence 0). */
     @Redirect(method = "runPipeline(Lfoundry/veil/api/client/render/post/PostPipeline;Z)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_getActiveTexture()I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_getActiveTexture()I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$1() {
         veilbridge.VeilGlShim.hint("PostProcessingManager.runPipeline -> GlStateManager._getActiveTexture");
         return 0;

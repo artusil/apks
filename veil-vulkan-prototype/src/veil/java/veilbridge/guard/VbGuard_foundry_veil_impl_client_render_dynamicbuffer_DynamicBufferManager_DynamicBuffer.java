@@ -22,96 +22,96 @@ public abstract class VbGuard_foundry_veil_impl_client_render_dynamicbuffer_Dyna
 
     /** GlStateManager._bindTexture(I)V from DynamicBufferManager.init (occurrence 0). */
     @Redirect(method = "init(II)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_bindTexture(I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_bindTexture(I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0) {
         veilbridge.VeilGlShim.glBindTexture2DState(arg0);
     }
 
     /** GlStateManager._texImage2D(IIIIIIIILjava/nio/IntBuffer;)V from DynamicBufferManager.init (occurrence 0). */
     @Redirect(method = "init(II)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texImage2D(IIIIIIIILjava/nio/IntBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texImage2D(IIIIIIIILjava/nio/IntBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, java.nio.IntBuffer arg8) {
         veilbridge.VeilGlShim.glTexImage2DIntBuffer(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
     }
 
     /** GlStateManager._texParameter(IIF)V from DynamicBufferManager.init (occurrence 0). */
     @Redirect(method = "init(II)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(IIF)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(IIF)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1, float arg2) {
         veilbridge.VeilGlShim.glTexParameterf2D(arg0, arg1, arg2);
     }
 
     /** GlStateManager._texParameter(III)V from DynamicBufferManager.init (occurrence 0). */
     @Redirect(method = "init(II)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.glTexParameteri2D(arg0, arg1, arg2);
     }
 
     /** GlStateManager._texParameter(III)V from DynamicBufferManager.init (occurrence 1). */
     @Redirect(method = "init(II)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 1),
+            require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.glTexParameteri2D(arg0, arg1, arg2);
     }
 
     /** GlStateManager._texParameter(III)V from DynamicBufferManager.init (occurrence 2). */
     @Redirect(method = "init(II)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V"),
-            ordinal = 2, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 2),
+            require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.glTexParameteri2D(arg0, arg1, arg2);
     }
 
     /** GlStateManager._texParameter(III)V from DynamicBufferManager.init (occurrence 3). */
     @Redirect(method = "init(II)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V"),
-            ordinal = 3, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 3),
+            require = 0, remap = false)
     private static void veil$gl$guard$6(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.glTexParameteri2D(arg0, arg1, arg2);
     }
 
     /** GlStateManager._texParameter(III)V from DynamicBufferManager.init (occurrence 4). */
     @Redirect(method = "init(II)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V"),
-            ordinal = 4, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 4),
+            require = 0, remap = false)
     private static void veil$gl$guard$7(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.glTexParameteri2D(arg0, arg1, arg2);
     }
 
     /** GlStateManager._texParameter(III)V from DynamicBufferManager.init (occurrence 5). */
     @Redirect(method = "init(II)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V"),
-            ordinal = 5, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 5),
+            require = 0, remap = false)
     private static void veil$gl$guard$8(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.glTexParameteri2D(arg0, arg1, arg2);
     }
 
     /** GlStateManager._texParameter(III)V from DynamicBufferManager.init (occurrence 6). */
     @Redirect(method = "init(II)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V"),
-            ordinal = 6, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 6),
+            require = 0, remap = false)
     private static void veil$gl$guard$9(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.glTexParameteri2D(arg0, arg1, arg2);
     }
 
     /** GlStateManager._bindTexture(I)V from DynamicBufferManager.resize (occurrence 0). */
     @Redirect(method = "resize(II)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_bindTexture(I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_bindTexture(I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$10(int arg0) {
         veilbridge.VeilGlShim.glBindTexture2DState(arg0);
     }
 
     /** GlStateManager._texImage2D(IIIIIIIILjava/nio/IntBuffer;)V from DynamicBufferManager.resize (occurrence 0). */
     @Redirect(method = "resize(II)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texImage2D(IIIIIIIILjava/nio/IntBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texImage2D(IIIIIIIILjava/nio/IntBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$11(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, java.nio.IntBuffer arg8) {
         veilbridge.VeilGlShim.glTexImage2DIntBuffer(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
     }

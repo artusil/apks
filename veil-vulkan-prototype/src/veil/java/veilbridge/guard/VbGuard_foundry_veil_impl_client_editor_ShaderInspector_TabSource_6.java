@@ -22,8 +22,8 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_ShaderInspector_Ta
 
     /** GL40C.glIsProgram(I)Z from ShaderInspector.addShaders (occurrence 0). */
     @Redirect(method = "addShaders(Ljava/util/function/ObjIntConsumer;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL40C;glIsProgram(I)Z"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL40C;glIsProgram(I)Z", ordinal = 0),
+            require = 0, remap = false)
     private static boolean veil$gl$guard$0(int arg0) {
         veilbridge.VeilGlShim.hint("ShaderInspector.addShaders -> GL40C.glIsProgram");
         return false;

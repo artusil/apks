@@ -22,16 +22,16 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_block_Wrapp
 
     /** GL30C.glBindBufferRange(IIIJJ)V from WrapperShaderBlockImpl.bind (occurrence 0). */
     @Redirect(method = "bind(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL30C;glBindBufferRange(IIIJJ)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL30C;glBindBufferRange(IIIJJ)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1, int arg2, long arg3, long arg4) {
         veilbridge.VeilGlShim.hint("WrapperShaderBlockImpl.bind -> GL30C.glBindBufferRange");
     }
 
     /** GL30C.glBindBufferRange(IIIJJ)V from WrapperShaderBlockImpl.unbind (occurrence 0). */
     @Redirect(method = "unbind(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL30C;glBindBufferRange(IIIJJ)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL30C;glBindBufferRange(IIIJJ)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, int arg2, long arg3, long arg4) {
         veilbridge.VeilGlShim.hint("WrapperShaderBlockImpl.unbind -> GL30C.glBindBufferRange");
     }

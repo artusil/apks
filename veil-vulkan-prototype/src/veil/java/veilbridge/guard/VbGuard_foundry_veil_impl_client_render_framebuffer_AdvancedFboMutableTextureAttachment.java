@@ -22,32 +22,32 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Advanc
 
     /** GL30C.glFramebufferTexture2D(IIIII)V from AdvancedFboMutableTextureAttachment.attach (occurrence 0). */
     @Redirect(method = "attach(Lfoundry/veil/api/client/render/framebuffer/AdvancedFbo;I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL30C;glFramebufferTexture2D(IIIII)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL30C;glFramebufferTexture2D(IIIII)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1, int arg2, int arg3, int arg4) {
         veilbridge.VeilGlShim.glFramebufferTexture2D(arg0, arg1, arg2, arg3, arg4);
     }
 
     /** GL30.glFramebufferTextureLayer(IIIII)V from AdvancedFboMutableTextureAttachment.attach (occurrence 0). */
     @Redirect(method = "attach(Lfoundry/veil/api/client/render/framebuffer/AdvancedFbo;I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL30;glFramebufferTextureLayer(IIIII)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL30;glFramebufferTextureLayer(IIIII)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, int arg2, int arg3, int arg4) {
         veilbridge.VeilGlShim.hint("AdvancedFboMutableTextureAttachment.attach -> GL30.glFramebufferTextureLayer");
     }
 
     /** ARBDirectStateAccess.glNamedFramebufferTexture(IIII)V from AdvancedFboMutableTextureAttachment.attach (occurrence 0). */
     @Redirect(method = "attach(Lfoundry/veil/api/client/render/framebuffer/AdvancedFbo;I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glNamedFramebufferTexture(IIII)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glNamedFramebufferTexture(IIII)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1, int arg2, int arg3) {
         veilbridge.VeilGlShim.hint("AdvancedFboMutableTextureAttachment.attach -> ARBDirectStateAccess.glNamedFramebufferTexture");
     }
 
     /** ARBDirectStateAccess.glNamedFramebufferTextureLayer(IIIII)V from AdvancedFboMutableTextureAttachment.attach (occurrence 0). */
     @Redirect(method = "attach(Lfoundry/veil/api/client/render/framebuffer/AdvancedFbo;I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glNamedFramebufferTextureLayer(IIIII)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glNamedFramebufferTextureLayer(IIIII)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1, int arg2, int arg3, int arg4) {
         veilbridge.VeilGlShim.hint("AdvancedFboMutableTextureAttachment.attach -> ARBDirectStateAccess.glNamedFramebufferTextureLayer");
     }

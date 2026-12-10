@@ -22,24 +22,24 @@ public abstract class VbGuard_foundry_veil_api_client_render_ext_VeilMultiBind_1
 
     /** GL33C.glBindSampler(II)V from VeilMultiBind.bindSamplers (occurrence 0). */
     @Redirect(method = "bindSamplers(ILjava/nio/IntBuffer;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glBindSampler(II)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glBindSampler(II)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
         veilbridge.VeilGlShim.hint("VeilMultiBind.bindSamplers -> GL33C.glBindSampler");
     }
 
     /** GL33C.glBindSampler(II)V from VeilMultiBind.bindSamplers (occurrence 0). */
     @Redirect(method = "bindSamplers(I[I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glBindSampler(II)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glBindSampler(II)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1) {
         veilbridge.VeilGlShim.hint("VeilMultiBind.bindSamplers -> GL33C.glBindSampler");
     }
 
     /** GlStateManager._getActiveTexture()I from VeilMultiBind.bindTextures (occurrence 0). */
     @Redirect(method = "bindTextures(ILjava/nio/IntBuffer;Ljava/nio/IntBuffer;)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_getActiveTexture()I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_getActiveTexture()I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$2() {
         veilbridge.VeilGlShim.hint("VeilMultiBind.bindTextures -> GlStateManager._getActiveTexture");
         return 0;
@@ -47,16 +47,16 @@ public abstract class VbGuard_foundry_veil_api_client_render_ext_VeilMultiBind_1
 
     /** GL11C.glBindTexture(II)V from VeilMultiBind.bindTextures (occurrence 0). */
     @Redirect(method = "bindTextures(ILjava/nio/IntBuffer;Ljava/nio/IntBuffer;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1) {
         veilbridge.VeilGlShim.glBindTexture(arg0, arg1);
     }
 
     /** GlStateManager._getActiveTexture()I from VeilMultiBind.bindTextures (occurrence 0). */
     @Redirect(method = "bindTextures(I[I[I)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_getActiveTexture()I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_getActiveTexture()I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$4() {
         veilbridge.VeilGlShim.hint("VeilMultiBind.bindTextures -> GlStateManager._getActiveTexture");
         return 0;
@@ -64,8 +64,8 @@ public abstract class VbGuard_foundry_veil_api_client_render_ext_VeilMultiBind_1
 
     /** GL11C.glBindTexture(II)V from VeilMultiBind.bindTextures (occurrence 0). */
     @Redirect(method = "bindTextures(I[I[I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0, int arg1) {
         veilbridge.VeilGlShim.glBindTexture(arg0, arg1);
     }

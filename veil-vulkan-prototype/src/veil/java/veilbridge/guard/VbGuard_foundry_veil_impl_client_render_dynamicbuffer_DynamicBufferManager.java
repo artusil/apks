@@ -22,16 +22,16 @@ public abstract class VbGuard_foundry_veil_impl_client_render_dynamicbuffer_Dyna
 
     /** GL12C.glGenTextures(Ljava/nio/IntBuffer;)V from DynamicBufferManager.<init> (occurrence 0). */
     @Redirect(method = "<init>(II)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL12C;glGenTextures(Ljava/nio/IntBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL12C;glGenTextures(Ljava/nio/IntBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(java.nio.IntBuffer arg0) {
         veilbridge.VeilGlShim.glGenTextures(arg0);
     }
 
     /** GL12C.glDeleteTextures(Ljava/nio/IntBuffer;)V from DynamicBufferManager.free (occurrence 0). */
     @Redirect(method = "free()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL12C;glDeleteTextures(Ljava/nio/IntBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL12C;glDeleteTextures(Ljava/nio/IntBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$1(java.nio.IntBuffer arg0) {
         veilbridge.VeilGlShim.glDeleteTextures(arg0);
     }

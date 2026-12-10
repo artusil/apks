@@ -22,8 +22,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_LayoutSerializer {
 
     /** GL31C.glGetActiveUniformBlocki(III)I from LayoutSerializer.create (occurrence 0). */
     @Redirect(method = "create(Lfoundry/veil/api/client/render/VeilShaderBufferLayout;Lfoundry/veil/api/client/render/shader/program/ShaderProgram;Ljava/lang/String;I)Lfoundry/veil/impl/client/render/shader/block/LayoutShaderBlockImpl;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL31C;glGetActiveUniformBlocki(III)I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL31C;glGetActiveUniformBlocki(III)I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$0(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("LayoutSerializer.create -> GL31C.glGetActiveUniformBlocki");
         return 0;
@@ -31,8 +31,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_LayoutSerializer {
 
     /** GL31C.glGetActiveUniformsi(III)I from LayoutSerializer.create (occurrence 0). */
     @Redirect(method = "create(Lfoundry/veil/api/client/render/VeilShaderBufferLayout;Lfoundry/veil/api/client/render/shader/program/ShaderProgram;Ljava/lang/String;I)Lfoundry/veil/impl/client/render/shader/block/LayoutShaderBlockImpl;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL31C;glGetActiveUniformsi(III)I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL31C;glGetActiveUniformsi(III)I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$1(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("LayoutSerializer.create -> GL31C.glGetActiveUniformsi");
         return 0;
@@ -40,8 +40,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_LayoutSerializer {
 
     /** ARBProgramInterfaceQuery.glGetProgramResourceIndex(IILjava/lang/CharSequence;)I from LayoutSerializer.create (occurrence 0). */
     @Redirect(method = "create(Lfoundry/veil/api/client/render/VeilShaderBufferLayout;Lfoundry/veil/api/client/render/shader/program/ShaderProgram;Ljava/lang/String;I)Lfoundry/veil/impl/client/render/shader/block/LayoutShaderBlockImpl;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBProgramInterfaceQuery;glGetProgramResourceIndex(IILjava/lang/CharSequence;)I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBProgramInterfaceQuery;glGetProgramResourceIndex(IILjava/lang/CharSequence;)I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$2(int arg0, int arg1, java.lang.CharSequence arg2) {
         veilbridge.VeilGlShim.hint("LayoutSerializer.create -> ARBProgramInterfaceQuery.glGetProgramResourceIndex");
         return 0;
@@ -49,24 +49,24 @@ public abstract class VbGuard_foundry_veil_impl_client_render_LayoutSerializer {
 
     /** ARBProgramInterfaceQuery.glGetProgramResourceiv(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;Ljava/nio/IntBuffer;)V from LayoutSerializer.create (occurrence 0). */
     @Redirect(method = "create(Lfoundry/veil/api/client/render/VeilShaderBufferLayout;Lfoundry/veil/api/client/render/shader/program/ShaderProgram;Ljava/lang/String;I)Lfoundry/veil/impl/client/render/shader/block/LayoutShaderBlockImpl;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBProgramInterfaceQuery;glGetProgramResourceiv(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;Ljava/nio/IntBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBProgramInterfaceQuery;glGetProgramResourceiv(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;Ljava/nio/IntBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1, int arg2, java.nio.IntBuffer arg3, java.nio.IntBuffer arg4, java.nio.IntBuffer arg5) {
         veilbridge.VeilGlShim.hint("LayoutSerializer.create -> ARBProgramInterfaceQuery.glGetProgramResourceiv");
     }
 
     /** ARBProgramInterfaceQuery.glGetProgramResourceiv(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;Ljava/nio/IntBuffer;)V from LayoutSerializer.create (occurrence 1). */
     @Redirect(method = "create(Lfoundry/veil/api/client/render/VeilShaderBufferLayout;Lfoundry/veil/api/client/render/shader/program/ShaderProgram;Ljava/lang/String;I)Lfoundry/veil/impl/client/render/shader/block/LayoutShaderBlockImpl;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBProgramInterfaceQuery;glGetProgramResourceiv(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;Ljava/nio/IntBuffer;)V"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBProgramInterfaceQuery;glGetProgramResourceiv(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;Ljava/nio/IntBuffer;)V", ordinal = 1),
+            require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0, int arg1, int arg2, java.nio.IntBuffer arg3, java.nio.IntBuffer arg4, java.nio.IntBuffer arg5) {
         veilbridge.VeilGlShim.hint("LayoutSerializer.create -> ARBProgramInterfaceQuery.glGetProgramResourceiv");
     }
 
     /** GL31C.glGetUniformIndices(ILjava/lang/CharSequence;)I from LayoutSerializer.create (occurrence 0). */
     @Redirect(method = "create(Lfoundry/veil/api/client/render/VeilShaderBufferLayout;Lfoundry/veil/api/client/render/shader/program/ShaderProgram;Ljava/lang/String;I)Lfoundry/veil/impl/client/render/shader/block/LayoutShaderBlockImpl;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL31C;glGetUniformIndices(ILjava/lang/CharSequence;)I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL31C;glGetUniformIndices(ILjava/lang/CharSequence;)I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$5(int arg0, java.lang.CharSequence arg1) {
         veilbridge.VeilGlShim.hint("LayoutSerializer.create -> GL31C.glGetUniformIndices");
         return 0;

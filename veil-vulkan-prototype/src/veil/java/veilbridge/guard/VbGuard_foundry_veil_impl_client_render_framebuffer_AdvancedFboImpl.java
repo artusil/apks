@@ -22,24 +22,24 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Advanc
 
     /** GlStateManager._glBindFramebuffer(II)V from AdvancedFboImpl.bind (occurrence 0). */
     @Redirect(method = "bind(Z)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 
     /** GlStateManager._glBindFramebuffer(II)V from AdvancedFboImpl.bindDraw (occurrence 0). */
     @Redirect(method = "bindDraw(Z)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindFramebuffer(II)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1) {
         veilbridge.VeilGlShim.glBindFramebuffer(arg0, arg1);
     }
 
     /** GL30C.glDeleteFramebuffers(I)V from AdvancedFboImpl.free (occurrence 0). */
     @Redirect(method = "free()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL30C;glDeleteFramebuffers(I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL30C;glDeleteFramebuffers(I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0) {
         veilbridge.VeilGlShim.glDeleteFramebuffer(arg0);
     }

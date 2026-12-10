@@ -22,8 +22,8 @@ public abstract class VbGuard_foundry_veil_forge_compat_sodium_VeilNormalUniform
 
     /** GL20C.glUniformMatrix3fv(IZLjava/nio/FloatBuffer;)V from VeilNormalUniform.set (occurrence 0). */
     @Redirect(method = "set(Lorg/joml/Matrix3fc;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL20C;glUniformMatrix3fv(IZLjava/nio/FloatBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL20C;glUniformMatrix3fv(IZLjava/nio/FloatBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, boolean arg1, java.nio.FloatBuffer arg2) {
         veilbridge.VeilGlShim.hint("VeilNormalUniform.set -> GL20C.glUniformMatrix3fv");
     }

@@ -22,32 +22,32 @@ public abstract class VbGuard_foundry_veil_api_client_render_light_renderer_Inst
 
     /** GL15C.glBufferData(IJI)V from InstancedLightRenderer.renderLights (occurrence 0). */
     @Redirect(method = "renderLights(Lfoundry/veil/api/client/render/light/renderer/LightRenderer;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL15C;glBufferData(IJI)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL15C;glBufferData(IJI)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, long arg1, int arg2) {
         veilbridge.VeilGlShim.glBufferData(arg0, arg1, arg2);
     }
 
     /** GL15C.glBufferSubData(IJLjava/nio/ByteBuffer;)V from InstancedLightRenderer.updateAllLights (occurrence 0). */
     @Redirect(method = "updateAllLights()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL15C;glBufferSubData(IJLjava/nio/ByteBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL15C;glBufferSubData(IJLjava/nio/ByteBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, long arg1, java.nio.ByteBuffer arg2) {
         veilbridge.VeilGlShim.hint("InstancedLightRenderer.updateAllLights -> GL15C.glBufferSubData");
     }
 
     /** GL15C.nglBufferSubData(IJJJ)V from InstancedLightRenderer.updateAllLights (occurrence 0). */
     @Redirect(method = "updateAllLights()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL15C;nglBufferSubData(IJJJ)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL15C;nglBufferSubData(IJJJ)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, long arg1, long arg2, long arg3) {
         veilbridge.VeilGlShim.hint("InstancedLightRenderer.updateAllLights -> GL15C.nglBufferSubData");
     }
 
     /** GL15C.nglBufferSubData(IJJJ)V from InstancedLightRenderer.updateDirtyLights (occurrence 0). */
     @Redirect(method = "updateDirtyLights()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL15C;nglBufferSubData(IJJJ)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL15C;nglBufferSubData(IJJJ)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, long arg1, long arg2, long arg3) {
         veilbridge.VeilGlShim.hint("InstancedLightRenderer.updateDirtyLights -> GL15C.nglBufferSubData");
     }

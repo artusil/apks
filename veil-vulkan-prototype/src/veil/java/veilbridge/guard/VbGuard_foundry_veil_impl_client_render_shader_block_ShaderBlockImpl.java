@@ -22,8 +22,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_block_Shade
 
     /** GlStateManager._glDeleteBuffers(I)V from ShaderBlockImpl.free (occurrence 0). */
     @Redirect(method = "free()V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glDeleteBuffers(I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glDeleteBuffers(I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0) {
         veilbridge.VeilGlShim.glDeleteBuffer(arg0);
     }

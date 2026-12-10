@@ -22,32 +22,32 @@ public abstract class VbGuard_foundry_veil_impl_client_editor_TextureInspector_A
 
     /** GL11C.glDeleteTextures([I)V from TextureInspector.free (occurrence 0). */
     @Redirect(method = "free()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glDeleteTextures([I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glDeleteTextures([I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int[] arg0) {
         veilbridge.VeilGlShim.glDeleteTextures(arg0);
     }
 
     /** GlStateManager._bindTexture(I)V from TextureInspector.render (occurrence 0). */
     @Redirect(method = "render(IIII)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_bindTexture(I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_bindTexture(I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0) {
         veilbridge.VeilGlShim.glBindTexture2DState(arg0);
     }
 
     /** GL11C.glBindTexture(II)V from TextureInspector.render (occurrence 0). */
     @Redirect(method = "render(IIII)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glBindTexture(II)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1) {
         veilbridge.VeilGlShim.glBindTexture(arg0, arg1);
     }
 
     /** GL11C.glDeleteTextures([I)V from TextureInspector.render (occurrence 0). */
     @Redirect(method = "render(IIII)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glDeleteTextures([I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glDeleteTextures([I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$3(int[] arg0) {
         veilbridge.VeilGlShim.glDeleteTextures(arg0);
     }

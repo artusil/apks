@@ -22,16 +22,16 @@ public abstract class VbGuard_foundry_veil_impl_client_render_pipeline_FlagShard
 
     /** GL11C.glEnable(I)V from FlagShards.lambda$new$0 (occurrence 0). */
     @Redirect(method = "lambda$new$0(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glEnable(I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glEnable(I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0) {
         veilbridge.VeilGlShim.hint("FlagShards.lambda$new$0 -> GL11C.glEnable");
     }
 
     /** GL11C.glDisable(I)V from FlagShards.lambda$new$1 (occurrence 0). */
     @Redirect(method = "lambda$new$1(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL11C;glDisable(I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL11C;glDisable(I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0) {
         veilbridge.VeilGlShim.hint("FlagShards.lambda$new$1 -> GL11C.glDisable");
     }

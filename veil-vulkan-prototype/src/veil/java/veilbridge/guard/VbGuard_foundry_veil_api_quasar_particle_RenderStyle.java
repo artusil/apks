@@ -22,24 +22,24 @@ public abstract class VbGuard_foundry_veil_api_quasar_particle_RenderStyle {
 
     /** GL15C.glBufferData(IJI)V from RenderStyle.render (occurrence 0). */
     @Redirect(method = "render(Ljava/util/List;Lnet/minecraft/client/Camera;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL15C;glBufferData(IJI)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL15C;glBufferData(IJI)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, long arg1, int arg2) {
         veilbridge.VeilGlShim.glBufferData(arg0, arg1, arg2);
     }
 
     /** GL15C.glBufferSubData(IJLjava/nio/ByteBuffer;)V from RenderStyle.render (occurrence 0). */
     @Redirect(method = "render(Ljava/util/List;Lnet/minecraft/client/Camera;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL15C;glBufferSubData(IJLjava/nio/ByteBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL15C;glBufferSubData(IJLjava/nio/ByteBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, long arg1, java.nio.ByteBuffer arg2) {
         veilbridge.VeilGlShim.hint("RenderStyle.render -> GL15C.glBufferSubData");
     }
 
     /** GL15C.nglBufferSubData(IJJJ)V from RenderStyle.render (occurrence 0). */
     @Redirect(method = "render(Ljava/util/List;Lnet/minecraft/client/Camera;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL15C;nglBufferSubData(IJJJ)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL15C;nglBufferSubData(IJJJ)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, long arg1, long arg2, long arg3) {
         veilbridge.VeilGlShim.hint("RenderStyle.render -> GL15C.nglBufferSubData");
     }

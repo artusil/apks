@@ -22,88 +22,88 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_ArrayTextur
 
     /** GL12C.glBindTexture(II)V from ArrayTexture.bind (occurrence 0). */
     @Redirect(method = "bind()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL12C;glBindTexture(II)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL12C;glBindTexture(II)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
         veilbridge.VeilGlShim.glBindTexture(arg0, arg1);
     }
 
     /** GlStateManager._texParameter(IIF)V from ArrayTexture.init (occurrence 0). */
     @Redirect(method = "init(IIIII)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(IIF)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(IIF)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, float arg2) {
         veilbridge.VeilGlShim.glTexParameterf2D(arg0, arg1, arg2);
     }
 
     /** GlStateManager._texParameter(III)V from ArrayTexture.init (occurrence 0). */
     @Redirect(method = "init(IIIII)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.glTexParameteri2D(arg0, arg1, arg2);
     }
 
     /** GlStateManager._texParameter(III)V from ArrayTexture.init (occurrence 1). */
     @Redirect(method = "init(IIIII)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 1),
+            require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.glTexParameteri2D(arg0, arg1, arg2);
     }
 
     /** GlStateManager._texParameter(III)V from ArrayTexture.init (occurrence 2). */
     @Redirect(method = "init(IIIII)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V"),
-            ordinal = 2, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 2),
+            require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.glTexParameteri2D(arg0, arg1, arg2);
     }
 
     /** GL12C.glTexImage3D(IIIIIIIIIJ)V from ArrayTexture.init (occurrence 0). */
     @Redirect(method = "init(IIIII)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL12C;glTexImage3D(IIIIIIIIIJ)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL12C;glTexImage3D(IIIIIIIIIJ)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, long arg9) {
         veilbridge.VeilGlShim.hint("ArrayTexture.init -> GL12C.glTexImage3D");
     }
 
     /** GL12C.glTexParameteri(III)V from ArrayTexture.setFilter (occurrence 0). */
     @Redirect(method = "setFilter(ZZ)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL12C;glTexParameteri(III)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL12C;glTexParameteri(III)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$6(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
     /** GL12C.glTexParameteri(III)V from ArrayTexture.setFilter (occurrence 1). */
     @Redirect(method = "setFilter(ZZ)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL12C;glTexParameteri(III)V"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL12C;glTexParameteri(III)V", ordinal = 1),
+            require = 0, remap = false)
     private static void veil$gl$guard$7(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
     /** ARBDirectStateAccess.glTextureParameteri(III)V from ArrayTexture.setFilter (occurrence 0). */
     @Redirect(method = "setFilter(ZZ)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$8(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("ArrayTexture.setFilter -> ARBDirectStateAccess.glTextureParameteri");
     }
 
     /** ARBDirectStateAccess.glTextureParameteri(III)V from ArrayTexture.setFilter (occurrence 1). */
     @Redirect(method = "setFilter(ZZ)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 1),
+            require = 0, remap = false)
     private static void veil$gl$guard$9(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("ArrayTexture.setFilter -> ARBDirectStateAccess.glTextureParameteri");
     }
 
     /** GL12C.glTexSubImage3D(IIIIIIIIIIJ)V from ArrayTexture.upload (occurrence 0). */
     @Redirect(method = "upload([Lcom/mojang/blaze3d/platform/NativeImage;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL12C;glTexSubImage3D(IIIIIIIIIIJ)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL12C;glTexSubImage3D(IIIIIIIIIIJ)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$10(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9, long arg10) {
         veilbridge.VeilGlShim.hint("ArrayTexture.upload -> GL12C.glTexSubImage3D");
     }

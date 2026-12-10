@@ -22,8 +22,8 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
 
     /** ARBDirectStateAccess.glCreateVertexArrays()I from VertexArray.create (occurrence 0). */
     @Redirect(method = "create()Lfoundry/veil/api/client/render/vertex/VertexArray;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glCreateVertexArrays()I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glCreateVertexArrays()I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$0() {
         veilbridge.VeilGlShim.hint("VertexArray.create -> ARBDirectStateAccess.glCreateVertexArrays");
         return 0;
@@ -31,8 +31,8 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
 
     /** GL30C.glGenVertexArrays()I from VertexArray.create (occurrence 0). */
     @Redirect(method = "create()Lfoundry/veil/api/client/render/vertex/VertexArray;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL30C;glGenVertexArrays()I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL30C;glGenVertexArrays()I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$1() {
         veilbridge.VeilGlShim.hint("VertexArray.create -> GL30C.glGenVertexArrays");
         return 0;
@@ -40,48 +40,48 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
 
     /** ARBDirectStateAccess.glCreateVertexArrays(Ljava/nio/IntBuffer;)V from VertexArray.create (occurrence 0). */
     @Redirect(method = "create([Lfoundry/veil/api/client/render/vertex/VertexArray;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glCreateVertexArrays(Ljava/nio/IntBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glCreateVertexArrays(Ljava/nio/IntBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$2(java.nio.IntBuffer arg0) {
         veilbridge.VeilGlShim.hint("VertexArray.create -> ARBDirectStateAccess.glCreateVertexArrays");
     }
 
     /** GL30C.glGenVertexArrays(Ljava/nio/IntBuffer;)V from VertexArray.create (occurrence 0). */
     @Redirect(method = "create([Lfoundry/veil/api/client/render/vertex/VertexArray;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL30C;glGenVertexArrays(Ljava/nio/IntBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL30C;glGenVertexArrays(Ljava/nio/IntBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$3(java.nio.IntBuffer arg0) {
         veilbridge.VeilGlShim.hint("VertexArray.create -> GL30C.glGenVertexArrays");
     }
 
     /** GL15C.glDrawArrays(III)V from VertexArray.draw (occurrence 0). */
     @Redirect(method = "draw()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL15C;glDrawArrays(III)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL15C;glDrawArrays(III)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("VertexArray.draw -> GL15C.glDrawArrays");
     }
 
     /** GL15C.glDrawElements(IIIJ)V from VertexArray.draw (occurrence 0). */
     @Redirect(method = "draw()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL15C;glDrawElements(IIIJ)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL15C;glDrawElements(IIIJ)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0, int arg1, int arg2, long arg3) {
         veilbridge.VeilGlShim.hint("VertexArray.draw -> GL15C.glDrawElements");
     }
 
     /** GL15C.glDrawElements(IIIJ)V from VertexArray.draw (occurrence 1). */
     @Redirect(method = "draw()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL15C;glDrawElements(IIIJ)V"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL15C;glDrawElements(IIIJ)V", ordinal = 1),
+            require = 0, remap = false)
     private static void veil$gl$guard$6(int arg0, int arg1, int arg2, long arg3) {
         veilbridge.VeilGlShim.hint("VertexArray.draw -> GL15C.glDrawElements");
     }
 
     /** GL15C.glGetInteger(I)I from VertexArray.draw (occurrence 0). */
     @Redirect(method = "draw()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL15C;glGetInteger(I)I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL15C;glGetInteger(I)I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$7(int arg0) {
         veilbridge.VeilGlShim.hint("VertexArray.draw -> GL15C.glGetInteger");
         return 0;
@@ -89,40 +89,40 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
 
     /** ARBMultiDrawIndirect.glMultiDrawElementsIndirect(IIJII)V from VertexArray.drawIndirect (occurrence 0). */
     @Redirect(method = "drawIndirect(JII)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBMultiDrawIndirect;glMultiDrawElementsIndirect(IIJII)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBMultiDrawIndirect;glMultiDrawElementsIndirect(IIJII)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$8(int arg0, int arg1, long arg2, int arg3, int arg4) {
         veilbridge.VeilGlShim.hint("VertexArray.drawIndirect -> ARBMultiDrawIndirect.glMultiDrawElementsIndirect");
     }
 
     /** GL31C.glDrawArraysInstanced(IIII)V from VertexArray.drawInstanced (occurrence 0). */
     @Redirect(method = "drawInstanced(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL31C;glDrawArraysInstanced(IIII)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL31C;glDrawArraysInstanced(IIII)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$9(int arg0, int arg1, int arg2, int arg3) {
         veilbridge.VeilGlShim.hint("VertexArray.drawInstanced -> GL31C.glDrawArraysInstanced");
     }
 
     /** GL31C.glDrawElementsInstanced(IIIJI)V from VertexArray.drawInstanced (occurrence 0). */
     @Redirect(method = "drawInstanced(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL31C;glDrawElementsInstanced(IIIJI)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL31C;glDrawElementsInstanced(IIIJI)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$10(int arg0, int arg1, int arg2, long arg3, int arg4) {
         veilbridge.VeilGlShim.hint("VertexArray.drawInstanced -> GL31C.glDrawElementsInstanced");
     }
 
     /** GL31C.glDrawElementsInstanced(IIIJI)V from VertexArray.drawInstanced (occurrence 1). */
     @Redirect(method = "drawInstanced(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL31C;glDrawElementsInstanced(IIIJI)V"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL31C;glDrawElementsInstanced(IIIJI)V", ordinal = 1),
+            require = 0, remap = false)
     private static void veil$gl$guard$11(int arg0, int arg1, int arg2, long arg3, int arg4) {
         veilbridge.VeilGlShim.hint("VertexArray.drawInstanced -> GL31C.glDrawElementsInstanced");
     }
 
     /** GL15C.glGetInteger(I)I from VertexArray.drawInstanced (occurrence 0). */
     @Redirect(method = "drawInstanced(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL15C;glGetInteger(I)I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL15C;glGetInteger(I)I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$12(int arg0) {
         veilbridge.VeilGlShim.hint("VertexArray.drawInstanced -> GL15C.glGetInteger");
         return 0;
@@ -130,32 +130,32 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
 
     /** GL15C.glDeleteBuffers([I)V from VertexArray.free (occurrence 0). */
     @Redirect(method = "free()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL15C;glDeleteBuffers([I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL15C;glDeleteBuffers([I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$13(int[] arg0) {
         veilbridge.VeilGlShim.hint("VertexArray.free -> GL15C.glDeleteBuffers");
     }
 
     /** GL30C.glDeleteVertexArrays(I)V from VertexArray.free (occurrence 0). */
     @Redirect(method = "free()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL30C;glDeleteVertexArrays(I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL30C;glDeleteVertexArrays(I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$14(int arg0) {
         veilbridge.VeilGlShim.hint("VertexArray.free -> GL30C.glDeleteVertexArrays");
     }
 
     /** GlStateManager._glGenBuffers()I from VertexArray.lambda$getOrCreateBuffer$0 (occurrence 0). */
     @Redirect(method = "lambda$getOrCreateBuffer$0(I)I", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glGenBuffers()I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glGenBuffers()I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$15() {
         return veilbridge.VeilGlShim.glGenBuffer();
     }
 
     /** GL.getCapabilities()Lorg/lwjgl/opengl/GLCapabilities; from VertexArray.loadType (occurrence 0). */
     @Redirect(method = "loadType()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL;getCapabilities()Lorg/lwjgl/opengl/GLCapabilities;"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL;getCapabilities()Lorg/lwjgl/opengl/GLCapabilities;", ordinal = 0),
+            require = 0, remap = false)
     private static org.lwjgl.opengl.GLCapabilities veil$gl$guard$16() {
         veilbridge.VeilGlShim.hint("VertexArray.loadType -> GL.getCapabilities");
         return null;
@@ -163,40 +163,40 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
 
     /** GL15C.glBindBuffer(II)V from VertexArray.upload (occurrence 0). */
     @Redirect(method = "upload(ILjava/nio/ByteBuffer;Lfoundry/veil/api/client/render/vertex/VertexArray$DrawUsage;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL15C;glBindBuffer(II)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL15C;glBindBuffer(II)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$17(int arg0, int arg1) {
         veilbridge.VeilGlShim.glBindBuffer(arg0, arg1);
     }
 
     /** GL15C.glBindBuffer(II)V from VertexArray.upload (occurrence 1). */
     @Redirect(method = "upload(ILjava/nio/ByteBuffer;Lfoundry/veil/api/client/render/vertex/VertexArray$DrawUsage;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL15C;glBindBuffer(II)V"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL15C;glBindBuffer(II)V", ordinal = 1),
+            require = 0, remap = false)
     private static void veil$gl$guard$18(int arg0, int arg1) {
         veilbridge.VeilGlShim.glBindBuffer(arg0, arg1);
     }
 
     /** GL15C.glBufferData(ILjava/nio/ByteBuffer;I)V from VertexArray.upload (occurrence 0). */
     @Redirect(method = "upload(ILjava/nio/ByteBuffer;Lfoundry/veil/api/client/render/vertex/VertexArray$DrawUsage;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL15C;glBufferData(ILjava/nio/ByteBuffer;I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL15C;glBufferData(ILjava/nio/ByteBuffer;I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$19(int arg0, java.nio.ByteBuffer arg1, int arg2) {
         veilbridge.VeilGlShim.glBufferData(arg0, arg1, arg2);
     }
 
     /** ARBDirectStateAccess.glNamedBufferData(ILjava/nio/ByteBuffer;I)V from VertexArray.upload (occurrence 0). */
     @Redirect(method = "upload(ILjava/nio/ByteBuffer;Lfoundry/veil/api/client/render/vertex/VertexArray$DrawUsage;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glNamedBufferData(ILjava/nio/ByteBuffer;I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glNamedBufferData(ILjava/nio/ByteBuffer;I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$20(int arg0, java.nio.ByteBuffer arg1, int arg2) {
         veilbridge.VeilGlShim.hint("VertexArray.upload -> ARBDirectStateAccess.glNamedBufferData");
     }
 
     /** GlStateManager._glBindBuffer(II)V from VertexArray.uploadIndexBuffer (occurrence 0). */
     @Redirect(method = "uploadIndexBuffer(Ljava/nio/ByteBuffer;)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindBuffer(II)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glBindBuffer(II)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$21(int arg0, int arg1) {
         veilbridge.VeilGlShim.glBindBuffer(arg0, arg1);
     }

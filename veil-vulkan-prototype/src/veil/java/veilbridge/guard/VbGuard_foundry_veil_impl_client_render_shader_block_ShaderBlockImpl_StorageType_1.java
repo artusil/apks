@@ -22,8 +22,8 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_block_Shade
 
     /** GL15C.glGenBuffers()I from ShaderBlockImpl.createBuffer (occurrence 0). */
     @Redirect(method = "createBuffer(I)I", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL15C;glGenBuffers()I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL15C;glGenBuffers()I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$0() {
         veilbridge.VeilGlShim.hint("ShaderBlockImpl.createBuffer -> GL15C.glGenBuffers");
         return 0;
@@ -31,16 +31,16 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_block_Shade
 
     /** GL15C.glBufferData(IJI)V from ShaderBlockImpl.resize (occurrence 0). */
     @Redirect(method = "resize(IIJ)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL15C;glBufferData(IJI)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL15C;glBufferData(IJI)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, long arg1, int arg2) {
         veilbridge.VeilGlShim.glBufferData(arg0, arg1, arg2);
     }
 
     /** GL15C.glBufferSubData(IJLjava/nio/ByteBuffer;)V from ShaderBlockImpl.write (occurrence 0). */
     @Redirect(method = "write(IILjava/nio/ByteBuffer;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL15C;glBufferSubData(IJLjava/nio/ByteBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL15C;glBufferSubData(IJLjava/nio/ByteBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, long arg1, java.nio.ByteBuffer arg2) {
         veilbridge.VeilGlShim.hint("ShaderBlockImpl.write -> GL15C.glBufferSubData");
     }

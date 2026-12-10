@@ -22,40 +22,40 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_CubemapText
 
     /** GL13C.glBindTexture(II)V from CubemapTexture.lambda$bind$0 (occurrence 0). */
     @Redirect(method = "lambda$bind$0()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL13C;glBindTexture(II)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL13C;glBindTexture(II)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
         veilbridge.VeilGlShim.glBindTexture(arg0, arg1);
     }
 
     /** GL13C.glTexParameteri(III)V from CubemapTexture.setFilter (occurrence 0). */
     @Redirect(method = "setFilter(ZZ)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL13C;glTexParameteri(III)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL13C;glTexParameteri(III)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
     /** GL13C.glTexParameteri(III)V from CubemapTexture.setFilter (occurrence 1). */
     @Redirect(method = "setFilter(ZZ)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL13C;glTexParameteri(III)V"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL13C;glTexParameteri(III)V", ordinal = 1),
+            require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
     /** ARBDirectStateAccess.glTextureParameteri(III)V from CubemapTexture.setFilter (occurrence 0). */
     @Redirect(method = "setFilter(ZZ)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("CubemapTexture.setFilter -> ARBDirectStateAccess.glTextureParameteri");
     }
 
     /** ARBDirectStateAccess.glTextureParameteri(III)V from CubemapTexture.setFilter (occurrence 1). */
     @Redirect(method = "setFilter(ZZ)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 1),
+            require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("CubemapTexture.setFilter -> ARBDirectStateAccess.glTextureParameteri");
     }

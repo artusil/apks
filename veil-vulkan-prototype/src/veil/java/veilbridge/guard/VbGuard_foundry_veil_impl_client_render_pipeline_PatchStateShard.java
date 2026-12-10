@@ -22,16 +22,16 @@ public abstract class VbGuard_foundry_veil_impl_client_render_pipeline_PatchStat
 
     /** GL40C.glPatchParameteri(II)V from PatchStateShard.lambda$new$0 (occurrence 0). */
     @Redirect(method = "lambda$new$0(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL40C;glPatchParameteri(II)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL40C;glPatchParameteri(II)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
         veilbridge.VeilGlShim.hint("PatchStateShard.lambda$new$0 -> GL40C.glPatchParameteri");
     }
 
     /** GL40C.glPatchParameteri(II)V from PatchStateShard.lambda$new$1 (occurrence 0). */
     @Redirect(method = "lambda$new$1()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL40C;glPatchParameteri(II)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL40C;glPatchParameteri(II)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1) {
         veilbridge.VeilGlShim.hint("PatchStateShard.lambda$new$1 -> GL40C.glPatchParameteri");
     }

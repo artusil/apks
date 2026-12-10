@@ -22,16 +22,16 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
 
     /** GL33C.glBindSampler(II)V from SamplerObject.bind (occurrence 0). */
     @Redirect(method = "bind(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glBindSampler(II)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glBindSampler(II)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
         veilbridge.VeilGlShim.hint("SamplerObject.bind -> GL33C.glBindSampler");
     }
 
     /** ARBDirectStateAccess.glCreateSamplers()I from SamplerObject.create (occurrence 0). */
     @Redirect(method = "create()Lfoundry/veil/api/client/render/texture/SamplerObject;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glCreateSamplers()I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glCreateSamplers()I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$1() {
         veilbridge.VeilGlShim.hint("SamplerObject.create -> ARBDirectStateAccess.glCreateSamplers");
         return 0;
@@ -39,8 +39,8 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
 
     /** GL33C.glGenSamplers()I from SamplerObject.create (occurrence 0). */
     @Redirect(method = "create()Lfoundry/veil/api/client/render/texture/SamplerObject;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glGenSamplers()I"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glGenSamplers()I", ordinal = 0),
+            require = 0, remap = false)
     private static int veil$gl$guard$2() {
         veilbridge.VeilGlShim.hint("SamplerObject.create -> GL33C.glGenSamplers");
         return 0;
@@ -48,184 +48,184 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SamplerObje
 
     /** ARBDirectStateAccess.glCreateSamplers(Ljava/nio/IntBuffer;)V from SamplerObject.create (occurrence 0). */
     @Redirect(method = "create([Lfoundry/veil/api/client/render/texture/SamplerObject;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glCreateSamplers(Ljava/nio/IntBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glCreateSamplers(Ljava/nio/IntBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$3(java.nio.IntBuffer arg0) {
         veilbridge.VeilGlShim.hint("SamplerObject.create -> ARBDirectStateAccess.glCreateSamplers");
     }
 
     /** GL33C.glGenSamplers(Ljava/nio/IntBuffer;)V from SamplerObject.create (occurrence 0). */
     @Redirect(method = "create([Lfoundry/veil/api/client/render/texture/SamplerObject;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glGenSamplers(Ljava/nio/IntBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glGenSamplers(Ljava/nio/IntBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$4(java.nio.IntBuffer arg0) {
         veilbridge.VeilGlShim.hint("SamplerObject.create -> GL33C.glGenSamplers");
     }
 
     /** GL33C.glDeleteSamplers(I)V from SamplerObject.free (occurrence 0). */
     @Redirect(method = "free()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glDeleteSamplers(I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glDeleteSamplers(I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0) {
         veilbridge.VeilGlShim.hint("SamplerObject.free -> GL33C.glDeleteSamplers");
     }
 
     /** GL33C.glSamplerParameterf(IIF)V from SamplerObject.setAnisotropy (occurrence 0). */
     @Redirect(method = "setAnisotropy(F)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameterf(IIF)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameterf(IIF)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$6(int arg0, int arg1, float arg2) {
         veilbridge.VeilGlShim.hint("SamplerObject.setAnisotropy -> GL33C.glSamplerParameterf");
     }
 
     /** GL33C.glSamplerParameterfv(IILjava/nio/FloatBuffer;)V from SamplerObject.setBorderColor (occurrence 0). */
     @Redirect(method = "setBorderColor(FFFF)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameterfv(IILjava/nio/FloatBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameterfv(IILjava/nio/FloatBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$7(int arg0, int arg1, java.nio.FloatBuffer arg2) {
         veilbridge.VeilGlShim.hint("SamplerObject.setBorderColor -> GL33C.glSamplerParameterfv");
     }
 
     /** GL33C.glSamplerParameteriv(IILjava/nio/IntBuffer;)V from SamplerObject.setBorderColor (occurrence 0). */
     @Redirect(method = "setBorderColor(IIII)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteriv(IILjava/nio/IntBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteriv(IILjava/nio/IntBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$8(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.hint("SamplerObject.setBorderColor -> GL33C.glSamplerParameteriv");
     }
 
     /** GL33C.glGetSamplerParameterIiv(IILjava/nio/IntBuffer;)V from SamplerObject.setBorderColorI (occurrence 0). */
     @Redirect(method = "setBorderColorI(IIII)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glGetSamplerParameterIiv(IILjava/nio/IntBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glGetSamplerParameterIiv(IILjava/nio/IntBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$9(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.hint("SamplerObject.setBorderColorI -> GL33C.glGetSamplerParameterIiv");
     }
 
     /** GL33C.glGetSamplerParameterIuiv(IILjava/nio/IntBuffer;)V from SamplerObject.setBorderColorUI (occurrence 0). */
     @Redirect(method = "setBorderColorUI(IIII)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glGetSamplerParameterIuiv(IILjava/nio/IntBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glGetSamplerParameterIuiv(IILjava/nio/IntBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$10(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.hint("SamplerObject.setBorderColorUI -> GL33C.glGetSamplerParameterIuiv");
     }
 
     /** GL33C.glSamplerParameteri(III)V from SamplerObject.setCompareFunc (occurrence 0). */
     @Redirect(method = "setCompareFunc(Lfoundry/veil/api/client/render/texture/TextureFilter$CompareFunction;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$11(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("SamplerObject.setCompareFunc -> GL33C.glSamplerParameteri");
     }
 
     /** GL33C.glSamplerParameteri(III)V from SamplerObject.setCompareFunc (occurrence 1). */
     @Redirect(method = "setCompareFunc(Lfoundry/veil/api/client/render/texture/TextureFilter$CompareFunction;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V", ordinal = 1),
+            require = 0, remap = false)
     private static void veil$gl$guard$12(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("SamplerObject.setCompareFunc -> GL33C.glSamplerParameteri");
     }
 
     /** GL33C.glSamplerParameteri(III)V from SamplerObject.setCompareFunc (occurrence 2). */
     @Redirect(method = "setCompareFunc(Lfoundry/veil/api/client/render/texture/TextureFilter$CompareFunction;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V"),
-            ordinal = 2, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V", ordinal = 2),
+            require = 0, remap = false)
     private static void veil$gl$guard$13(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("SamplerObject.setCompareFunc -> GL33C.glSamplerParameteri");
     }
 
     /** GL33C.glSamplerParameteri(III)V from SamplerObject.setCubeMapSeamless (occurrence 0). */
     @Redirect(method = "setCubeMapSeamless(Z)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$14(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("SamplerObject.setCubeMapSeamless -> GL33C.glSamplerParameteri");
     }
 
     /** GL33C.glSamplerParameteri(III)V from SamplerObject.setFilter (occurrence 0). */
     @Redirect(method = "setFilter(Lfoundry/veil/api/client/render/texture/TextureFilter;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$15(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("SamplerObject.setFilter -> GL33C.glSamplerParameteri");
     }
 
     /** GL33C.glSamplerParameteri(III)V from SamplerObject.setFilter (occurrence 1). */
     @Redirect(method = "setFilter(Lfoundry/veil/api/client/render/texture/TextureFilter;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V", ordinal = 1),
+            require = 0, remap = false)
     private static void veil$gl$guard$16(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("SamplerObject.setFilter -> GL33C.glSamplerParameteri");
     }
 
     /** GL33C.glSamplerParameteri(III)V from SamplerObject.setFilter (occurrence 0). */
     @Redirect(method = "setFilter(ZZ)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$17(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("SamplerObject.setFilter -> GL33C.glSamplerParameteri");
     }
 
     /** GL33C.glSamplerParameteri(III)V from SamplerObject.setFilter (occurrence 1). */
     @Redirect(method = "setFilter(ZZ)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V", ordinal = 1),
+            require = 0, remap = false)
     private static void veil$gl$guard$18(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("SamplerObject.setFilter -> GL33C.glSamplerParameteri");
     }
 
     /** GL33C.glSamplerParameteri(III)V from SamplerObject.setWrap (occurrence 0). */
     @Redirect(method = "setWrap(Lfoundry/veil/api/client/render/texture/TextureFilter$Wrap;Lfoundry/veil/api/client/render/texture/TextureFilter$Wrap;Lfoundry/veil/api/client/render/texture/TextureFilter$Wrap;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$19(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("SamplerObject.setWrap -> GL33C.glSamplerParameteri");
     }
 
     /** GL33C.glSamplerParameteri(III)V from SamplerObject.setWrap (occurrence 1). */
     @Redirect(method = "setWrap(Lfoundry/veil/api/client/render/texture/TextureFilter$Wrap;Lfoundry/veil/api/client/render/texture/TextureFilter$Wrap;Lfoundry/veil/api/client/render/texture/TextureFilter$Wrap;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V", ordinal = 1),
+            require = 0, remap = false)
     private static void veil$gl$guard$20(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("SamplerObject.setWrap -> GL33C.glSamplerParameteri");
     }
 
     /** GL33C.glSamplerParameteri(III)V from SamplerObject.setWrap (occurrence 2). */
     @Redirect(method = "setWrap(Lfoundry/veil/api/client/render/texture/TextureFilter$Wrap;Lfoundry/veil/api/client/render/texture/TextureFilter$Wrap;Lfoundry/veil/api/client/render/texture/TextureFilter$Wrap;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V"),
-            ordinal = 2, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V", ordinal = 2),
+            require = 0, remap = false)
     private static void veil$gl$guard$21(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("SamplerObject.setWrap -> GL33C.glSamplerParameteri");
     }
 
     /** GL33C.glSamplerParameteri(III)V from SamplerObject.setWrapX (occurrence 0). */
     @Redirect(method = "setWrapX(Lfoundry/veil/api/client/render/texture/TextureFilter$Wrap;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$22(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("SamplerObject.setWrapX -> GL33C.glSamplerParameteri");
     }
 
     /** GL33C.glSamplerParameteri(III)V from SamplerObject.setWrapY (occurrence 0). */
     @Redirect(method = "setWrapY(Lfoundry/veil/api/client/render/texture/TextureFilter$Wrap;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$23(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("SamplerObject.setWrapY -> GL33C.glSamplerParameteri");
     }
 
     /** GL33C.glSamplerParameteri(III)V from SamplerObject.setWrapZ (occurrence 0). */
     @Redirect(method = "setWrapZ(Lfoundry/veil/api/client/render/texture/TextureFilter$Wrap;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glSamplerParameteri(III)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$24(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("SamplerObject.setWrapZ -> GL33C.glSamplerParameteri");
     }
 
     /** GL33C.glBindSampler(II)V from SamplerObject.unbind (occurrence 0). */
     @Redirect(method = "unbind(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glBindSampler(II)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glBindSampler(II)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$25(int arg0, int arg1) {
         veilbridge.VeilGlShim.hint("SamplerObject.unbind -> GL33C.glBindSampler");
     }

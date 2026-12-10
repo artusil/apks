@@ -22,40 +22,40 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_LegacyVerte
 
     /** GL33C.glDisableVertexAttribArray(I)V from LegacyVertexAttribBindingBuilder.clearVertexAttributes (occurrence 0). */
     @Redirect(method = "clearVertexAttributes()Lfoundry/veil/api/client/render/vertex/VertexArrayBuilder;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glDisableVertexAttribArray(I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glDisableVertexAttribArray(I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0) {
         veilbridge.VeilGlShim.hint("LegacyVertexAttribBindingBuilder.clearVertexAttributes -> GL33C.glDisableVertexAttribArray");
     }
 
     /** GL33C.glDisableVertexAttribArray(I)V from LegacyVertexAttribBindingBuilder.removeAttribute (occurrence 0). */
     @Redirect(method = "removeAttribute(I)Lfoundry/veil/api/client/render/vertex/VertexArrayBuilder;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glDisableVertexAttribArray(I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glDisableVertexAttribArray(I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0) {
         veilbridge.VeilGlShim.hint("LegacyVertexAttribBindingBuilder.removeAttribute -> GL33C.glDisableVertexAttribArray");
     }
 
     /** GL33C.glEnableVertexAttribArray(I)V from LegacyVertexAttribBindingBuilder.setVertexAttribute (occurrence 0). */
     @Redirect(method = "setVertexAttribute(IIILfoundry/veil/api/client/render/vertex/VertexArrayBuilder$DataType;ZI)Lfoundry/veil/api/client/render/vertex/VertexArrayBuilder;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glEnableVertexAttribArray(I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glEnableVertexAttribArray(I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0) {
         veilbridge.VeilGlShim.hint("LegacyVertexAttribBindingBuilder.setVertexAttribute -> GL33C.glEnableVertexAttribArray");
     }
 
     /** GL33C.glEnableVertexAttribArray(I)V from LegacyVertexAttribBindingBuilder.setVertexIAttribute (occurrence 0). */
     @Redirect(method = "setVertexIAttribute(IIILfoundry/veil/api/client/render/vertex/VertexArrayBuilder$DataType;I)Lfoundry/veil/api/client/render/vertex/VertexArrayBuilder;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glEnableVertexAttribArray(I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glEnableVertexAttribArray(I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0) {
         veilbridge.VeilGlShim.hint("LegacyVertexAttribBindingBuilder.setVertexIAttribute -> GL33C.glEnableVertexAttribArray");
     }
 
     /** GL33C.glEnableVertexAttribArray(I)V from LegacyVertexAttribBindingBuilder.setVertexLAttribute (occurrence 0). */
     @Redirect(method = "setVertexLAttribute(IIILfoundry/veil/api/client/render/vertex/VertexArrayBuilder$DataType;I)Lfoundry/veil/api/client/render/vertex/VertexArrayBuilder;", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glEnableVertexAttribArray(I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glEnableVertexAttribArray(I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0) {
         veilbridge.VeilGlShim.hint("LegacyVertexAttribBindingBuilder.setVertexLAttribute -> GL33C.glEnableVertexAttribArray");
     }

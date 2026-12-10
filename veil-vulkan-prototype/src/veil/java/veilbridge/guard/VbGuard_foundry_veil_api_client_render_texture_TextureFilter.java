@@ -22,208 +22,208 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_TextureFilt
 
     /** ARBDirectStateAccess.glTextureParameterIiv(IILjava/nio/IntBuffer;)V from TextureFilter.applyToTexture (occurrence 0). */
     @Redirect(method = "applyToTexture(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameterIiv(IILjava/nio/IntBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameterIiv(IILjava/nio/IntBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameterIiv");
     }
 
     /** ARBDirectStateAccess.glTextureParameterIuiv(IILjava/nio/IntBuffer;)V from TextureFilter.applyToTexture (occurrence 0). */
     @Redirect(method = "applyToTexture(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameterIuiv(IILjava/nio/IntBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameterIuiv(IILjava/nio/IntBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameterIuiv");
     }
 
     /** ARBDirectStateAccess.glTextureParameterf(IIF)V from TextureFilter.applyToTexture (occurrence 0). */
     @Redirect(method = "applyToTexture(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameterf(IIF)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameterf(IIF)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1, float arg2) {
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameterf");
     }
 
     /** ARBDirectStateAccess.glTextureParameterfv(IILjava/nio/FloatBuffer;)V from TextureFilter.applyToTexture (occurrence 0). */
     @Redirect(method = "applyToTexture(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameterfv(IILjava/nio/FloatBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameterfv(IILjava/nio/FloatBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1, java.nio.FloatBuffer arg2) {
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameterfv");
     }
 
     /** ARBDirectStateAccess.glTextureParameteri(III)V from TextureFilter.applyToTexture (occurrence 0). */
     @Redirect(method = "applyToTexture(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameteri");
     }
 
     /** ARBDirectStateAccess.glTextureParameteri(III)V from TextureFilter.applyToTexture (occurrence 1). */
     @Redirect(method = "applyToTexture(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 1),
+            require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameteri");
     }
 
     /** ARBDirectStateAccess.glTextureParameteri(III)V from TextureFilter.applyToTexture (occurrence 2). */
     @Redirect(method = "applyToTexture(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V"),
-            ordinal = 2, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 2),
+            require = 0, remap = false)
     private static void veil$gl$guard$6(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameteri");
     }
 
     /** ARBDirectStateAccess.glTextureParameteri(III)V from TextureFilter.applyToTexture (occurrence 3). */
     @Redirect(method = "applyToTexture(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V"),
-            ordinal = 3, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 3),
+            require = 0, remap = false)
     private static void veil$gl$guard$7(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameteri");
     }
 
     /** ARBDirectStateAccess.glTextureParameteri(III)V from TextureFilter.applyToTexture (occurrence 4). */
     @Redirect(method = "applyToTexture(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V"),
-            ordinal = 4, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 4),
+            require = 0, remap = false)
     private static void veil$gl$guard$8(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameteri");
     }
 
     /** ARBDirectStateAccess.glTextureParameteri(III)V from TextureFilter.applyToTexture (occurrence 5). */
     @Redirect(method = "applyToTexture(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V"),
-            ordinal = 5, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 5),
+            require = 0, remap = false)
     private static void veil$gl$guard$9(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameteri");
     }
 
     /** ARBDirectStateAccess.glTextureParameteri(III)V from TextureFilter.applyToTexture (occurrence 6). */
     @Redirect(method = "applyToTexture(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V"),
-            ordinal = 6, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 6),
+            require = 0, remap = false)
     private static void veil$gl$guard$10(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameteri");
     }
 
     /** ARBDirectStateAccess.glTextureParameteri(III)V from TextureFilter.applyToTexture (occurrence 7). */
     @Redirect(method = "applyToTexture(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V"),
-            ordinal = 7, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 7),
+            require = 0, remap = false)
     private static void veil$gl$guard$11(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameteri");
     }
 
     /** ARBDirectStateAccess.glTextureParameteri(III)V from TextureFilter.applyToTexture (occurrence 8). */
     @Redirect(method = "applyToTexture(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V"),
-            ordinal = 8, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glTextureParameteri(III)V", ordinal = 8),
+            require = 0, remap = false)
     private static void veil$gl$guard$12(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTexture -> ARBDirectStateAccess.glTextureParameteri");
     }
 
     /** GL33C.glTexParameterIiv(IILjava/nio/IntBuffer;)V from TextureFilter.applyToTextureTarget (occurrence 0). */
     @Redirect(method = "applyToTextureTarget(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glTexParameterIiv(IILjava/nio/IntBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glTexParameterIiv(IILjava/nio/IntBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$13(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTextureTarget -> GL33C.glTexParameterIiv");
     }
 
     /** GL33C.glTexParameterIuiv(IILjava/nio/IntBuffer;)V from TextureFilter.applyToTextureTarget (occurrence 0). */
     @Redirect(method = "applyToTextureTarget(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glTexParameterIuiv(IILjava/nio/IntBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glTexParameterIuiv(IILjava/nio/IntBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$14(int arg0, int arg1, java.nio.IntBuffer arg2) {
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTextureTarget -> GL33C.glTexParameterIuiv");
     }
 
     /** GL14C.glTexParameterf(IIF)V from TextureFilter.applyToTextureTarget (occurrence 0). */
     @Redirect(method = "applyToTextureTarget(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL14C;glTexParameterf(IIF)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL14C;glTexParameterf(IIF)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$15(int arg0, int arg1, float arg2) {
         veilbridge.VeilGlShim.glTexParameterf(arg0, arg1, arg2);
     }
 
     /** GL14C.glTexParameterfv(IILjava/nio/FloatBuffer;)V from TextureFilter.applyToTextureTarget (occurrence 0). */
     @Redirect(method = "applyToTextureTarget(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL14C;glTexParameterfv(IILjava/nio/FloatBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL14C;glTexParameterfv(IILjava/nio/FloatBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$16(int arg0, int arg1, java.nio.FloatBuffer arg2) {
         veilbridge.VeilGlShim.hint("TextureFilter.applyToTextureTarget -> GL14C.glTexParameterfv");
     }
 
     /** GL14C.glTexParameteri(III)V from TextureFilter.applyToTextureTarget (occurrence 0). */
     @Redirect(method = "applyToTextureTarget(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$17(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
     /** GL14C.glTexParameteri(III)V from TextureFilter.applyToTextureTarget (occurrence 1). */
     @Redirect(method = "applyToTextureTarget(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V", ordinal = 1),
+            require = 0, remap = false)
     private static void veil$gl$guard$18(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
     /** GL14C.glTexParameteri(III)V from TextureFilter.applyToTextureTarget (occurrence 2). */
     @Redirect(method = "applyToTextureTarget(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V"),
-            ordinal = 2, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V", ordinal = 2),
+            require = 0, remap = false)
     private static void veil$gl$guard$19(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
     /** GL14C.glTexParameteri(III)V from TextureFilter.applyToTextureTarget (occurrence 3). */
     @Redirect(method = "applyToTextureTarget(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V"),
-            ordinal = 3, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V", ordinal = 3),
+            require = 0, remap = false)
     private static void veil$gl$guard$20(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
     /** GL14C.glTexParameteri(III)V from TextureFilter.applyToTextureTarget (occurrence 4). */
     @Redirect(method = "applyToTextureTarget(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V"),
-            ordinal = 4, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V", ordinal = 4),
+            require = 0, remap = false)
     private static void veil$gl$guard$21(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
     /** GL14C.glTexParameteri(III)V from TextureFilter.applyToTextureTarget (occurrence 5). */
     @Redirect(method = "applyToTextureTarget(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V"),
-            ordinal = 5, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V", ordinal = 5),
+            require = 0, remap = false)
     private static void veil$gl$guard$22(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
     /** GL14C.glTexParameteri(III)V from TextureFilter.applyToTextureTarget (occurrence 6). */
     @Redirect(method = "applyToTextureTarget(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V"),
-            ordinal = 6, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V", ordinal = 6),
+            require = 0, remap = false)
     private static void veil$gl$guard$23(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
     /** GL14C.glTexParameteri(III)V from TextureFilter.applyToTextureTarget (occurrence 7). */
     @Redirect(method = "applyToTextureTarget(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V"),
-            ordinal = 7, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V", ordinal = 7),
+            require = 0, remap = false)
     private static void veil$gl$guard$24(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }
 
     /** GL14C.glTexParameteri(III)V from TextureFilter.applyToTextureTarget (occurrence 8). */
     @Redirect(method = "applyToTextureTarget(I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V"),
-            ordinal = 8, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL14C;glTexParameteri(III)V", ordinal = 8),
+            require = 0, remap = false)
     private static void veil$gl$guard$25(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.glTexParameteri(arg0, arg1, arg2);
     }

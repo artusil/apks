@@ -22,32 +22,32 @@ public abstract class VbGuard_foundry_veil_impl_client_render_profiler_VeilRende
 
     /** GL15C.glBeginQuery(II)V from VeilRenderProfilerImpl.begin (occurrence 0). */
     @Redirect(method = "begin()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL15C;glBeginQuery(II)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL15C;glBeginQuery(II)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
         veilbridge.VeilGlShim.hint("VeilRenderProfilerImpl.begin -> GL15C.glBeginQuery");
     }
 
     /** GL15C.glGenQueries([I)V from VeilRenderProfilerImpl.begin (occurrence 0). */
     @Redirect(method = "begin()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL15C;glGenQueries([I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL15C;glGenQueries([I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$1(int[] arg0) {
         veilbridge.VeilGlShim.hint("VeilRenderProfilerImpl.begin -> GL15C.glGenQueries");
     }
 
     /** GL15C.glEndQuery(I)V from VeilRenderProfilerImpl.end (occurrence 0). */
     @Redirect(method = "end(Lfoundry/veil/impl/client/render/profiler/VeilRenderProfilerImpl$PathEntry;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL15C;glEndQuery(I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL15C;glEndQuery(I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0) {
         veilbridge.VeilGlShim.hint("VeilRenderProfilerImpl.end -> GL15C.glEndQuery");
     }
 
     /** GL33C.glGetQueryObjecti64(II)J from VeilRenderProfilerImpl.end (occurrence 0). */
     @Redirect(method = "end(Lfoundry/veil/impl/client/render/profiler/VeilRenderProfilerImpl$PathEntry;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glGetQueryObjecti64(II)J"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glGetQueryObjecti64(II)J", ordinal = 0),
+            require = 0, remap = false)
     private static long veil$gl$guard$3(int arg0, int arg1) {
         veilbridge.VeilGlShim.hint("VeilRenderProfilerImpl.end -> GL33C.glGetQueryObjecti64");
         return 0L;
@@ -55,16 +55,16 @@ public abstract class VbGuard_foundry_veil_impl_client_render_profiler_VeilRende
 
     /** GL15C.glEndQuery(I)V from VeilRenderProfilerImpl.stop (occurrence 0). */
     @Redirect(method = "stop()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL15C;glEndQuery(I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL15C;glEndQuery(I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0) {
         veilbridge.VeilGlShim.hint("VeilRenderProfilerImpl.stop -> GL15C.glEndQuery");
     }
 
     /** GL33C.glGetQueryObjecti64(II)J from VeilRenderProfilerImpl.stop (occurrence 0). */
     @Redirect(method = "stop()V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL33C;glGetQueryObjecti64(II)J"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL33C;glGetQueryObjecti64(II)J", ordinal = 0),
+            require = 0, remap = false)
     private static long veil$gl$guard$5(int arg0, int arg1) {
         veilbridge.VeilGlShim.hint("VeilRenderProfilerImpl.stop -> GL33C.glGetQueryObjecti64");
         return 0L;

@@ -22,32 +22,32 @@ public abstract class VbGuard_foundry_veil_api_client_render_ext_VeilMultiBind_2
 
     /** ARBMultiBind.glBindSamplers(ILjava/nio/IntBuffer;)V from VeilMultiBind.bindSamplers (occurrence 0). */
     @Redirect(method = "bindSamplers(ILjava/nio/IntBuffer;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBMultiBind;glBindSamplers(ILjava/nio/IntBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBMultiBind;glBindSamplers(ILjava/nio/IntBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, java.nio.IntBuffer arg1) {
         veilbridge.VeilGlShim.hint("VeilMultiBind.bindSamplers -> ARBMultiBind.glBindSamplers");
     }
 
     /** ARBMultiBind.glBindSamplers(I[I)V from VeilMultiBind.bindSamplers (occurrence 0). */
     @Redirect(method = "bindSamplers(I[I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBMultiBind;glBindSamplers(I[I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBMultiBind;glBindSamplers(I[I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int[] arg1) {
         veilbridge.VeilGlShim.hint("VeilMultiBind.bindSamplers -> ARBMultiBind.glBindSamplers");
     }
 
     /** ARBMultiBind.glBindTextures(ILjava/nio/IntBuffer;)V from VeilMultiBind.bindTextures (occurrence 0). */
     @Redirect(method = "bindTextures(ILjava/nio/IntBuffer;Ljava/nio/IntBuffer;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBMultiBind;glBindTextures(ILjava/nio/IntBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBMultiBind;glBindTextures(ILjava/nio/IntBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, java.nio.IntBuffer arg1) {
         veilbridge.VeilGlShim.hint("VeilMultiBind.bindTextures -> ARBMultiBind.glBindTextures");
     }
 
     /** ARBMultiBind.glBindTextures(I[I)V from VeilMultiBind.bindTextures (occurrence 0). */
     @Redirect(method = "bindTextures(I[I[I)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBMultiBind;glBindTextures(I[I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBMultiBind;glBindTextures(I[I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int[] arg1) {
         veilbridge.VeilGlShim.hint("VeilMultiBind.bindTextures -> ARBMultiBind.glBindTextures");
     }

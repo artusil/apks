@@ -22,184 +22,184 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_SimpleCubem
 
     /** GlStateManager._pixelStore(II)V from SimpleCubemapTexture.loadImages (occurrence 0). */
     @Redirect(method = "loadImages(Lcom/mojang/blaze3d/platform/NativeImage;)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
         veilbridge.VeilGlShim.glPixelStorei(arg0, arg1);
     }
 
     /** GlStateManager._pixelStore(II)V from SimpleCubemapTexture.loadImages (occurrence 1). */
     @Redirect(method = "loadImages(Lcom/mojang/blaze3d/platform/NativeImage;)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V", ordinal = 1),
+            require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1) {
         veilbridge.VeilGlShim.glPixelStorei(arg0, arg1);
     }
 
     /** GlStateManager._pixelStore(II)V from SimpleCubemapTexture.loadImages (occurrence 2). */
     @Redirect(method = "loadImages(Lcom/mojang/blaze3d/platform/NativeImage;)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V"),
-            ordinal = 2, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V", ordinal = 2),
+            require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1) {
         veilbridge.VeilGlShim.glPixelStorei(arg0, arg1);
     }
 
     /** GlStateManager._pixelStore(II)V from SimpleCubemapTexture.loadImages (occurrence 3). */
     @Redirect(method = "loadImages(Lcom/mojang/blaze3d/platform/NativeImage;)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V"),
-            ordinal = 3, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V", ordinal = 3),
+            require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1) {
         veilbridge.VeilGlShim.glPixelStorei(arg0, arg1);
     }
 
     /** GlStateManager._pixelStore(II)V from SimpleCubemapTexture.loadImages (occurrence 4). */
     @Redirect(method = "loadImages(Lcom/mojang/blaze3d/platform/NativeImage;)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V"),
-            ordinal = 4, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V", ordinal = 4),
+            require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0, int arg1) {
         veilbridge.VeilGlShim.glPixelStorei(arg0, arg1);
     }
 
     /** GlStateManager._pixelStore(II)V from SimpleCubemapTexture.loadImages (occurrence 5). */
     @Redirect(method = "loadImages(Lcom/mojang/blaze3d/platform/NativeImage;)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V"),
-            ordinal = 5, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V", ordinal = 5),
+            require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0, int arg1) {
         veilbridge.VeilGlShim.glPixelStorei(arg0, arg1);
     }
 
     /** GlStateManager._pixelStore(II)V from SimpleCubemapTexture.loadImages (occurrence 6). */
     @Redirect(method = "loadImages(Lcom/mojang/blaze3d/platform/NativeImage;)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V"),
-            ordinal = 6, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V", ordinal = 6),
+            require = 0, remap = false)
     private static void veil$gl$guard$6(int arg0, int arg1) {
         veilbridge.VeilGlShim.glPixelStorei(arg0, arg1);
     }
 
     /** GlStateManager._pixelStore(II)V from SimpleCubemapTexture.loadImages (occurrence 7). */
     @Redirect(method = "loadImages(Lcom/mojang/blaze3d/platform/NativeImage;)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V"),
-            ordinal = 7, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V", ordinal = 7),
+            require = 0, remap = false)
     private static void veil$gl$guard$7(int arg0, int arg1) {
         veilbridge.VeilGlShim.glPixelStorei(arg0, arg1);
     }
 
     /** GlStateManager._pixelStore(II)V from SimpleCubemapTexture.loadImages (occurrence 8). */
     @Redirect(method = "loadImages(Lcom/mojang/blaze3d/platform/NativeImage;)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V"),
-            ordinal = 8, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V", ordinal = 8),
+            require = 0, remap = false)
     private static void veil$gl$guard$8(int arg0, int arg1) {
         veilbridge.VeilGlShim.glPixelStorei(arg0, arg1);
     }
 
     /** GlStateManager._pixelStore(II)V from SimpleCubemapTexture.loadImages (occurrence 9). */
     @Redirect(method = "loadImages(Lcom/mojang/blaze3d/platform/NativeImage;)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V"),
-            ordinal = 9, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V", ordinal = 9),
+            require = 0, remap = false)
     private static void veil$gl$guard$9(int arg0, int arg1) {
         veilbridge.VeilGlShim.glPixelStorei(arg0, arg1);
     }
 
     /** GlStateManager._pixelStore(II)V from SimpleCubemapTexture.loadImages (occurrence 10). */
     @Redirect(method = "loadImages(Lcom/mojang/blaze3d/platform/NativeImage;)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V"),
-            ordinal = 10, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V", ordinal = 10),
+            require = 0, remap = false)
     private static void veil$gl$guard$10(int arg0, int arg1) {
         veilbridge.VeilGlShim.glPixelStorei(arg0, arg1);
     }
 
     /** GlStateManager._pixelStore(II)V from SimpleCubemapTexture.loadImages (occurrence 11). */
     @Redirect(method = "loadImages(Lcom/mojang/blaze3d/platform/NativeImage;)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V"),
-            ordinal = 11, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V", ordinal = 11),
+            require = 0, remap = false)
     private static void veil$gl$guard$11(int arg0, int arg1) {
         veilbridge.VeilGlShim.glPixelStorei(arg0, arg1);
     }
 
     /** GlStateManager._pixelStore(II)V from SimpleCubemapTexture.loadImages (occurrence 12). */
     @Redirect(method = "loadImages(Lcom/mojang/blaze3d/platform/NativeImage;)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V"),
-            ordinal = 12, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_pixelStore(II)V", ordinal = 12),
+            require = 0, remap = false)
     private static void veil$gl$guard$12(int arg0, int arg1) {
         veilbridge.VeilGlShim.glPixelStorei(arg0, arg1);
     }
 
     /** GlStateManager._texParameter(IIF)V from SimpleCubemapTexture.loadImages (occurrence 0). */
     @Redirect(method = "loadImages(Lcom/mojang/blaze3d/platform/NativeImage;)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(IIF)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(IIF)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$13(int arg0, int arg1, float arg2) {
         veilbridge.VeilGlShim.glTexParameterf2D(arg0, arg1, arg2);
     }
 
     /** GlStateManager._texParameter(III)V from SimpleCubemapTexture.loadImages (occurrence 0). */
     @Redirect(method = "loadImages(Lcom/mojang/blaze3d/platform/NativeImage;)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$14(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.glTexParameteri2D(arg0, arg1, arg2);
     }
 
     /** GlStateManager._texParameter(III)V from SimpleCubemapTexture.loadImages (occurrence 1). */
     @Redirect(method = "loadImages(Lcom/mojang/blaze3d/platform/NativeImage;)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 1),
+            require = 0, remap = false)
     private static void veil$gl$guard$15(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.glTexParameteri2D(arg0, arg1, arg2);
     }
 
     /** GlStateManager._texParameter(III)V from SimpleCubemapTexture.loadImages (occurrence 2). */
     @Redirect(method = "loadImages(Lcom/mojang/blaze3d/platform/NativeImage;)V", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V"),
-            ordinal = 2, require = 0, remap = false)
+            target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 2),
+            require = 0, remap = false)
     private static void veil$gl$guard$16(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.glTexParameteri2D(arg0, arg1, arg2);
     }
 
     /** GL12C.glTexImage2D(IIIIIIIIJ)V from SimpleCubemapTexture.loadImages (occurrence 0). */
     @Redirect(method = "loadImages(Lcom/mojang/blaze3d/platform/NativeImage;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL12C;glTexImage2D(IIIIIIIIJ)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL12C;glTexImage2D(IIIIIIIIJ)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$17(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, long arg8) {
         veilbridge.VeilGlShim.hint("SimpleCubemapTexture.loadImages -> GL12C.glTexImage2D");
     }
 
     /** GL12C.glTexImage2D(IIIIIIIIJ)V from SimpleCubemapTexture.loadImages (occurrence 1). */
     @Redirect(method = "loadImages(Lcom/mojang/blaze3d/platform/NativeImage;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL12C;glTexImage2D(IIIIIIIIJ)V"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL12C;glTexImage2D(IIIIIIIIJ)V", ordinal = 1),
+            require = 0, remap = false)
     private static void veil$gl$guard$18(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, long arg8) {
         veilbridge.VeilGlShim.hint("SimpleCubemapTexture.loadImages -> GL12C.glTexImage2D");
     }
 
     /** GL12C.glTexImage2D(IIIIIIIIJ)V from SimpleCubemapTexture.loadImages (occurrence 2). */
     @Redirect(method = "loadImages(Lcom/mojang/blaze3d/platform/NativeImage;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL12C;glTexImage2D(IIIIIIIIJ)V"),
-            ordinal = 2, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL12C;glTexImage2D(IIIIIIIIJ)V", ordinal = 2),
+            require = 0, remap = false)
     private static void veil$gl$guard$19(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, long arg8) {
         veilbridge.VeilGlShim.hint("SimpleCubemapTexture.loadImages -> GL12C.glTexImage2D");
     }
 
     /** GL12C.glTexImage2D(IIIIIIIIJ)V from SimpleCubemapTexture.loadImages (occurrence 3). */
     @Redirect(method = "loadImages(Lcom/mojang/blaze3d/platform/NativeImage;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL12C;glTexImage2D(IIIIIIIIJ)V"),
-            ordinal = 3, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL12C;glTexImage2D(IIIIIIIIJ)V", ordinal = 3),
+            require = 0, remap = false)
     private static void veil$gl$guard$20(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, long arg8) {
         veilbridge.VeilGlShim.hint("SimpleCubemapTexture.loadImages -> GL12C.glTexImage2D");
     }
 
     /** GL12C.glTexImage2D(IIIIIIIIJ)V from SimpleCubemapTexture.loadImages (occurrence 4). */
     @Redirect(method = "loadImages(Lcom/mojang/blaze3d/platform/NativeImage;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL12C;glTexImage2D(IIIIIIIIJ)V"),
-            ordinal = 4, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL12C;glTexImage2D(IIIIIIIIJ)V", ordinal = 4),
+            require = 0, remap = false)
     private static void veil$gl$guard$21(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, long arg8) {
         veilbridge.VeilGlShim.hint("SimpleCubemapTexture.loadImages -> GL12C.glTexImage2D");
     }
 
     /** GL12C.glTexImage2D(IIIIIIIIJ)V from SimpleCubemapTexture.loadImages (occurrence 5). */
     @Redirect(method = "loadImages(Lcom/mojang/blaze3d/platform/NativeImage;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL12C;glTexImage2D(IIIIIIIIJ)V"),
-            ordinal = 5, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL12C;glTexImage2D(IIIIIIIIJ)V", ordinal = 5),
+            require = 0, remap = false)
     private static void veil$gl$guard$22(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, long arg8) {
         veilbridge.VeilGlShim.hint("SimpleCubemapTexture.loadImages -> GL12C.glTexImage2D");
     }

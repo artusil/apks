@@ -22,32 +22,32 @@ public abstract class VbGuard_foundry_veil_api_client_render_shader_uniform_Shad
 
     /** ARBSeparateShaderObjects.glProgramUniform1fv(IILjava/nio/FloatBuffer;)V from ShaderUniform.upload (occurrence 0). */
     @Redirect(method = "upload(IILjava/nio/ByteBuffer;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/ARBSeparateShaderObjects;glProgramUniform1fv(IILjava/nio/FloatBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/ARBSeparateShaderObjects;glProgramUniform1fv(IILjava/nio/FloatBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1, java.nio.FloatBuffer arg2) {
         veilbridge.VeilGlShim.hint("ShaderUniform.upload -> ARBSeparateShaderObjects.glProgramUniform1fv");
     }
 
     /** GL30C.glUniform1fv(ILjava/nio/FloatBuffer;)V from ShaderUniform.upload (occurrence 0). */
     @Redirect(method = "upload(IILjava/nio/ByteBuffer;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL30C;glUniform1fv(ILjava/nio/FloatBuffer;)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL30C;glUniform1fv(ILjava/nio/FloatBuffer;)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, java.nio.FloatBuffer arg1) {
         veilbridge.VeilGlShim.hint("ShaderUniform.upload -> GL30C.glUniform1fv");
     }
 
     /** GL30C.glUseProgram(I)V from ShaderUniform.upload (occurrence 0). */
     @Redirect(method = "upload(IILjava/nio/ByteBuffer;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL30C;glUseProgram(I)V"),
-            ordinal = 0, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL30C;glUseProgram(I)V", ordinal = 0),
+            require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0) {
         veilbridge.VeilGlShim.glUseProgram(arg0);
     }
 
     /** GL30C.glUseProgram(I)V from ShaderUniform.upload (occurrence 1). */
     @Redirect(method = "upload(IILjava/nio/ByteBuffer;)V", at = @At(value = "INVOKE",
-            target = "Lorg/lwjgl/opengl/GL30C;glUseProgram(I)V"),
-            ordinal = 1, require = 0, remap = false)
+            target = "Lorg/lwjgl/opengl/GL30C;glUseProgram(I)V", ordinal = 1),
+            require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0) {
         veilbridge.VeilGlShim.glUseProgram(arg0);
     }
