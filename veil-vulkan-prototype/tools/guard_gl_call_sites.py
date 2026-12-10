@@ -162,6 +162,7 @@ def vulkanmod_passthrough():
 NESTED = "META-INF/jarjar/veil-neoforge-1.21.1-4.3.2.jar"
 GUARD_DIR = "veil-vulkan-prototype/src/veil/java/veilbridge/guard"
 VEIL_GUARD_DIR = "veil-vulkan-prototype/src/veil/java/foundry/veil/guard"
+SABLE_GUARD_DIR = "veil-vulkan-prototype/src/sable/java/dev/ryanhcode/sable/guard"
 MIXIN_CONFIG = "veil-vulkan-prototype/src/main/resources/veilbridge.mixins.json"
 SHIM = "veil-vulkan-prototype/src/main/java/veilbridge/VeilGlShim.java"
 
@@ -169,6 +170,9 @@ METHOD_HEADER = re.compile(r'@Redirect\(method = "((?:[^"\\]|\\.)*)",')
 AT_TARGET = re.compile(r'target = "L([^;]+);([^(]+)((?:[^"\\]|\\.)*)", ordinal = (\d+)\)')
 ORDINAL = re.compile(r"ordinal = (\d+)")
 HANDLER = re.compile(r"private static \S+ (veil\$gl\$guard\$\d+)\(")
+
+
+SABLE_ROOTS = ("dev/ryanhcode/sable/",)
 
 
 def veil_classes(jar_path):
@@ -181,6 +185,19 @@ def veil_classes(jar_path):
             if not name.endswith(".class") or name[:-6] in mixins:
                 continue
             classes[name[:-6]] = inside.read(name)
+        # Sable keeps its own GL code in the wrapper next to the nested Veil jar.
+        # It was invisible to this gate until 0.6.5, and Sable calls GL20C/GL43C/
+        # GL45C - entry points VulkanMod has no mixin for at all.
+        for name in wrapper.namelist():
+            if not name.endswith(".class"):
+                continue
+            internal = name[:-6]
+            if not any(internal.startswith(root) for root in SABLE_ROOTS):
+                continue
+            if "/mixin/" in name:
+                # Guarding a mixin is handled by the separate Veil-mixin path.
+                continue
+            classes[internal] = wrapper.read(name)
         return classes
 
 
@@ -314,6 +331,7 @@ def main():
                     f"{owner.split('/')[-1]}.{name}{desc} #{ordinal} has no guard handler")
 
     problems += veil_mixin_problems(jar)
+    problems += sable_mixin_problems(jar)
 
     shim = shim_methods()
     for name in ("trace", "hint", "crumb"):
@@ -438,6 +456,102 @@ def veil_mixin_problems(jar_path):
     print(f"guard ok: {checked} GL call sites inside Veil's own mixins are guarded by "
           f"{len(by_owner)} guards over {len({v for v, _ in wanted})} vanilla classes; "
           f"{passed} more go straight to VulkanMod's own GlStateManager emulation")
+    return problems
+
+
+def sable_mixin_problems(jar_path):
+    """The same proof for the GL calls Sable makes from inside its own mixins.
+
+    Sable's `ProgramMixin` reaches `GL20C.glGetShaderSource` while rewriting
+    `com.mojang.blaze3d.shaders.Program`, and Mixin refuses a mixin on a mixin, so
+    that call is guarded by a class on the vanilla target at a priority above
+    Sable's. Kept separate from the Veil check because Sable is an optional mod
+    with its own configs and its own mixin plugin.
+    """
+    import json
+
+    if not os.path.isdir(SABLE_GUARD_DIR):
+        return []
+    with zipfile.ZipFile(jar_path) as wrapper:
+        configs = {}
+        for name in sorted(wrapper.namelist()):
+            if not name.endswith(".mixins.json") or not name.startswith("sable"):
+                continue
+            config = json.loads(wrapper.read(name))
+            package = config.get("package", "")
+            for key in ("client", "server", "mixins"):
+                for entry in config.get(key) or []:
+                    configs[package + "." + entry] = config
+
+        PASSTHROUGH = vulkanmod_passthrough()
+        GL_OVERWRITES = vulkanmod_gl_overwrites()
+        wanted = collections.defaultdict(set)
+        for mixin in sorted(configs):
+            path = mixin.replace(".", "/") + ".class"
+            if path not in wrapper.namelist():
+                continue
+            cf = ClassFile(io.BytesIO(wrapper.read(path)))
+            owner = _veil_mixin_owner(cf)
+            if not owner:
+                continue
+            for method in cf.methods:
+                if not method.code:
+                    continue
+                seen = collections.Counter()
+                for insn in method.code.disassemble():
+                    if insn.mnemonic != "invokestatic":
+                        continue
+                    try:
+                        ref = cf.constants.get(insn.operands[0].value)
+                        call_owner = ref.class_.name.value
+                        name = ref.name_and_type.name.value
+                        desc = ref.name_and_type.descriptor.value
+                    except Exception:
+                        continue
+                    if not call_owner.startswith("org/lwjgl/opengl/") \
+                            and call_owner != "com/mojang/blaze3d/platform/GlStateManager":
+                        continue
+                    if call_owner == "com/mojang/blaze3d/platform/GlStateManager" \
+                            and name in PASSTHROUGH:
+                        continue
+                    facade = GL_FACADE.get(call_owner.split("/")[-1])
+                    if facade and name not in GL_ENTRY_STAYS_GUARDED \
+                            and (facade, name, desc) in GL_OVERWRITES:
+                        continue
+                    key = (method.name.value, method.descriptor.value, call_owner, name, desc,
+                           seen[(call_owner, name, desc)])
+                    seen[(call_owner, name, desc)] += 1
+                    for vanilla in owner:
+                        wanted[(vanilla, mixin)].add(key)
+
+    declared = collections.defaultdict(set)
+    by_owner = {}
+    for filename in sorted(os.listdir(SABLE_GUARD_DIR)):
+        if not filename.endswith(".java"):
+            continue
+        source = open(os.path.join(SABLE_GUARD_DIR, filename), encoding="utf-8").read()
+        const = VEIL_MIXIN_OWNER.search(source)
+        if const:
+            by_owner[const.group(1)] = filename
+    for internal, method, mdesc, call_owner, name, desc, ordinal in declared_redirects(SABLE_GUARD_DIR):
+        declared[internal].add((method, mdesc, call_owner, name, desc, ordinal))
+
+    problems = []
+    checked = 0
+    for (vanilla, mixin), sites in sorted(wanted.items()):
+        if mixin not in by_owner:
+            problems.append(f"UNCOVERED {mixin}: {len(sites)} GL call(s) inside a Sable mixin "
+                            "and no guard over it")
+            continue
+        have = declared.get(vanilla, set())
+        for method, mdesc, call_owner, name, desc, ordinal in sorted(sites):
+            checked += 1
+            if (method, mdesc, call_owner, name, desc, ordinal) not in have:
+                problems.append(
+                    f"UNCOVERED {mixin}.{method}{mdesc}: {call_owner}.{name}{desc} "
+                    f"#{ordinal} is copied into {vanilla} with no guard handler")
+    print(f"guard ok: {checked} GL call sites inside Sable's own mixins are guarded by "
+          f"{len(by_owner)} guards over {len({v for v, _ in wanted})} vanilla classes")
     return problems
 
 

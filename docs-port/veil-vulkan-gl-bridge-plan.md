@@ -1110,3 +1110,100 @@ is one Veil makes *outside* every guarded and passthrough path, and
 `hs_err_pid*.log` (it is written next to the game jar) names the frame that
 returned into native code. `veil-gl-bridge-last-calls.log` in the game directory
 says which guarded call ran last, which is the other half of that picture.
+
+## The 0.6.4 log: the ids are right, the calls that never had a guard are not
+
+The 0.6.4 client log answers the question the previous section left open.
+
+```
+[veil_gl_bridge] hint: GL43C.glGenVertexArrays has no VulkanMod counterpart; returning the neutral value
+GlStateManager._texImage2D: internal=32856 format=6408 type=5125 size=925x530
+[veil_gl_bridge] VeilRenderer.resize 925x530
+[veil_gl_bridge] VeilRenderer.resize done 925x530
+EXCEPTION_ACCESS_VIOLATION (0xc0000005) at pc=0x00007ffeda9ee5f5, pid=13888
+C  [lwjgl_opengl.dll+0xe5f5]
+```
+
+Read it in order. The texture-id null that killed 0.6.3 is **gone** - no
+`boundTexture` null, no "Unexpected type: 5125" throw, and the three
+`_texImage2D` warnings are the documented degradation (integer formats allocated
+as RGBA8, contents not preserved). The resize completes. What is left is a hint
+line immediately before it and then a *native* fault at the same address as
+0.5.x, so the crash is a GL call the guard layer never saw, not one it degraded.
+
+`hint: GL43C.glGenVertexArrays` is a returned neutral value, not a crash: the
+handler ran, asked the sink, found nothing, printed, and returned 0. A VAO id of
+0 is then wrong everywhere downstream, but nothing faults *there*. The fault is
+one call later, in native code, with no Java frame in the log.
+
+### The blind spot: Sable
+
+Every guard in 0.1-0.6.4 was generated from the **nested Veil jar** inside
+`release/sable-vulkan-v10-vertex-label-experimental.jar`
+(`META-INF/jarjar/veil-neoforge-1.21.1-4.3.2.jar`). The wrapper's own 1152
+`dev/ryanhcode/sable/**` classes were never read - not by the generator, not by
+the coverage gate. Scanning them for the first time finds **34 GL call sites in 8
+classes**, and they are not marginal:
+
+| class | what it calls |
+| --- | --- |
+| `sublevel/render/staging/DSAStagingBuffer` (12) | `GL45C.glNamedBufferStorage`, `nglMapNamedBufferRange`, `glCopyNamedBufferSubData`, `glFenceSync`, `glFlushMappedNamedBufferRange`, `glUnmapNamedBuffer`, `glGetSynci`, `glDeleteSync` |
+| `sublevel/render/fancy/FancySubLevelCommandBuilder` (6) | `GL15C.glBindBuffer/glBufferData`, **`GL43C.glMultiDrawElementsIndirect`** |
+| `render/water_occlusion/WaterOcclusionRenderer` (5) | `GL11C.glCullFace/glEnable/glDisable` |
+| `sublevel/render/dispatcher/FancySubLevelRenderDispatcher` (4) | `GL20C.glGetProgrami/glGetShaderi/glGetProgrami`, `glGetAttachedShaders` |
+| `sublevel/render/fancy/BucketRenderBuffer` (4) | `GL15C.glBufferData`, `ARBCopyBuffer.glCopyBufferSubData` |
+| `render/sky_light_shadow/SableSkyLightShadows` (1) | `GL30C.glClearColor` |
+| `sublevel/render/staging/StagingBuffer` (1) | — |
+| `mixin/sublevel_render/fancy/ProgramMixin` (1) | `GL20C.glGetShaderSource` (inside a mixin) |
+
+VulkanMod ships mixins for **GL11, GL14, GL15 and GL30 only**. `GL20C`, `GL33C`,
+`GL43C`, `GL45C`, `ARBCopyBuffer` and `ARBDirectStateAccess` have no emulation at
+all, so every one of these calls really does execute against a Vulkan window's
+null GL function table. `glMultiDrawElementsIndirect` and `glNamedBufferStorage`
+are the two that most plausibly fault *after* `resize done`, because Sable
+allocates and draws its sub-level staging buffers there.
+
+### What 0.6.5 changes
+
+- The generator and the coverage gate now scan the wrapper's Sable classes as a
+  second source, so those 34 sites get guard mixins (`dev/ryanhcode/sable/**`
+  targets, package `veilbridge.guard`, same config). 114 guard mixins, 703 sites.
+- Sable's own mixins (Mixin refuses a mixin on a mixin) get a guard on the vanilla
+  target at a higher priority, in their own optional config
+  `veilbridge.sable.guard.mixins.json` / package `dev.ryanhcode.sable.guard`
+  (`required = false`: Sable is optional).
+- New hand-written bodies for the families VulkanMod does not emulate, instead of
+  a runtime lookup that cannot succeed:
+  - **vertex arrays**: the bridge hands out its own ids and answers bind, delete
+    and every attribute call from a per-VAO table. VulkanMod's
+    `GlStateManagerM._glGenVertexArrays` returns a literal `0` and
+    `RenderSystemMixin.glGenVertexArrays` is an empty body - that is the whole
+    story of the 0.6.4 hint line, and it is why the neutral value was zero.
+  - **DSA buffers**: `GL45C.glNamedBufferStorage/glCopyNamedBufferSubData/
+    glFlushMappedNamedBufferRange/glUnmapNamedBuffer/nglMapNamedBufferRange` and
+    `glFenceSync/glGetSynci/glDeleteSync` are recorded and skipped; a mapped range
+    returns a 64 KiB direct buffer, and fences are reported as
+    `GL_ALREADY_SIGNALED`, so Sable's staging loop terminates instead of spinning
+    or faulting.
+  - **DSA vertex layout** (`ARBDirectStateAccess`) is recorded per VAO and skipped;
+    the layout that renders is VulkanMod's own fixed format.
+- `guard_gl_call_sites.py` gains the same Sable coverage proof, per class and per
+  call site inside Sable's mixins, so a Sable update that adds a GL call fails the
+  build instead of faulting in the client.
+
+Gate output for 0.6.5:
+
+```
+guard ok: 691 Veil GL call sites across 112 classes are guarded; 26 distinct entry points forwarded
+guard ok: 48 GL call sites inside Veil's own mixins are guarded by 8 guards over 7 vanilla classes
+guard ok: 1 GL call sites inside Sable's own mixins are guarded by 1 guards over 1 vanilla classes
+guard syntax ok: 750 redirect handlers
+```
+
+What a successful 0.6.5 run should say: the `GL43C.glGenVertexArrays` hint is
+gone (the bridge answers it itself), and `hint: ARBDirectStateAccess.*` /
+`GL45C.*` lines appear **once each** where Sable's staging code runs. If the
+native fault survives, the remaining suspects are outside both mods' GL code, and
+`hs_err_pid*.log` is then the only useful artefact: it names the Java frame that
+called into `lwjgl_opengl.dll`, while `veil-gl-bridge-last-calls.log` names the
+last guarded call that ran.

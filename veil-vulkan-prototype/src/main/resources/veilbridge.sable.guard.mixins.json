@@ -1,0 +1,12 @@
+{
+    "required": false,
+    "minVersion": "0.8",
+    "package": "dev.ryanhcode.sable.guard",
+    "compatibilityLevel": "JAVA_21",
+    "injectors": {
+        "defaultRequire": 0
+    },
+    "mixins": [
+        "VbGuard_dev_ryanhcode_sable_mixin_sublevel_render_fancy_ProgramMixin"
+    ]
+}

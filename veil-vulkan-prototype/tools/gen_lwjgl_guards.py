@@ -65,6 +65,12 @@ DEFAULT_MIXIN_PRIORITY = 1000
 VEIL_WRAPPER = "release/sable-vulkan-v10-vertex-label-experimental.jar"
 VEIL_NESTED = "META-INF/jarjar/veil-neoforge-1.21.1-4.3.2.jar"
 VULKANMOD_JAR = "vulkanmod-0.5.5-dev+3.1.jar"
+# Sable ships its own GL code next to Veil in the same wrapper jar. Until 0.6.4
+# only the nested Veil jar was scanned, so Sable's 34 LWJGL calls in 8 classes
+# (DSAStagingBuffer, FancySubLevelCommandBuilder, WaterOcclusionRenderer,
+# BucketRenderBuffer, ...) ran unguarded - a native call in lwjgl_opengl.dll with
+# no Java frame, which is exactly the crash that survived every guard fix.
+SABLE_ROOTS = ("dev/ryanhcode/sable/",)
 # (class, method, descriptor) that the hand-written layer replaces wholesale with
 # `@Overwrite`. The generated guard must not touch them: 0.5.1 died with
 #   "@At(INVOKE) ... cannot inject into VeilRenderSystem$1::getAsBoolean()Z"
@@ -94,6 +100,14 @@ VEIL_MIXIN_PACKAGE = "foundry.veil.guard"
 VEIL_MIXIN_DIR = "veil-vulkan-prototype/src/veil/java/foundry/veil/guard"
 VEIL_MIXIN_CONFIG = "veil-vulkan-prototype/src/main/resources/veilbridge.veil.guard.mixins.json"
 MIXIN_PLUGIN = "veilbridge.VbVeilGuardPlugin"
+
+# Sable's own mixins (not its classes) reach GL20C/GL30C/GL43C as well, and Mixin
+# refuses a mixin on a mixin, so these guards sit on the vanilla targets too. A
+# separate package and config keeps them out of Veil's plugin, whose whole job is
+# the Veil-mixin handshake.
+SABLE_MIXIN_PACKAGE = "dev.ryanhcode.sable.guard"
+SABLE_MIXIN_DIR = "veil-vulkan-prototype/src/sable/java/dev/ryanhcode/sable/guard"
+SABLE_MIXIN_CONFIG = "veil-vulkan-prototype/src/main/resources/veilbridge.sable.guard.mixins.json"
 
 # ---------------------------------------------------------------------------
 # Forwarding table: (GL entry, descriptor) -> VeilGlShim method with the same
@@ -187,7 +201,10 @@ class Desc:
         return ", ".join(f"{java_type(p)} arg{i}" for i, p in enumerate(self.params))
 
     def args(self):
-        return ", ".join(f"arg{i}" for i in range(len(self.params)))
+        return ", ".join(self.args_list())
+
+    def args_list(self):
+        return [f"arg{i}" for i in range(len(self.params))]
 
     def return_source(self):
         return java_type(self.ret)
@@ -412,63 +429,131 @@ def collect_sites():
     global VULKANMOD_HANDLED, GL_OVERWRITES
     VULKANMOD_HANDLED = vulkanmod_gl_wrappers()
     GL_OVERWRITES = vulkanmod_gl_overwrites()
+    sites = collections.defaultdict(list)
     with zipfile.ZipFile(VEIL_WRAPPER) as wrapper:
         nested = zipfile.ZipFile(io.BytesIO(wrapper.read(VEIL_NESTED)))
         own_mixins = veil_mixins(nested)
-        sites = collections.defaultdict(list)
-        for name in sorted(nested.namelist()):
-            if not name.endswith(".class"):
-                continue
-            cls = name[:-6]
-            if cls in own_mixins:
-                # Mixin cannot target a mixin; those classes get their GL calls
-                # through the vanilla/VulkanMod paths anyway.
-                continue
-            cf = ClassFile(io.BytesIO(nested.read(name)))
-            for method in cf.methods:
-                if not method.code:
+        sources = [(nested, own_mixins)]
+        # Sable's own classes, from the wrapper itself.
+        # Sable's own mixins cannot be redirected in place either: the guard for
+        # them goes on the vanilla class they merge into, so they are collected
+        # with the target substituted below.
+        SABLE_MIXIN_TARGET.clear()
+        SABLE_MIXIN_TARGET.update(sable_mixin_targets(wrapper))
+        sable = set(SABLE_MIXIN_TARGET)
+        sources.append((wrapper, sable))
+        for archive, own_mixins in sources:
+            for name in sorted(archive.namelist()):
+                if not name.endswith(".class"):
                     continue
-                if (cls, method.name.value, method.descriptor.value) in OVERWRITTEN:
+                cls = name[:-6]
+                if any(cls.startswith(root) for root in SABLE_ROOTS) and archive is nested:
                     continue
-                seen = collections.Counter()
-                for insn in method.code.disassemble():
-                    if insn.mnemonic != "invokestatic":
-                        continue
-                    try:
-                        ref = cf.constants.get(insn.operands[0].value)
-                        owner = ref.class_.name.value
-                        entry = ref.name_and_type.name.value
-                        desc = ref.name_and_type.descriptor.value
-                    except Exception:
-                        continue
-                    if owner == GL_STATE_MANAGER.replace(".", "/"):
-                        if passed_through_by_vulkanmod(entry):
-                            # VulkanMod already redirects this GlStateManager entry
-                            # point into net.vulkanmod.gl; leaving Veil's call alone
-                            # keeps it on that path. Wrapping it here would replace a
-                            # working emulation call with a lookup that has no
-                            # counterpart to find.
-                            SKIPPED_PASSTHROUGH[0] += 1
-                            continue
-                        simple = GL_STATE_MANAGER
-                        key = (simple, entry, desc)
-                        sites[(cls, method.name.value, method.descriptor.value)].append(
-                            (simple, entry, desc, seen[key]))
-                        seen[key] += 1
-                        continue
-                    if not owner.startswith("org/lwjgl/opengl/"):
-                        continue
-                    simple = owner.split("/")[-1]
-                    if gl_passthrough(simple, entry, desc):
-                        # VulkanMod's @Overwrite on the LWJGL class is the body
-                        # that runs; redirecting would bypass the emulation.
-                        SKIPPED_PASSTHROUGH[0] += 1
-                        continue
-                    key = (simple, entry, desc)
-                    sites[(cls, method.name.value, method.descriptor.value)].append(
-                        (simple, entry, desc, seen[key]))
-                    seen[key] += 1
-        return sites
+                if archive is wrapper and not any(cls.startswith(root) for root in SABLE_ROOTS):
+                    continue
+                if cls in own_mixins:
+                    # Mixin cannot target a mixin; those classes get their GL calls
+                    # through the vanilla/VulkanMod paths anyway.
+                    continue
+                collect_class_sites(archive, name, cls, sites)
+    return sites
+
+
+def collect_class_sites(archive, name, cls, sites):
+    """Every guarded GL call site inside one class file."""
+    cf = ClassFile(io.BytesIO(archive.read(name)))
+    for method in cf.methods:
+        if not method.code:
+            continue
+        if (cls, method.name.value, method.descriptor.value) in OVERWRITTEN:
+            continue
+        seen = collections.Counter()
+        for insn in method.code.disassemble():
+            if insn.mnemonic != "invokestatic":
+                continue
+            try:
+                ref = cf.constants.get(insn.operands[0].value)
+                owner = ref.class_.name.value
+                entry = ref.name_and_type.name.value
+                desc = ref.name_and_type.descriptor.value
+            except Exception:
+                continue
+            if owner == GL_STATE_MANAGER.replace(".", "/"):
+                if passed_through_by_vulkanmod(entry):
+                    # VulkanMod already redirects this GlStateManager entry
+                    # point into net.vulkanmod.gl; leaving Veil's call alone
+                    # keeps it on that path. Wrapping it here would replace a
+                    # working emulation call with a lookup that has no
+                    # counterpart to find.
+                    SKIPPED_PASSTHROUGH[0] += 1
+                    continue
+                simple = GL_STATE_MANAGER
+                key = (simple, entry, desc)
+                sites[(cls, method.name.value, method.descriptor.value)].append(
+                    (simple, entry, desc, seen[key]))
+                seen[key] += 1
+                continue
+            if not owner.startswith("org/lwjgl/opengl/"):
+                continue
+            simple = owner.split("/")[-1]
+            if gl_passthrough(simple, entry, desc):
+                # VulkanMod's @Overwrite on the LWJGL class is the body
+                # that runs; redirecting would bypass the emulation.
+                SKIPPED_PASSTHROUGH[0] += 1
+                continue
+            key = (simple, entry, desc)
+            sites[(cls, method.name.value, method.descriptor.value)].append(
+                (simple, entry, desc, seen[key]))
+            seen[key] += 1
+
+
+SABLE_MIXIN_TARGET = {}
+# Guards over Sable's own mixins must be applied after Sable merged its handler
+# into the vanilla method, which Mixin only allows at a strictly higher priority.
+SABLE_MIXIN_PRIORITY = 2000
+
+
+def sable_mixin_targets(wrapper):
+    """{sable mixin internal: target internal} from the shipped mixin configs.
+
+    `dev.ryanhcode.sable.mixin.sublevel_render.fancy.ProgramMixin` reaches
+    `GL20C.glGetShaderSource` and, like Veil's mixins, cannot be guarded by
+    redirecting inside the mixin itself - so the redirect goes on the vanilla
+    class it is applied to, at a priority above Sable's.
+    """
+    import json
+    import struct
+    targets = {}
+    for name in ("sable.mixins.json", "sable-neoforge.mixins.json"):
+        try:
+            config = json.loads(wrapper.read(name))
+        except KeyError:
+            continue
+        prefix = config.get("package", "").replace(".", "/")
+        listed = []
+        for key in ("mixins", "client", "server"):
+            listed.extend(config.get(key) or [])
+        for entry in listed:
+            internal = (prefix + "/" + entry.replace(".", "/")) if prefix else entry
+            path = internal + ".class"
+            if path not in wrapper.namelist():
+                continue
+            cf = ClassFile(io.BytesIO(wrapper.read(path)))
+            annotation = class_annotation(cf, "Lorg/spongepowered/asm/mixin/Mixin;")
+            if not annotation:
+                continue
+            raw = annotation.get("targets") or annotation.get("value")
+            if isinstance(raw, list) and raw and isinstance(raw[0], tuple):
+                raw = [v[1] for v in raw]
+            elif isinstance(raw, tuple):
+                raw = [raw[1]]
+            for text in raw or []:
+                if text.startswith("L") and text.endswith(";"):
+                    text = text[1:-1]
+                else:
+                    text = text.replace(".", "/")
+                targets[internal] = text
+    return targets
 
 
 def veil_mixin_targets(nested):
@@ -493,20 +578,24 @@ def veil_mixin_targets(nested):
     return out
 
 
-def collect_veil_mixin_sites():
-    """Call sites inside Veil's own mixins, grouped by the vanilla class they land in.
+def collect_veil_mixin_sites(sable=False):
+    """Call sites inside third-party mixins, grouped by the vanilla class they land in.
 
-    Returns {(vanilla target, veil mixin, handler method, handler desc):
+    Returns {(vanilla target, mixin, handler method, handler desc):
              [(owner, name, desc, ordinal)]}.
     """
     with zipfile.ZipFile(VEIL_WRAPPER) as wrapper:
         nested = zipfile.ZipFile(io.BytesIO(wrapper.read(VEIL_NESTED)))
+        archive = wrapper if sable else nested
         configs = {}
-        for name in sorted(nested.namelist()):
+        for name in sorted(archive.namelist()):
             if not name.endswith(".mixins.json"):
                 continue
+            if sable and not name.startswith("sable"):
+                # Veil's nested jar ships its own configs; those are the first pass.
+                continue
             import json
-            config = json.loads(nested.read(name))
+            config = json.loads(archive.read(name))
             package = config.get("package", "")
             for key in ("client", "server", "mixins"):
                 for entry in config.get(key) or []:
@@ -516,9 +605,9 @@ def collect_veil_mixin_sites():
         sites = collections.defaultdict(list)
         for cls, config in sorted(configs.items()):
             path = cls.replace(".", "/") + ".class"
-            if path not in nested.namelist():
+            if path not in archive.namelist():
                 continue
-            cf = ClassFile(io.BytesIO(nested.read(path)))
+            cf = ClassFile(io.BytesIO(archive.read(path)))
             annotation = class_annotation(cf, "Lorg/spongepowered/asm/mixin/Mixin;")
             if not annotation:
                 continue
@@ -553,7 +642,7 @@ def collect_veil_mixin_sites():
             targets[cls] = resolved
             priorities[cls] = priority
         for cls, target in sorted(targets.items()):
-            cf = ClassFile(io.BytesIO(nested.read(cls.replace(".", "/") + ".class")))
+            cf = ClassFile(io.BytesIO(archive.read(cls.replace(".", "/") + ".class")))
             for method in cf.methods:
                 if not method.code:
                     continue
@@ -720,6 +809,9 @@ def dispatch_body(where, owner, name, d):
         return crumb(where, owner, name) + "\n" + f"        return {call};"
 
     simple = owner.split("/")[-1]
+    handled = hand_written_body(where, simple, name, d)
+    if handled is not None:
+        return handled
     # Box every argument explicitly: the sink picks an overload by runtime type,
     # and an unboxed int would arrive as Integer only by accident of autoboxing.
     boxed = ", ".join(box(f"arg{i}", p) for i, p in enumerate(d.params))
@@ -737,6 +829,88 @@ def dispatch_body(where, owner, name, d):
                 + f"        Object r = {call};\n"
                 + f"        return r == null ? null : ({d.return_source()}) r;")
     return body
+
+
+# ---------------------------------------------------------------------------
+# Hand-written shims for families VulkanMod has no emulation for at all.
+#
+# Veil and Sable both drive vertex arrays and direct-state-access buffers
+# straight through GL30C/GL43C/GL45C/ARBDirectStateAccess. VulkanMod ships mixins
+# for GL11/GL14/GL15/GL30 only, and its VAO entry points are a `return null` and a
+# `return 0`, so those calls really do reach the null GL table. Resolving them at
+# runtime is pointless; each one gets a documented body here instead.
+# Key: (LWJGL simple owner, entry name). Value: (shim method, list of kept arg
+# indices or None for "all", extra leading string argument or None).
+HAND_WRITTEN = {}
+
+
+def _hw(owner, name, desc, shim, keep=None):
+    """Register one hand-written site. `keep` selects the handler arguments that
+    are passed on; the default passes all of them."""
+    HAND_WRITTEN[(owner, name, desc)] = (shim, keep)
+
+
+# vertex arrays (GL30C / GL43C / ARBDirectStateAccess)
+_hw("GL30C", "glGenVertexArrays", "()I", "glGenVertexArray")
+_hw("GL43C", "glGenVertexArrays", "()I", "glGenVertexArray")
+_hw("GL30C", "glGenVertexArrays", "(Ljava/nio/IntBuffer;)V", "glGenVertexArrays", keep=[0])
+_hw("GL43C", "glGenVertexArrays", "(Ljava/nio/IntBuffer;)V", "glGenVertexArrays", keep=[0])
+_hw("ARBDirectStateAccess", "glCreateVertexArrays", "()I", "glGenVertexArray")
+_hw("ARBDirectStateAccess", "glCreateVertexArrays", "(Ljava/nio/IntBuffer;)V",
+    "glGenVertexArrays", keep=[0])
+_hw("GL30C", "glBindVertexArray", "(I)V", "glBindVertexArray")
+_hw("GL43C", "glBindVertexArray", "(I)V", "glBindVertexArray")
+_hw("ARBDirectStateAccess", "glBindVertexArray", "(I)V", "glBindVertexArray")
+_hw("GL30C", "glDeleteVertexArrays", "(I)V", "glDeleteVertexArrays")
+_hw("GL43C", "glDeleteVertexArrays", "(I)V", "glDeleteVertexArrays")
+_hw("GL30C", "glDeleteVertexArrays", "(Ljava/nio/IntBuffer;)V", "glDeleteVertexArrays", keep=[0])
+_hw("GL43C", "glDeleteVertexArrays", "(Ljava/nio/IntBuffer;)V", "glDeleteVertexArrays", keep=[0])
+# vertex attributes, immediate mode
+for _owner in ("GL11C", "GL20C", "GL33C"):
+    _hw(_owner, "glVertexAttribPointer", "(IIIZIJ)V", "glVertexAttribPointer")
+    _hw(_owner, "glEnableVertexAttribArray", "(I)V", "glEnableVertexAttribArray")
+    _hw(_owner, "glDisableVertexAttribArray", "(I)V", "glDisableVertexAttribArray")
+# vertex attributes, direct state access
+_hw("ARBDirectStateAccess", "glEnableVertexArrayAttrib", "(II)V", "glEnableVertexArrayAttrib")
+_hw("ARBDirectStateAccess", "glDisableVertexArrayAttrib", "(II)V", "glDisableVertexArrayAttrib")
+_hw("ARBDirectStateAccess", "glVertexArrayAttribFormat", "(IIIIZI)V", "glVertexArrayAttribFormat")
+_hw("ARBDirectStateAccess", "glVertexArrayAttribIFormat", "(IIIII)V", "glVertexArrayAttribIFormat")
+_hw("ARBDirectStateAccess", "glVertexArrayAttribLFormat", "(IIIII)V", "glVertexArrayAttribLFormat")
+_hw("ARBDirectStateAccess", "glVertexArrayAttribBinding", "(III)V", "glVertexArrayAttribBinding")
+_hw("ARBDirectStateAccess", "glVertexArrayVertexBuffer", "(IIIJI)V", "glVertexArrayVertexBuffer")
+_hw("ARBDirectStateAccess", "glVertexArrayBindingDivisor", "(III)V", "glVertexArrayBindingDivisor")
+_hw("ARBDirectStateAccess", "glVertexArrayElementBuffer", "(II)V", "glVertexArrayElementBuffer")
+# buffers, direct state access (Sable's DSAStagingBuffer)
+_hw("GL45C", "glNamedBufferStorage", "(IJI)V", "glNamedBufferStorage")
+_hw("GL45C", "glCopyNamedBufferSubData", "(IIJJJ)V", "glCopyNamedBufferSubData")
+_hw("GL45C", "glFlushMappedNamedBufferRange", "(IJJ)V", "glFlushMappedNamedBufferRange")
+_hw("GL45C", "glUnmapNamedBuffer", "(I)Z", "glUnmapNamedBuffer")
+_hw("GL45C", "glFenceSync", "(II)J", "glFenceSync")
+_hw("GL45C", "glDeleteSync", "(J)V", "glDeleteSync")
+_hw("GL45C", "nglMapNamedBufferRange", "(IJJI)J", "glMapNamedBufferRange")
+_hw("GL45C", "glGetSynci", "(JILjava/nio/IntBuffer;)I", "glGetSynci")
+_hw("ARBCopyBuffer", "glCopyBufferSubData", "(IIJJJ)V", "glCopyBufferSubData")
+
+
+def hand_written_body(where, owner, name, d):
+    """Body for a family VulkanMod does not emulate, or None."""
+    entry = HAND_WRITTEN.get((owner, name, d.desc))
+    if entry is None:
+        return None
+    shim, keep = entry
+    args = d.args_list()
+    if keep is not None:
+        args = [args[i] for i in keep if i < len(args)]
+    call = f"{SHIM_PKG}.VeilGlShim.{shim}(" + ", ".join(args) + ")"
+    head = crumb(where, owner, name)
+    if d.ret == "V":
+        return head + "\n" + f"        {call};"
+    if d.ret in DEFAULTS:
+        return (head + "\n"
+                + f"        Object r = {call};\n"
+                + f"        return r instanceof Number ? ((Number) r).{number_getter(d.ret)}"
+                + f" : {d.default()};")
+    return head + "\n" + f"        Object r = {call};\n        return r == null ? null : ({d.return_source()}) r;"
 
 
 def box(arg, desc):
@@ -820,7 +994,7 @@ def generate(out_dir: str):
     return names, total_sites, total_forwarded
 
 
-def generate_veil_mixin_guards(out_dir: str):
+def generate_veil_mixin_guards(out_dir: str, sable: bool = False):
     """One guard mixin per (vanilla target, Veil mixin) pair.
 
     The generated class targets the vanilla class and remembers which Veil mixin
@@ -829,7 +1003,7 @@ def generate_veil_mixin_guards(out_dir: str):
     priorities, so a `@Redirect` may only be injected for the Veil mixin that was
     just merged - see `veilbridge.veil_guard_prio`.
     """
-    sites, veil_priorities = collect_veil_mixin_sites()
+    sites, veil_priorities = collect_veil_mixin_sites(sable=sable)
     if not sites:
         raise SystemExit("::error::generator: no GL call sites found inside Veil's own mixins")
 
@@ -891,7 +1065,9 @@ def generate_veil_mixin_guards(out_dir: str):
             target=escape(vanilla.replace("/", ".")),
             cls=cls, kind="interface" if is_interface(veil_mixin) else "abstract class",
         )
-        header = header.replace("package veilbridge.guard;", f"package {VEIL_MIXIN_PACKAGE};")
+        header = header.replace(
+            "package veilbridge.guard;",
+            f"package {SABLE_MIXIN_PACKAGE if sable else VEIL_MIXIN_PACKAGE};")
         # Mixin refuses a non-private static field in a mixin, and the guard no
         # longer needs a site table of its own now that Mixin applies it: the only
         # field left is the private owner constant used in diagnostics.
@@ -929,9 +1105,11 @@ def is_interface(internal: str) -> bool:
     """
     if internal in _INTERFACES:
         return _INTERFACES[internal]
+    entry = internal.replace(".", "/") + ".class"
     with zipfile.ZipFile(VEIL_WRAPPER) as wrapper:
         nested = zipfile.ZipFile(io.BytesIO(wrapper.read(VEIL_NESTED)))
-        cf = ClassFile(io.BytesIO(nested.read(internal.replace(".", "/") + ".class")))
+        archive = nested if entry in nested.namelist() else wrapper
+        cf = ClassFile(io.BytesIO(archive.read(entry)))
         flags = cf.access_flags.to_dict()
     _INTERFACES[internal] = bool(flags.get("acc_interface"))
     return _INTERFACES[internal]
@@ -1020,6 +1198,21 @@ def diff_tree(committed_dir, generated_dir, label):
     return problems
 
 
+def write_sable_mixin_config(names, path=SABLE_MIXIN_CONFIG):
+    """Same shape as the Veil-mixin config, in Sable's package tree."""
+    import json
+    config = json.loads(CONFIG_TEMPLATE)
+    config["package"] = SABLE_MIXIN_PACKAGE
+    # Sable is an optional companion mod: its absence must not abort a launch.
+    config["required"] = False
+    config.pop("client", None)
+    config["mixins"] = sorted(names)
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(config, handle, indent=4)
+        handle.write("\n")
+    return path
+
+
 def write_veil_mixin_config(names, path=VEIL_MIXIN_CONFIG):
     """Its own config, because these mixins live in Veil's package tree.
 
@@ -1051,6 +1244,8 @@ def main():
         veil_names, _t, _f, _p = generate_veil_mixin_guards(tempfile.mkdtemp())
         mixin_config_check(veil_names, VEIL_MIXIN_CONFIG, VEIL_MIXIN_PACKAGE,
                            plugin=MIXIN_PLUGIN)
+        sable_names, _t, _f, _p = generate_veil_mixin_guards(tempfile.mkdtemp(), sable=True)
+        mixin_config_check(sable_names, SABLE_MIXIN_CONFIG, SABLE_MIXIN_PACKAGE)
         return
     if not os.path.exists(VEIL_WRAPPER):
         raise SystemExit(f"::error::generator: missing {VEIL_WRAPPER}")
@@ -1064,9 +1259,15 @@ def main():
     print(f"generated {len(veil_names)} guards over Veil's own mixins, {veil_total} call sites, "
           f"{veil_forwarded} forwarded, {veil_total - veil_forwarded} degraded")
 
+    tmp_sable = tempfile.mkdtemp()
+    sable_names, sable_total, sable_forwarded, _p = generate_veil_mixin_guards(tmp_sable, sable=True)
+    print(f"generated {len(sable_names)} guards over Sable's own mixins, {sable_total} call sites, "
+          f"{sable_forwarded} forwarded, {sable_total - sable_forwarded} degraded")
+
     if check:
         problems = diff_tree(OUT_DIR, tmp, "guard")
         problems += diff_tree(VEIL_MIXIN_DIR, tmp_veil, "veil-guard")
+        problems += diff_tree(SABLE_MIXIN_DIR, tmp_sable, "sable-guard")
         if problems:
             for problem in problems:
                 print(f"::error::GUARD {problem}")
@@ -1074,6 +1275,7 @@ def main():
             sys.exit(1)
         print(f"guard ok: {len(os.listdir(tmp))} generated guard mixins match the Veil jar")
         print(f"guard ok: {len(os.listdir(tmp_veil))} guards over Veil's own mixins match the Veil jar")
+        print(f"guard ok: {len(os.listdir(tmp_sable))} guards over Sable's own mixins match the Veil jar")
 
     if os.path.isdir(OUT_DIR):
         shutil.rmtree(OUT_DIR)
@@ -1088,6 +1290,13 @@ def main():
     write_veil_mixin_config(veil_names)
     print(f"wrote {VEIL_MIXIN_CONFIG} with {len(veil_names)} entries")
     print(f"wrote {VEIL_MIXIN_DIR}")
+
+    if os.path.isdir(SABLE_MIXIN_DIR):
+        shutil.rmtree(SABLE_MIXIN_DIR)
+    shutil.copytree(tmp_sable, SABLE_MIXIN_DIR)
+    write_sable_mixin_config(sable_names)
+    print(f"wrote {SABLE_MIXIN_CONFIG} with {len(sable_names)} entries")
+    print(f"wrote {SABLE_MIXIN_DIR}")
 
 
 if __name__ == "__main__":

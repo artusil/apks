@@ -194,6 +194,208 @@ public final class VeilGlShim {
         VkGlTexture.texImage2D(0, 0, GL_RGBA, safeW(width), safeH(height), 0, GL_RGBA, GL_UNSIGNED_BYTE, (java.nio.ByteBuffer) null);
     }
 
+    // ---- vertex arrays: VulkanMod has no VAO emulation at all -------------
+    //
+    // `GlStateManagerM._glGenVertexArrays` returns a hard `0` in VulkanMod and
+    // `RenderSystemMixin.glGenVertexArrays` is an empty body, so every VAO in the
+    // 0.6.4 client was id 0. Veil's own `VertexArray.create` calls GL30C/GL43C
+    // directly (once through `ARBDirectStateAccess`) and Sable does the same, so
+    // those calls reached the real LWJGL table - 0.6.4's log says
+    //   hint: GL43C.glGenVertexArrays has no VulkanMod counterpart ...
+    // and then the JVM dies in lwjgl_opengl.dll. The bridge therefore hands out
+    // its own VAO ids and answers every VAO call from a table: GL never sees a
+    // call and VulkanMod is never handed a zero to overwrite something with.
+    private static final java.util.concurrent.atomic.AtomicInteger NEXT_VAO =
+            new java.util.concurrent.atomic.AtomicInteger(1);
+    private static final ThreadLocal<Integer> BOUND_VAO = ThreadLocal.withInitial(() -> 0);
+    private static final java.util.Map<Integer, int[]> VAO_ATTRIBS =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Set<String> VAO_LOGGED =
+            java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    private static int newVertexArray() { return NEXT_VAO.getAndIncrement(); }
+
+    private static void fillVertexArrays(java.nio.IntBuffer ids) {
+        if (ids == null) return;
+        for (int i = ids.position(); i < ids.limit(); i++) ids.put(i, newVertexArray());
+    }
+
+    private static void fillVertexArrays(int[] ids) {
+        if (ids == null) return;
+        for (int i = 0; i < ids.length; i++) ids[i] = newVertexArray();
+    }
+
+    public static int glGenVertexArray() { return newVertexArray(); }
+    public static void glGenVertexArrays(java.nio.IntBuffer ids) { fillVertexArrays(ids); }
+    public static void glGenVertexArrays(int[] ids) { fillVertexArrays(ids); }
+
+    /** GL keeps the VAO in the context; here it is a thread-local, which is the
+     *  same granularity, because the render thread owns the context. */
+    public static void glBindVertexArray(int array) { BOUND_VAO.set(array); }
+
+    public static int glGetBoundVertexArray() { return BOUND_VAO.get(); }
+
+    public static void glDeleteVertexArrays(int array) {
+        VAO_ATTRIBS.remove(array);
+        if (BOUND_VAO.get() == array) BOUND_VAO.set(0);
+    }
+
+    public static void glDeleteVertexArrays(java.nio.IntBuffer ids) {
+        if (ids == null) return;
+        for (int i = ids.position(); i < ids.limit(); i++) glDeleteVertexArrays(ids.get(i));
+    }
+
+    public static void glDeleteVertexArrays(int[] ids) {
+        if (ids == null) return;
+        for (int id : ids) glDeleteVertexArrays(id);
+    }
+
+    private static int[] slots() {
+        return VAO_ATTRIBS.computeIfAbsent(BOUND_VAO.get(), k -> new int[16]);
+    }
+
+    /**
+     * Records one vertex-attribute definition. VulkanMod draws from its own fixed
+     * vertex format, so the attributes are not forwarded anywhere; keeping them
+     * per VAO means the ids handed out above stay meaningful and the call no
+     * longer reaches LWJGL.
+     */
+    public static void glVertexAttribPointer(int index, int size, int type, boolean normalised,
+                                             int stride, long pointer) {
+        defineAttribute(index, size, type, normalised, stride);
+    }
+
+    public static void glEnableVertexAttribArray(int index) { setAttributeEnabled(index, true); }
+    public static void glDisableVertexAttribArray(int index) { setAttributeEnabled(index, false); }
+
+    private static void defineAttribute(int index, int size, int type, boolean normalised, int stride) {
+        int[] s = slots();
+        if (index < 0 || index >= s.length) return;
+        s[index] = (size & 0xF) | ((type & 0xFFF) << 4) | (normalised ? 1 << 16 : 0)
+                | (Math.min(Math.max(stride, 0), 0xFF) << 17) | (s[index] & (1 << 25));
+    }
+
+    private static void setAttributeEnabled(int index, boolean on) {
+        int[] s = slots();
+        if (index < 0 || index >= s.length) return;
+        s[index] = on ? (s[index] | (1 << 25)) : (s[index] & ~(1 << 25));
+    }
+
+    // ---- vertex attributes through direct state access -------------------
+    //
+    // Veil's `DSAVertexAttribBindingBuilder` logs a shader-pipeline vertex layout
+    // this way. On a Vulkan window the layout that matters is the one VulkanMod
+    // was compiled with, so these calls record and skip; they cannot be forwarded
+    // because `ARBDirectStateAccess` has no counterpart in VulkanMod at all.
+    /** Reuses the breadcrumb ring buffer, so a native crash names the DSA call too. */
+    private static void dsaCrumb(String what) { crumb(what); }
+
+    private static void dsaVertexArray(String entry) {
+        dsaCrumb("DSA." + entry);
+        if (VAO_LOGGED.add(entry)) {
+            System.out.println("[veil_gl_bridge] hint: " + entry
+                    + " has no VulkanMod counterpart; recorded and skipped");
+        }
+    }
+
+    public static void glEnableVertexArrayAttrib(int array, int index) {
+        dsaVertexArray("glEnableVertexArrayAttrib");
+        setAttributeEnabled(index, true);
+    }
+
+    public static void glDisableVertexArrayAttrib(int array, int index) {
+        dsaVertexArray("glDisableVertexArrayAttrib");
+        setAttributeEnabled(index, false);
+    }
+
+    public static void glVertexArrayAttribFormat(int array, int index, int size, int type,
+                                                 boolean normalised, int relativeOffset) {
+        dsaVertexArray("glVertexArrayAttribFormat");
+        defineAttribute(index, size, type, normalised, relativeOffset);
+    }
+
+    public static void glVertexArrayAttribIFormat(int array, int index, int size, int type,
+                                                  int relativeOffset) {
+        dsaVertexArray("glVertexArrayAttribIFormat");
+        defineAttribute(index, size, type, false, relativeOffset);
+    }
+
+    public static void glVertexArrayAttribLFormat(int array, int index, int size, int type,
+                                                  int relativeOffset) {
+        dsaVertexArray("glVertexArrayAttribLFormat");
+        defineAttribute(index, size, type, false, relativeOffset);
+    }
+
+    public static void glVertexArrayAttribBinding(int array, int index, int bindingIndex) {
+        dsaVertexArray("glVertexArrayAttribBinding");
+    }
+
+    public static void glVertexArrayVertexBuffer(int array, int bindingIndex, int buffer, long offset,
+                                                 int stride) {
+        dsaVertexArray("glVertexArrayVertexBuffer");
+    }
+
+    public static void glVertexArrayBindingDivisor(int array, int bindingIndex, int divisor) {
+        dsaVertexArray("glVertexArrayBindingDivisor");
+    }
+
+    public static void glVertexArrayElementBuffer(int array, int buffer) {
+        dsaVertexArray("glVertexArrayElementBuffer");
+    }
+
+    // ---- buffers through direct state access: Sable's DSAStagingBuffer ----
+    //
+    // Sable stages sub-level geometry in persistently mapped buffers built with
+    // `glNamedBufferStorage` + `nglMapNamedBufferRange` + fences. VulkanMod has
+    // no `GL45C` emulation and no DSA, so the whole family is recorded and
+    // skipped instead of executed against the null GL table.
+    public static void glNamedBufferStorage(int buffer, long size, int flags) {
+        dsaVertexArray("glNamedBufferStorage");
+    }
+
+    public static void glCopyNamedBufferSubData(int readBuffer, int writeBuffer, long readOffset,
+                                                long writeOffset, long size) {
+        dsaVertexArray("glCopyNamedBufferSubData");
+    }
+
+    public static void glFlushMappedNamedBufferRange(int buffer, long offset, long length) {
+        dsaVertexArray("glFlushMappedNamedBufferRange");
+    }
+
+    public static boolean glUnmapNamedBuffer(int buffer) { return true; }
+
+    public static void glCopyBufferSubData(int readTarget, int writeTarget, long readOffset,
+                                           long writeOffset, long size) {
+        dsaVertexArray("glCopyBufferSubData");
+    }
+
+    private static final java.util.Set<Long> FENCES = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final java.util.concurrent.atomic.AtomicLong NEXT_FENCE =
+            new java.util.concurrent.atomic.AtomicLong(1);
+
+    /** A fence that is already signalled: the staging buffer waits, then reads
+     *  {@code GL_ALREADY_SIGNALED} and moves on without a driver round trip. */
+    public static long glFenceSync(int condition, int flags) {
+        long sync = NEXT_FENCE.getAndIncrement();
+        FENCES.add(sync);
+        return sync;
+    }
+
+    public static void glDeleteSync(long sync) { FENCES.remove(sync); }
+
+    public static int glGetSynci(long sync, int pname, java.nio.IntBuffer params) {
+        int value = 0x9119; // GL_ALREADY_SIGNALED
+        if (params != null && params.remaining() > 0) params.put(params.position(), value);
+        return value;
+    }
+
+    /** No Vulkan staging buffer stands behind a mapped DSA range. A small direct
+     *  buffer keeps the caller's pointer non-null; nothing it writes is read. */
+    public static long glMapNamedBufferRange(int buffer, long offset, long length, int access) {
+        long size = Math.min(Math.max(length, 1L), 1L << 16);
+        return java.nio.ByteBuffer.allocateDirect((int) size).address();
+    }
+
     // ---- programs: GL20C / GL30C ----------------------------------------
     public static int glCreateProgram() { return VkGlProgram.genProgramId(); }
     public static void glUseProgram(int program) { VkGlProgram.glUseProgram(program); }

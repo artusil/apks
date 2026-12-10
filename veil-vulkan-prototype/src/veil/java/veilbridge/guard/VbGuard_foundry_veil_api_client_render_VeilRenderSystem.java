@@ -34,7 +34,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0) {
         veilbridge.VeilGlShim.crumb("VeilRenderSystem.close -> GL43C.glDeleteVertexArrays");
-        veilbridge.VeilGlSink.call("GL43C", "glDeleteVertexArrays", arg0);
+        veilbridge.VeilGlShim.glDeleteVertexArrays(arg0);
     }
 
     /** ARBDirectStateAccess.glCreateTextures(I)I from VeilRenderSystem.createTextures (occurrence 0). */
@@ -127,7 +127,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             require = 0, remap = false)
     private static int veil$gl$guard$11() {
         veilbridge.VeilGlShim.crumb("VeilRenderSystem.init -> ARBDirectStateAccess.glCreateVertexArrays");
-        Object r = veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glCreateVertexArrays");
+        Object r = veilbridge.VeilGlShim.glGenVertexArray();
         return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
@@ -137,7 +137,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_VeilRenderSystem {
             require = 0, remap = false)
     private static int veil$gl$guard$12() {
         veilbridge.VeilGlShim.crumb("VeilRenderSystem.init -> GL43C.glGenVertexArrays");
-        Object r = veilbridge.VeilGlSink.call("GL43C", "glGenVertexArrays");
+        Object r = veilbridge.VeilGlShim.glGenVertexArray();
         return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 

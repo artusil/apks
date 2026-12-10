@@ -37,10 +37,10 @@ jobs:
           python3 veil-vulkan-prototype/tools/check_guard_syntax.py
           echo "--- guard layer coverage check ---"
           python3 veil-vulkan-prototype/tools/guard_gl_call_sites.py release/sable-vulkan-v10-vertex-label-experimental.jar
-          javac -proc:none -cp '/tmp/veil-stubs:/tmp/lwjgl/*:release/vulkanmod-sable-entity-experimental.jar' -d /tmp/veil-classes veil-vulkan-prototype/src/main/java/veilbridge/*.java veil-vulkan-prototype/src/veil/java/veilbridge/veil/*.java veil-vulkan-prototype/src/veil/java/veilbridge/guard/*.java veil-vulkan-prototype/src/veil/java/foundry/veil/guard/*.java 2>/tmp/veil-errors || { echo "::error::$(tr '\n' ' ' </tmp/veil-errors)"; exit 1; }
+          javac -proc:none -cp '/tmp/veil-stubs:/tmp/lwjgl/*:release/vulkanmod-sable-entity-experimental.jar' -d /tmp/veil-classes veil-vulkan-prototype/src/main/java/veilbridge/*.java veil-vulkan-prototype/src/veil/java/veilbridge/veil/*.java veil-vulkan-prototype/src/veil/java/veilbridge/guard/*.java veil-vulkan-prototype/src/veil/java/foundry/veil/guard/*.java veil-vulkan-prototype/src/sable/java/dev/ryanhcode/sable/guard/*.java 2>/tmp/veil-errors || { echo "::error::$(tr '\n' ' ' </tmp/veil-errors)"; exit 1; }
           echo "--- mixin annotation guard ---"
           count=0
-          for f in /tmp/veil-classes/veilbridge/veil/*.class /tmp/veil-classes/veilbridge/guard/*.class /tmp/veil-classes/foundry/veil/guard/*.class; do
+          for f in /tmp/veil-classes/veilbridge/veil/*.class /tmp/veil-classes/veilbridge/guard/*.class /tmp/veil-classes/foundry/veil/guard/*.class /tmp/veil-classes/dev/ryanhcode/sable/guard/*.class; do
             javap -v -p "$f" > /tmp/one.txt 2>&1 || true
             if ! grep -qE '^ +org\.spongepowered\.asm\.mixin\.Mixin\(' /tmp/one.txt; then
               echo "::error::GUARD $(basename "$f") lacks a class-level @Mixin; javap follows"
@@ -73,7 +73,8 @@ jobs:
           python3 veil-vulkan-prototype/tools/verify_jar_mixins.py /tmp/veil-gl-bridge-experimental.jar \
             veil-vulkan-prototype/src/main/resources/veilbridge.mixins.json \
             veil-vulkan-prototype/src/main/resources/veilbridge.guard.mixins.json \
-            veil-vulkan-prototype/src/main/resources/veilbridge.veil.guard.mixins.json
+            veil-vulkan-prototype/src/main/resources/veilbridge.veil.guard.mixins.json \
+            veil-vulkan-prototype/src/main/resources/veilbridge.sable.guard.mixins.json
       - name: Publish experimental jar as a release asset
         env:
           GH_TOKEN: ${{ github.token }}

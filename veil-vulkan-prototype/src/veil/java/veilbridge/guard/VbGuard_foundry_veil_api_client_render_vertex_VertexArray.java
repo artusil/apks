@@ -25,7 +25,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
             require = 0, remap = false)
     private static int veil$gl$guard$0() {
         veilbridge.VeilGlShim.crumb("VertexArray.create -> ARBDirectStateAccess.glCreateVertexArrays");
-        Object r = veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glCreateVertexArrays");
+        Object r = veilbridge.VeilGlShim.glGenVertexArray();
         return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
@@ -35,7 +35,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
             require = 0, remap = false)
     private static int veil$gl$guard$1() {
         veilbridge.VeilGlShim.crumb("VertexArray.create -> GL30C.glGenVertexArrays");
-        Object r = veilbridge.VeilGlSink.call("GL30C", "glGenVertexArrays");
+        Object r = veilbridge.VeilGlShim.glGenVertexArray();
         return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
@@ -45,7 +45,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
             require = 0, remap = false)
     private static void veil$gl$guard$2(java.nio.IntBuffer arg0) {
         veilbridge.VeilGlShim.crumb("VertexArray.create -> ARBDirectStateAccess.glCreateVertexArrays");
-        veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glCreateVertexArrays", arg0);
+        veilbridge.VeilGlShim.glGenVertexArrays(arg0);
     }
 
     /** GL30C.glGenVertexArrays(Ljava/nio/IntBuffer;)V from VertexArray.create (occurrence 0). */
@@ -54,7 +54,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
             require = 0, remap = false)
     private static void veil$gl$guard$3(java.nio.IntBuffer arg0) {
         veilbridge.VeilGlShim.crumb("VertexArray.create -> GL30C.glGenVertexArrays");
-        veilbridge.VeilGlSink.call("GL30C", "glGenVertexArrays", arg0);
+        veilbridge.VeilGlShim.glGenVertexArrays(arg0);
     }
 
     /** GL15C.glDrawArrays(III)V from VertexArray.draw (occurrence 0). */
@@ -155,7 +155,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_vertex_VertexArray 
             require = 0, remap = false)
     private static void veil$gl$guard$14(int arg0) {
         veilbridge.VeilGlShim.crumb("VertexArray.free -> GL30C.glDeleteVertexArrays");
-        veilbridge.VeilGlSink.call("GL30C", "glDeleteVertexArrays", arg0);
+        veilbridge.VeilGlShim.glDeleteVertexArrays(arg0);
     }
 
     /** GL.getCapabilities()Lorg/lwjgl/opengl/GLCapabilities; from VertexArray.loadType (occurrence 0). */

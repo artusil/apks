@@ -34,6 +34,6 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_LegacyVerte
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, int arg2, boolean arg3, int arg4, long arg5) {
         veilbridge.VeilGlShim.crumb("LegacyVertexAttribBindingBuilder.apply -> GL33C.glVertexAttribPointer");
-        veilbridge.VeilGlSink.call("GL33C", "glVertexAttribPointer", arg0, arg1, arg2, arg3, arg4, arg5);
+        veilbridge.VeilGlShim.glVertexAttribPointer(arg0, arg1, arg2, arg3, arg4, arg5);
     }
 }

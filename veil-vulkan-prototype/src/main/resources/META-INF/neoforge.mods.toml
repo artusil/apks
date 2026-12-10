@@ -4,7 +4,7 @@ license = "LGPL-3.0-only"
 
 [[mods]]
 modId = "veil_gl_bridge"
-version = "0.6.4-experimental"
+version = "0.6.5-experimental"
 displayName = "Veil GL bridge (experimental)"
 description = '''
 Experimental bridge for Veil on VulkanMod. Guards every direct LWJGL OpenGL call
@@ -42,3 +42,11 @@ config = "veilbridge.guard.mixins.json"
 # Veil handler is in place.
 [[mixins]]
 config = "veilbridge.veil.guard.mixins.json"
+
+# Sable is a separate mod that calls GL43C/GL45C/ARBDirectStateAccess from its own
+# classes and mixins. Its classes are guarded directly (package veilbridge.guard);
+# this config only holds the guards over Sable's *mixins*, which Mixin cannot
+# apply in place and which therefore sit on the vanilla targets. It is not
+# `required`, because Sable is optional.
+[[mixins]]
+config = "veilbridge.sable.guard.mixins.json"

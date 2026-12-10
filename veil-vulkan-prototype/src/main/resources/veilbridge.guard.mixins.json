@@ -7,6 +7,13 @@
         "defaultRequire": 0
     },
     "client": [
+        "VbGuard_dev_ryanhcode_sable_render_sky_light_shadow_SableSkyLightShadows",
+        "VbGuard_dev_ryanhcode_sable_render_water_occlusion_WaterOcclusionRenderer",
+        "VbGuard_dev_ryanhcode_sable_sublevel_render_dispatcher_FancySubLevelRenderDispatcher",
+        "VbGuard_dev_ryanhcode_sable_sublevel_render_fancy_BucketRenderBuffer",
+        "VbGuard_dev_ryanhcode_sable_sublevel_render_fancy_FancySubLevelCommandBuilder",
+        "VbGuard_dev_ryanhcode_sable_sublevel_render_staging_DSAStagingBuffer",
+        "VbGuard_dev_ryanhcode_sable_sublevel_render_staging_StagingBuffer",
         "VbGuard_foundry_veil_api_client_necromancer_render_Skin",
         "VbGuard_foundry_veil_api_client_render_VeilRenderSystem",
         "VbGuard_foundry_veil_api_client_render_ext_VeilDebug_2",

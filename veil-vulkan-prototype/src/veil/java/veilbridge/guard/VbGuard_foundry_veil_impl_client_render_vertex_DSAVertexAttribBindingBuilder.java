@@ -25,7 +25,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_DSAVertexAt
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("DSAVertexAttribBindingBuilder.clearVertexAttributes -> ARBDirectStateAccess.glDisableVertexArrayAttrib");
-        veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glDisableVertexArrayAttrib", arg0, arg1);
+        veilbridge.VeilGlShim.glDisableVertexArrayAttrib(arg0, arg1);
     }
 
     /** ARBDirectStateAccess.glVertexArrayVertexBuffer(IIIJI)V from DSAVertexAttribBindingBuilder.clearVertexBuffers (occurrence 0). */
@@ -34,7 +34,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_DSAVertexAt
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, int arg2, long arg3, int arg4) {
         veilbridge.VeilGlShim.crumb("DSAVertexAttribBindingBuilder.clearVertexBuffers -> ARBDirectStateAccess.glVertexArrayVertexBuffer");
-        veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glVertexArrayVertexBuffer", arg0, arg1, arg2, arg3, arg4);
+        veilbridge.VeilGlShim.glVertexArrayVertexBuffer(arg0, arg1, arg2, arg3, arg4);
     }
 
     /** ARBDirectStateAccess.glVertexArrayBindingDivisor(III)V from DSAVertexAttribBindingBuilder.defineVertexBuffer (occurrence 0). */
@@ -43,7 +43,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_DSAVertexAt
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.crumb("DSAVertexAttribBindingBuilder.defineVertexBuffer -> ARBDirectStateAccess.glVertexArrayBindingDivisor");
-        veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glVertexArrayBindingDivisor", arg0, arg1, arg2);
+        veilbridge.VeilGlShim.glVertexArrayBindingDivisor(arg0, arg1, arg2);
     }
 
     /** ARBDirectStateAccess.glVertexArrayVertexBuffer(IIIJI)V from DSAVertexAttribBindingBuilder.defineVertexBuffer (occurrence 0). */
@@ -52,7 +52,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_DSAVertexAt
             require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1, int arg2, long arg3, int arg4) {
         veilbridge.VeilGlShim.crumb("DSAVertexAttribBindingBuilder.defineVertexBuffer -> ARBDirectStateAccess.glVertexArrayVertexBuffer");
-        veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glVertexArrayVertexBuffer", arg0, arg1, arg2, arg3, arg4);
+        veilbridge.VeilGlShim.glVertexArrayVertexBuffer(arg0, arg1, arg2, arg3, arg4);
     }
 
     /** ARBDirectStateAccess.glDisableVertexArrayAttrib(II)V from DSAVertexAttribBindingBuilder.removeAttribute (occurrence 0). */
@@ -61,7 +61,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_DSAVertexAt
             require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("DSAVertexAttribBindingBuilder.removeAttribute -> ARBDirectStateAccess.glDisableVertexArrayAttrib");
-        veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glDisableVertexArrayAttrib", arg0, arg1);
+        veilbridge.VeilGlShim.glDisableVertexArrayAttrib(arg0, arg1);
     }
 
     /** ARBDirectStateAccess.glVertexArrayVertexBuffer(IIIJI)V from DSAVertexAttribBindingBuilder.removeVertexBuffer (occurrence 0). */
@@ -70,7 +70,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_DSAVertexAt
             require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0, int arg1, int arg2, long arg3, int arg4) {
         veilbridge.VeilGlShim.crumb("DSAVertexAttribBindingBuilder.removeVertexBuffer -> ARBDirectStateAccess.glVertexArrayVertexBuffer");
-        veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glVertexArrayVertexBuffer", arg0, arg1, arg2, arg3, arg4);
+        veilbridge.VeilGlShim.glVertexArrayVertexBuffer(arg0, arg1, arg2, arg3, arg4);
     }
 
     /** ARBDirectStateAccess.glEnableVertexArrayAttrib(II)V from DSAVertexAttribBindingBuilder.setVertexAttribute (occurrence 0). */
@@ -79,7 +79,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_DSAVertexAt
             require = 0, remap = false)
     private static void veil$gl$guard$6(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("DSAVertexAttribBindingBuilder.setVertexAttribute -> ARBDirectStateAccess.glEnableVertexArrayAttrib");
-        veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glEnableVertexArrayAttrib", arg0, arg1);
+        veilbridge.VeilGlShim.glEnableVertexArrayAttrib(arg0, arg1);
     }
 
     /** ARBDirectStateAccess.glVertexArrayAttribBinding(III)V from DSAVertexAttribBindingBuilder.setVertexAttribute (occurrence 0). */
@@ -88,7 +88,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_DSAVertexAt
             require = 0, remap = false)
     private static void veil$gl$guard$7(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.crumb("DSAVertexAttribBindingBuilder.setVertexAttribute -> ARBDirectStateAccess.glVertexArrayAttribBinding");
-        veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glVertexArrayAttribBinding", arg0, arg1, arg2);
+        veilbridge.VeilGlShim.glVertexArrayAttribBinding(arg0, arg1, arg2);
     }
 
     /** ARBDirectStateAccess.glVertexArrayAttribFormat(IIIIZI)V from DSAVertexAttribBindingBuilder.setVertexAttribute (occurrence 0). */
@@ -97,7 +97,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_DSAVertexAt
             require = 0, remap = false)
     private static void veil$gl$guard$8(int arg0, int arg1, int arg2, int arg3, boolean arg4, int arg5) {
         veilbridge.VeilGlShim.crumb("DSAVertexAttribBindingBuilder.setVertexAttribute -> ARBDirectStateAccess.glVertexArrayAttribFormat");
-        veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glVertexArrayAttribFormat", arg0, arg1, arg2, arg3, arg4, arg5);
+        veilbridge.VeilGlShim.glVertexArrayAttribFormat(arg0, arg1, arg2, arg3, arg4, arg5);
     }
 
     /** ARBDirectStateAccess.glEnableVertexArrayAttrib(II)V from DSAVertexAttribBindingBuilder.setVertexIAttribute (occurrence 0). */
@@ -106,7 +106,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_DSAVertexAt
             require = 0, remap = false)
     private static void veil$gl$guard$9(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("DSAVertexAttribBindingBuilder.setVertexIAttribute -> ARBDirectStateAccess.glEnableVertexArrayAttrib");
-        veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glEnableVertexArrayAttrib", arg0, arg1);
+        veilbridge.VeilGlShim.glEnableVertexArrayAttrib(arg0, arg1);
     }
 
     /** ARBDirectStateAccess.glVertexArrayAttribBinding(III)V from DSAVertexAttribBindingBuilder.setVertexIAttribute (occurrence 0). */
@@ -115,7 +115,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_DSAVertexAt
             require = 0, remap = false)
     private static void veil$gl$guard$10(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.crumb("DSAVertexAttribBindingBuilder.setVertexIAttribute -> ARBDirectStateAccess.glVertexArrayAttribBinding");
-        veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glVertexArrayAttribBinding", arg0, arg1, arg2);
+        veilbridge.VeilGlShim.glVertexArrayAttribBinding(arg0, arg1, arg2);
     }
 
     /** ARBDirectStateAccess.glVertexArrayAttribIFormat(IIIII)V from DSAVertexAttribBindingBuilder.setVertexIAttribute (occurrence 0). */
@@ -124,7 +124,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_DSAVertexAt
             require = 0, remap = false)
     private static void veil$gl$guard$11(int arg0, int arg1, int arg2, int arg3, int arg4) {
         veilbridge.VeilGlShim.crumb("DSAVertexAttribBindingBuilder.setVertexIAttribute -> ARBDirectStateAccess.glVertexArrayAttribIFormat");
-        veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glVertexArrayAttribIFormat", arg0, arg1, arg2, arg3, arg4);
+        veilbridge.VeilGlShim.glVertexArrayAttribIFormat(arg0, arg1, arg2, arg3, arg4);
     }
 
     /** ARBDirectStateAccess.glEnableVertexArrayAttrib(II)V from DSAVertexAttribBindingBuilder.setVertexLAttribute (occurrence 0). */
@@ -133,7 +133,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_DSAVertexAt
             require = 0, remap = false)
     private static void veil$gl$guard$12(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("DSAVertexAttribBindingBuilder.setVertexLAttribute -> ARBDirectStateAccess.glEnableVertexArrayAttrib");
-        veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glEnableVertexArrayAttrib", arg0, arg1);
+        veilbridge.VeilGlShim.glEnableVertexArrayAttrib(arg0, arg1);
     }
 
     /** ARBDirectStateAccess.glVertexArrayAttribBinding(III)V from DSAVertexAttribBindingBuilder.setVertexLAttribute (occurrence 0). */
@@ -142,7 +142,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_DSAVertexAt
             require = 0, remap = false)
     private static void veil$gl$guard$13(int arg0, int arg1, int arg2) {
         veilbridge.VeilGlShim.crumb("DSAVertexAttribBindingBuilder.setVertexLAttribute -> ARBDirectStateAccess.glVertexArrayAttribBinding");
-        veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glVertexArrayAttribBinding", arg0, arg1, arg2);
+        veilbridge.VeilGlShim.glVertexArrayAttribBinding(arg0, arg1, arg2);
     }
 
     /** ARBDirectStateAccess.glVertexArrayAttribLFormat(IIIII)V from DSAVertexAttribBindingBuilder.setVertexLAttribute (occurrence 0). */
@@ -151,6 +151,6 @@ public abstract class VbGuard_foundry_veil_impl_client_render_vertex_DSAVertexAt
             require = 0, remap = false)
     private static void veil$gl$guard$14(int arg0, int arg1, int arg2, int arg3, int arg4) {
         veilbridge.VeilGlShim.crumb("DSAVertexAttribBindingBuilder.setVertexLAttribute -> ARBDirectStateAccess.glVertexArrayAttribLFormat");
-        veilbridge.VeilGlSink.call("ARBDirectStateAccess", "glVertexArrayAttribLFormat", arg0, arg1, arg2, arg3, arg4);
+        veilbridge.VeilGlShim.glVertexArrayAttribLFormat(arg0, arg1, arg2, arg3, arg4);
     }
 }
