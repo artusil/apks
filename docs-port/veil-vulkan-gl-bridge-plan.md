@@ -1383,3 +1383,62 @@ at 392, but both are absent from the pack and GGTU is a Fabric jar.)
 
 - Twentieth JAR, version `0.6.7-experimental`, CI `48592613618`, 249 327 bytes:
   https://github.com/artusil/apks/releases/download/veil-gl-bridge-experimental/veil-gl-bridge-experimental.jar
+
+## The 0.6.7 log: the frame loop never ran
+
+0.6.7 added a render-thread watchdog, started from
+`LevelRenderer.renderLevel`, plus a `frame loop reached` line. The 19:28 client log
+contains neither. So the client dies **before the first `renderLevel`** - the
+watchdog never had a foothold - and the offset is `+0xe5f5` for the fourth
+consecutive build (`0x7ffedc45e5f5`, pid 24084).
+
+The log also confirms what 0.6.7 measured: nothing about the pack layer fires,
+because the pack's five sites (`Aeronautics.glCullFace`, `glReadPixels`,
+`VSS.glGetBoolean`) all live further along than the crash. And the pack layer's
+one unresolvable target is visible as a warning rather than an error:
+
+```
+@Mixin target me.cortex.voxy.client.core.NormalRenderPipeline was not found
+  veilbridge.pack.guard.mixins.json:VbPack_vss_... from mod veil_gl_bridge
+```
+
+VSS lists that mixin but Voxy itself is not installed. Harmless by design (the
+config is `required = false`, every handler is `require = 0`), and worth keeping
+as the evidence that the layer is loaded at all.
+
+### Two lessons, both about evidence
+
+1. **An absence is not a measurement.** "No frame line" could equally mean *died
+   before the frame*, *the mixin never applied*, or *this jar was not installed*.
+   0.6.8 prints a `loaded: <version>` line and the presence of every mixin class
+   at class load, so the next log separates those cases instead of leaving them
+   to inference.
+2. **`+0xe5f5` has never been identified, and the planfile said it had.** This
+   document's 0.4.4 section quotes an `hs_err` that names
+   `GL11C.nglGenTextures` - at `+0xc75d`. Every 0.6.x log is `+0xe5f5`, a
+   different function. That conflation is why the guard layer grew for a dozen
+   builds around texture generation. `tools/probe_lwjgl_offset.py` now names the
+   offset from the DLL itself: it reads the PE exception directory (one
+   `RUNTIME_FUNCTION` per function, i.e. exact address ranges) and the export
+   directory (LWJGL exports its JNI entry points under their mangled names), and
+   reports which exported function contains the offset. Its self-test builds a
+   synthetic PE32+ image with a known answer, so the parser is checked on every
+   build without needing the DLL.
+
+### 0.6.8
+
+- `VeilGlShim` announces its version and mixin classes at class load.
+- `VbVeilRendererInstance` captures the live `VeilRenderer` (4.3.2 has no static
+  accessor), and `VbVeilResizeTail` drives the post-resize rebuild through
+  `VeilGlShim.resizeTail`, printing each step *before* calling it:
+  `FramebufferManager.resizeFramebuffers`, `PostProcessingManager.resize`. The
+  log's last line therefore names the step the JVM died in.
+- Entry markers on `FramebufferManager.resizeFramebuffers` and
+  `PostProcessingManager.resize`.
+- `_texImage2D` now logs level and target as well as the format triple: three
+  uploads share size and pixel type, and only one of them can be allocated as
+  RGBA8 without breaking its consumer.
+- The watchdog is removed rather than left in the jar never starting.
+
+- Twenty-first JAR, version `0.6.8-experimental`, CI `48594370799`, 252 549 bytes:
+  https://github.com/artusil/apks/releases/download/veil-gl-bridge-experimental/veil-gl-bridge-experimental.jar
