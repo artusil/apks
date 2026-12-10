@@ -729,4 +729,10 @@ looks at the source tree cannot see what the loader sees.
 
 Verified locally before publishing: all four guards green, the jar-checker
 green against a jar assembled from the tree, and a deliberate reproduction of
-the 0.5.0 layout makes it fail. **Not yet loaded by a client.**
+the 0.5.0 layout makes it fail.
+
+- Eleventh JAR published (`veil-gl-bridge-experimental.jar`, 200 627 bytes, CI
+  `48555940347`), version `0.5.1-experimental`: 124 mixins total (5 hand-written
+  + 119 generated), in two configs, with the packaged-jar check green. **Not yet
+  loaded by a client** - the 0.5.0 failure above was found by a client, and only
+  a client can confirm this fix.
