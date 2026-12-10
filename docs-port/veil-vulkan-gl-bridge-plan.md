@@ -1850,3 +1850,71 @@ Veil's shader-recompile layer exists to hot-swap programs for Veil's own shader
 pack. With VulkanMod owning the pipeline there is nothing to hot-swap, so the
 layer is dead weight - and it is the only thing failing. The practical options,
 in order of size: run without Veil's recompile config, or run without Veil.
+
+## 0.7.3: the null program gets an answer
+
+0.7.2's log left one line to act on:
+
+```
+NPE: Cannot invoke ShaderRecompileProgramAccessor.getId()
+     because "this.vertexProgram" is null
+  at ShaderInstance.handler$znm004$veil$init
+```
+
+The 0.7.2 note called this unfixable. That was half right: the *fields* cannot
+be filled, because VulkanMod redirects `ProgramManager.getOrCreate` to null and
+never creates a GL program. The *call* is a different matter.
+
+`Program.getId()` is declared by `com.mojang.blaze3d.shaders.Program` as an
+abstract interface method, and Veil implements it through its own `@Mixin
+interface ShaderRecompileProgramAccessor`. So in the merged handler it compiles
+to a plain `invokeinterface` - the same shape `rewriteMerged` already handles for
+GL calls.
+
+What Veil does with the result:
+
+```
+veil$programCache.put(this.programId, vertexProgram.getId())
+VeilDebug.get().objectLabel(0x82E2, id, vertexProgram.getName())
+```
+
+A debug label and a cache key. Nothing dereferences it. So `-1` is a complete
+answer, not a stub.
+
+Two changes:
+
+- `VeilGlShim.programId(Object)` - `-1` and one log line for a null program,
+  a real `getId()` otherwise;
+- `VeilGlRedirectTransformer.rewriteProgramIdCalls` - rewrites
+  `invokeinterface Program.getId()I` to `invokestatic programId(Object)I` inside
+  merged handlers whose mixin is Veil's or Sable's.
+
+The `checkcast Program` in front of the call stays. A `Program` is assignable to
+the `Object` parameter, and `checkcast` accepts null - which is precisely the
+case that has to survive.
+
+### One thing that did not compile
+
+CI `48612427992` failed with `package com.mojang.blaze3d.shaders does not exist`.
+This project builds against ModLauncher and Mixin, not the Minecraft artifacts,
+so naming the type in a cast is not available. The shim reaches `getId()` by
+reflection on the runtime type instead; the guard around it still cannot throw.
+
+### Build
+
+- Version `0.7.3-experimental`, CI `48612566746`, 256 584 bytes, published
+  `2026-12-10T18:09:08Z`:
+  https://github.com/artusil/apks/releases/download/veil-gl-bridge-experimental/veil-gl-bridge-experimental.jar
+- Gates: `114 / 8 / 1 / 4` guards regenerate byte-identically; `750 redirect
+  handlers`; `48 + 1 + 691` call sites covered.
+
+### What the next log decides
+
+The guard line now carries `program ids answered=N`. Non-zero on `ShaderInstance`
+means the rewrite reached the handler and `preloadUiShader` should return.
+
+The next obstacles, in the order the bytecode suggests, are the shader compile
+family Veil's `veil$applyCompile` uses - `glCreateShader`, `glCompileShader`,
+`glLinkProgram`, `glGetShaderi`, `glGetShaderInfoLog`, `glGetProgramInfoLog`,
+`glDeleteShader`, `glDeleteProgram`, `glBindAttribLocation` - none of which are in
+`REDIRECTS`, and any further read of a program field Veil assumes exists.
