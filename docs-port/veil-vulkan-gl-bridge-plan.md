@@ -845,3 +845,44 @@ which is the call the crash belongs to.
 - Thirteenth JAR published, version `0.6.0-experimental`, CI `48561416879`,
   222 540 bytes: 131 mixins in three configs (5 hand-written, 117 over Veil
   classes, 9 over Veil's own mixins). **Not yet loaded by a client.**
+
+## The 0.6.0 log: the guard layer never ran
+
+0.6.0 was loaded by the client and did not reach the game. It died during Mixin's
+apply phase, before any guarded call could execute:
+
+```
+InvalidMixinException: Mixin ... contains non-private static field veil$sites:Ljava/lang/String;
+  at MixinPreProcessorStandard.validateField(MixinPreProcessorStandard.java:703)
+MixinApplyError: FAILED during APPLY
+```
+
+The generated guards carried a `static final String veil$sites` table - one line
+per protected call site, `method(desc)>owner;call(desc);ordinal`, there so a human
+could read what a guard covers. Mixin does not allow a mixin class to hold a
+non-private static field at all (`private` or `@Unique` only), so the validator
+rejected **every** guard the moment it was applied. Two targets surfaced in the log
+(`ShaderInstance`, reached from `RenderStateShard.<clinit>`, and
+`com.mojang.blaze3d.pipeline.RenderTarget`); the rest never got the chance to.
+
+This is worth stating plainly: the failure was not in which call sites the layer
+covers, it was in a field the layer carried purely for diagnosis. The guard
+annotations are the authority on coverage - the table was a copy, and a copy that
+Mixin refuses to load.
+
+### What 0.6.1 changes
+
+- `veil$sites` is gone from the generator and from all 9 guards of the
+  `foundry.veil.guard` group. The only field left is the `@Unique private static
+  final String veil$veilMixin` owner constant, which is also what the plugin's
+  `guard merged after Veil's mixin: ...` line prints - the diagnostic did not need
+  the table and never read it.
+- `check_guard_syntax.py` loses `check_veil_guard_sites()` (it read the deleted
+  field, so it would have been a false red gate on an otherwise correct tree) and
+  gains `check_veil_guard_fields()`: a generated mixin that declares any field not
+  `private` fails the build. Tested against the 0.6.0 shape - the check reports it.
+- Gates on the 0.6.1 tree: `guard syntax ok: 968 redirect handlers`, `117 + 9`
+  mixins listed, `73` sites in Veil's own mixins, `790` sites across 111 classes.
+- Fourteenth JAR, version `0.6.1-experimental`, CI `48562545882`, 221 866 bytes.
+  Still unproven at runtime; the next log decides whether the native fault at
+  `resize done` is still waiting behind a layer that now actually loads.
