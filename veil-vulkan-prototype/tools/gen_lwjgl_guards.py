@@ -62,8 +62,8 @@ VEIL_WRAPPER = "release/sable-vulkan-v10-vertex-label-experimental.jar"
 VEIL_NESTED = "META-INF/jarjar/veil-neoforge-1.21.1-4.3.2.jar"
 VULKANMOD_JAR = "vulkanmod-0.5.5-dev+3.1.jar"
 SHIM_PKG = "veilbridge"
-GUARD_PREFIX = "veilbridge.guard."
-OUT_DIR = "veil-vulkan-prototype/src/veil/java/veilbridge/guard"
+GUARD_PREFIX = "guard."
+OUT_DIR = "veil-vulkan-prototype/src/veil/java/veilbridge/veil/guard"
 MIXIN_CONFIG = "veil-vulkan-prototype/src/main/resources/veilbridge.mixins.json"
 
 # ---------------------------------------------------------------------------
@@ -251,7 +251,7 @@ def mixin_class_name(internal: str) -> str:
     return "VbGuard_" + re.sub(r"[^A-Za-z0-9_]", "_", internal)
 
 
-FILE_HEADER = """package veilbridge.guard;
+FILE_HEADER = """package veilbridge.veil.guard;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

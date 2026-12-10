@@ -23,8 +23,9 @@ import os
 import re
 import sys
 
-GUARD_DIR = "veil-vulkan-prototype/src/veil/java/veilbridge/guard"
+GUARD_DIR = "veil-vulkan-prototype/src/veil/java/veilbridge/veil/guard"
 EXTRA_DIR = "veil-vulkan-prototype/src/veil/java/veilbridge/veil"
+MIXIN_CONFIG = "veil-vulkan-prototype/src/main/resources/veilbridge.mixins.json"
 MIXIN_TARGET = re.compile(r'@Mixin\(targets = "([^"]+)"')
 REDIRECT = re.compile(
     r"@Redirect\(method = \"([^\"]+)\", at = @At\(value = \"INVOKE\",\s*\n\s*"
@@ -58,8 +59,31 @@ def java_type(desc):
     return desc[1:-1].replace("/", ".")
 
 
-def main():
+def check_mixin_list():
+    """Every listed mixin class must exist at <package>/<entry>.
+
+    This is the check that was missing when 0.5.0 shipped: the generated files
+    declared `package veilbridge.guard`, the config declared
+    `package veilbridge.veil`, and the entry `veilbridge.guard.X` became
+    `veilbridge.veil.veilbridge.guard.X` - Mixin aborted the launch with
+    "The specified mixin ... was not found" before any GL code ran.
+    """
+    import json
+    with open(MIXIN_CONFIG, encoding="utf-8") as handle:
+        config = json.load(handle)
+    package = config["package"].replace(".", "/")
+    root = "veil-vulkan-prototype/src/veil/java"
     problems = []
+    for entry in config["client"]:
+        simple = entry.replace(".", "/")
+        path = os.path.join(root, package, simple + ".java")
+        if not os.path.exists(path):
+            problems.append(f"{entry} resolves to {package}/{simple} which does not exist")
+    return problems
+
+
+def main():
+    problems = check_mixin_list()
     seen = collections.Counter()
     checked = 0
 
