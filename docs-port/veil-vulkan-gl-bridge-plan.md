@@ -886,3 +886,61 @@ Mixin refuses to load.
 - Fourteenth JAR, version `0.6.1-experimental`, CI `48562545882`, 221 866 bytes.
   Still unproven at runtime; the next log decides whether the native fault at
   `resize done` is still waiting behind a layer that now actually loads.
+
+## The 0.6.1 log: the guards ran before the handlers they patch
+
+0.6.1 loaded. The field check was gone and 968 handlers were accepted, and then
+Mixin refused every guard over a Veil mixin at APPLY:
+
+```
+InvalidInjectionException: @At("INVOKE") on ShaderInstance::veil$veil$guard$1 with
+  priority 1 cannot inject into ShaderInstance::veil$applyCompile()Z merged by
+  ...ShaderRecompileShaderInstanceMixin with priority 1000
+InvalidInjectionException: @At("INVOKE") on RenderTarget::veil$veil$guard$27 with
+  priority 1 cannot inject into RenderTarget::veil$clearColorBuffer(Z)V merged by
+  ...PerformanceRenderTargetMixin with priority 1000
+```
+
+The guard layer was still not executing - it was being rejected for a different
+reason than in 0.6.0, which is at least progress in kind.
+
+### Why the priority was 1
+
+The generator read `@Mixin.priority` off each Veil mixin and defaulted to `0` when
+the annotation did not carry one. Mixin does not do that. In `MixinInfo.readPriority`
+a missing priority resolves to the config's `mixinPriority`, and `MixinConfig`
+initialises that to `IMixinConfig.DEFAULT_PRIORITY = 1000`. Veil states no
+priority on either mixin in the log, so they merged at 1000 while their guards
+declared 1 - the guards sorted *first*.
+
+`Injector.findTargetNodes` then has nothing to patch: the guard targets
+`veil$applyCompile()Z`, which only exists because the Veil mixin had not run yet,
+and `InjectionPoint.checkPriority` refuses any injector whose priority is not
+strictly greater than that of the mixin that merged the method:
+
+```java
+public boolean checkPriority(int targetPriority, int mixinPriority) {
+    return targetPriority < mixinPriority;
+}
+```
+
+So the whole third layer was inert on any Veil mixin that does not state a
+priority - which is all of them except `ShaderInstanceMixin` (800).
+
+### What 0.6.2 changes
+
+- The default is read as 1000, or the Veil config's `mixinPriority` when it sets
+  one. `DEFAULT_MIXIN_PRIORITY` in the generator carries the constant and its
+  provenance.
+- The guard priority is computed per vanilla target, not per Veil mixin:
+  `max(priority of every Veil mixin on that target) + 1`. A single guard carries
+  the sites of two Veil mixins on `RenderTarget` and two on `ShaderInstance`, and
+  it has to sort after both. All 9 guards now come out at `priority = 1001`.
+- Gates unchanged and green: 968 handlers, 117 + 9 mixins, 73 sites in Veil's own
+  mixins, 790 sites across 111 classes.
+- Fifteenth JAR, version `0.6.2-experimental`, CI `48566661459`, 221 903 bytes.
+
+What this should buy: the guards finally merge after the handlers, so the 73 GL
+calls inside Veil's own mixins get intercepted instead of being executed. Whether
+the native fault after `resize done` is one of them is what the next log decides -
+and if it is not, the breadcrumb file names the last guarded call that ran.
