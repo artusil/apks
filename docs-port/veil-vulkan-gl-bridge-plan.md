@@ -1306,3 +1306,80 @@ the console log cannot show.
 - Nineteenth JAR, version `0.6.6-experimental`, CI `48589027761` (after a rerun of
   the usual transient exit 22), 242 121 bytes:
   https://github.com/artusil/apks/releases/download/veil-gl-bridge-experimental/veil-gl-bridge-experimental.jar
+
+## The 0.6.6 log: correct about the window, wrong about the reason
+
+The 0.6.6 run settled two things and exposed a mistake in the reasoning that
+came before it.
+
+What the log shows: `VeilRenderer.resize 925x530`, the `DynamicBufferManager`
+reallocation, `resize done 925x530`, and then immediately
+
+```
+EXCEPTION_ACCESS_VIOLATION (0xc0000005) at pc=0x00007ffed1cfe5f5
+C  [lwjgl_opengl.dll+0xe5f5]
+```
+
+with no Java frame, no `endFrame`, and no breadcrumb after the resize. The
+breadcrumbs themselves work - the log carries `call: DynamicBufferManager.<init>
+-> GL12C.glGenTextures`, `call: DynamicBufferManager.init -> GlStateManager._texImage2D`,
+`call: VeilRenderer.init -> GL43C.glGenVertexArrays` - and the
+`GlStateManagerM._glDeleteRenderbuffers` mine that 0.6.6 was built around never
+fired. So the faulting call is *not* a guarded site, which is what an empty
+breadcrumb tail has meant since 0.5.2.
+
+### Two corrections
+
+1. **`+0xe5f5` was never identified.** This document noted in the 0.4.4 section
+   that the `hs_err` which named `nglGenTextures` was at `+0xc75d`. The offset in
+   every 0.6.x log is a different one (`0x7ffeda9ee5f5`, `0x7ffedabae5f5`,
+   `0x7ffed1cfe5f5` - three different DLL bases, same `+0xe5f5`), and no export
+   table was ever obtained for it. The guard layer was extended for months on the
+   assumption that `.e5f5` *was* a texture-generation call. It cannot be assumed.
+2. **`VeilRenderer.beginFrame()` does not exist in Veil 4.3.2.** 0.6.6 added a
+   `beginFrame` marker precisely so that "no frame line" would prove the client
+   died before its first frame. The method is absent from
+   `foundry.veil.api.client.render.VeilRenderer`, so the injection never applied
+   and the absent line proved nothing. That is why 0.6.7 puts its frame marker on
+   `LevelRenderer.renderLevel`, which vanilla calls once per frame on the render
+   thread and which is the only frame boundary the bridge can rely on.
+
+### What was actually left unguarded
+
+Every guard so far sits on Veil and Sable classes: 691 Veil sites, 48 in Veil's
+mixins, 1 in Sable's. The rest of the pack was never measured. Scanning every
+NeoForge jar in this repository for `invokestatic org/lwjgl/opengl/*` and
+subtracting the entry points VulkanMod's own `compatibility.gl.GLxxM` mixins
+overwrite leaves exactly five sites:
+
+| mod | call | site |
+| --- | --- | --- |
+| Aeronautics | `GL30.glCullFace(I)V` ×2 | `ClientBalloonEffectRenderer.renderBalloonEffects` |
+| Aeronautics | `GL11.glReadPixels(IIIIII[I)V` | `DiagramScreen.aabbInFramebuffer` |
+| VSS | `GL11.glGetBoolean(I)Z` | `FarPlayerClientRenderer.renderFarPlayers` |
+| VSS | `GL11.glGetBoolean(I)Z` | `NormalRenderPipelineDepthMaskMixin` (target: Voxy's `NormalRenderPipeline`) |
+
+A balloon-effect renderer runs per frame on the render thread - the window the
+client dies in - and `glCullFace`, `glReadPixels` and `glGetBoolean` have neither
+an overwrite nor an emulation in VulkanMod. Each one executes a native body
+against a null function table. (The same scan found Iris at 218 sites and GGTU
+at 392, but both are absent from the pack and GGTU is a Fabric jar.)
+
+### 0.6.7
+
+- `veilbridge.pack.guard`, generated from the two real pack jars, 4 mixins / 5
+  sites. VSS's calls are inside its own mixin, so those guards sit on Voxy's
+  class at the same priority mechanism the Sable layer uses.
+- The handlers are named, not sink-resolved: `glGetBoolean` is derived from
+  VulkanMod's `glIsEnabled` (which it does overwrite), `glCullFace` is passed
+  through to the body vanilla uses, and only `glReadPixels` - which VulkanMod has
+  no read-back for at all - answers with a neutral rectangle.
+- A render-thread stack watchdog (`VeilGlShim.watch`), started from
+  `LevelRenderer.renderLevel`. A native fault leaves no Java frame *after* it, but
+  the frames were on the thread *before* it: a daemon thread samples the render
+  thread every 50 ms and prints the stack once when the thread has been inside
+  one non-parking frame for over a second. If the client dies natively again, the
+  last printed stack names the call - including calls the guard layer cannot see.
+
+- Twentieth JAR, version `0.6.7-experimental`, CI `48592613618`, 249 327 bytes:
+  https://github.com/artusil/apks/releases/download/veil-gl-bridge-experimental/veil-gl-bridge-experimental.jar
