@@ -1207,3 +1207,12 @@ native fault survives, the remaining suspects are outside both mods' GL code, an
 `hs_err_pid*.log` is then the only useful artefact: it names the Java frame that
 called into `lwjgl_opengl.dll`, while `veil-gl-bridge-last-calls.log` names the
 last guarded call that ran.
+
+- Eighteenth JAR, version `0.6.5-experimental`, CI `48575368195`, 240 389 bytes:
+  https://github.com/artusil/apks/releases/download/veil-gl-bridge-experimental/veil-gl-bridge-experimental.jar
+
+One build failed first (`5c2181b`, `ByteBuffer.address()` is package-private in
+Java) and is why the mapped DSA range is now backed by
+`MemoryUtil.nmemCalloc`/`nmemFree` - which is also the correct behaviour, because
+Sable really does write vertex data through that pointer and a 64 KiB scratch
+buffer would have been an out-of-bounds native write.
