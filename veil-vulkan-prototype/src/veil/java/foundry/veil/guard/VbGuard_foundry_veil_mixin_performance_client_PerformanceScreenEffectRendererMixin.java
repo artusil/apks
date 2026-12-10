@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  *
  * <p>Forwarded: _getActiveTexture()I
  */
-@Mixin(targets = "net.minecraft.client.renderer.ScreenEffectRenderer", priority = 1, remap = false)
+@Mixin(targets = "net.minecraft.client.renderer.ScreenEffectRenderer", priority = 1001, remap = false)
 public abstract class VbGuard_foundry_veil_mixin_performance_client_PerformanceScreenEffectRendererMixin {
     @Unique
     private static final String veil$veilMixin = "foundry.veil.mixin.performance.client.PerformanceScreenEffectRendererMixin";

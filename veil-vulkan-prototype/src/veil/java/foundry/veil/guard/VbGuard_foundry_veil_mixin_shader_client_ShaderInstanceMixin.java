@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  *
  * <p>Forwarded: glGetActiveUniform(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;)Ljava/lang/String;, glGetProgrami(II)I
  */
-@Mixin(targets = "net.minecraft.client.renderer.ShaderInstance", priority = 801, remap = false)
+@Mixin(targets = "net.minecraft.client.renderer.ShaderInstance", priority = 1001, remap = false)
 public abstract class VbGuard_foundry_veil_mixin_shader_client_ShaderInstanceMixin {
     @Unique
     private static final String veil$veilMixin = "foundry.veil.mixin.shader.client.ShaderInstanceMixin";

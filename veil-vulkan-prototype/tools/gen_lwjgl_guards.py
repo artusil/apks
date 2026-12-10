@@ -58,6 +58,10 @@ import zipfile
 
 from jawa.cf import ClassFile
 
+# org.spongepowered.asm.mixin.extensibility.IMixinConfig.DEFAULT_PRIORITY, the
+# priority Mixin gives a mixin that does not state one.
+DEFAULT_MIXIN_PRIORITY = 1000
+
 VEIL_WRAPPER = "release/sable-vulkan-v10-vertex-label-experimental.jar"
 VEIL_NESTED = "META-INF/jarjar/veil-neoforge-1.21.1-4.3.2.jar"
 VULKANMOD_JAR = "vulkanmod-0.5.5-dev+3.1.jar"
@@ -325,9 +329,21 @@ def collect_veil_mixin_sites():
             annotation = class_annotation(cf, "Lorg/spongepowered/asm/mixin/Mixin;")
             if not annotation:
                 continue
-            priority = annotation.get("priority", 0)
+            # Mixin does not default the priority to 0: a mixin whose annotation
+            # has no `priority` gets the config's `mixinPriority`, which defaults
+            # to IMixinConfig.DEFAULT_PRIORITY (1000). Reading 0 here made every
+            # guard run *before* the Veil handler it is supposed to patch, and
+            # Mixin then refused the injection outright:
+            #   "cannot inject into RenderTarget::veil$clearColorBuffer(Z)V merged
+            #    by ...PerformanceRenderTargetMixin with priority 1000"
+            # A config's `mixinPriority` is the default for its mixins, and it
+            # overrides the global one.
+            default_priority = config.get("mixinPriority", DEFAULT_MIXIN_PRIORITY)
+            if not isinstance(default_priority, int):
+                default_priority = DEFAULT_MIXIN_PRIORITY
+            priority = annotation.get("priority", default_priority)
             if not isinstance(priority, int):
-                priority = 0
+                priority = default_priority
             raw = annotation.get("targets") or annotation.get("value")
             if isinstance(raw, list) and raw and isinstance(raw[0], tuple):
                 raw = [v[1] for v in raw]
@@ -582,6 +598,17 @@ def generate_veil_mixin_guards(out_dir: str):
         shutil.rmtree(out_dir)
     os.makedirs(out_dir)
 
+    # A guard may only be injected into a method that is already merged, and
+    # Mixin allows that only when the guard's priority is strictly greater than
+    # the priority of the mixin that merged it. One guard has to sort after
+    # *every* Veil mixin on its target, so the priority is computed per target.
+    guard_priority = {}
+    for (vanilla, veil_mixin) in grouped:
+        guard_priority[vanilla] = max(
+            guard_priority.get(vanilla, DEFAULT_MIXIN_PRIORITY),
+            veil_priorities.get(veil_mixin, DEFAULT_MIXIN_PRIORITY))
+    guard_priority = {k: v + 1 for k, v in guard_priority.items()}
+
     total = forwarded = 0
     names = []
     priorities = {}
@@ -634,7 +661,7 @@ def generate_veil_mixin_guards(out_dir: str):
         text = text.replace(
             f'@Mixin(targets = "{escape(vanilla.replace("/", "."))}", remap = false)',
             f'@Mixin(targets = "{escape(vanilla.replace("/", "."))}", '
-            f'priority = {veil_priorities.get(veil_mixin, 0) + 1}, remap = false)')
+            f'priority = {guard_priority[vanilla]}, remap = false)')
         text = text.replace(
             "import org.spongepowered.asm.mixin.Mixin;",
             "import org.spongepowered.asm.mixin.Mixin;\nimport org.spongepowered.asm.mixin.Unique;")

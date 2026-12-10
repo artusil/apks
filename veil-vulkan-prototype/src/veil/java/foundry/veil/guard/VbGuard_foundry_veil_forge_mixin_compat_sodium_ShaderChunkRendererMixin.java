@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  *
  * <p>Forwarded: getCapabilities()Lorg/lwjgl/opengl/GLCapabilities;
  */
-@Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.ShaderChunkRenderer", priority = 1, remap = false)
+@Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.ShaderChunkRenderer", priority = 1001, remap = false)
 public abstract class VbGuard_foundry_veil_forge_mixin_compat_sodium_ShaderChunkRendererMixin {
     @Unique
     private static final String veil$veilMixin = "foundry.veil.forge.mixin.compat.sodium.ShaderChunkRendererMixin";

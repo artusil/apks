@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  *
  * <p>Forwarded: _bindTexture(I)V
  */
-@Mixin(targets = "com.mojang.blaze3d.pipeline.RenderTarget", priority = 1, remap = false)
+@Mixin(targets = "com.mojang.blaze3d.pipeline.RenderTarget", priority = 1001, remap = false)
 public abstract class VbGuard_foundry_veil_mixin_pipeline_client_PipelineRenderTargetMixin {
     @Unique
     private static final String veil$veilMixin = "foundry.veil.mixin.pipeline.client.PipelineRenderTargetMixin";
