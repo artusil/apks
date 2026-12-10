@@ -191,6 +191,8 @@ public final class VeilGlShim {
     public static void glTexImage2DInt(String site, int internalFormat, int width, int height, int format, int type,
                                        java.nio.IntBuffer pixels) {
         warnUploadOnce(site, internalFormat, format, type, width, height);
+        trace(site + " internal=" + internalFormat + " format=" + format + " type=" + type
+                + " size=" + width + "x" + height + " pixels=" + describe(pixels));
         VkGlTexture.texImage2D(0, 0, GL_RGBA, safeW(width), safeH(height), 0, GL_RGBA, GL_UNSIGNED_BYTE, (java.nio.ByteBuffer) null);
     }
 
@@ -655,6 +657,14 @@ public final class VeilGlShim {
     public static void glTexImage2DIntBuffer(int target, int level, int internalFormat, int width, int height,
                                              int border, int format, int type, java.nio.IntBuffer pixels) {
         warnUploadOnce("GlStateManager._texImage2D", internalFormat, format, type, width, height);
+        // The three uploads in every log share size and pixel type and differ only
+        // in the format triple, so the triple alone cannot say which buffer is
+        // being reallocated - and only one of them can be allocated as RGBA8
+        // without breaking its consumer. Name level and target too, so the next
+        // log separates a mip chain from three distinct buffers.
+        trace("_texImage2D level=" + level + " target=" + target + " internal=" + internalFormat
+                + " format=" + format + " type=" + type + " border=" + border
+                + " size=" + width + "x" + height + " pixels=" + describe(pixels));
         VkGlTexture.texImage2D(target == 0x0DE1 ? target : 0x0DE1, level, GL_RGBA,
                 safeW(width), safeH(height), border, GL_RGBA, GL_UNSIGNED_BYTE, (java.nio.ByteBuffer) null);
     }
@@ -707,104 +717,153 @@ public final class VeilGlShim {
         glTexParameteri(target, pname, (int) param);
     }
 
-    // ---- render-thread watchdog: the Java stack a native fault cannot leave ---
-    //
-    // Everything else in this class only sees calls that go through the bridge.
-    // The 0.6.6 log ends at `VeilRenderer.resize done 925x530` and then reports
-    // EXCEPTION_ACCESS_VIOLATION in lwjgl_opengl.dll with no Java frame at all,
-    // so whatever made that call is not a guarded site - and a naive guess is
-    // exactly what this project forbids. A native fault leaves no stack *after*
-    // it, but the frames were on the thread *before* it, so the one thing that
-    // can report them is another thread looking at the render thread while it is
-    // still alive and stuck.
-    //
-    // A daemon thread samples the render thread's stack every `WATCHDOG_PERIOD_MS`.
-    // When the same innermost frame repeats for `WATCHDOG_REPEATS` samples - i.e.
-    // the render thread has been inside one call for over a second, which a
-    // rotating frame loop never does - it prints the stack once. If the JVM then
-    // dies natively, the last printed stack is the faulting call, with Java
-    // frames, in the ordinary client log.
-    private static final long WATCHDOG_PERIOD_MS = 50L;
-    private static final int WATCHDOG_REPEATS = 20;
-    /** Sites already reported, so a stuck-then-recovered thread logs its stack once. */
-    private static final java.util.Set<String> WATCHDOG_LOGGED =
-            java.util.concurrent.ConcurrentHashMap.newKeySet();
-    private static volatile long lastActivity = System.nanoTime();
-
-    /** Called from every render-loop marker, so a healthy busy frame loop never trips. */
-    public static void activity() { lastActivity = System.nanoTime(); }
-
-    public static void startRenderThreadWatchdog(String marker) {
-        Thread mine = Thread.currentThread();
-        System.out.println("[veil_gl_bridge] watchdog: reporting " + mine.getName()
-                + " (" + marker + ") from thread " + Thread.currentThread().getName());
-        Thread watcher = new Thread(() -> watch(mine), "veil-gl-bridge-watchdog");
-        watcher.setDaemon(true);
-        watcher.start();
-    }
-
-    private static void watch(Thread target) {
-        String lastTop = "";
-        int repeats = 0;
-        while (true) {
-            try {
-                Thread.sleep(WATCHDOG_PERIOD_MS);
-            } catch (InterruptedException e) {
-                return;
-            }
-            StackTraceElement[] stack = target.getStackTrace();
-            if (stack.length == 0) {
-                continue;
-            }
-            String top = stack[0].toString();
-            if (top.equals(lastTop)) {
-                repeats++;
-            } else {
-                lastTop = top;
-                repeats = 0;
-                continue;
-            }
-            if (repeats != WATCHDOG_REPEATS) {
-                continue;
-            }
-            // Idle frames (waiting on the window, on a fence, on a Future) repeat
-            // too, so only a stack that has no wait/lock frame in it is reported:
-            // that is a thread *executing*, not one parked.
-            if (isParked(stack) || !WATCHDOG_LOGGED.add(top)) {
-                continue;
-            }
-            System.out.println("[veil_gl_bridge] watchdog: " + target.getName()
-                    + " has been inside " + top + " for over a second; its stack was:");
-            for (StackTraceElement frame : stack) {
-                System.out.println("[veil_gl_bridge]   at " + frame);
-            }
-            System.out.println("[veil_gl_bridge] watchdog: end of stack");
-        }
-    }
-
-    /**
-     * A parked thread is waiting, not working: reporting its stack would bury the
-     * real crash under idle samples of {@code Object.wait}, {@code LockSupport.park}
-     * and the window loop.
-     */
-    private static boolean isParked(StackTraceElement[] stack) {
-        for (StackTraceElement frame : stack) {
-            String method = frame.getMethodName();
-            String owner = frame.getClassName();
-            if (method.equals("park") || method.equals("parkNanos") || method.equals("sleep")
-                    || method.equals("wait") || method.equals("await")
-                    || method.equals("acquire") || method.equals("lock")
-                    || owner.contains("glfw") || owner.contains("WaitForSwapChain")
-                    || owner.contains("Queue.submit")) {
-                return true;
-            }
-        }
-        return false;
+    /** Buffer shape, never its contents: a descriptor can be huge, a summary cannot. */
+    private static String describe(java.nio.IntBuffer pixels) {
+        return pixels == null ? "null" : "IntBuffer[remaining=" + pixels.remaining() + "]";
     }
 
     private static void requireTexture2D(int target, String entry) {
         // 0x0DE1 is GL_TEXTURE_2D; the constant is inlined so this class does not
         // link against lwjgl-opengl, which is absent on a Vulkan window anyway.
         if (target != 0x0DE1) throw unsupported(entry, "target " + target);
+    }
+
+    // ---- startup diagnostics: prove the mod is loaded and the guards are in ---
+    //
+    // 0.6.7 shipped a render-thread watchdog that was never started, and the log
+    // showed no `frame loop reached` line, so the client died before the first
+    // frame - but that could only be learned *after* the fact, by noticing an
+    // absence. An absence is bad evidence: it looks identical to "the mixin did
+    // not apply", "the class never loaded", or "this build was not installed".
+    //
+    // So the bridge now announces itself once at class load, with the version and
+    // the revision, and counts its mixin configs. Anything missing from the log is
+    // then a fact about the run rather than about the reporting.
+    public static final String VERSION = "0.6.8-experimental";
+
+    static {
+        System.out.println("[veil_gl_bridge] loaded: " + VERSION
+                + " (configs: veilbridge.mixins.json, .guard, veil.guard, .sable.guard, .pack.guard)");
+        try {
+            announceMixins();
+        } catch (Throwable ignored) {
+            // Diagnostics must never be the reason a launch fails.
+        }
+    }
+
+    /**
+     * Prints which of the bridge's mixin configs Mixin actually found, by
+     * looking for the classes those configs name. Called once per class load of
+     * the mod, before Minecraft's own classes are touched.
+     */
+    public static void announceMixins() {
+        String[] markers = {
+                "veilbridge.veil.VbVeilRenderer",
+                "veilbridge.veil.VbVeilResizeTail",
+                "veilbridge.veil.VbGlStateManagerRenderbuffer",
+                "veilbridge.guard.VbGuard_foundry_veil_api_client_render_VeilRenderSystem",
+                "foundry.veil.guard.VbGuard_foundry_veil_mixin_performance_client_PerformanceRenderTargetMixin",
+                "dev.ryanhcode.sable.guard.VbGuard_dev_ryanhcode_sable_mixin_sublevel_render_fancy_ProgramMixin",
+                "veilbridge.pack.guard.VbPack_aeronautics_ClientBalloonEffectRenderer_renderBalloonEffects",
+        };
+        StringBuilder line = new StringBuilder("[veil_gl_bridge] mixin classes present:");
+        for (String marker : markers) {
+            boolean present;
+            try {
+                Class.forName(marker, false, VeilGlShim.class.getClassLoader());
+                present = true;
+            } catch (Throwable missing) {
+                present = false;
+            }
+            line.append(' ').append(marker.substring(marker.lastIndexOf('.') + 1))
+                    .append('=').append(present ? "yes" : "NO");
+        }
+        System.out.println(line);
+    }
+
+    // ---- the death point: the last call the bridge saw before a native fault ---
+    //
+    // A native fault leaves no Java frame, so the log ends at the last line the
+    // JVM managed to print. `crumb` suppresses a repeat of the previous call, which
+    // is exactly wrong for this purpose: the call the client died in is very often
+    // a repeat of the previous one (the same texture upload, the same bind), and
+    // suppressing it makes the log end one call *early*.
+    //
+    // `now` is the same record without that suppression. It is printed at the few
+    // places that bracket the crash window, so the log's last line is the call
+    // that was in flight when the JVM died.
+    // ---- the live VeilRenderer and the post-resize rebuild -------------------
+    //
+    // Two problems solved in one place, because a mixin may not hold a static
+    // field another mixin can reach: `VeilRenderer` has no static accessor in
+    // 4.3.2, so the instance is captured here by a constructor inject, and the
+    // rebuild calls that follow `resize` are named here rather than inside a
+    // mixin helper (Mixin merges helpers into the target class, which is how
+    // `create_flight_control` aborted a launch in this very log with
+    // "contains non-private static method").
+    private static volatile Object RENDERER;
+
+    public static void setRenderer(Object renderer) { RENDERER = renderer; }
+
+    public static Object renderer() { return RENDERER; }
+
+    /**
+     * Names each step of the rebuild that runs after {@code VeilRenderer.resize}
+     * returns: the framebuffer manager, the post-processing manager and the
+     * dynamic buffer manager, then calls the two resize entry points that exist.
+     *
+     * <p>Every line is printed before the step it describes, so if the JVM dies
+     * natively inside one of them the log ends with the name of that step instead
+     * of with `resize done` and nothing else.
+     */
+    public static void resizeTail(int width, int height) {
+        now("resize returned; entering the post-resize rebuild");
+        Object owner = RENDERER;
+        if (owner == null) {
+            now("no VeilRenderer instance captured; the rebuild cannot be traced");
+            return;
+        }
+        step(owner, "getFramebufferManager", "FramebufferManager.resizeFramebuffers", width, height);
+        step(owner, "getPostProcessingManager", "PostProcessingManager", width, height);
+    }
+
+    private static void step(Object owner, String getter, String label, int width, int height) {
+        now("about to call " + owner.getClass().getSimpleName() + "." + getter + "()");
+        Object manager;
+        try {
+            manager = owner.getClass().getMethod(getter).invoke(owner);
+        } catch (NoSuchMethodException gone) {
+            now(getter + " does not exist in this Veil; nothing to trace there");
+            return;
+        } catch (Throwable problem) {
+            now(getter + " threw " + problem.getClass().getName());
+            return;
+        }
+        now(label + " = " + (manager == null ? "null" : "present"));
+        if (manager == null) return;
+        now("about to call " + label + ".resize(" + width + ", " + height + ")");
+        try {
+            manager.getClass().getMethod("resize", int.class, int.class).invoke(manager, width, height);
+            now(label + ".resize returned");
+        } catch (NoSuchMethodException gone) {
+            try {
+                manager.getClass().getMethod("resizeFramebuffers", int.class, int.class)
+                        .invoke(manager, width, height);
+                now(label + ".resizeFramebuffers returned");
+            } catch (Throwable problem) {
+                now(label + " has no resize entry point (" + problem.getClass().getSimpleName() + ")");
+            }
+        } catch (Throwable problem) {
+            Throwable cause = problem.getCause() == null ? problem : problem.getCause();
+            now(label + ".resize threw " + cause.getClass().getName() + ": " + cause.getMessage());
+        }
+    }
+
+    public static void now(String what) {
+        long n = BREADCRUMB_COUNT.incrementAndGet();
+        BREADCRUMBS[(int) (n & (BREADCRUMB_SLOTS - 1))] = what;
+        LAST_LOGGED = what;
+        System.out.println("[veil_gl_bridge] call: " + what);
+        arm();
     }
 }

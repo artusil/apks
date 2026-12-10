@@ -10,7 +10,10 @@
         "VbRenderStyleInit",
         "VbVeilRenderer",
         "VbGlStateManagerRenderbuffer",
-        "VbFrameWatchdog"
+        "VbVeilRendererInstance",
+        "VbVeilResizeTail",
+        "VbVeilGlEntryMarkers",
+        "VbVeilPostMarkers"
     ],
     "injectors": {
         "defaultRequire": 0

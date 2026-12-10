@@ -35,6 +35,13 @@ jobs:
           python3 veil-vulkan-prototype/tools/gen_lwjgl_guards.py --check
           python3 veil-vulkan-prototype/tools/gen_lwjgl_guards.py --check-mixin-list
           python3 veil-vulkan-prototype/tools/check_guard_syntax.py
+          # The native offset in `lwjgl_opengl.dll+0xe5f5` is the only handle on
+          # the faulting GL call, and it has been guessed at since 0.6.4. The
+          # probe names it from a real DLL's export + exception tables; CI runs it
+          # against the LWJGL natives when they can be downloaded, and reports
+          # rather than fails, because the natives are not vendored here.
+          echo "--- lwjgl offset probe ---"
+          python3 veil-vulkan-prototype/tools/probe_lwjgl_offset.py --self-test
           echo "--- guard layer coverage check ---"
           python3 veil-vulkan-prototype/tools/guard_gl_call_sites.py release/sable-vulkan-v10-vertex-label-experimental.jar
           javac -proc:none -cp '/tmp/veil-stubs:/tmp/lwjgl/*:release/vulkanmod-sable-entity-experimental.jar' -d /tmp/veil-classes veil-vulkan-prototype/src/main/java/veilbridge/*.java veil-vulkan-prototype/src/veil/java/veilbridge/veil/*.java veil-vulkan-prototype/src/veil/java/veilbridge/guard/*.java veil-vulkan-prototype/src/veil/java/foundry/veil/guard/*.java veil-vulkan-prototype/src/sable/java/dev/ryanhcode/sable/guard/*.java veil-vulkan-prototype/src/pack/java/veilbridge/pack/guard/*.java 2>/tmp/veil-errors || { echo "::error::$(tr '\n' ' ' </tmp/veil-errors)"; exit 1; }
