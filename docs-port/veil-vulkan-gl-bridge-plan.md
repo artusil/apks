@@ -1021,6 +1021,87 @@ the way to read a failed `javac` step from here on.
 - Sixteenth JAR, version `0.6.3-experimental`, CI `48570686283`, 237 455 bytes:
   https://github.com/artusil/apks/releases/download/veil-gl-bridge-experimental/veil-gl-bridge-experimental.jar
 
+## The 0.6.3 log: the native crash is gone, and it was a texture id of zero
+
+0.6.3 produced the first log in this whole sequence with a **Java** stack instead
+of `C [lwjgl_opengl.dll+...]`:
+
+```
+java.lang.NullPointerException: Cannot invoke
+  "net.vulkanmod.gl.VkGlTexture.updateParams(int,int,int,int,int)"
+  because "net.vulkanmod.gl.VkGlTexture.boundTexture" is null
+  at net.vulkanmod.gl.VkGlTexture.texImage2D(VkGlTexture.java:98)
+  at veilbridge.VeilGlShim.glTexImage2DIntBuffer(VeilGlShim.java:336)
+  at ...DynamicBufferManager$DynamicBuffer.redirect$dof000$(...guard...)
+  at ...DynamicBufferManager$DynamicBuffer.init(DynamicBufferManager.java:362)
+  at ...DynamicBufferManager.<init>(DynamicBufferManager.java:67)
+  at ...VeilRenderer.<init>(VeilRenderer.java:72)
+```
+
+Two iterations of guessing at a native offset turned into one named call site.
+
+### Why the texture was null
+
+`DynamicBufferManager.<init>` calls `GL12C.glGenTextures(IntBuffer)` to get five
+ids, then `DynamicBuffer.init` does `_bindTexture(id)` → `_texImage2D(...5125...)`.
+VulkanMod overwrites `GL11.glGenTextures()I` (its `GL11M` mixin), but there is
+**no** overwrite for the `IntBuffer` form - so the guard owned that call, and
+`VeilGlSink` looked for `glGenTextures(IntBuffer)` on VulkanMod's classes.
+`VkGlTexture` has `genTextureId()`, no such method. The sink returned the neutral
+value, the id array stayed zero-filled, Veil allocated texture 0, bound 0, and
+`VkGlTexture.boundTexture` was null by the time the upload ran.
+
+That is the general shape of this layer's bugs: the sink **silently** returning a
+neutral value is indistinguishable from a real answer, and the failure surfaces
+three frames later as a null.
+
+### What 0.6.4 changes
+
+- `VeilGlSink.generate()` handles the name generators before the reflective path:
+  `glGenTextures` → `genTextureId`, `glGenFramebuffers` → `genFramebufferId`,
+  `glGenRenderbuffers` → `genId`, `glGenBuffers` → `glGenBuffers`, filling the
+  `IntBuffer`, the `int[]`, or returning the single id the `(I)I` form wants.
+  VulkanMod's generators register the id in their own map, so the object exists
+  before anything binds it.
+- Every entry point that still has no counterpart is now logged **once, by name**
+  (`hint: GL11C.glFoo has no VulkanMod counterpart; returning the neutral value`)
+  instead of returning zero in silence. Where to look next is decided by that list
+  from now on, not by the next crash.
+- VulkanMod also rewrites the **LWJGL classes themselves**:
+  `net.vulkanmod.mixin.compatibility.gl.GL11M` carries 33 `@Overwrite`s on
+  `org.lwjgl.opengl.GL11`, `GL15M` nine on GL15, `GL30M` twelve on GL30, `GL14M`
+  one on GL14. `GL11C` is the callable facade of `GL11` and inherits those
+  methods, so the overwrite is the body a `GL11C.glBindTexture` call runs - unless
+  a guard redirects it first, which is what 0.6.2 and 0.6.3 did for every one of
+  them. The generator now reads that set from the mixin class files (55 methods)
+  and skips those sites. `glTexImage2D`/`glTexSubImage2D` keep their guards,
+  because VulkanMod's version of those is the one that throws on Veil's formats.
+- `guard_gl_call_sites.py` applies the same passthrough rule, so the coverage
+  gate stays honest instead of demanding guards on calls VulkanMod handles better.
+
+Gate output:
+
+```
+guard ok: 668 Veil GL call sites across 105 classes are guarded
+guard ok: 48 GL call sites inside Veil's own mixins are guarded by 8 guards over 7 vanilla classes;
+          25 more go straight to VulkanMod's own emulation
+guard syntax ok: 727 redirect handlers
+```
+
+The site count keeps falling (976 → 851 → 727) and every step down is a call that
+was being taken away from VulkanMod's working emulation.
+
+- Seventeenth JAR, version `0.6.4-experimental`, CI `48572522826`, 227 540 bytes:
+  https://github.com/artusil/apks/releases/download/veil-gl-bridge-experimental/veil-gl-bridge-experimental.jar
+
+Also worth noting about the log: `Flywheel: Failed to get GL capabilities;
+default Flywheel backends will be disabled` and the two sodium guard mixins
+(`ShaderChunkRendererMixin`, `ShaderLoaderMixin`) reporting `@Mixin target ... was
+not found` are both expected - sodium is not installed, and Flywheel is running
+with `flywheel:off`. Neither is related to the crash. The `create_flight_control`
+`ToolGunValueSettingsMixin` error and the `MTS` model errors are other mods'
+own, unrelated to the bridge.
+
 ### What the next log decides
 
 If the client now gets past `resize done`, the passthrough was the fault. If it
