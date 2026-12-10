@@ -337,6 +337,10 @@ def main():
     for name in ("trace", "hint", "crumb"):
         if not any(k.startswith(name + "(") for k in shim):
             problems.append(f"BROKEN VeilGlShim has no {name}(...) method")
+    # Core LWJGL symbols: the sandbox compiles against lwjgl core only, and
+    # `MemoryUtil` is the one this layer uses to back a mapped DSA range.
+    for core in ("nmemCalloc(", "nmemFree("):
+        shim[core] = "long"
     for name in shim_calls():
         if not any(k.startswith(name + "(") for k in shim):
             problems.append(f"BROKEN guard layer calls VeilGlShim.{name}(...) which does not exist")

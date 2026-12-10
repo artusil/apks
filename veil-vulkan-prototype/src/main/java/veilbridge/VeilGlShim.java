@@ -362,7 +362,15 @@ public final class VeilGlShim {
         dsaVertexArray("glFlushMappedNamedBufferRange");
     }
 
-    public static boolean glUnmapNamedBuffer(int buffer) { return true; }
+    /** VulkanMod does not use the contents, so unmapping only releases the
+     *  scratch allocation the map call made. */
+    public static boolean glUnmapNamedBuffer(int buffer) {
+        long[] mapped = MAPPED_RANGES.remove(buffer);
+        if (mapped != null && mapped[0] != 0) {
+            org.lwjgl.system.MemoryUtil.nmemFree(mapped[0]);
+        }
+        return true;
+    }
 
     public static void glCopyBufferSubData(int readTarget, int writeTarget, long readOffset,
                                            long writeOffset, long size) {
@@ -389,12 +397,35 @@ public final class VeilGlShim {
         return value;
     }
 
-    /** No Vulkan staging buffer stands behind a mapped DSA range. A small direct
-     *  buffer keeps the caller's pointer non-null; nothing it writes is read. */
+    private static final java.util.Map<Integer, long[]> MAPPED_RANGES =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * No Vulkan staging buffer stands behind a mapped DSA range, so the bridge maps
+     * an allocation of its own: Sable writes real vertex data into the pointer it
+     * gets back, and returning {@code 0} would fault on the first write. The
+     * allocation is sized exactly as requested (a smaller one would be an
+     * out-of-bounds write in native memory), kept until the same buffer is mapped
+     * again, and never read by anyone - VulkanMod draws from its own geometry.
+     *
+     * `MemoryUtil` is LWJGL core, which is present on a Vulkan window; only the
+     * OpenGL module is unusable there.
+     */
     public static long glMapNamedBufferRange(int buffer, long offset, long length, int access) {
-        long size = Math.min(Math.max(length, 1L), 1L << 16);
-        return java.nio.ByteBuffer.allocateDirect((int) size).address();
+        long size = Math.max(length, 1L);
+        long address = org.lwjgl.system.MemoryUtil.nmemCalloc(size, 1);
+        long[] previous = MAPPED_RANGES.put(buffer, new long[]{address, size});
+        if (previous != null && previous[0] != 0) {
+            org.lwjgl.system.MemoryUtil.nmemFree(previous[0]);
+        }
+        if (MAPPED_LOGGED.add(buffer)) {
+            System.out.println("[veil_gl_bridge] hint: GL45C.glMapNamedBufferRange has no VulkanMod "
+                    + "counterpart; mapped " + size + " bytes of scratch memory instead");
+        }
+        return address;
     }
+    private static final java.util.Set<Integer> MAPPED_LOGGED =
+            java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     // ---- programs: GL20C / GL30C ----------------------------------------
     public static int glCreateProgram() { return VkGlProgram.genProgramId(); }
