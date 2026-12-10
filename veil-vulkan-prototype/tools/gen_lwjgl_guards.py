@@ -605,6 +605,7 @@ def generate_pack_guards(out_dir: str):
                     gl=f"{owner}.{name}{desc}",
                     where=where,
                     ordinal=ordinal,
+                    selector=escape(method + mdesc), require="0",
                     method=escape(method + mdesc),
                     owner=owner, name=name, desc=escape(desc),
                     target_owner="org/lwjgl/opengl/" + owner,
@@ -950,6 +951,52 @@ def _annotation_value(cf, data, offset):
     raise SystemExit(f"::error::generator: unknown annotation element tag {tag!r}")
 
 
+# --- where Veil's copied GL code actually ends up -------------------------
+#
+# Mixin renames every injector handler before merging it: a `@Inject` handler
+# declared as `updateLocations` lands in the vanilla class as
+# `handler$<hash>$veil$updateLocations`, and the GL calls Veil copied into the
+# vanilla class live *in that handler*, not in the vanilla method. A guard whose
+# selector names the original method therefore matches nothing at all - which is
+# what happened to `ShaderInstance.updateLocations`. The guard existed, its three
+# redirects were well formed, every gate was green, and 0.6.9 still died with
+#   ShaderInstance.handler$znj000$veil$updateLocations -> GL20C.glGetProgramiv
+# because the selector `updateLocations(...)V` describes the vanilla method while
+# the crash frame is the renamed handler. `require = 0` hid the miss.
+#
+# Mixin's pattern selector fixes it: a selector wrapped in `/` is a regular
+# expression matched against the full method name, so `/^handler\$.*updateLocations$/`
+# matches `handler$znj000$veil$updateLocations` and no vanilla method. Which
+# methods are handlers is read off the descriptor rather than the annotations:
+# every injector handler has to take a CallbackInfo, and nothing else in a mixin
+# does, so this stays correct across `@Inject`, `@Redirect`, `@ModifyVariable` and
+# the rest without a second annotation parser here.
+CALLBACK_DESC = "org/spongepowered/asm/mixin/injection/callback/"
+
+
+# Sites whose guard must fail loudly when it stops matching.
+#
+# `ShaderInstance.updateLocations` is the call that killed 0.6.4 through 0.6.9
+# inside `lwjgl_opengl.dll`, and the reason it kept killing them was that the
+# guard never applied and never said so. This one stays at `require = 1` so the
+# launch reports a moved target instead of dying in the driver; everything else
+# keeps the silent-skip default.
+LOUD_SITES = {
+    ("foundry.veil.mixin.shader.client.ShaderInstanceMixin", "updateLocations"),
+}
+
+
+def veil_method_selector(method: str, mdesc: str) -> str:
+    """The `method` selector that reaches the GL code Veil put in `method`."""
+    if CALLBACK_DESC in mdesc:
+        # An injector handler: Mixin renames it, so it has to be found by pattern.
+        # The descriptor is left out on purpose - the decorated name is what has to
+        # match, and a handler's own descriptor is fixed by its CallbackInfo.
+        return "/^handler\\$.*" + method + "$/"
+    # Everything else keeps the exact name and descriptor it always had.
+    return method + mdesc
+
+
 def mixin_class_name(internal: str) -> str:
     return "VbGuard_" + re.sub(r"[^A-Za-z0-9_]", "_", internal)
 
@@ -978,9 +1025,9 @@ public {kind} {cls} {{
 
 SITE = """
     /** {gl} from {where} (occurrence {ordinal}). */
-    @Redirect{abstract}(method = "{method}", at = @At(value = "INVOKE",
+    @Redirect{abstract}(method = "{selector}", at = @At(value = "INVOKE",
             target = "L{target_owner};{name}{desc}", ordinal = {ordinal}),
-            require = 0, remap = false)
+            require = {require}, remap = false)
     private static {ret} {handler}({params}) {{
 {body}
     }}
@@ -1080,6 +1127,18 @@ def _hw(owner, name, desc, shim, keep=None):
     are passed on; the default passes all of them."""
     HAND_WRITTEN[(owner, name, desc)] = (shim, keep)
 
+
+# program and uniform introspection (GL20C)
+#
+# VulkanMod has no GL program objects - it compiles shaders into pipelines - so
+# `VeilGlSink` finds nothing for these and returns the neutral value only after a
+# failed reflective lookup. The guard therefore names the shim entry point
+# directly: the answer is a decision ("no active uniforms, link reported OK"), not
+# a resolution failure, and the log says so once per entry point. This is the
+# family that killed 0.6.4-0.6.9 inside lwjgl_opengl.dll.
+_hw("GL20C", "glGetProgrami", "(II)I", "glGetProgrami")
+_hw("GL20C", "glGetActiveUniform", "(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;)Ljava/lang/String;",
+    "glGetActiveUniform")
 
 # vertex arrays (GL30C / GL43C / ARBDirectStateAccess)
 _hw("GL30C", "glGenVertexArrays", "()I", "glGenVertexArray")
@@ -1200,6 +1259,7 @@ def generate(out_dir: str):
                     gl=f"{owner.split('/')[-1]}.{name}{desc}",
                     where=f"{simple}.{method}",
                     ordinal=ordinal,
+                    selector=escape(method + mdesc), require="0",
                     method=escape(method + mdesc),
                     owner=owner, name=name, desc=escape(desc),
                     target_owner=("com/mojang/blaze3d/platform/GlStateManager"
@@ -1267,7 +1327,15 @@ def generate_veil_mixin_guards(out_dir: str, sable: bool = False):
         names.append(cls)
         body = []
         index = 0
+        # A guard that matches nothing is silent by design (`require = 0`), which
+        # is how 0.6.9 shipped a `ShaderInstance` guard that could never fire: the
+        # selector named the vanilla method, Mixin had renamed the handler, and
+        # nothing anywhere said so. The one method the crash named is therefore
+        # promoted to `require = 1` - if it stops matching, the launch says so
+        # instead of dying in `lwjgl_opengl.dll`. Everything else stays at 0, so a
+        # target shape that moves is still a logged skip rather than a hard stop.
         for (method, mdesc) in sorted(methods):
+            loud = (veil_mixin, method) in LOUD_SITES
             for owner, name, desc, ordinal in sorted(
                     methods[(method, mdesc)], key=lambda c: (c[1], c[2], c[3])):
                 d = Desc(desc)
@@ -1279,11 +1347,13 @@ def generate_veil_mixin_guards(out_dir: str, sable: bool = False):
                     gl=f"{owner}.{name}{desc}",
                     where=f"{short}.{method}",
                     ordinal=ordinal,
+                    selector=escape(veil_method_selector(method, mdesc)),
                     method=escape(method + mdesc),
                     owner=owner, name=name, desc=escape(desc),
                     target_owner=("com/mojang/blaze3d/platform/GlStateManager"
                                   if owner == GL_STATE_MANAGER else "org/lwjgl/opengl/" + owner),
                     ret=d.return_source(), handler=f"veil$veil$guard${index}",
+                    require=("1" if loud else "0"),
                     abstract="",
                     params=d.param_source(),
                     body=site_body(owner, name, desc, f"{short}.{method}"),

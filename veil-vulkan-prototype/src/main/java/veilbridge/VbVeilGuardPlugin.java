@@ -74,10 +74,36 @@ public final class VbVeilGuardPlugin implements IMixinConfigPlugin {
     @Override
     public void preApply(String targetClassName, ClassNode targetClass,
                          String mixinClassName, IMixinInfo mixinInfo) {
-        if (ownsGuard(mixinClassName) && hasInjectionPoints(targetClass)) {
+        if (!ownsGuard(mixinClassName)) {
+            return;
+        }
+        if (hasInjectionPoints(targetClass)) {
             System.out.println("[veil_gl_bridge] guard merged after Veil's mixin: "
                     + mixinClassName + " -> " + targetClassName);
+            return;
         }
+        // A guard that is about to be applied to a class with no Veil handler in it
+        // can only match nothing. That is exactly what 0.6.9 shipped: the guard for
+        // `ShaderInstance.updateLocations` named the *vanilla* method, Mixin had
+        // renamed Veil's handler to `handler$znj000$veil$updateLocations`, and the
+        // three redirects were dropped with `require = 0` and no line anywhere.
+        // Say it here instead, before the client reaches the GL call.
+        if (requiresInjection(mixinClassName)) {
+            System.out.println("[veil_gl_bridge] WARNING: guard " + mixinClassName
+                    + " targets " + targetClassName + " before Veil's mixin merged"
+                    + " - its handlers cannot match, and this one is not optional");
+        }
+    }
+
+    /**
+     * Mixins whose handlers were promoted to {@code require = 1} by the generator,
+     * i.e. the sites whose silent miss already cost a crash report.
+     */
+    private static final Set<String> REQUIRED = Set.of(
+            "foundry.veil.guard.VbGuard_foundry_veil_mixin_shader_client_ShaderInstanceMixin");
+
+    private static boolean requiresInjection(String mixinClassName) {
+        return REQUIRED.contains(mixinClassName);
     }
 
     /**

@@ -23,7 +23,7 @@ public abstract class VbGuard_foundry_veil_mixin_performance_client_PerformanceS
     private static final String veil$veilMixin = "foundry.veil.mixin.performance.client.PerformanceScreenEffectRendererMixin";
 
     /** com/mojang/blaze3d/platform/GlStateManager._getActiveTexture()I from PerformanceScreenEffectRendererMixin.renderTex (occurrence 0). */
-    @Redirect(method = "renderTex(Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;Lcom/mojang/blaze3d/vertex/PoseStack;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V", at = @At(value = "INVOKE",
+    @Redirect(method = "/^handler\\$.*renderTex$/", at = @At(value = "INVOKE",
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_getActiveTexture()I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$veil$guard$0() {
@@ -33,7 +33,7 @@ public abstract class VbGuard_foundry_veil_mixin_performance_client_PerformanceS
     }
 
     /** com/mojang/blaze3d/platform/GlStateManager._getActiveTexture()I from PerformanceScreenEffectRendererMixin.renderWater (occurrence 0). */
-    @Redirect(method = "renderWater(Lnet/minecraft/client/Minecraft;Lcom/mojang/blaze3d/vertex/PoseStack;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V", at = @At(value = "INVOKE",
+    @Redirect(method = "/^handler\\$.*renderWater$/", at = @At(value = "INVOKE",
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_getActiveTexture()I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$veil$guard$1() {

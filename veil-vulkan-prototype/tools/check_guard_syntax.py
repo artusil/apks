@@ -32,9 +32,9 @@ VEIL_GUARD_DIR = "veil-vulkan-prototype/src/veil/java/foundry/veil/guard"
 MIXIN_CONFIG = "veil-vulkan-prototype/src/main/resources/veilbridge.mixins.json"
 MIXIN_TARGET = re.compile(r'@Mixin\(targets = "([^"]+)"')
 REDIRECT = re.compile(
-    r"@Redirect\(method = \"([^\"]+)\", at = @At\(value = \"INVOKE\",\s*\n\s*"
+    r"@Redirect\(method = \"((?:[^\"\\\\]|\\\\.)*)\", at = @At\(value = \"INVOKE\",\s*\n\s*"
     r"target = \"L([^;]+);([^(]+)(\([^)]*\))([^\"]*)\", ordinal = (\d+)\),\s*\n\s*"
-    r"require = 0, remap = false\)")
+    r"require = [01], remap = false\)")
 HANDLER = re.compile(
     r"private static ([\w.$]+(?:\[\])?) (veil\$(?:gl|veil)\$guard\$\d+)\(([A-Za-z0-9_$.,\[\]\s]*)\)")
 

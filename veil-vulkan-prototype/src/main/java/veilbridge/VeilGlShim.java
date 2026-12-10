@@ -433,6 +433,50 @@ public final class VeilGlShim {
     public static int glCreateProgram() { return VkGlProgram.genProgramId(); }
     public static void glUseProgram(int program) { VkGlProgram.glUseProgram(program); }
 
+    /**
+     * Program and uniform introspection.
+     *
+     * <p>VulkanMod keeps no GL program objects at all: it compiles shaders into
+     * pipelines and never calls {@code glGetProgramiv}, so there is nothing to
+     * forward these to. They still have to answer, though, because Veil's
+     * {@code ShaderInstanceMixin.updateLocations} asks for the uniform count and
+     * then walks {@code glGetActiveUniform} that many times - and 0.6.9 died in
+     * {@code lwjgl_opengl.dll} precisely because this path had no answer and fell
+     * through to the native call.
+     *
+     * <p>The neutral answer is `0 programs' worth of uniforms': no active
+     * uniforms, no link status to report, and a null name for any index. Veil
+     * then registers no uniform locations for the shader, which is the same thing
+     * that happens to any shader VulkanMod itself owns - it drives uniforms
+     * through its own descriptor sets, not through GL locations.
+     */
+    public static int glGetProgrami(int program, int pname) {
+        noteNeutral("GL20C.glGetProgrami", pname == 0x8B86 /* GL_LINK_STATUS */);
+        // GL_LINK_STATUS: report success so Veil does not discard the pipeline
+        // VulkanMod just built; every count (GL_ACTIVE_UNIFORMS and friends) is 0.
+        return pname == 0x8B86 ? 1 : 0;
+    }
+
+    public static String glGetActiveUniform(int program, int index, int maxLength,
+                                            java.nio.IntBuffer length, java.nio.IntBuffer size) {
+        noteNeutral("GL20C.glGetActiveUniform", false);
+        if (length != null && length.capacity() > 0) length.put(0, 0);
+        if (size != null && size.capacity() > 0) size.put(0, 0);
+        return null;
+    }
+
+    private static final java.util.Set<String> NOTED_NEUTRAL =
+            java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** One line per entry point that answers neutrally, so the log can count them. */
+    private static void noteNeutral(String entry, boolean nonZero) {
+        if (NOTED_NEUTRAL.add(entry + (nonZero ? "/nonzero" : ""))) {
+            System.out.println("[veil_gl_bridge] neutral: " + entry
+                    + " has no VulkanMod counterpart; answering "
+                    + (nonZero ? "the success value" : "0"));
+        }
+    }
+
     /** Fails instead of pretending that a family without emulation exists. */
     public static RuntimeException unsupported(String entry, String family) {
         return new UnsupportedOperationException("VulkanMod has no GL emulation for " + family
@@ -739,7 +783,7 @@ public final class VeilGlShim {
     // So the bridge now announces itself once at class load, with the version and
     // the revision, and counts its mixin configs. Anything missing from the log is
     // then a fact about the run rather than about the reporting.
-    public static final String VERSION = "0.6.9-experimental";
+    public static final String VERSION = "0.7.0-experimental";
 
     static {
         System.out.println("[veil_gl_bridge] loaded: " + VERSION

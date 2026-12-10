@@ -23,7 +23,7 @@ public abstract class VbGuard_foundry_veil_mixin_debug_client_DebugGlDebugMixin 
     private static final String veil$veilMixin = "foundry.veil.mixin.debug.client.DebugGlDebugMixin";
 
     /** GLDebugMessageCallback.getMessage(IJ)Ljava/lang/String; from DebugGlDebugMixin.onGLError (occurrence 0). */
-    @Redirect(method = "onGLError(IIIIIJJLorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V", at = @At(value = "INVOKE",
+    @Redirect(method = "/^handler\\$.*onGLError$/", at = @At(value = "INVOKE",
             target = "Lorg/lwjgl/opengl/GLDebugMessageCallback;getMessage(IJ)Ljava/lang/String;", ordinal = 0),
             require = 0, remap = false)
     private static java.lang.String veil$veil$guard$0(int arg0, long arg1) {

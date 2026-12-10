@@ -23,32 +23,32 @@ public abstract class VbGuard_foundry_veil_mixin_shader_client_ShaderInstanceMix
     private static final String veil$veilMixin = "foundry.veil.mixin.shader.client.ShaderInstanceMixin";
 
     /** GL20C.glGetActiveUniform(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;)Ljava/lang/String; from ShaderInstanceMixin.updateLocations (occurrence 0). */
-    @Redirect(method = "updateLocations(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V", at = @At(value = "INVOKE",
+    @Redirect(method = "/^handler\\$.*updateLocations$/", at = @At(value = "INVOKE",
             target = "Lorg/lwjgl/opengl/GL20C;glGetActiveUniform(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;)Ljava/lang/String;", ordinal = 0),
-            require = 0, remap = false)
+            require = 1, remap = false)
     private static java.lang.String veil$veil$guard$0(int arg0, int arg1, int arg2, java.nio.IntBuffer arg3, java.nio.IntBuffer arg4) {
         veilbridge.VeilGlShim.crumb("ShaderInstanceMixin.updateLocations -> GL20C.glGetActiveUniform");
-        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetActiveUniform", arg0, arg1, arg2, arg3, arg4);
+        Object r = veilbridge.VeilGlShim.glGetActiveUniform(arg0, arg1, arg2, arg3, arg4);
         return r == null ? null : (java.lang.String) r;
     }
 
     /** GL20C.glGetProgrami(II)I from ShaderInstanceMixin.updateLocations (occurrence 0). */
-    @Redirect(method = "updateLocations(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V", at = @At(value = "INVOKE",
+    @Redirect(method = "/^handler\\$.*updateLocations$/", at = @At(value = "INVOKE",
             target = "Lorg/lwjgl/opengl/GL20C;glGetProgrami(II)I", ordinal = 0),
-            require = 0, remap = false)
+            require = 1, remap = false)
     private static int veil$veil$guard$1(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderInstanceMixin.updateLocations -> GL20C.glGetProgrami");
-        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetProgrami", arg0, arg1);
+        Object r = veilbridge.VeilGlShim.glGetProgrami(arg0, arg1);
         return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
     /** GL20C.glGetProgrami(II)I from ShaderInstanceMixin.updateLocations (occurrence 1). */
-    @Redirect(method = "updateLocations(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V", at = @At(value = "INVOKE",
+    @Redirect(method = "/^handler\\$.*updateLocations$/", at = @At(value = "INVOKE",
             target = "Lorg/lwjgl/opengl/GL20C;glGetProgrami(II)I", ordinal = 1),
-            require = 0, remap = false)
+            require = 1, remap = false)
     private static int veil$veil$guard$2(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderInstanceMixin.updateLocations -> GL20C.glGetProgrami");
-        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetProgrami", arg0, arg1);
+        Object r = veilbridge.VeilGlShim.glGetProgrami(arg0, arg1);
         return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 }

@@ -167,7 +167,7 @@ VEIL_MIXIN_OWNER_DIR = "veil-vulkan-prototype/src/veil/java/veilbridge/veil"
 MIXIN_CONFIG = "veil-vulkan-prototype/src/main/resources/veilbridge.mixins.json"
 SHIM = "veil-vulkan-prototype/src/main/java/veilbridge/VeilGlShim.java"
 
-METHOD_HEADER = re.compile(r'@Redirect\(method = "((?:[^"\\]|\\.)*)",')
+METHOD_HEADER = re.compile(r'@Redirect\(method = "((?:[^"\\\\]|\\\\.)*)",')
 AT_TARGET = re.compile(r'target = "L([^;]+);([^(]+)((?:[^"\\]|\\.)*)", ordinal = (\d+)\)')
 ORDINAL = re.compile(r"ordinal = (\d+)")
 HANDLER = re.compile(r"private static \S+ (veil\$gl\$guard\$\d+)\(")
@@ -262,13 +262,39 @@ def declared_redirects(directory=GUARD_DIR):
             if False:
                 raise SystemExit(f"::error::GUARD cannot parse a @Redirect in {filename}")
             method_spec = un_escape(method_match.group(1))
-            method_name, method_desc = method_spec.split("(", 1)
+            if method_spec.startswith("/") and method_spec.endswith("/"):
+                # A pattern selector: the guard reaches a method whose name Mixin
+                # decorates (`handler$<hash>$veil$updateLocations`). Prove the call
+                # site is the one the pattern picks out by re-deriving the selector
+                # from the site itself rather than by trusting a literal name.
+                method_name, method_desc = pattern_site(method_spec)
+            else:
+                method_name, method_desc = method_spec.split("(", 1)
             yield (internal,
-                   method_name, "(" + method_desc,
+                   method_name, "(" + method_desc if method_desc is not None else None,
                    target_match.group(1),
                    target_match.group(2),
                    un_escape(target_match.group(3)),
                    int(target_match.group(4)))
+
+
+def pattern_site(selector):
+    """(method name, descriptor) a `/^handler\\$.*name$/` selector is derived from.
+
+    The generated guard records the pattern, not the decorated name, because the
+    hash in `handler$znj000$veil$updateLocations` is Mixin's and is not known until
+    the target class is transformed. The call site this generator recorded was the
+    *declaring* method in the Veil mixin, so the comparison here is against that
+    same name, with the CallbackInfo descriptor the handler must have.
+    """
+    match = re.match(r"\/\^handler\\\$\.\*(\w+)\$\/$", selector)
+    if not match:
+        raise SystemExit(f"::error::GUARD cannot read the pattern selector {selector!r}")
+    # The descriptor is deliberately dropped: a handler's descriptor carries the
+    # target method's own arguments (`(ZL...CallbackInfo;)V` for `clear(Z)`), and
+    # the pattern does not repeat it. Comparing on the name is what the selector
+    # itself does - the GL call and its ordinal pin the injection point.
+    return (match.group(1), None)
 
 
 def un_escape(text):
@@ -447,6 +473,15 @@ def veil_mixin_problems(jar_path):
             by_owner[const.group(1)] = filename
     for internal, method, mdesc, call_owner, name, desc, ordinal in declared_redirects(VEIL_GUARD_DIR):
         declared[internal].add((method, mdesc, call_owner, name, desc, ordinal))
+        if mdesc is None:
+            # Reached through a pattern selector, so the guard is matched on the
+            # method name alone - see `pattern_site`. Register that form too.
+            declared[internal].add((method, None, call_owner, name, desc, ordinal))
+
+    def covered(have, method, mdesc, call_owner, name, desc, ordinal):
+        if (method, mdesc, call_owner, name, desc, ordinal) in have:
+            return True
+        return (method, None, call_owner, name, desc, ordinal) in have
 
     problems = []
     checked = 0
@@ -459,8 +494,7 @@ def veil_mixin_problems(jar_path):
         have = declared.get(vanilla, set())
         for method, mdesc, call_owner, name, desc, ordinal in sorted(sites):
             checked += 1
-            key = (method, mdesc, call_owner, name, desc, ordinal)
-            if key not in have:
+            if not covered(have, method, mdesc, call_owner, name, desc, ordinal):
                 problems.append(
                     f"UNCOVERED {mixin}.{method}{mdesc}: {call_owner}.{name}{desc} "
                     f"#{ordinal} is copied into {vanilla} with no guard handler")

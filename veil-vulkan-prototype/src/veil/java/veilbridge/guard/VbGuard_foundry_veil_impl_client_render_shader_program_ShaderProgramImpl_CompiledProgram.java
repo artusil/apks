@@ -64,7 +64,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_program_Sha
             require = 0, remap = false)
     private static int veil$gl$guard$4(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderProgramImpl.detectVertexFormat -> GL20C.glGetProgrami");
-        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetProgrami", arg0, arg1);
+        Object r = veilbridge.VeilGlShim.glGetProgrami(arg0, arg1);
         return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
@@ -93,7 +93,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_program_Sha
             require = 0, remap = false)
     private static int veil$gl$guard$7(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderProgramImpl.link -> GL20C.glGetProgrami");
-        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetProgrami", arg0, arg1);
+        Object r = veilbridge.VeilGlShim.glGetProgrami(arg0, arg1);
         return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
@@ -122,7 +122,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_shader_program_Sha
             require = 0, remap = false)
     private static int veil$gl$guard$10(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("ShaderProgramImpl.validate -> GL20C.glGetProgrami");
-        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetProgrami", arg0, arg1);
+        Object r = veilbridge.VeilGlShim.glGetProgrami(arg0, arg1);
         return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 

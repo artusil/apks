@@ -34,7 +34,7 @@ public abstract class VbGuard_dev_ryanhcode_sable_sublevel_render_dispatcher_Fan
             require = 0, remap = false)
     private static int veil$gl$guard$1(int arg0, int arg1) {
         veilbridge.VeilGlShim.crumb("FancySubLevelRenderDispatcher.getDynamicProgram -> GL20C.glGetProgrami");
-        Object r = veilbridge.VeilGlSink.call("GL20C", "glGetProgrami", arg0, arg1);
+        Object r = veilbridge.VeilGlShim.glGetProgrami(arg0, arg1);
         return r instanceof Number ? ((Number) r).intValue() : 0;
     }
 
