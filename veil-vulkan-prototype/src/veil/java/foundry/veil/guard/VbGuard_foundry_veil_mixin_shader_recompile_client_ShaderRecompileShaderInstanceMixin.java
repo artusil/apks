@@ -23,7 +23,7 @@ public abstract class VbGuard_foundry_veil_mixin_shader_recompile_client_ShaderR
     private static final String veil$veilMixin = "foundry.veil.mixin.shader_recompile.client.ShaderRecompileShaderInstanceMixin";
 
     /** GL20C.glDeleteProgram(I)V from ShaderRecompileShaderInstanceMixin.close (occurrence 0). */
-    @Redirect(method = "/^handler\\$.*close$/", at = @At(value = "INVOKE",
+    @Redirect(method = "/^(handler\\$.*)?close$/", at = @At(value = "INVOKE",
             target = "Lorg/lwjgl/opengl/GL20C;glDeleteProgram(I)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$veil$guard$0(int arg0) {

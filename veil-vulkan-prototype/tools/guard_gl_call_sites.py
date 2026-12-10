@@ -279,22 +279,29 @@ def declared_redirects(directory=GUARD_DIR):
 
 
 def pattern_site(selector):
-    """(method name, descriptor) a `/^handler\\$.*name$/` selector is derived from.
+    """(method name, descriptor) a `/^(handler\\$.*)?name$/` selector derives from.
 
-    The generated guard records the pattern, not the decorated name, because the
-    hash in `handler$znj000$veil$updateLocations` is Mixin's and is not known until
-    the target class is transformed. The call site this generator recorded was the
-    *declaring* method in the Veil mixin, so the comparison here is against that
-    same name, with the CallbackInfo descriptor the handler must have.
+    The generated guard records the pattern rather than one decorated name,
+    because the hash in `handler$znj000$veil$updateLocations` is Mixin's and is not
+    known before the target class is transformed - and because whether the handler
+    is decorated at all depends on the pass. The call site this generator recorded
+    was the *declaring* method in the Veil mixin, so the guard is matched against
+    that same name; the GL call and its ordinal pin the injection point.
     """
-    match = re.match(r"\/\^handler\\\$\.\*(\w+)\$\/$", selector)
-    if not match:
+    # Parsed by hand: the selector carries three levels of escaping (`\$` in a
+    # regex, inside a Java string literal, inside the generated source), and a
+    # regex to read a regex is how the first two attempts at this went wrong.
+    body = selector[1:-1]                      # strip the delimiting '/'
+    if not body.startswith("^(handler"):
+        raise SystemExit(f"::error::GUARD cannot read the pattern selector {selector!r}")
+    marker = ")?"
+    cut = body.index(marker) + len(marker)     # skip '^(handler\$.*)?'
+    name = body[cut:]
+    if not name.endswith("$"):
         raise SystemExit(f"::error::GUARD cannot read the pattern selector {selector!r}")
     # The descriptor is deliberately dropped: a handler's descriptor carries the
-    # target method's own arguments (`(ZL...CallbackInfo;)V` for `clear(Z)`), and
-    # the pattern does not repeat it. Comparing on the name is what the selector
-    # itself does - the GL call and its ordinal pin the injection point.
-    return (match.group(1), None)
+    # target method's own arguments, and the pattern does not repeat it.
+    return (name[:-1], None)
 
 
 def un_escape(text):

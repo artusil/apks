@@ -23,7 +23,7 @@ public abstract class VbGuard_foundry_veil_forge_mixin_compat_sodium_ShaderLoade
     private static final String veil$veilMixin = "foundry.veil.forge.mixin.compat.sodium.ShaderLoaderMixin";
 
     /** GL.getCapabilities()Lorg/lwjgl/opengl/GLCapabilities; from ShaderLoaderMixin.preLoadShader (occurrence 0). */
-    @Redirect(method = "/^handler\\$.*preLoadShader$/", at = @At(value = "INVOKE",
+    @Redirect(method = "/^(handler\\$.*)?preLoadShader$/", at = @At(value = "INVOKE",
             target = "Lorg/lwjgl/opengl/GL;getCapabilities()Lorg/lwjgl/opengl/GLCapabilities;", ordinal = 0),
             require = 0, remap = false)
     private static org.lwjgl.opengl.GLCapabilities veil$veil$guard$0() {

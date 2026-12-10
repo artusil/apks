@@ -978,21 +978,32 @@ CALLBACK_DESC = "org/spongepowered/asm/mixin/injection/callback/"
 #
 # `ShaderInstance.updateLocations` is the call that killed 0.6.4 through 0.6.9
 # inside `lwjgl_opengl.dll`, and the reason it kept killing them was that the
-# guard never applied and never said so. This one stays at `require = 1` so the
-# launch reports a moved target instead of dying in the driver; everything else
-# keeps the silent-skip default.
-LOUD_SITES = {
-    ("foundry.veil.mixin.shader.client.ShaderInstanceMixin", "updateLocations"),
-}
+# guard never applied and never said so.
+#
+# Empty on purpose, and it took a launch to learn why. 0.7.0 set this to
+# `require = 1` and the client aborted at bootstrap:
+#   Critical injection failure: @Redirect on veil$veil$guard$0 could not find any
+#   targets matching '/^handler\$.*updateLocations$/' in ShaderInstance
+# A `require = 1` miss does not inform the user, it kills the launch - and for a
+# guard whose whole purpose is to keep the client alive, that is the worse failure.
+# The same diagnosis is available from `VbVeilGuardPlugin.postApply`, which runs
+# after every pass and reports whether the guard's handlers landed. A miss stays a
+# logged skip; the log names it, the client keeps starting.
+LOUD_SITES = set()
 
 
 def veil_method_selector(method: str, mdesc: str) -> str:
     """The `method` selector that reaches the GL code Veil put in `method`."""
     if CALLBACK_DESC in mdesc:
         # An injector handler: Mixin renames it, so it has to be found by pattern.
-        # The descriptor is left out on purpose - the decorated name is what has to
-        # match, and a handler's own descriptor is fixed by its CallbackInfo.
-        return "/^handler\\$.*" + method + "$/"
+        # Both names are matched on purpose. Whether the handler is already
+        # decorated when another mixin's injectors are prepared depends on the
+        # pass, and 0.7.0 shipped a selector for the decorated form only - the
+        # guard then reported `could not find any targets matching
+        # '/^handler\$.*updateLocations$/'` and took the launch down with it.
+        # `/^(handler\$.*)?updateLocations$/` matches either form, and the
+        # injection point (the GL call and its ordinal) is what pins the site.
+        return "/^(handler\\$.*)?" + method + "$/"
     # Everything else keeps the exact name and descriptor it always had.
     return method + mdesc
 

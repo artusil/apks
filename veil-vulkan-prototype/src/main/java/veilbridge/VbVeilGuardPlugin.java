@@ -71,27 +71,19 @@ public final class VbVeilGuardPlugin implements IMixinConfigPlugin {
      * does find one is worth a line in the log, because it is the first time the
      * bridge reaches those call sites.
      */
+    /**
+     * Runs before any merge, so it can only report what is about to happen - the
+     * target class at this point contains no Veil handler yet, for any mixin.
+     * 0.7.0 printed its "guard merged after Veil's mixin" line from here and it
+     * therefore never fired, while the `require = 1` failure it was supposed to
+     * explain came from the pass that follows. Diagnostics belong in `postApply`.
+     */
     @Override
     public void preApply(String targetClassName, ClassNode targetClass,
                          String mixinClassName, IMixinInfo mixinInfo) {
-        if (!ownsGuard(mixinClassName)) {
-            return;
-        }
-        if (hasInjectionPoints(targetClass)) {
-            System.out.println("[veil_gl_bridge] guard merged after Veil's mixin: "
-                    + mixinClassName + " -> " + targetClassName);
-            return;
-        }
-        // A guard that is about to be applied to a class with no Veil handler in it
-        // can only match nothing. That is exactly what 0.6.9 shipped: the guard for
-        // `ShaderInstance.updateLocations` named the *vanilla* method, Mixin had
-        // renamed Veil's handler to `handler$znj000$veil$updateLocations`, and the
-        // three redirects were dropped with `require = 0` and no line anywhere.
-        // Say it here instead, before the client reaches the GL call.
-        if (requiresInjection(mixinClassName)) {
-            System.out.println("[veil_gl_bridge] WARNING: guard " + mixinClassName
-                    + " targets " + targetClassName + " before Veil's mixin merged"
-                    + " - its handlers cannot match, and this one is not optional");
+        if (ownsGuard(mixinClassName) && requiresInjection(mixinClassName)) {
+            System.out.println("[veil_gl_bridge] guard " + mixinClassName + " applying to "
+                    + targetClassName + " (required injection, target must already carry Veil's handler)");
         }
     }
 
@@ -106,20 +98,6 @@ public final class VbVeilGuardPlugin implements IMixinConfigPlugin {
         return REQUIRED.contains(mixinClassName);
     }
 
-    /**
-     * True when the target looks like it came through a Veil mixin: those handlers
-     * take a Mixin {@code CallbackInfo} argument, which vanilla code never does.
-     * Used only for the log line above.
-     */
-    private static boolean hasInjectionPoints(ClassNode targetClass) {
-        for (org.objectweb.asm.tree.MethodNode method : targetClass.methods) {
-            if (method.desc.contains("org/spongepowered/asm/mixin/injection/callback/")) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     @Override
     public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {
     }
@@ -129,8 +107,43 @@ public final class VbVeilGuardPlugin implements IMixinConfigPlugin {
         return null;
     }
 
+    /**
+     * Runs after every pass, so this is the first moment the merged class can be
+     * inspected - `preApply` sees the class before any merge and cannot describe
+     * what a guard was applied to. 0.7.0 put its diagnostics there and they were
+     * structurally unable to fire; worse, its `require = 1` turned a selector miss
+     * into a bootstrap crash that told the user nothing they could act on.
+     *
+     * <p>So this prints the facts instead of a verdict: which callback handlers
+     * the target class actually carries after merging, and whether this guard's
+     * own handlers are among them. That answers "did Veil's handler get here, and
+     * what is it called" from the log, without another build spent guessing.
+     */
     @Override
     public void postApply(String targetClassName, ClassNode targetClass,
                           String mixinClassName, IMixinInfo mixinInfo) {
+        if (!ownsGuard(mixinClassName)) {
+            return;
+        }
+        StringBuilder veilHandlers = new StringBuilder();
+        int guardHandlers = 0;
+        for (org.objectweb.asm.tree.MethodNode method : targetClass.methods) {
+            boolean isGuardHandler = method.name.contains("$guard$");
+            if (isGuardHandler) {
+                guardHandlers++;
+            } else if (method.desc.contains("org/spongepowered/asm/mixin/injection/callback/")) {
+                // A callback handler another mixin merged into this class. Its name
+                // is whatever Mixin decorated it to, which is the fact the guard's
+                // selector has to match.
+                if (veilHandlers.length() > 0) {
+                    veilHandlers.append(", ");
+                }
+                veilHandlers.append(method.name);
+            }
+        }
+        System.out.println("[veil_gl_bridge] guard applied: " + mixinClassName + " -> "
+                + targetClassName + " | this guard's handlers=" + guardHandlers
+                + " | callback handlers in target: "
+                + (veilHandlers.length() == 0 ? "(none)" : veilHandlers));
     }
 }

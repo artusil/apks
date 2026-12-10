@@ -23,7 +23,7 @@ public abstract class VbGuard_foundry_veil_mixin_performance_client_PerformanceR
     private static final String veil$veilMixin = "foundry.veil.mixin.performance.client.PerformanceRenderTargetMixin";
 
     /** com/mojang/blaze3d/platform/GlStateManager._getActiveTexture()I from PerformanceRenderTargetMixin._blitToScreen (occurrence 0). */
-    @Redirect(method = "/^handler\\$.*_blitToScreen$/", at = @At(value = "INVOKE",
+    @Redirect(method = "/^(handler\\$.*)?_blitToScreen$/", at = @At(value = "INVOKE",
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_getActiveTexture()I", ordinal = 0),
             require = 0, remap = false)
     private static int veil$veil$guard$0() {
@@ -33,7 +33,7 @@ public abstract class VbGuard_foundry_veil_mixin_performance_client_PerformanceR
     }
 
     /** ARBDirectStateAccess.glBlitNamedFramebuffer(IIIIIIIIIIII)V from PerformanceRenderTargetMixin._blitToScreen (occurrence 0). */
-    @Redirect(method = "/^handler\\$.*_blitToScreen$/", at = @At(value = "INVOKE",
+    @Redirect(method = "/^(handler\\$.*)?_blitToScreen$/", at = @At(value = "INVOKE",
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glBlitNamedFramebuffer(IIIIIIIIIIII)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$veil$guard$1(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9, int arg10, int arg11) {
@@ -42,7 +42,7 @@ public abstract class VbGuard_foundry_veil_mixin_performance_client_PerformanceR
     }
 
     /** NVDrawTexture.glDrawTextureNV(IIFFFFFFFFF)V from PerformanceRenderTargetMixin._blitToScreen (occurrence 0). */
-    @Redirect(method = "/^handler\\$.*_blitToScreen$/", at = @At(value = "INVOKE",
+    @Redirect(method = "/^(handler\\$.*)?_blitToScreen$/", at = @At(value = "INVOKE",
             target = "Lorg/lwjgl/opengl/NVDrawTexture;glDrawTextureNV(IIFFFFFFFFF)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$veil$guard$2(int arg0, int arg1, float arg2, float arg3, float arg4, float arg5, float arg6, float arg7, float arg8, float arg9, float arg10) {
@@ -51,7 +51,7 @@ public abstract class VbGuard_foundry_veil_mixin_performance_client_PerformanceR
     }
 
     /** ARBDirectStateAccess.glClearNamedFramebufferfv(IIILjava/nio/FloatBuffer;)V from PerformanceRenderTargetMixin.clear (occurrence 0). */
-    @Redirect(method = "/^handler\\$.*clear$/", at = @At(value = "INVOKE",
+    @Redirect(method = "/^(handler\\$.*)?clear$/", at = @At(value = "INVOKE",
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glClearNamedFramebufferfv(IIILjava/nio/FloatBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$veil$guard$3(int arg0, int arg1, int arg2, java.nio.FloatBuffer arg3) {
@@ -60,7 +60,7 @@ public abstract class VbGuard_foundry_veil_mixin_performance_client_PerformanceR
     }
 
     /** ARBDirectStateAccess.glClearNamedFramebufferfv(III[F)V from PerformanceRenderTargetMixin.clear (occurrence 0). */
-    @Redirect(method = "/^handler\\$.*clear$/", at = @At(value = "INVOKE",
+    @Redirect(method = "/^(handler\\$.*)?clear$/", at = @At(value = "INVOKE",
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glClearNamedFramebufferfv(III[F)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$veil$guard$4(int arg0, int arg1, int arg2, float[] arg3) {
@@ -69,7 +69,7 @@ public abstract class VbGuard_foundry_veil_mixin_performance_client_PerformanceR
     }
 
     /** ARBClearTexture.glClearTexImage(IIIILjava/nio/FloatBuffer;)V from PerformanceRenderTargetMixin.clear (occurrence 0). */
-    @Redirect(method = "/^handler\\$.*clear$/", at = @At(value = "INVOKE",
+    @Redirect(method = "/^(handler\\$.*)?clear$/", at = @At(value = "INVOKE",
             target = "Lorg/lwjgl/opengl/ARBClearTexture;glClearTexImage(IIIILjava/nio/FloatBuffer;)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$veil$guard$5(int arg0, int arg1, int arg2, int arg3, java.nio.FloatBuffer arg4) {
@@ -78,7 +78,7 @@ public abstract class VbGuard_foundry_veil_mixin_performance_client_PerformanceR
     }
 
     /** ARBClearTexture.glClearTexImage(IIII[F)V from PerformanceRenderTargetMixin.clear (occurrence 0). */
-    @Redirect(method = "/^handler\\$.*clear$/", at = @At(value = "INVOKE",
+    @Redirect(method = "/^(handler\\$.*)?clear$/", at = @At(value = "INVOKE",
             target = "Lorg/lwjgl/opengl/ARBClearTexture;glClearTexImage(IIII[F)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$veil$guard$6(int arg0, int arg1, int arg2, int arg3, float[] arg4) {
@@ -87,7 +87,7 @@ public abstract class VbGuard_foundry_veil_mixin_performance_client_PerformanceR
     }
 
     /** ARBDirectStateAccess.glBlitNamedFramebuffer(IIIIIIIIIIII)V from PerformanceRenderTargetMixin.copyDepthFrom (occurrence 0). */
-    @Redirect(method = "/^handler\\$.*copyDepthFrom$/", at = @At(value = "INVOKE",
+    @Redirect(method = "/^(handler\\$.*)?copyDepthFrom$/", at = @At(value = "INVOKE",
             target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glBlitNamedFramebuffer(IIIIIIIIIIII)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$veil$guard$7(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9, int arg10, int arg11) {
@@ -96,7 +96,7 @@ public abstract class VbGuard_foundry_veil_mixin_performance_client_PerformanceR
     }
 
     /** ARBCopyImage.glCopyImageSubData(IIIIIIIIIIIIIII)V from PerformanceRenderTargetMixin.copyDepthFrom (occurrence 0). */
-    @Redirect(method = "/^handler\\$.*copyDepthFrom$/", at = @At(value = "INVOKE",
+    @Redirect(method = "/^(handler\\$.*)?copyDepthFrom$/", at = @At(value = "INVOKE",
             target = "Lorg/lwjgl/opengl/ARBCopyImage;glCopyImageSubData(IIIIIIIIIIIIIII)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$veil$guard$8(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9, int arg10, int arg11, int arg12, int arg13, int arg14) {
