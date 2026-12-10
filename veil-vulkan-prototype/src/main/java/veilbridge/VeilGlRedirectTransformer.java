@@ -11,9 +11,17 @@ import org.objectweb.asm.tree.MethodInsnNode;
  * VulkanMod's GL emulation. Only the entry points listed here are rewritten,
  * each keeping its descriptor, and the rewrite is limited to the target class
  * names selected by the caller; everything else is left alone and will still hit
- * the null OpenGL function table. No loader registers this class, it has never
- * been run, and rewriting references to LWJGL (a library layer) may not be
- * permitted by the target loader at all.
+ * the null OpenGL function table.
+ *
+ * <p>Two callers, two modes:
+ * <ul>
+ *   <li>{@link VeilGlBridge} (ModLauncher {@code ILaunchPluginService}, service file
+ *       in {@code META-INF/services}) rewrites every GL call in a class whose name
+ *       starts with Veil's or Sable's package;</li>
+ *   <li>{@link VbVeilGuardPlugin#postApply} calls {@link #rewriteMerged} to reach the
+ *       handlers a mixin merged in, which Mixin's selectors structurally refuse to
+ *       select - see {@link #transform(ClassNode)}.</li>
+ * </ul>
  */
 public final class VeilGlRedirectTransformer {
     private static final String SHIM = "veilbridge/VeilGlShim";
@@ -42,23 +50,58 @@ public final class VeilGlRedirectTransformer {
         put("glDeleteBuffers", "(Ljava/nio/IntBuffer;)V");
         put("glCreateProgram", "()I");
         put("glUseProgram", "(I)V");
+        put("glGetProgrami", "(II)I");
+        put("glGetActiveUniform", "(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;)Ljava/lang/String;");
     }
 
     private final java.util.function.Predicate<String> selected;
+    private final boolean mergedOnly;
 
     /** The predicate receives internal class names (slash form). */
     public VeilGlRedirectTransformer(java.util.function.Predicate<String> selected) {
+        this(selected, false);
+    }
+
+    /**
+     * @param mergedOnly when true, only methods another mixin merged in are
+     *                   rewritten. The launch plugin wants every GL call in a Veil
+     *                   class; {@link #rewriteMerged(ClassNode)} wants only the
+     *                   handlers Mixin's selectors cannot reach.
+     */
+    public VeilGlRedirectTransformer(java.util.function.Predicate<String> selected, boolean mergedOnly) {
         this.selected = java.util.Objects.requireNonNull(selected);
+        this.mergedOnly = mergedOnly;
     }
 
     public record Result(int rewritten, int untouchedGlCalls, Map<String, Integer> untouchedByName) {}
 
+    /**
+     * Rewrites the GL calls that Veil's mixins <em>copied into another class</em>.
+     *
+     * <p>This exists because Mixin's own selectors structurally cannot reach those
+     * methods. {@code TargetSelectors.findRootTargets} skips any candidate with a
+     * {@code @MixinMerged} annotation unless the selector allows at most one match
+     * ({@code maxCount <= 1}); a regex selector always allows
+     * {@code Integer.MAX_VALUE} ({@code MemberMatcher.getMaxMatchCount}), so the
+     * {@code !isMixinMethod} branch is always taken and every merged handler is
+     * filtered out. That is what 0.7.0's `require = 1` reported as "could not find
+     * any targets", and why 0.7.1's `require = 0` guards matched nothing at all
+     * while `postApply` showed the handler sitting in the class.
+     *
+     * <p>Transformers see the class where the selectors cannot help, so the guard
+     * is not a selector anymore: when {@code mergedOnly} is set, only methods
+     * carrying {@code @MixinMerged} are rewritten, which is exactly the set Mixin
+     * refused to select. Vanilla methods are left alone - the ordinary guards
+     * already cover those, and rewriting them twice would route VulkanMod's own
+     * calls through the shim.
+     */
     public Result transform(ClassNode node) {
         if (!selected.test(node.name)) return new Result(0, 0, Map.of());
         int rewritten = 0, untouched = 0;
         Map<String, Integer> byName = new java.util.TreeMap<>();
         for (var method : node.methods) {
             if (method.instructions == null) continue;
+            if (mergedOnly && !isMergedHandler(method)) continue;
             for (var instruction : method.instructions) {
                 if (!(instruction instanceof MethodInsnNode call)) continue;
                 if (!call.owner.startsWith("org/lwjgl/opengl/")) continue;
@@ -68,11 +111,74 @@ public final class VeilGlRedirectTransformer {
                     byName.merge(call.owner.substring(call.owner.lastIndexOf('/') + 1) + "." + call.name, 1, Integer::sum);
                     continue;
                 }
+                // Owner only. The descriptor is identical - the shim keeps GL's
+                // own signatures - so every stack shape stays valid, but the
+                // invocation becomes INVOKESTATIC of another class and the
+                // opcode has to follow, or the verifier rejects the method.
                 call.owner = SHIM;
+                call.setOpcode(Opcodes.INVOKESTATIC);
+                call.itf = false;
+                call.name = target;
                 rewritten++;
             }
         }
         return new Result(rewritten, untouched, byName);
+    }
+
+    /**
+     * True for a method another mixin merged into this class.
+     *
+     * <p>Mixin marks every merged method with a visible
+     * {@code @MixinMerged(mixin=, priority=, sessionId=)} annotation and keeps it
+     * in the class file. Handlers an injector added are merged members too, which
+     * is why the Veil handler this targets shows up in {@code postApply} under its
+     * decorated name while remaining unselectable by any name selector.
+     */
+    private static boolean isMergedHandler(org.objectweb.asm.tree.MethodNode method) {
+        if (method.visibleAnnotations == null) return false;
+        for (var annotation : method.visibleAnnotations) {
+            if (!MIXIN_MERGED.equals(annotation.desc)) continue;
+            // Only handlers copied in from Veil or Sable. VulkanMod merges its own
+            // handlers into these same classes (`handler$dhj000$vulkanmod$create`),
+            // and VulkanMod deliberately keeps the LWJGL calls it already emulates -
+            // routing those through the shim would forward a call that was already
+            // going somewhere that works.
+            if (annotation.values == null) return false;
+            for (int i = 0; i + 1 < annotation.values.size(); i += 2) {
+                if (!"mixin".equals(annotation.values.get(i))) continue;
+                Object value = annotation.values.get(i + 1);
+                if (!(value instanceof String mixin)) return false;
+                for (String prefix : OWNER_PREFIXES) {
+                    if (mixin.startsWith(prefix)) return true;
+                }
+                return false;
+            }
+        }
+        return false;
+    }
+
+    /** Mixin classes whose merged handlers this bridge is responsible for. */
+    private static final String[] OWNER_PREFIXES = {
+            "foundry.veil.", "dev.ryanhcode.sable."
+    };
+
+    private static final String MIXIN_MERGED =
+            "Lorg/spongepowered/asm/mixin/transformer/meta/MixinMerged;";
+
+    /**
+     * Rewrites the merged methods of {@code node} in place, without a class-name
+     * predicate. Called from {@code VbVeilGuardPlugin.postApply}, which is the one
+     * point in Mixin's pipeline where the merged handlers are guaranteed to exist:
+     * the launch-plugin route depends on whether ModLauncher hands the class over
+     * before or after Mixin's own transformation, and that ordering is not
+     * something this bridge controls.
+     *
+     * <p>Idempotent: a rewritten call already points at the shim, so a second pass
+     * over the same class finds no {@code org/lwjgl/opengl/} owner and does
+     * nothing. That is what makes it safe to run both routes.
+     */
+    public static Result rewriteMerged(ClassNode node) {
+        return new VeilGlRedirectTransformer(name -> true, true).transform(node);
     }
 
     public static boolean covers(String name, String descriptor) {

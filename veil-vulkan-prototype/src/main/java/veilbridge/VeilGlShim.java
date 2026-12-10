@@ -783,7 +783,7 @@ public final class VeilGlShim {
     // So the bridge now announces itself once at class load, with the version and
     // the revision, and counts its mixin configs. Anything missing from the log is
     // then a fact about the run rather than about the reporting.
-    public static final String VERSION = "0.7.1-experimental";
+    public static final String VERSION = "0.7.2-experimental";
 
     static {
         System.out.println("[veil_gl_bridge] loaded: " + VERSION

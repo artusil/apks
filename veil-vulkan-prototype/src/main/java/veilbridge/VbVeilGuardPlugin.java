@@ -20,8 +20,15 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
  *
  * <ol>
  *   <li>the generated guard declares {@code priority = <Veil mixin priority> + 1}
- *       on its {@code @Mixin}, and Mixin sorts the mixins on one target by exactly
- *       that value, so the guard is merged after the Veil mixin;</li>
+ *       on its {@code @Mixin}, which is what puts the guard's {@code INJECT_PREPARE}
+ *       after Veil's under {@code MixinInfo.compareTo} (ascending). Ordering alone
+ *       was never the missing piece, though: 0.7.1 printed the guard's own 27
+ *       handlers <em>and</em> {@code handler$znj000$veil$updateLocations} in the same
+ *       {@code postApply} line, so the handler was there and the selector still did
+ *       not pick it. See {@link VeilGlRedirectTransformer#rewriteMerged} for the
+ *       rule that blocked it - {@code TargetSelectors.findRootTargets} discards
+ *       every {@code @MixinMerged} candidate when the selector may match more than
+ *       one method, and a regex selector always may.</li>
  *   <li>this plugin keeps a guard out of targets whose Veil mixin was disabled by
  *       Veil's own config plugin - the sodium/vanilla split, iris, and three
  *       performance conflicts - where there is nothing to protect and every
@@ -91,6 +98,10 @@ public final class VbVeilGuardPlugin implements IMixinConfigPlugin {
      * Mixins whose handlers were promoted to {@code require = 1} by the generator,
      * i.e. the sites whose silent miss already cost a crash report.
      */
+    /** Targets already handed to {@link VeilGlRedirectTransformer#rewriteMerged}. */
+    private static final Set<String> REWRITTEN =
+            java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     private static final Set<String> REQUIRED = Set.of(
             "foundry.veil.guard.VbGuard_foundry_veil_mixin_shader_client_ShaderInstanceMixin");
 
@@ -141,8 +152,24 @@ public final class VbVeilGuardPlugin implements IMixinConfigPlugin {
                 veilHandlers.append(method.name);
             }
         }
+        // The one place the merged handlers provably exist. The generated
+        // @Redirect guards cannot reach them no matter what selector they use:
+        // TargetSelectors.findRootTargets drops every @MixinMerged candidate when
+        // the selector allows more than one match, and a regex selector always
+        // does. So the calls are rewritten here instead, in the methods that
+        // carry @MixinMerged - see VeilGlRedirectTransformer.rewriteMerged.
+        // Twenty-seven guards sit on ShaderInstance, so `postApply` runs that many
+        // times for one class. The rewrite is idempotent, but running it once and
+        // reporting one number keeps the log honest.
+        VeilGlRedirectTransformer.Result merged;
+        if (REWRITTEN.add(targetClassName)) {
+            merged = VeilGlRedirectTransformer.rewriteMerged(targetClass);
+        } else {
+            merged = new VeilGlRedirectTransformer.Result(0, 0, java.util.Map.of());
+        }
         System.out.println("[veil_gl_bridge] guard applied: " + mixinClassName + " -> "
                 + targetClassName + " | this guard's handlers=" + guardHandlers
+                + " | merged GL calls rewritten=" + merged.rewritten()
                 + " | callback handlers in target: "
                 + (veilHandlers.length() == 0 ? "(none)" : veilHandlers));
     }

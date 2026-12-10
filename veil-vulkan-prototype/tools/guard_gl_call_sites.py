@@ -278,6 +278,13 @@ def declared_redirects(directory=GUARD_DIR):
                    int(target_match.group(4)))
 
 
+# Literal text a correct selector starts with: `^(handler\$.*)?`. In the
+# generated Java source that is written `"^(handler\\$.*)?"`, and the JVM
+# reads it back as the regex `^(handler\$.*)?` - two backslashes in the file,
+# one in the regex, none in the method name.
+ESCAPED_PREFIX = "^(handler" + chr(92) + "$.*)?"
+
+
 def pattern_site(selector):
     """(method name, descriptor) a `/^(handler\\$.*)?name$/` selector derives from.
 
@@ -296,6 +303,16 @@ def pattern_site(selector):
         raise SystemExit(f"::error::GUARD cannot read the pattern selector {selector!r}")
     marker = ")?"
     cut = body.index(marker) + len(marker)     # skip '^(handler\$.*)?'
+    # The prefix is checked literally, not just skipped. 0.7.1 shipped a selector
+    # with one backslash too many; every gate stayed green because this function
+    # only looked for `)?` and threw the prefix away. A regex demanding a literal
+    # backslash in the method name matches nothing, and with `require = 0` the
+    # guard then did nothing at all - silently.
+    if body[:cut] != ESCAPED_PREFIX:
+        raise SystemExit(
+            f"::error::GUARD selector prefix {body[:cut]!r} is not "
+            f"{ESCAPED_PREFIX!r} in {selector!r}"
+        )
     name = body[cut:]
     if not name.endswith("$"):
         raise SystemExit(f"::error::GUARD cannot read the pattern selector {selector!r}")
