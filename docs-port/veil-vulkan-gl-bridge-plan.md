@@ -1216,3 +1216,89 @@ Java) and is why the mapped DSA range is now backed by
 `MemoryUtil.nmemCalloc`/`nmemFree` - which is also the correct behaviour, because
 Sable really does write vertex data through that pointer and a 64 KiB scratch
 buffer would have been an out-of-bounds native write.
+
+## The 0.6.5 log: the same fault, no hint, and one line in VulkanMod that is not emulation
+
+The 0.6.5 client log is shorter than the previous one and says more:
+
+```
+[veil_gl_bridge] VeilRenderer.resize 925x530
+[veil_gl_bridge] VeilRenderer.resize done 925x530
+EXCEPTION_ACCESS_VIOLATION (0xc0000005) at pc=0x00007ffedabae5f5, pid=8108
+C  [lwjgl_opengl.dll+0xe5f5]
+```
+
+Three things are different from 0.6.4 and all three matter:
+
+- **The VAO line is gone.** `hint: GL43C.glGenVertexArrays has no VulkanMod
+  counterpart` no longer appears, because the bridge now hands out its own VAO
+  ids. The neutral zero is not in the picture any more.
+- **No Sable DSA line appears either** (`glNamedBufferStorage`, fences, mapped
+  ranges). Sable's staging buffers were not even reached, so the 34 calls added
+  in 0.6.5 are covered but innocent here.
+- **Nothing at all appears between `resize done` and the fault.** No parameter, no
+  hint, no upload warning - and the fault is at the *same* address as 0.5.x.
+  The crash is therefore on the very next thing after the resize returns.
+
+### Why no breadcrumb named it
+
+`crumb()` had always written to `veil-gl-bridge-last-calls.log` in the game
+directory and never to stdout. The reported log is the launcher's console, so the
+one artefact that names the calls in flight - the 128-entry ring buffer, written
+by a daemon thread- was sitting in a file nobody pasted. That is a reporting
+defect in the bridge, not a rendering defect, and 0.6.6 fixes it: `crumb` now
+prints `[veil_gl_bridge] call: ...` synchronously whenever the call is not a
+repeat of the previous one, so an ordinary console log carries the sequence that
+leads into the fault. `VeilRenderer.beginFrame` additionally prints a frame
+counter, which says whether the client rendered a single frame after the resize.
+
+### What was found by reading VulkanMod instead
+
+The whole VulkanMod jar was scanned for instructions that reference
+`org.lwjgl.opengl.*`. There is exactly **one**:
+
+```
+net.vulkanmod.mixin.render.GlStateManagerM._glDeleteRenderbuffers(I)V
+    RenderSystem.assertOnRenderThreadOrInit();
+    GL30.glDeleteRenderbuffers(id);          <- real LWJGL, not VkGlRenderbuffer
+```
+
+Every sibling in the same mixin (`_glBindRenderbuffer`,
+`_glRenderbufferStorage`, `glGenRenderbuffers`) goes through
+`VkGlRenderbuffer`, and `net.vulkanmod.mixin.compatibility.gl.GL30M` overwrites
+the five `GL30` renderbuffer entries with reflection into
+`VkGlRenderbuffer` (falling back to "do nothing" when the name lookup fails).
+`_glDeleteRenderbuffers` is the single exception, and on a Vulkan window
+`org.lwjgl.opengl.GL30` is the real class with a null function table, so that
+call is a native access violation with no Java frame in the console - the same
+frame that has been reported since 0.4.x.
+
+Veil reaches it from `AdvancedFboRenderAttachment.free()`. That call is guarded:
+0.6.4's generated layer redirects `GL30.glDeleteRenderbuffers` to the sink, and
+the sink finds `GL30M.glDeleteRenderbuffers`, whose body is
+`Class.forName("net.vulkanmod.gl.VkGlRenderbuffer")` +
+`getMethod("deleteRenderbuffer")`. This jar's `VkGlRenderbuffer` exposes
+`genId`/`bindRenderbuffer`/`renderbufferStorage`, so the lookup fails and the
+guard degrades - a leak, but not a crash. The crash needs the *vanilla*
+`GlStateManager` path, where VulkanMod's own body runs and the native call
+happens.
+
+### What 0.6.6 changes
+
+- New hand-written mixin `veilbridge.veil.VbGlStateManagerRenderbuffer` on
+  `com.mojang.blaze3d.platform.GlStateManager`:
+  `_glDeleteRenderbuffers(I)V` and `(IntBuffer)V` are cancelled at HEAD and
+  deleted through `VkGlRenderbuffer.deleteRenderbuffer` instead, so *no* caller
+  (Veil, Sable, vanilla) can reach the native call; the bind, storage and gen
+  entry points are recorded by name with their arguments.
+- `crumb` prints to stdout for every new call, as described above, and
+  `VeilRenderer.beginFrame` prints a frame counter.
+- `guard_gl_call_sites.py` now also checks the hand-written mixins in
+  `veilbridge.veil` against `VeilGlShim`, so a shim method they call cannot be
+  renamed out from under them.
+
+If the next log still ends in `lwjgl_opengl.dll` with no intervening
+`[veil_gl_bridge] call:` line, then the callee is a GL entry point no Java frame
+in Veil or Sable reaches at all, and the next step is `hs_err_pid*.log`: its
+stack names the Java method that made the native call, and that is the one thing
+the console log cannot show.

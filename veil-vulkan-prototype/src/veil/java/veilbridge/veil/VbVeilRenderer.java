@@ -36,6 +36,24 @@ public abstract class VbVeilRenderer {
         veilbridge.VeilGlShim.trace("VeilRenderer.endFrame");
     }
 
+    /**
+     * Frames after the resize. Since 0.6.5 the log stops at
+     * {@code VeilRenderer.resize done} and then goes straight to the native
+     * fault, which says the crash is after the resize returned - so the frame
+     * loop is the region to watch. Printing each new frame number (and the
+     * {@code beginFrame} marker) makes the log show whether the client rendered
+     * any frame at all before dying, and how many.
+     */
+    @Inject(method = "beginFrame()V", at = @At("HEAD"), require = 0, remap = false)
+    private void veil$beginFrame$head(CallbackInfo ci) {
+        veilbridge.VeilGlShim.frame("beginFrame");
+    }
+
+    @Inject(method = "endFrame()V", at = @At("RETURN"), require = 0, remap = false)
+    private void veil$endFrame$return(CallbackInfo ci) {
+        veilbridge.VeilGlShim.trace("VeilRenderer.endFrame done");
+    }
+
     @Inject(method = "free()V", at = @At("HEAD"), require = 0, remap = false)
     private void veil$free$head(CallbackInfo ci) {
         veilbridge.VeilGlShim.trace("VeilRenderer.free");

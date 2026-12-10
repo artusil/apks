@@ -163,6 +163,7 @@ NESTED = "META-INF/jarjar/veil-neoforge-1.21.1-4.3.2.jar"
 GUARD_DIR = "veil-vulkan-prototype/src/veil/java/veilbridge/guard"
 VEIL_GUARD_DIR = "veil-vulkan-prototype/src/veil/java/foundry/veil/guard"
 SABLE_GUARD_DIR = "veil-vulkan-prototype/src/sable/java/dev/ryanhcode/sable/guard"
+VEIL_MIXIN_OWNER_DIR = "veil-vulkan-prototype/src/veil/java/veilbridge/veil"
 MIXIN_CONFIG = "veil-vulkan-prototype/src/main/resources/veilbridge.mixins.json"
 SHIM = "veil-vulkan-prototype/src/main/java/veilbridge/VeilGlShim.java"
 
@@ -298,12 +299,18 @@ def descriptor_of(java_type):
 def shim_calls():
     """Every `VeilGlShim.name(args)` referenced by the guard layer, with its arity."""
     calls = collections.Counter()
-    for filename in sorted(os.listdir(GUARD_DIR)):
-        if not filename.endswith(".java"):
+    # The hand-written mixins under `veilbridge.veil` call the shim too (the
+    # renderbuffer guard, the render-loop markers), so they are checked against it
+    # by the same rule as the generated layer.
+    for directory in (GUARD_DIR, VEIL_MIXIN_OWNER_DIR):
+        if not os.path.isdir(directory):
             continue
-        with open(os.path.join(GUARD_DIR, filename), encoding="utf-8") as handle:
-            for match in re.finditer(r"veilbridge\.VeilGlShim\.(\w+)\(", handle.read()):
-                calls[match.group(1)] += 1
+        for filename in sorted(os.listdir(directory)):
+            if not filename.endswith(".java"):
+                continue
+            with open(os.path.join(directory, filename), encoding="utf-8") as handle:
+                for match in re.finditer(r"veilbridge\.VeilGlShim\.(\w+)\(", handle.read()):
+                    calls[match.group(1)] += 1
     return calls
 
 

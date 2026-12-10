@@ -20,4 +20,14 @@ public class GlStateManager {
                                       int format, int type, ByteBuffer pixels) {
         throw new UnsupportedOperationException();
     }
+
+    // The renderbuffer family: VulkanMod mixes into these, and the bridge guards
+    // `_glDeleteRenderbuffers` because VulkanMod's own body calls real GL there.
+    public static void _glDeleteRenderbuffers(int id) { throw new UnsupportedOperationException(); }
+    public static void _glDeleteRenderbuffers(IntBuffer ids) { throw new UnsupportedOperationException(); }
+    public static void _glBindRenderbuffer(int target, int renderbuffer) { throw new UnsupportedOperationException(); }
+    public static void _glRenderbufferStorage(int target, int format, int width, int height) {
+        throw new UnsupportedOperationException();
+    }
+    public static int glGenRenderbuffers() { throw new UnsupportedOperationException(); }
 }

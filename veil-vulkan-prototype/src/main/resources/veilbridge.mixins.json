@@ -8,7 +8,8 @@
         "VbVeilRenderSystemInit",
         "VbVeilDebug",
         "VbRenderStyleInit",
-        "VbVeilRenderer"
+        "VbVeilRenderer",
+        "VbGlStateManagerRenderbuffer"
     ],
     "injectors": {
         "defaultRequire": 0

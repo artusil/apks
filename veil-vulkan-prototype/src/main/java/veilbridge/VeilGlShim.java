@@ -487,11 +487,43 @@ public final class VeilGlShim {
     private static final java.util.concurrent.atomic.AtomicLong BREADCRUMB_FLUSHED =
             new java.util.concurrent.atomic.AtomicLong(-1);
 
-    /** Records one handled GL call. Called from every generated guard handler. */
+    /**
+     * Records one handled GL call. Called from every generated guard handler.
+     *
+     * <p>0.6.5 proved that the file alone is not enough. Its client log ends at
+     * {@code VeilRenderer.resize done} and then shows the native fault with no
+     * hint and no new line, so the crash is a guarded call whose name was written
+     * only to {@code veil-gl-bridge-last-calls.log} - a file the report never
+     * contains. The ring buffer therefore also prints, synchronously, every time
+     * the *same* call was not already the last one printed. A resize storm or a
+     * per-frame bind repeats itself and stays silent; the run of calls that
+     * leads into the crash is written to stdout, so the ordinary log names it.
+     */
     public static void crumb(String what) {
         long n = BREADCRUMB_COUNT.incrementAndGet();
         BREADCRUMBS[(int) (n & (BREADCRUMB_SLOTS - 1))] = what;
+        if (!what.equals(LAST_LOGGED)) {
+            LAST_LOGGED = what;
+            System.out.println("[veil_gl_bridge] call: " + what);
+        }
         arm();
+    }
+
+    /** The call printed last; consecutive repeats are not reprinted. */
+    private static volatile String LAST_LOGGED;
+
+    /**
+     * Frame counter for the render loop. A native crash leaves no trace beyond the
+     * last line the JVM printed, so the log has to say whether the client reached
+     * frame 1, 2 or 300 - and this line is printed once per frame, before any of
+     * the frame's GL work happens.
+     */
+    private static final java.util.concurrent.atomic.AtomicLong FRAME =
+            new java.util.concurrent.atomic.AtomicLong();
+
+    public static void frame(String marker) {
+        long n = FRAME.incrementAndGet();
+        System.out.println("[veil_gl_bridge] frame " + n + ": " + marker);
     }
 
     private static volatile boolean armed;
