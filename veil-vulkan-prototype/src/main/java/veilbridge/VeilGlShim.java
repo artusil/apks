@@ -527,10 +527,16 @@ public final class VeilGlShim {
             noProgramHandle("a shader program field");
             return -1;
         }
+        // No compile-time reference to com.mojang.blaze3d.shaders.Program: this
+        // project builds against ModLauncher and Mixin only, not the Minecraft
+        // artifacts, so naming the type would fail compilation (CI 48612427992 did
+        // exactly that). The runtime type is a Mojang Program, so a single allowed
+        // method call by name reaches the same interface method the bytecode used.
         try {
-            return ((com.mojang.blaze3d.shaders.Program) program).getId();
+            var getId = program.getClass().getMethod("getId");
+            return ((java.lang.Integer) getId.invoke(program)).intValue();
         } catch (Throwable missing) {
-            // No GL program behind the handle at all.
+            // No GL program behind the handle, or no such method in this shape.
             return -1;
         }
     }
