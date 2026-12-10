@@ -4,7 +4,7 @@ license = "LGPL-3.0-only"
 
 [[mods]]
 modId = "veil_gl_bridge"
-version = "0.6.6-experimental"
+version = "0.6.7-experimental"
 displayName = "Veil GL bridge (experimental)"
 description = '''
 Experimental bridge for Veil on VulkanMod. Guards every direct LWJGL OpenGL call
@@ -50,3 +50,12 @@ config = "veilbridge.veil.guard.mixins.json"
 # `required`, because Sable is optional.
 [[mixins]]
 config = "veilbridge.sable.guard.mixins.json"
+
+# Other mods in the pack call OpenGL too, and those calls were never covered: a
+# scan of every NeoForge jar in this repository, minus the entry points
+# VulkanMod's own compatibility mixins overwrite, leaves five sites in
+# Aeronautics (glCullFace, glReadPixels) and VSS (glGetBoolean). Aeronautics'
+# runs once per frame on the render thread, which is the window the client dies
+# in. Not `required`: both mods are optional.
+[[mixins]]
+config = "veilbridge.pack.guard.mixins.json"

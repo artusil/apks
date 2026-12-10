@@ -110,6 +110,54 @@ SABLE_MIXIN_DIR = "veil-vulkan-prototype/src/sable/java/dev/ryanhcode/sable/guar
 SABLE_MIXIN_CONFIG = "veil-vulkan-prototype/src/main/resources/veilbridge.sable.guard.mixins.json"
 
 # ---------------------------------------------------------------------------
+# Third-party mods: the hole the first twenty jars never touched.
+#
+# Every guard so far sits on Veil and Sable classes. The 0.6.6 log ends at
+# `VeilRenderer.resize done 925x530` and then dies natively with no Java frame,
+# which means the faulting call is not a Veil call - so the remaining unguarded
+# direct LWJGL calls in the *pack* had to be measured instead of guessed. A scan
+# of every NeoForge jar in this repository for `invokestatic org/lwjgl/opengl/*`,
+# minus the entry points VulkanMod's own `compatibility.gl.GLxxM` mixins
+# overwrite, leaves exactly these holes:
+#
+#   aeronautics (Create: Aeronautics)
+#     GL30.glCullFace(I)V            ClientBalloonEffectRenderer.renderBalloonEffects
+#     GL11.glReadPixels(IIIIII[I)V   DiagramScreen.aabbInFramebuffer
+#   vss (Valkyrien Skies-style far players)
+#     GL11.glGetBoolean(I)Z          FarPlayerClientRenderer.renderFarPlayers
+#                                    NormalRenderPipelineDepthMaskMixin (target is
+#                                    me.cortex.voxy's NormalRenderPipeline)
+#
+# `glCullFace`, `glReadPixels` and `glGetBoolean` have no VulkanMod overwrite and
+# no emulation, so each of them executes a native body against a null function
+# table. Aeronautics' renderer runs per frame on the render thread - the same
+# window as the crash. The handlers are not per-site guesses: `glCullFace` is
+# forwarded to the same LWJGL call, which VulkanMod's `glEnable`/`glDisable`
+# overwrites make a no-op, while the two read-backs are answered with the neutral
+# value so the caller's logic continues instead of dying.
+#
+# Mixin refuses a mixin on a mixin, so VSS's GL calls (inside its own mixin) are
+# redirected on the vanilla *target* it merges into - the same mechanism as the
+# Sable layer. A target from a mod that is not installed is harmless: every
+# handler is `require = 0`, and the config is not `required`.
+PACK_JARS = (
+    ("release/aeronautics-vulkan-experimental.jar", "aeronautics"),
+    ("vss-0.2.12-neoforge-1.21.1.jar", "vss"),
+)
+# Entry points VulkanMod genuinely has no body for. Everything else a pack mod
+# calls is already overwritten by its `compatibility.gl.GLxxM` mixins.
+PACK_HOLES = {
+    ("GL30", "glCullFace", "(I)V"),
+    ("GL11", "glReadPixels", "(IIIIII[I)V"),
+    ("GL11", "glGetBoolean", "(I)Z"),
+}
+# Nested jars: the jarjar layout of a NeoForge wrapper.
+PACK_NESTED_PREFIX = "META-INF/jarjar/"
+PACK_MIXIN_PACKAGE = "veilbridge.pack.guard"
+PACK_MIXIN_DIR = "veil-vulkan-prototype/src/pack/java/veilbridge/pack/guard"
+PACK_MIXIN_CONFIG = "veil-vulkan-prototype/src/main/resources/veilbridge.pack.guard.mixins.json"
+
+# ---------------------------------------------------------------------------
 # Forwarding table: (GL entry, descriptor) -> VeilGlShim method with the same
 # descriptor. Only call shapes where VulkanMod's emulation is equivalent to a
 # real GL2/GL3 implementation are listed; everything else is degraded.
@@ -422,6 +470,167 @@ def _annotation_value(cf, data, offset):
 VOID_HINT = {"_glBindVertexArray": "_glBindVertexArray: VulkanMod leaves it as a null GL table call; the "
                                    "VAO is not created, this is the layer-2 gap",
              "_getActiveTexture": "_getActiveTexture: VulkanMod does not track the active unit"}
+
+
+def pack_archives():
+    """(label, zipfile) for every class-bearing archive of one pack mod."""
+    for path, label in PACK_JARS:
+        if not os.path.exists(path):
+            raise SystemExit(f"::error::generator: missing {path}")
+        with zipfile.ZipFile(path) as jar:
+            yield label, path, jar
+            for name in sorted(jar.namelist()):
+                if not name.startswith(PACK_NESTED_PREFIX) or not name.endswith(".jar"):
+                    continue
+                inner = zipfile.ZipFile(io.BytesIO(jar.read(name)))
+                yield label, path + "!" + name, inner
+
+
+def pack_class_mixin_paths(label, archive):
+    """{class internal name: [vanilla targets]} for one pack mod's own mixins.
+
+    Same rule as for Sable's mixins: Mixin refuses a mixin on a mixin, so a GL
+    call made from inside a pack mod's mixin is redirected on the class the mixin
+    is applied to. Read from the mod's own mixin configs, because that is what
+    decides whether a mixin exists at all (VSS lists Voxy's pipeline as a client
+    mixin, and Voxy itself is optional).
+    """
+    import json
+    configs = {}
+    for name in sorted(archive.namelist()):
+        if not name.endswith(".mixins.json"):
+            continue
+        try:
+            config = json.loads(archive.read(name))
+        except Exception:
+            continue
+        if not isinstance(config, dict):
+            continue
+        package = config.get("package", "")
+        for key in ("client", "server", "mixins"):
+            for entry in config.get(key) or []:
+                configs[package + "." + entry] = config
+    targets = {}
+    for cls in sorted(configs):
+        path = cls.replace(".", "/") + ".class"
+        if path not in archive.namelist():
+            continue
+        cf = ClassFile(io.BytesIO(archive.read(path)))
+        annotation = class_annotation(cf, "Lorg/spongepowered/asm/mixin/Mixin;")
+        if not annotation:
+            continue
+        raw = annotation.get("targets") or annotation.get("value")
+        if isinstance(raw, list) and raw and isinstance(raw[0], tuple):
+            raw = [v[1] for v in raw]
+        elif isinstance(raw, tuple):
+            raw = [raw[1]]
+        resolved = []
+        for value in raw or []:
+            text = value
+            if text.startswith("L") and text.endswith(";"):
+                text = text[1:-1]
+            else:
+                text = text.replace(".", "/")
+            resolved.append(text)
+        if resolved:
+            targets[path[:-6]] = resolved
+    return targets
+
+
+def collect_pack_sites():
+    """Call sites of the measured holes, grouped by the class Mixin can reach.
+
+    Returns {(mixin target, label, where): {(method, method desc): [(owner, name,
+    desc, ordinal)]}}, where `where` is the class the call literally lives in - a
+    mod class for a direct call, or the mod's mixin for one that Mixin merges
+    into a vanilla class.
+    """
+    sites = collections.defaultdict(lambda: collections.defaultdict(list))
+    for label, path, archive in pack_archives():
+        mixins = pack_class_mixin_paths(label, archive)
+        for name in sorted(archive.namelist()):
+            if not name.endswith(".class"):
+                continue
+            cls = name[:-6]
+            cf = ClassFile(io.BytesIO(archive.read(name)))
+            for method in cf.methods:
+                if not method.code:
+                    continue
+                seen = collections.Counter()
+                for insn in method.code.disassemble():
+                    if insn.mnemonic != "invokestatic":
+                        continue
+                    try:
+                        ref = cf.constants.get(insn.operands[0].value)
+                        owner = ref.class_.name.value
+                        entry = ref.name_and_type.name.value
+                        desc = ref.name_and_type.descriptor.value
+                    except Exception:
+                        continue
+                    if not owner.startswith("org/lwjgl/opengl/"):
+                        continue
+                    simple = owner.split("/")[-1]
+                    if (simple, entry, desc) not in PACK_HOLES:
+                        continue
+                    key = (simple, entry, desc)
+                    where = f"{cls.split('/')[-1]}.{method.name.value}"
+                    # A mixin's call is guarded on the class it lands in.
+                    for target in mixins.get(cls, [cls]):
+                        sites[(target, label, where)][(method.name.value, method.descriptor.value)].append(
+                            (simple, entry, desc, seen[key]))
+                    seen[key] += 1
+    return sites
+
+
+def generate_pack_guards(out_dir: str):
+    """One guard mixin per (mixin target, pack mod, class making the call)."""
+    sites = collect_pack_sites()
+    if not sites:
+        raise SystemExit("::error::generator: no pack GL call sites found")
+    if os.path.isdir(out_dir):
+        shutil.rmtree(out_dir)
+    os.makedirs(out_dir)
+    names, total = [], 0
+    for (target, label, where) in sorted(sites):
+        methods = sites[(target, label, where)]
+        cls = mixin_class_name(f"{label}_{where}").replace("VbGuard_", "VbPack_")
+        names.append(cls)
+        body, index = [], 0
+        for (method, mdesc) in sorted(methods):
+            for owner, name, desc, ordinal in sorted(
+                    methods[(method, mdesc)], key=lambda c: (c[1], c[2], c[3])):
+                d = Desc(desc)
+                total += 1
+                body.append(SITE.format(
+                    gl=f"{owner}.{name}{desc}",
+                    where=where,
+                    ordinal=ordinal,
+                    method=escape(method + mdesc),
+                    owner=owner, name=name, desc=escape(desc),
+                    target_owner="org/lwjgl/opengl/" + owner,
+                    ret=d.return_source(), handler=f"veil$pack$guard${index}",
+                    abstract="",
+                    params=d.param_source(),
+                    body=site_body(owner, name, desc, where),
+                ))
+                index += 1
+        header = FILE_HEADER.format(
+            internal=f"{label}: {where} -> {target}", count=index, forwards=index,
+            forwarded=", ".join(sorted({f"{n}{d}" for v in methods.values() for (_, n, d, _) in v})),
+            target=escape(target.replace("/", ".")), cls=cls, kind="abstract class",
+        ).replace("package veilbridge.guard;", f"package {PACK_MIXIN_PACKAGE};")
+        # The generated header describes the Veil layer's dispatch; these sites
+        # are the measured holes of third-party mods and each one has a named
+        # body in `PACK_FORWARD`, so say that instead of claiming the sink.
+        header = header.replace(
+            " * {{@code VeilGlSink}}, which resolves the entry point at runtime and degrades to\n"
+            " * the neutral value only where VulkanMod has no counterpart.",
+            " * a named {@code VeilGlShim} body: a query VulkanMod itself answers is\n"
+            " * forwarded to VulkanMod's mixin, and only the read-backs VulkanMod does\n"
+            " * not implement at all answer with a neutral value.")
+        with open(os.path.join(out_dir, cls + ".java"), "w", encoding="utf-8") as handle:
+            handle.write(header + "".join(body) + "}\n")
+    return names, total
 
 
 def collect_sites():
@@ -778,6 +987,23 @@ SITE = """
 """
 
 
+# Entry points a pack mod calls that VulkanMod neither overwrites nor emulates,
+# and the shim body that answers them. Without this table `dispatch_body` would
+# send them to `VeilGlSink`, which finds nothing and returns a neutral value while
+# the guard has already taken the call away from VulkanMod - the defect 0.6.3
+# fixed for `GlStateManager`. Each entry below is deliberately chosen:
+#   * glCullFace - passthrough; VulkanMod's `glEnable`/`glDisable` overwrites make
+#     cull state a no-op, and vanilla reaches the same body.
+#   * glGetBoolean - derived from VulkanMod's `glIsEnabled`, which it does
+#     overwrite; the enable bits are the only thing callers ask for this way.
+#   * glReadPixels - no read-back exists on a Vulkan surface; neutral rectangle.
+PACK_FORWARD = {
+    ("GL30", "glCullFace", "(I)V"): "glCullFacePassthrough",
+    ("GL11", "glGetBoolean", "(I)Z"): "glGetBooleanDerived",
+    ("GL11", "glReadPixels", "(IIIIII[I)V"): "glReadPixelsNeutral",
+}
+
+
 def crumb(where, owner, name):
     """Every handled call records itself, so a native crash names its culprit."""
     return f'        {SHIM_PKG}.VeilGlShim.crumb("{where} -> {owner.split("/")[-1]}.{name}");'
@@ -809,6 +1035,11 @@ def dispatch_body(where, owner, name, d):
         return crumb(where, owner, name) + "\n" + f"        return {call};"
 
     simple = owner.split("/")[-1]
+    if (simple, name, d.desc) in PACK_FORWARD:
+        call = f"{SHIM_PKG}.VeilGlShim.{PACK_FORWARD[(simple, name, d.desc)]}({d.args()})"
+        if d.ret == "V":
+            return crumb(where, owner, name) + "\n" + f"        {call};"
+        return crumb(where, owner, name) + "\n" + f"        return {call};"
     handled = hand_written_body(where, simple, name, d)
     if handled is not None:
         return handled
@@ -1213,6 +1444,26 @@ def write_sable_mixin_config(names, path=SABLE_MIXIN_CONFIG):
     return path
 
 
+def write_pack_mixin_config(names, path=PACK_MIXIN_CONFIG):
+    """Own config and own package: `veilbridge.guard` cannot reach these targets.
+
+    Not `required`, and no `refmap`: these guards sit on classes of mods that may
+    not be installed (Aeronautics and VSS are both optional), where Mixin simply
+    finds no target.
+    """
+    import json
+    config = json.loads(CONFIG_TEMPLATE)
+    config["package"] = PACK_MIXIN_PACKAGE
+    config["required"] = False
+    config.pop("client", None)
+    config["mixins"] = sorted(names)
+    config.pop("refmap", None)
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(config, handle, indent=4)
+        handle.write("\n")
+    return path
+
+
 def write_veil_mixin_config(names, path=VEIL_MIXIN_CONFIG):
     """Its own config, because these mixins live in Veil's package tree.
 
@@ -1246,6 +1497,8 @@ def main():
                            plugin=MIXIN_PLUGIN)
         sable_names, _t, _f, _p = generate_veil_mixin_guards(tempfile.mkdtemp(), sable=True)
         mixin_config_check(sable_names, SABLE_MIXIN_CONFIG, SABLE_MIXIN_PACKAGE)
+        pack_names, _t = generate_pack_guards(tempfile.mkdtemp())
+        mixin_config_check(pack_names, PACK_MIXIN_CONFIG, PACK_MIXIN_PACKAGE)
         return
     if not os.path.exists(VEIL_WRAPPER):
         raise SystemExit(f"::error::generator: missing {VEIL_WRAPPER}")
@@ -1264,10 +1517,16 @@ def main():
     print(f"generated {len(sable_names)} guards over Sable's own mixins, {sable_total} call sites, "
           f"{sable_forwarded} forwarded, {sable_total - sable_forwarded} degraded")
 
+    tmp_pack = tempfile.mkdtemp()
+    pack_names, pack_total = generate_pack_guards(tmp_pack)
+    print(f"generated {len(pack_names)} guards over other mods in the pack, "
+          f"{pack_total} call sites with no VulkanMod emulation")
+
     if check:
         problems = diff_tree(OUT_DIR, tmp, "guard")
         problems += diff_tree(VEIL_MIXIN_DIR, tmp_veil, "veil-guard")
         problems += diff_tree(SABLE_MIXIN_DIR, tmp_sable, "sable-guard")
+        problems += diff_tree(PACK_MIXIN_DIR, tmp_pack, "pack-guard")
         if problems:
             for problem in problems:
                 print(f"::error::GUARD {problem}")
@@ -1276,6 +1535,7 @@ def main():
         print(f"guard ok: {len(os.listdir(tmp))} generated guard mixins match the Veil jar")
         print(f"guard ok: {len(os.listdir(tmp_veil))} guards over Veil's own mixins match the Veil jar")
         print(f"guard ok: {len(os.listdir(tmp_sable))} guards over Sable's own mixins match the Veil jar")
+        print(f"guard ok: {len(os.listdir(tmp_pack))} guards over the rest of the pack match the pack jars")
 
     if os.path.isdir(OUT_DIR):
         shutil.rmtree(OUT_DIR)
@@ -1297,6 +1557,13 @@ def main():
     write_sable_mixin_config(sable_names)
     print(f"wrote {SABLE_MIXIN_CONFIG} with {len(sable_names)} entries")
     print(f"wrote {SABLE_MIXIN_DIR}")
+
+    if os.path.isdir(PACK_MIXIN_DIR):
+        shutil.rmtree(PACK_MIXIN_DIR)
+    shutil.copytree(tmp_pack, PACK_MIXIN_DIR)
+    write_pack_mixin_config(pack_names)
+    print(f"wrote {PACK_MIXIN_CONFIG} with {len(pack_names)} entries")
+    print(f"wrote {PACK_MIXIN_DIR}")
 
 
 if __name__ == "__main__":

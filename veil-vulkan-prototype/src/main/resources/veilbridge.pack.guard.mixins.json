@@ -1,0 +1,15 @@
+{
+    "required": false,
+    "minVersion": "0.8",
+    "package": "veilbridge.pack.guard",
+    "compatibilityLevel": "JAVA_21",
+    "injectors": {
+        "defaultRequire": 0
+    },
+    "mixins": [
+        "VbPack_aeronautics_ClientBalloonEffectRenderer_renderBalloonEffects",
+        "VbPack_aeronautics_DiagramScreen_aabbInFramebuffer",
+        "VbPack_vss_FarPlayerClientRenderer_renderFarPlayers",
+        "VbPack_vss_NormalRenderPipelineDepthMaskMixin_vss_enableDepthWritesForFinalBlit"
+    ]
+}

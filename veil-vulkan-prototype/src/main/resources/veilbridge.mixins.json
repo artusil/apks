@@ -9,7 +9,8 @@
         "VbVeilDebug",
         "VbRenderStyleInit",
         "VbVeilRenderer",
-        "VbGlStateManagerRenderbuffer"
+        "VbGlStateManagerRenderbuffer",
+        "VbFrameWatchdog"
     ],
     "injectors": {
         "defaultRequire": 0

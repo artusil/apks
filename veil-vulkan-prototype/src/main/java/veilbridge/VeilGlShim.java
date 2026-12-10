@@ -451,6 +451,55 @@ public final class VeilGlShim {
                     + " skipped (VulkanMod has no emulation for it)");
         }
     }
+
+    // ---- direct state, and queries VulkanMod answers itself ---------------
+    //
+    // Until 0.6.6 every guarded call went through `VeilGlSink.call`, which looks
+    // for a same-named method in `net.vulkanmod.gl.*`. VulkanMod does not keep
+    // its GL state there: `GlStateManagerM` and the `compatibility.gl.GLxxM`
+    // mixins hold it, and they rewrite the *vanilla* wrappers and the GL classes
+    // themselves. So a guarded `GL11.glIsEnabled(GL_CULL_FACE)` returned the sink's
+    // neutral `false` and, worse, the handler never called the real entry point -
+    // which meant a guarded call could take a call *away* from a working
+    // emulation. That is the same defect 0.6.2 had and 0.6.3 fixed for
+    // `GlStateManager`; it was never fixed for calls a mod makes directly.
+    //
+    // These helpers are the fix for the two families where it is provable:
+    //   * queries - VulkanMod's overwrite answers (`glGetInteger`, `glIsEnabled`,
+    //     `glGetError` ...). The guard records the crumb and then runs the very
+    //     same call, which now lands on VulkanMod's mixin instead of LWJGL.
+    //   * state with no return value (cull face, depth mask, colour mask,
+    //     viewport) - passthrough is the only sane body; nothing to emulate.
+    // A `glGetBoolean` has no VulkanMod counterpart (it overwrites `glIsEnabled`
+    // but not this one), so the bridge derives it from `glIsEnabled` rather than
+    // calling a native body with a null function table.
+    public static boolean glIsEnabledPassthrough(int cap) { return org.lwjgl.opengl.GL11.glIsEnabled(cap); }
+    public static int glGetIntegerPassthrough(int pname) { return org.lwjgl.opengl.GL11.glGetInteger(pname); }
+    public static int glGetErrorPassthrough() { return org.lwjgl.opengl.GL11.glGetError(); }
+    public static boolean glGetBooleanDerived(int pname) {
+        // Only GL_CULL_FACE (0x0B44) and GL_DEPTH_TEST (0x0B71) are enable states a
+        // mod asks for this way, and VulkanMod's `glIsEnabled` covers both.
+        if (pname == 0x0B44 || pname == 0x0B71) {
+            return org.lwjgl.opengl.GL11.glIsEnabled(pname);
+        }
+        hint("GL11.glGetBoolean(" + pname + ")");
+        return false;
+    }
+    public static void glCullFacePassthrough(int mode) { org.lwjgl.opengl.GL11.glCullFace(mode); }
+    public static void glDepthMaskPassthrough(boolean flag) { org.lwjgl.opengl.GL11.glDepthMask(flag); }
+    public static void glViewportPassthrough(int x, int y, int width, int height) {
+        org.lwjgl.opengl.GL11.glViewport(x, y, width, height);
+    }
+    public static void glClearColorPassthrough(float red, float green, float blue, float alpha) {
+        org.lwjgl.opengl.GL11.glClearColor(red, green, blue, alpha);
+    }
+    /** VulkanMod has no read-back path at all; a zeroed rectangle is the neutral answer. */
+    public static void glReadPixelsNeutral(int x, int y, int width, int height, int format, int type,
+                                           java.nio.IntBuffer pixels) {
+        hint("GL11.glReadPixels(" + format + "/" + type + " " + width + "x" + height + ")");
+        if (pixels == null) return;
+        for (int i = pixels.position(); i < pixels.limit(); i++) pixels.put(i, 0);
+    }
     private static final java.util.Set<String> HINT_LOGGED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /**
@@ -648,6 +697,101 @@ public final class VeilGlShim {
 
     public static void glTexParameterf(int target, int pname, float param) {
         glTexParameteri(target, pname, (int) param);
+    }
+
+    // ---- render-thread watchdog: the Java stack a native fault cannot leave ---
+    //
+    // Everything else in this class only sees calls that go through the bridge.
+    // The 0.6.6 log ends at `VeilRenderer.resize done 925x530` and then reports
+    // EXCEPTION_ACCESS_VIOLATION in lwjgl_opengl.dll with no Java frame at all,
+    // so whatever made that call is not a guarded site - and a naive guess is
+    // exactly what this project forbids. A native fault leaves no stack *after*
+    // it, but the frames were on the thread *before* it, so the one thing that
+    // can report them is another thread looking at the render thread while it is
+    // still alive and stuck.
+    //
+    // A daemon thread samples the render thread's stack every `WATCHDOG_PERIOD_MS`.
+    // When the same innermost frame repeats for `WATCHDOG_REPEATS` samples - i.e.
+    // the render thread has been inside one call for over a second, which a
+    // rotating frame loop never does - it prints the stack once. If the JVM then
+    // dies natively, the last printed stack is the faulting call, with Java
+    // frames, in the ordinary client log.
+    private static final long WATCHDOG_PERIOD_MS = 50L;
+    private static final int WATCHDOG_REPEATS = 20;
+    /** Sites already reported, so a stuck-then-recovered thread logs its stack once. */
+    private static final java.util.Set<String> WATCHDOG_LOGGED =
+            java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static volatile long lastActivity = System.nanoTime();
+
+    /** Called from every render-loop marker, so a healthy busy frame loop never trips. */
+    public static void activity() { lastActivity = System.nanoTime(); }
+
+    public static void startRenderThreadWatchdog(String marker) {
+        Thread mine = Thread.currentThread();
+        System.out.println("[veil_gl_bridge] watchdog: reporting " + mine.getName()
+                + " (" + marker + ") from thread " + Thread.currentThread().getName());
+        Thread watcher = new Thread(() -> watch(mine), "veil-gl-bridge-watchdog");
+        watcher.setDaemon(true);
+        watcher.start();
+    }
+
+    private static void watch(Thread target) {
+        String lastTop = "";
+        int repeats = 0;
+        while (true) {
+            try {
+                Thread.sleep(WATCHDOG_PERIOD_MS);
+            } catch (InterruptedException e) {
+                return;
+            }
+            StackTraceElement[] stack = target.getStackTrace();
+            if (stack.length == 0) {
+                continue;
+            }
+            String top = stack[0].toString();
+            if (top.equals(lastTop)) {
+                repeats++;
+            } else {
+                lastTop = top;
+                repeats = 0;
+                continue;
+            }
+            if (repeats != WATCHDOG_REPEATS) {
+                continue;
+            }
+            // Idle frames (waiting on the window, on a fence, on a Future) repeat
+            // too, so only a stack that has no wait/lock frame in it is reported:
+            // that is a thread *executing*, not one parked.
+            if (isParked(stack) || !WATCHDOG_LOGGED.add(top)) {
+                continue;
+            }
+            System.out.println("[veil_gl_bridge] watchdog: " + target.getName()
+                    + " has been inside " + top + " for over a second; its stack was:");
+            for (StackTraceElement frame : stack) {
+                System.out.println("[veil_gl_bridge]   at " + frame);
+            }
+            System.out.println("[veil_gl_bridge] watchdog: end of stack");
+        }
+    }
+
+    /**
+     * A parked thread is waiting, not working: reporting its stack would bury the
+     * real crash under idle samples of {@code Object.wait}, {@code LockSupport.park}
+     * and the window loop.
+     */
+    private static boolean isParked(StackTraceElement[] stack) {
+        for (StackTraceElement frame : stack) {
+            String method = frame.getMethodName();
+            String owner = frame.getClassName();
+            if (method.equals("park") || method.equals("parkNanos") || method.equals("sleep")
+                    || method.equals("wait") || method.equals("await")
+                    || method.equals("acquire") || method.equals("lock")
+                    || owner.contains("glfw") || owner.contains("WaitForSwapChain")
+                    || owner.contains("Queue.submit")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void requireTexture2D(int target, String entry) {
