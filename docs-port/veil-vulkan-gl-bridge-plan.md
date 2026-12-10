@@ -786,4 +786,7 @@ release.
   disappear entirely: `VeilRenderSystem$1` (its only method was the overwritten
   one) and `ext.VeilDebug` (likewise).
 
-- Twelfth JAR published after CI, version `0.5.2-experimental`.
+- Twelfth JAR published (`veil-gl-bridge-experimental.jar`, 198 957 bytes, CI
+  `48556963423`), version `0.5.2-experimental`: 122 mixins total (5 hand-written
+  + 117 generated), 895 guarded sites, 267 forwarded, 628 degraded. All CI gates
+  green. **Not yet loaded by a client.**
