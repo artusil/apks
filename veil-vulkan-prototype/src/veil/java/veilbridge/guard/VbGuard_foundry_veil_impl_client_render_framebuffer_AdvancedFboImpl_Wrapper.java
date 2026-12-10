@@ -33,7 +33,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Advanc
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, int arg2) {
-        veilbridge.VeilGlShim.glTexParameteri2D(arg0, arg1, arg2);
+        veilbridge.VeilGlShim.glTexParameteriState(arg0, arg1, arg2);
     }
 
     /** GlStateManager._texParameter(III)V from AdvancedFboImpl.setFilterMode (occurrence 1). */
@@ -41,7 +41,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Advanc
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1, int arg2) {
-        veilbridge.VeilGlShim.glTexParameteri2D(arg0, arg1, arg2);
+        veilbridge.VeilGlShim.glTexParameteriState(arg0, arg1, arg2);
     }
 
     /** GlStateManager._texParameter(III)V from AdvancedFboImpl.setFilterMode (occurrence 2). */
@@ -49,7 +49,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Advanc
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 2),
             require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1, int arg2) {
-        veilbridge.VeilGlShim.glTexParameteri2D(arg0, arg1, arg2);
+        veilbridge.VeilGlShim.glTexParameteriState(arg0, arg1, arg2);
     }
 
     /** GlStateManager._texParameter(III)V from AdvancedFboImpl.setFilterMode (occurrence 3). */
@@ -57,7 +57,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_framebuffer_Advanc
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 3),
             require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0, int arg1, int arg2) {
-        veilbridge.VeilGlShim.glTexParameteri2D(arg0, arg1, arg2);
+        veilbridge.VeilGlShim.glTexParameteriState(arg0, arg1, arg2);
     }
 
     /** ARBDirectStateAccess.glTextureParameteri(III)V from AdvancedFboImpl.setFilterMode (occurrence 0). */

@@ -41,7 +41,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_dynamicbuffer_Dyna
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(IIF)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1, float arg2) {
-        veilbridge.VeilGlShim.glTexParameterf2D(arg0, arg1, arg2);
+        veilbridge.VeilGlShim.glTexParameterfState(arg0, arg1, arg2);
     }
 
     /** GlStateManager._texParameter(III)V from DynamicBufferManager.init (occurrence 0). */
@@ -49,7 +49,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_dynamicbuffer_Dyna
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1, int arg2) {
-        veilbridge.VeilGlShim.glTexParameteri2D(arg0, arg1, arg2);
+        veilbridge.VeilGlShim.glTexParameteriState(arg0, arg1, arg2);
     }
 
     /** GlStateManager._texParameter(III)V from DynamicBufferManager.init (occurrence 1). */
@@ -57,7 +57,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_dynamicbuffer_Dyna
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$4(int arg0, int arg1, int arg2) {
-        veilbridge.VeilGlShim.glTexParameteri2D(arg0, arg1, arg2);
+        veilbridge.VeilGlShim.glTexParameteriState(arg0, arg1, arg2);
     }
 
     /** GlStateManager._texParameter(III)V from DynamicBufferManager.init (occurrence 2). */
@@ -65,7 +65,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_dynamicbuffer_Dyna
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 2),
             require = 0, remap = false)
     private static void veil$gl$guard$5(int arg0, int arg1, int arg2) {
-        veilbridge.VeilGlShim.glTexParameteri2D(arg0, arg1, arg2);
+        veilbridge.VeilGlShim.glTexParameteriState(arg0, arg1, arg2);
     }
 
     /** GlStateManager._texParameter(III)V from DynamicBufferManager.init (occurrence 3). */
@@ -73,7 +73,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_dynamicbuffer_Dyna
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 3),
             require = 0, remap = false)
     private static void veil$gl$guard$6(int arg0, int arg1, int arg2) {
-        veilbridge.VeilGlShim.glTexParameteri2D(arg0, arg1, arg2);
+        veilbridge.VeilGlShim.glTexParameteriState(arg0, arg1, arg2);
     }
 
     /** GlStateManager._texParameter(III)V from DynamicBufferManager.init (occurrence 4). */
@@ -81,7 +81,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_dynamicbuffer_Dyna
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 4),
             require = 0, remap = false)
     private static void veil$gl$guard$7(int arg0, int arg1, int arg2) {
-        veilbridge.VeilGlShim.glTexParameteri2D(arg0, arg1, arg2);
+        veilbridge.VeilGlShim.glTexParameteriState(arg0, arg1, arg2);
     }
 
     /** GlStateManager._texParameter(III)V from DynamicBufferManager.init (occurrence 5). */
@@ -89,7 +89,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_dynamicbuffer_Dyna
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 5),
             require = 0, remap = false)
     private static void veil$gl$guard$8(int arg0, int arg1, int arg2) {
-        veilbridge.VeilGlShim.glTexParameteri2D(arg0, arg1, arg2);
+        veilbridge.VeilGlShim.glTexParameteriState(arg0, arg1, arg2);
     }
 
     /** GlStateManager._texParameter(III)V from DynamicBufferManager.init (occurrence 6). */
@@ -97,7 +97,7 @@ public abstract class VbGuard_foundry_veil_impl_client_render_dynamicbuffer_Dyna
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 6),
             require = 0, remap = false)
     private static void veil$gl$guard$9(int arg0, int arg1, int arg2) {
-        veilbridge.VeilGlShim.glTexParameteri2D(arg0, arg1, arg2);
+        veilbridge.VeilGlShim.glTexParameteriState(arg0, arg1, arg2);
     }
 
     /** GlStateManager._bindTexture(I)V from DynamicBufferManager.resize (occurrence 0). */

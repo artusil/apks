@@ -288,9 +288,18 @@ public final class VeilGlShim {
     public static int glGenRenderbuffers(int count) { return glGenRenderbuffer(); }
     public static void glDeleteRenderbuffers(int id) { net.vulkanmod.gl.VkGlRenderbuffer.deleteRenderbuffer(id); }
 
-    /** Target-less variants used by vanilla's {@code GlStateManager._texParameter}. */
-    public static void glTexParameteri2D(int pname, int param) { glTexParameteri(0x0DE1, pname, param); }
-    public static void glTexParameterf2D(int pname, float param) { glTexParameteri(0x0DE1, pname, (int) param); }
+    /**
+     * Variants for vanilla's {@code GlStateManager._texParameter}, which takes the
+     * target like the GL call but must not be confused with it. Named `...State`
+     * rather than `...2D` because a two-argument version collided with the
+     * three-argument GL form and broke the first 0.5.0 build.
+     */
+    public static void glTexParameteriState(int target, int pname, int param) {
+        glTexParameteri(target, pname, param);
+    }
+    public static void glTexParameterfState(int target, int pname, float param) {
+        glTexParameteri(target, pname, (int) param);
+    }
 
     /** {@code glTexParameterf} has no VulkanMod entry point of its own. */
     /** Vanilla's `GlStateManager._bindTexture` carries no GL target. */

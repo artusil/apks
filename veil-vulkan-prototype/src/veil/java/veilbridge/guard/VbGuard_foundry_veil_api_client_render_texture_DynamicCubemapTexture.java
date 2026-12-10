@@ -25,7 +25,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_DynamicCube
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(IIF)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$0(int arg0, int arg1, float arg2) {
-        veilbridge.VeilGlShim.glTexParameterf2D(arg0, arg1, arg2);
+        veilbridge.VeilGlShim.glTexParameterfState(arg0, arg1, arg2);
     }
 
     /** GlStateManager._texParameter(III)V from DynamicCubemapTexture.init (occurrence 0). */
@@ -33,7 +33,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_DynamicCube
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 0),
             require = 0, remap = false)
     private static void veil$gl$guard$1(int arg0, int arg1, int arg2) {
-        veilbridge.VeilGlShim.glTexParameteri2D(arg0, arg1, arg2);
+        veilbridge.VeilGlShim.glTexParameteriState(arg0, arg1, arg2);
     }
 
     /** GlStateManager._texParameter(III)V from DynamicCubemapTexture.init (occurrence 1). */
@@ -41,7 +41,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_DynamicCube
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 1),
             require = 0, remap = false)
     private static void veil$gl$guard$2(int arg0, int arg1, int arg2) {
-        veilbridge.VeilGlShim.glTexParameteri2D(arg0, arg1, arg2);
+        veilbridge.VeilGlShim.glTexParameteriState(arg0, arg1, arg2);
     }
 
     /** GlStateManager._texParameter(III)V from DynamicCubemapTexture.init (occurrence 2). */
@@ -49,7 +49,7 @@ public abstract class VbGuard_foundry_veil_api_client_render_texture_DynamicCube
             target = "Lcom/mojang/blaze3d/platform/GlStateManager;_texParameter(III)V", ordinal = 2),
             require = 0, remap = false)
     private static void veil$gl$guard$3(int arg0, int arg1, int arg2) {
-        veilbridge.VeilGlShim.glTexParameteri2D(arg0, arg1, arg2);
+        veilbridge.VeilGlShim.glTexParameteriState(arg0, arg1, arg2);
     }
 
     /** GL12C.glTexImage2D(IIIIIIIIJ)V from DynamicCubemapTexture.init (occurrence 0). */
