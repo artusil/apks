@@ -61,6 +61,20 @@ from jawa.cf import ClassFile
 VEIL_WRAPPER = "release/sable-vulkan-v10-vertex-label-experimental.jar"
 VEIL_NESTED = "META-INF/jarjar/veil-neoforge-1.21.1-4.3.2.jar"
 VULKANMOD_JAR = "vulkanmod-0.5.5-dev+3.1.jar"
+# (class, method, descriptor) that the hand-written layer replaces wholesale with
+# `@Overwrite`. The generated guard must not touch them: 0.5.1 died with
+#   "@At(INVOKE) ... cannot inject into VeilRenderSystem$1::getAsBoolean()Z"
+# because `VbVeilRenderSystemCapabilities` overwrote that method - deleting the
+# only `GL.getCapabilities()` in it - while the guard layer still tried to wrap
+# that call. Mixin treats a missing injection point as a hard error, not a skip,
+# so the pair has to be excluded here and the exclusion is what the guard checks.
+OVERWRITTEN = {
+    ("foundry/veil/api/client/render/VeilRenderSystem$1", "getAsBoolean", "()Z"),
+    ("foundry/veil/api/client/render/VeilRenderSystem", "maxCombinedTextureUnits", "()I"),
+    ("foundry/veil/api/client/render/ext/VeilDebug", "get", "()Lfoundry/veil/api/client/render/ext/VeilDebug;"),
+    ("foundry/veil/api/quasar/particle/RenderStyle", "init", "()V"),
+    ("foundry/veil/api/quasar/particle/RenderStyle", "free", "()V"),
+}
 SHIM_PKG = "veilbridge"
 GUARD_PACKAGE = "veilbridge.guard"
 OUT_DIR = "veil-vulkan-prototype/src/veil/java/veilbridge/guard"
@@ -218,6 +232,8 @@ def collect_sites():
             cf = ClassFile(io.BytesIO(nested.read(name)))
             for method in cf.methods:
                 if not method.code:
+                    continue
+                if (cls, method.name.value, method.descriptor.value) in OVERWRITTEN:
                     continue
                 seen = collections.Counter()
                 for insn in method.code.disassemble():

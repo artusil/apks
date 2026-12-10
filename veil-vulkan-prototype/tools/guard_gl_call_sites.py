@@ -34,6 +34,16 @@ import zipfile
 from jawa.cf import ClassFile
 
 DEFAULT_JAR = "release/sable-vulkan-v10-vertex-label-experimental.jar"
+# Mirrors gen_lwjgl_guards.OVERWRITTEN: methods the hand-written layer replaces
+# wholesale, so the generated guard must not require an injection point in them.
+OVERWRITTEN = {
+    ("foundry/veil/api/client/render/VeilRenderSystem$1", "getAsBoolean", "()Z"),
+    ("foundry/veil/api/client/render/VeilRenderSystem", "maxCombinedTextureUnits", "()I"),
+    ("foundry/veil/api/client/render/ext/VeilDebug", "get",
+     "()Lfoundry/veil/api/client/render/ext/VeilDebug;"),
+    ("foundry/veil/api/quasar/particle/RenderStyle", "init", "()V"),
+    ("foundry/veil/api/quasar/particle/RenderStyle", "free", "()V"),
+}
 NESTED = "META-INF/jarjar/veil-neoforge-1.21.1-4.3.2.jar"
 GUARD_DIR = "veil-vulkan-prototype/src/veil/java/veilbridge/guard"
 MIXIN_CONFIG = "veil-vulkan-prototype/src/main/resources/veilbridge.mixins.json"
@@ -65,6 +75,8 @@ def call_sites(classes):
         cf = ClassFile(io.BytesIO(data))
         for method in cf.methods:
             if not method.code:
+                continue
+            if (internal, method.name.value, method.descriptor.value) in OVERWRITTEN:
                 continue
             seen = collections.Counter()
             for insn in method.code.disassemble():

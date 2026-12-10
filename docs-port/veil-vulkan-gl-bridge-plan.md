@@ -736,3 +736,54 @@ the 0.5.0 layout makes it fail.
   + 119 generated), in two configs, with the packaged-jar check green. **Not yet
   loaded by a client** - the 0.5.0 failure above was found by a client, and only
   a client can confirm this fix.
+
+## The 0.5.1 log
+
+The configs, the prefixes and the packaging all behaved: `veilbridge.mixins.json`
+and `veilbridge.guard.mixins.json` were both picked up, the 124 mixins applied,
+the mod list loaded and Minecraft reached `Initializing game`. The failure that
+stopped it was **the guard layer colliding with the hand-written layer** - the
+first time the two halves of this mod have met:
+
+```
+Mixin apply for mod veil_gl_bridge failed veilbridge.guard.mixins.json:
+  VbGuard_foundry_veil_api_client_render_VeilRenderSystem_1
+-> foundry.veil.api.client.render.VeilRenderSystem$1: InvalidInjectionException
+   @At("INVOKE") ... cannot inject into VeilRenderSystem$1::getAsBoolean()Z
+   merged by veilbridge.veil.VbVeilRenderSystemCapabilities
+   (redirect$...()Lorg/lwjgl/opengl/GLCapabilities;)
+```
+
+then `NoClassDefFoundError: Could not initialize class
+foundry.veil.api.client.render.VeilRenderSystem` from
+`VeilRenderSystem.<clinit>` -> `glCapability` -> `VeilRenderSystem$1`, surfacing
+in `GameRenderer.handler$...$veil$resizeListener`.
+
+The mechanism matters because it will recur: `VbVeilRenderSystemCapabilities`
+`@Overwrite`s `getAsBoolean()` and returns `false`. The overwritten body is gone,
+and with it the only `GL.getCapabilities()` inside it. The generated guard,
+derived from the *original* Veil bytecode, still asked Mixin to wrap that call.
+`require = 0` does not help - a missing injection point is a hard
+`InvalidInjectionException` during PREPARE, not a skipped handler. So a method
+that is overwritten wholesale must be invisible to the generator, and the
+coverage check must agree, or the two layers will fight again on the next
+release.
+
+### What 0.5.2 changes
+
+- `gen_lwjgl_guards.py` gains an explicit `OVERWRITTEN` table of
+  `(class, method, descriptor)` triples owned by the hand-written mixins:
+  `VeilRenderSystem$1.getAsBoolean()Z`,
+  `VeilRenderSystem.maxCombinedTextureUnits()I`,
+  `VeilDebug.get()`, `RenderStyle.init()V` and `RenderStyle.free()V`. Sites inside
+  those methods are not generated at all.
+- `guard_gl_call_sites.py` carries the same table, so the coverage proof drops
+  exactly the same five sites instead of demanding guards that must not exist.
+  A new hand-written `@Overwrite` has to be added to both tables - the comment in
+  each file says so.
+- Counts move from 119/897 to **117 mixins / 895 sites** (790 LWJGL + the
+  GlStateManager sites), 267 forwarded and 628 degraded. Two generated classes
+  disappear entirely: `VeilRenderSystem$1` (its only method was the overwritten
+  one) and `ext.VeilDebug` (likewise).
+
+- Twelfth JAR published after CI, version `0.5.2-experimental`.

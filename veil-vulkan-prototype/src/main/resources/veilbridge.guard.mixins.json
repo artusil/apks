@@ -3,12 +3,13 @@
     "minVersion": "0.8",
     "package": "veilbridge.guard",
     "compatibilityLevel": "JAVA_21",
+    "injectors": {
+        "defaultRequire": 0
+    },
     "client": [
         "VbGuard_foundry_veil_api_client_necromancer_render_Skin",
         "VbGuard_foundry_veil_api_client_render_VeilRenderSystem",
-        "VbGuard_foundry_veil_api_client_render_VeilRenderSystem_1",
         "VbGuard_foundry_veil_api_client_render_VeilShaderLimits",
-        "VbGuard_foundry_veil_api_client_render_ext_VeilDebug",
         "VbGuard_foundry_veil_api_client_render_ext_VeilDebug_2",
         "VbGuard_foundry_veil_api_client_render_ext_VeilMultiBind",
         "VbGuard_foundry_veil_api_client_render_ext_VeilMultiBind_1",
@@ -123,8 +124,5 @@
         "VbGuard_foundry_veil_impl_client_render_wrapper_VanillaAdvancedFboWrapper",
         "VbGuard_foundry_veil_impl_client_render_wrapper_VanillaUniformWrapper",
         "VbGuard_foundry_veil_impl_resource_VeilPackResources"
-    ],
-    "injectors": {
-        "defaultRequire": 0
-    }
+    ]
 }
