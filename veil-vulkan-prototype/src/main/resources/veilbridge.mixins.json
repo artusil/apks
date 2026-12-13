@@ -10,6 +10,7 @@
         "VbRenderStyleInit",
         "VbVeilRenderer",
         "VbGlStateManagerRenderbuffer",
+        "VbGlStateManagerTexImage2D",
         "VbVeilRendererInstance",
         "VbVeilResizeTail",
         "VbVeilGlEntryMarkers",

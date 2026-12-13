@@ -928,6 +928,75 @@ public final class VeilGlShim {
     }
 
     /**
+     * Internal formats that belong on a depth/stencil attachment rather than a
+     * colour one, including the ones VulkanMod cannot name.
+     */
+    private static final java.util.Set<Integer> DEPTH_STENCIL_INTERNAL = java.util.Set.of(
+            0x1902, // GL_DEPTH_COMPONENT
+            0x81A5, // GL_DEPTH_COMPONENT16
+            0x81A6, // GL_DEPTH_COMPONENT24
+            0x8CAC, // GL_DEPTH_COMPONENT32F
+            0x84F9, // GL_DEPTH_STENCIL
+            0x88F0, // GL_DEPTH24_STENCIL8
+            0x8CAD, // GL_DEPTH32F_STENCIL8 - the one in the 0.7.5 crash
+            0x8D48, // GL_STENCIL_INDEX8
+            0x1901); // GL_STENCIL_INDEX
+
+    /**
+     * Answers a depth/stencil allocation VulkanMod would throw on, and keeps
+     * depth attachments inside the one format VulkanMod actually understands.
+     *
+     * <p>0.7.5's log ends in {@code IllegalStateException: Unexpected format:
+     * 36013} from {@code GlUtil.vulkanFormat}, reached from
+     * {@code RenderTarget.createBuffers} through
+     * {@code GlStateManager._texImage2D}. The source of that method (branch
+     * {@code 1.21}, re-read rather than inferred) is two switches with no default
+     * for anything but a short list: {@code RGBA}/{@code RGBA8}/{@code BGRA}, and
+     * <em>only</em> {@code GL_DEPTH_COMPONENT}, {@code GL_DEPTH_COMPONENT24} and
+     * {@code GL_DEPTH_COMPONENT32F} for depth. Every packed depth-stencil format -
+     * {@code 36013} = {@code GL_DEPTH32F_STENCIL8} above all - falls into
+     * {@code default -> throw}. That is not a missing case in VulkanMod: this
+     * backend has no stencil emulation at all, so there is nothing to map to.
+     *
+     * <p>So a depth-stencil request is answered as {@code GL_DEPTH_COMPONENT} with
+     * {@code GL_FLOAT}. Unlike the RGBA8 fallback that {@link #glTexImage2DIntBuffer}
+     * uses for dynamic buffers, this keeps the attachment a depth attachment, so
+     * the Vulkan render pass still finds the depth it expects; only the stencil is
+     * gone, and it was never there. A request that is already one of the three
+     * formats VulkanMod maps is left completely alone.
+     *
+     * @return {@code true} when the call was answered here and the vanilla body
+     *         must be skipped, {@code false} to let VulkanMod handle it as usual
+     */
+    public static boolean substituteUnmappableTexImage(String site, int target, int level,
+                                                       int internalFormat, int width, int height,
+                                                       int border, int format, int type) {
+        if (!DEPTH_STENCIL_INTERNAL.contains(internalFormat)) return false;
+        boolean mapped = internalFormat == 0x1902 || internalFormat == 0x81A6
+                || internalFormat == 0x8CAC;
+        if (mapped) return false;
+        int fallback = 0x1902;  // GL_DEPTH_COMPONENT - the first case in both switches
+        int fallbackType = 0x1406; // GL_FLOAT - the type VulkanMod's depth branch expects
+        if (NOTED_NEUTRAL.add("unmappable:" + internalFormat + ":" + format)) {
+            System.out.println("[veil_gl_bridge] " + site + ": internal=" + internalFormat
+                    + " format=" + format + " type=" + type
+                    + " is a packed depth-stencil format, and VulkanMod's"
+                    + " GlUtil.vulkanFormat lists only GL_DEPTH_COMPONENT,"
+                    + " GL_DEPTH_COMPONENT24 and GL_DEPTH_COMPONENT32F - everything else"
+                    + " throws (0.7.5 died on 36013 = GL_DEPTH32F_STENCIL8). This call is"
+                    + " answered as internal=" + fallback + " (GL_DEPTH_COMPONENT) with"
+                    + " type=" + fallbackType + " (GL_FLOAT) so the attachment stays a depth"
+                    + " attachment and the target stays complete; the stencil is dropped"
+                    + " because this backend has no stencil emulation. " + width + "x" + height
+                    + " -> " + safeW(width) + "x" + safeH(height));
+        }
+        VkGlTexture.texImage2D(target == 0x0DE1 ? target : 0x0DE1, level, fallback,
+                safeW(width), safeH(height), border, fallback, fallbackType,
+                (java.nio.ByteBuffer) null);
+        return true;
+    }
+
+    /**
      * Guard-layer entry for vanilla's {@code GlStateManager._texSubImage2D} with a
      * raw pointer, i.e. {@code DynamicCubemapTexture.upload}. VulkanMod ignores
      * the pointer when the buffer is null, which is what Veil passes.
@@ -997,7 +1066,7 @@ public final class VeilGlShim {
     // So the bridge now announces itself once at class load, with the version and
     // the revision, and counts its mixin configs. Anything missing from the log is
     // then a fact about the run rather than about the reporting.
-    public static final String VERSION = "0.7.5-experimental";
+    public static final String VERSION = "0.7.6-experimental";
 
     static {
         System.out.println("[veil_gl_bridge] loaded: " + VERSION
@@ -1023,6 +1092,7 @@ public final class VeilGlShim {
                 "foundry.veil.guard.VbGuard_foundry_veil_mixin_performance_client_PerformanceRenderTargetMixin",
                 "dev.ryanhcode.sable.guard.VbGuard_dev_ryanhcode_sable_mixin_sublevel_render_fancy_ProgramMixin",
                 "veilbridge.pack.guard.VbPack_aeronautics_ClientBalloonEffectRenderer_renderBalloonEffects",
+                "veilbridge.veil.VbGlStateManagerTexImage2D",
                 "veilbridge.veil.VbRenderTargetResizeMarkers",
                 "veilbridge.veil.VbMinecraftResizeMarkers",
         };
