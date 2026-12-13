@@ -40,7 +40,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * emulate those, and {@code VkGlBuffer} is the only place the bound buffer is
  * tracked for {@code glBufferData} through a pointer.
  */
-@Mixin(targets = "org.lwjgl.opengl.GL15", remap = false)
+@Mixin(targets = "org.lwjgl.opengl.GL15", priority = 1001, remap = false)
 public abstract class VbGlBufferTargets {
 
     /** The bind that killed 0.7.7, and every other non-pixel target with it. */

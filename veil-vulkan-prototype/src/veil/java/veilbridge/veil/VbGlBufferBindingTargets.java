@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * table. Answering it here records the binding and keeps the data local, which is
  * what {@link veilbridge.VeilGlBufferTargets} already does for the plain bind.
  */
-@Mixin(targets = "org.lwjgl.opengl.GL30", remap = false)
+@Mixin(targets = "org.lwjgl.opengl.GL30", priority = 1001, remap = false)
 public abstract class VbGlBufferBindingTargets {
 
     @Inject(method = "glBindBufferBase(III)V", at = @At("HEAD"), cancellable = true, remap = false)
