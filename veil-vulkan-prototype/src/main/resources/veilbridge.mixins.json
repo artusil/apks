@@ -15,7 +15,9 @@
         "VbVeilResizeTail",
         "VbVeilGlEntryMarkers",
         "VbRenderTargetResizeMarkers",
-        "VbMinecraftResizeMarkers"
+        "VbMinecraftResizeMarkers",
+        "VbGlBufferTargets",
+        "VbGlBufferBindingTargets"
     ],
     "injectors": {
         "defaultRequire": 0

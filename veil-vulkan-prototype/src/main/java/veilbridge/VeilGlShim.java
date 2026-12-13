@@ -79,21 +79,36 @@ public final class VeilGlShim {
     }
 
     // ---- buffers: GL15C --------------------------------------------------
+    //
+    // Routed through VeilGlBufferTargets rather than straight into VkGlBuffer,
+    // because VkGlBuffer knows two targets (35051 pixel pack, 35052 pixel
+    // unpack) and throws for every other one. A uniform buffer is 35390 - see
+    // that class for why the throw turned into a NoClassDefFoundError in 0.7.7.
     public static void glGenBuffers(IntBuffer ids) {
         Objects.requireNonNull(ids);
         for (int i = ids.position(); i < ids.limit(); i++) ids.put(i, VkGlBuffer.glGenBuffers());
     }
-    public static void glBindBuffer(int target, int buffer) { VkGlBuffer.glBindBuffer(target, buffer); }
+    public static void glBindBuffer(int target, int buffer) { VeilGlBufferTargets.bind(target, buffer); }
     public static void glBufferData(int target, java.nio.ByteBuffer data, int usage) {
-        VkGlBuffer.glBufferData(target, data, usage);
+        VeilGlBufferTargets.data(target, data, usage);
+    }
+    public static void glBufferSubData(int target, long offset, java.nio.ByteBuffer data) {
+        VeilGlBufferTargets.subData(target, offset, data);
+    }
+    public static void glBindBufferBase(int target, int index, int buffer) {
+        VeilGlBufferTargets.bindBase(target, index, buffer);
     }
     public static java.nio.ByteBuffer glMapBuffer(int target, int access) {
-        return VkGlBuffer.glMapBuffer(target, access);
+        return VeilGlBufferTargets.map(target, access);
     }
-    public static void glDeleteBuffers(IntBuffer ids) { VkGlBuffer.glDeleteBuffers(ids); }
-    public static void glDeleteBuffer(int id) { VkGlBuffer.glDeleteBuffers(id); }
-    public static void glDeleteBuffers(int[] ids) { Objects.requireNonNull(ids); for (int id : ids) VkGlBuffer.glDeleteBuffers(id); }
-    public static void glBufferData(int target, long size, int usage) { VkGlBuffer.glBufferData(target, size, usage); }
+    public static boolean glUnmapBuffer(int target) { return VeilGlBufferTargets.unmap(target); }
+    public static void glDeleteBuffers(IntBuffer ids) {
+        Objects.requireNonNull(ids);
+        for (int i = ids.position(); i < ids.limit(); i++) VeilGlBufferTargets.delete(ids.get(i));
+    }
+    public static void glDeleteBuffer(int id) { VeilGlBufferTargets.delete(id); }
+    public static void glDeleteBuffers(int[] ids) { Objects.requireNonNull(ids); for (int id : ids) VeilGlBufferTargets.delete(id); }
+    public static void glBufferData(int target, long size, int usage) { VeilGlBufferTargets.data(target, size, usage); }
 
     // ---- texture upload: VulkanMod only understands a few GL formats -------
     /**
@@ -1127,7 +1142,7 @@ public final class VeilGlShim {
     // So the bridge now announces itself once at class load, with the version and
     // the revision, and counts its mixin configs. Anything missing from the log is
     // then a fact about the run rather than about the reporting.
-    public static final String VERSION = "0.7.7-experimental";
+    public static final String VERSION = "0.7.8-experimental";
 
     static {
         System.out.println("[veil_gl_bridge] loaded: " + VERSION
@@ -1156,6 +1171,8 @@ public final class VeilGlShim {
                 "veilbridge.veil.VbGlStateManagerTexImage2D",
                 "veilbridge.veil.VbRenderTargetResizeMarkers",
                 "veilbridge.veil.VbMinecraftResizeMarkers",
+                "veilbridge.veil.VbGlBufferTargets",
+                "veilbridge.veil.VbGlBufferBindingTargets",
         };
         StringBuilder line = new StringBuilder("[veil_gl_bridge] mixin classes present:");
         for (String marker : markers) {

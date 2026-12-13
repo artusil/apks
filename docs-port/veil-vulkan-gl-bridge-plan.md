@@ -2230,3 +2230,111 @@ setup. The duplicate jars listed under 0.7.6 are all present in this log too:
 `geckolib` 4.9.2+4.9.3, `ldlib2` 2.2.37+2.2.43, `puzzleslib` 21.1.52+21.1.56,
 `tfmg` 1.2.2+1.3.2a, `dynamiclights` x2, `copycats` x2,
 `createthrusters` v0.1.17+v1.1.3.
+
+---
+
+## 0.7.8: the class was there all along, the target was not
+
+The 0.7.7 log ends on a `NoClassDefFoundError` for a class that is in the jar:
+
+```
+java.lang.NoClassDefFoundError: net/vulkanmod/gl/VkGlBuffer
+  at org.lwjgl.opengl.GL15.glBindBuffer(GL15.java:1310)
+  at com.sheridan.gcr.client.model.BufferedBoneMeshModel.checkOrCreateUBO(:249)
+  at com.sheridan.gcr.client.model.BufferedBoneMeshModel.compile(:211)
+  at com.mojang.blaze3d.systems.RenderSystem.replayQueue(:153)
+```
+
+That looked like a corrupted download, a split package or a broken
+`MixinRuntime`. It is none of those, and the answer is in `GL15M`'s bytecode.
+VulkanMod overwrites `GL15.glBindBuffer` with
+
+```java
+try {
+    Method m = Class.forName("net.vulkanmod.gl.VkGlBuffer", false,
+            Thread.currentThread().getContextClassLoader())
+            .getMethod("glBindBuffer", int.class, int.class);
+    m.setAccessible(true);
+    m.invoke(null, target, buffer);
+} catch (Throwable t) {
+    VkGlBuffer.glBindBuffer(target, buffer);   // the fallback
+}
+```
+
+and `VkGlBuffer` emulates exactly two targets:
+
+```java
+checkTarget(target);                            // throws IAE "target %d not supported"
+if (target != 35052 && target != 35051) throw ...
+```
+
+`35051` is `GL_PIXEL_PACK_BUFFER`, `35052` is `GL_PIXEL_UNPACK_BUFFER`. A uniform
+buffer is `35390` (`GL_UNIFORM_BUFFER`). So:
+
+1. the reflective call succeeds in *finding* the method - which proves the class
+   is visible through the context class loader;
+2. `VkGlBuffer.checkTarget` throws `IllegalArgumentException`, and the reflective
+   `invoke` wraps it in `InvocationTargetException`;
+3. the `catch (Throwable)` swallows it and takes the direct-`invokestatic` branch;
+4. that branch is a symbolic reference resolved by the loader that defined
+   `GL15` - the LWJGL layer, which never sees mod classes;
+5. so the JVM reports `NoClassDefFoundError` for a class that is present, from
+   inside a `catch`, and the stack names the caller and not the refused target.
+
+The client confirms step 1 by itself: the line above the crash calls
+`glGenBuffers`, whose `GL15M` body goes through the same `Class.forName`.
+
+### The layer that owns the target space
+
+`VeilGlBufferTargets` keeps the two pixel targets with VulkanMod and takes every
+other target itself, as a Java-side buffer whose bytes really are copied, mapped
+and read back. `glBindBuffer(35390, id)` no longer reaches `VkGlBuffer` at all, so
+`checkTarget` never throws and the fallback branch is unreachable.
+
+- Pixel targets: `glBindBuffer`, `glBufferData`, `glMapBuffer`, `glUnmapBuffer`,
+  `glDeleteBuffers` forward unchanged - VulkanMod tracks the pixel-unpack binding
+  that pointer uploads depend on.
+- Everything else: stored here. `glBufferData` (buffer and size forms),
+  `glBufferSubData` (`ByteBuffer`, `int[]`, `float[]`), `glMapBuffer`
+  (including the `old_buffer` form), `glUnmapBuffer`, `glBindBufferBase` and
+  `glBindBufferRange`.
+- The one loss is fidelity to the device: a local buffer is never uploaded,
+  because VulkanMod has no path for it. A shader reading a UBO still needs a real
+  Vulkan path; the data is correct in Java, which is one step past the crash.
+
+### Where the mixin sits
+
+On the LWJGL class, not on a caller:
+
+- `VbGlBufferTargets` - `@Mixin(targets = "org.lwjgl.opengl.GL15")`, ten
+  `@Inject`s at `HEAD`, each `cancellable` and each gated on
+  `VeilGlBufferTargets.handles(target)`, so pixel targets run VulkanMod's body as
+  before.
+- `VbGlBufferBindingTargets` - `@Mixin(targets = "org.lwjgl.opengl.GL30")`,
+  `glBindBufferBase` and `glBindBufferRange`. VulkanMod's `GL30M` has no method
+  for either, so the caller would reach a native body with a null function table.
+
+`@Inject` applies after `GL15M`'s `@Overwrite`, so the injector binds to the
+original signature and cancels before VulkanMod's fallback can run. The same
+reasoning as `VbGlStateManagerTexImage2D` in 0.7.7, one class lower down.
+
+Targeting `GL15` instead of gcr's `BufferedBoneMeshModel` is deliberate: the class
+that broke is an unrelated mod, and the next one will be a different mod. Only the
+entry point is fixed, and every consumer of it benefits.
+
+### Build
+
+- Version `0.7.8-experimental`, two new client mixins (14 total).
+- Gates green locally: `guard syntax ok: 750 redirect handlers`,
+  `--check-mixin-list` registers 114 + 8 + 1 + 4 guard mixins.
+- Descriptors taken from LWJGL 3.3.3's own sources, not guessed:
+  `glBufferSubData(IJLjava/nio/ByteBuffer;)V`,
+  `glMapBuffer(IIJLjava/nio/ByteBuffer;)Ljava/nio/ByteBuffer;`,
+  `glBindBufferRange(IIIJJ)V`.
+
+### Next walls, in the order the log will hit them
+
+Still uncovered: DSA (`glTextureParameteri`, `glBlitNamedFramebuffer`,
+`glClearNamedFramebufferfv`, `glClearTexImage`, `glCopyImageSubData`), draw
+(`glDrawArrays*`, `glMultiDrawElementsIndirect`), state (`glGetInteger`,
+`glGetError`, `glIsTexture`).
