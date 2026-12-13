@@ -2039,10 +2039,10 @@ old jar is still in `mods` and the log proves nothing about this build.
 
 ## 0.7.6: the stencil format was never a table entry
 
-The 0.7.6 log (14:35) is the first one that reaches the render loop:
+The 0.7.5 log (14:35) is the first one that reaches the render loop:
 
 ```
-loaded: 0.7.6-experimental   <- the log actually said 0.7.5
+loaded: 0.7.5-experimental
 guard applied: ...shader_client_ShaderInstanceMixin -> ShaderInstance
   handlers=27 | merged GL calls rewritten=4 | program ids answered=16
 guard applied: ...shader_recompile_client_ShaderRecompileShaderInstanceMixin
