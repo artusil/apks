@@ -2136,3 +2136,97 @@ jars in `mods`: `create-aeronautics-bundled` 1.3.1 and 1.3.2, `curios` 9.5.1 and
 9.5.11, `geckolib` 4.9.2 and 4.9.3, `ldlib2` 2.2.37 and 2.2.43, `puzzleslib`
 21.1.52 and 21.1.56, `tfmg` 1.2.2 and 1.3.2a-community, `dynamiclights` twice,
 `copycats` twice, `createthrusters` v0.1.17 and v1.1.3.
+
+## 0.7.7: the format was the first half, the attach is the second
+
+The 14:47 log is the first one that gets past `Minecraft.<init>` and into the
+render loop, and it confirms both 0.7.6 claims:
+
+```
+loaded: 0.7.6-experimental
+mixin classes present: ... VbGlStateManagerTexImage2D=yes ...
+[veil_gl_bridge] GlStateManager._texImage2D: internal=36013 format=34041 type=36269
+  is a packed depth-stencil format ... answered as internal=6402 (GL_DEPTH_COMPONENT)
+  with type=5126 (GL_FLOAT) ... 925x530 -> 925x530
+```
+
+`Unexpected format: 36013` is gone. The substitution fires once and the target is
+allocated.
+
+### The new wall, four lines later
+
+```
+java.lang.UnsupportedOperationException
+  net.vulkanmod.gl.VkGlFramebuffer.framebufferTexture2D(VkGlFramebuffer.java:105)
+  com.mojang.blaze3d.platform.GlStateManager._glFramebufferTexture2D(GlStateManager.java:2954)
+  com.mojang.blaze3d.pipeline.RenderTarget.createBuffers(RenderTarget.java:127)
+  com.mojang.blaze3d.pipeline.RenderTarget._resize -> resize -> enableStencil
+  net.createmod.catnip.platform.NeoForgeClientHooksHelper.enableStencilBuffer
+  net.createmod.catnip.gui.UIRenderHelper$CustomRenderTarget.create
+  RenderSystem.replayQueue <- flipFrame <- Window.updateDisplay <- Minecraft.runTick
+```
+
+Read from the jar that is actually installed
+(`release/vulkanmod-sable-entity-experimental.jar`), not from source:
+
+```
+public static void framebufferTexture2D(int target, int attachment, int texTarget, int texture, int level) {
+    if (attachment != 36064 && attachment != 36096) throw new UnsupportedOperationException();  // line 105
+    if (texTarget != 3553)                          throw new UnsupportedOperationException();  // 111
+    if (level != 0)                                 throw new UnsupportedOperationException();  // 115
+    boundFramebuffer.setAttachmentTexture(attachment, texture);
+}
+```
+
+Line 105 is `attachment`. `GlStateManager._glFramebufferTexture2D` in VulkanMod is
+an `@Overwrite` that is a bare delegate, so this is again VulkanMod throwing, not
+the bridge - and again on vanilla code (`RenderTarget:127`), where the transformer
+never looks.
+
+`attachment` is `33306` = `GL_DEPTH_STENCIL_ATTACHMENT`: vanilla switches to it
+precisely when `stencilEnabled` is true, i.e. the same ponder UI target, one line
+after the format it already could not map. VulkanMod has no such attachment point
+because its render pass has a depth attachment and no stencil - the two failures
+are one fact seen twice.
+
+### What 0.7.7 changes
+
+- Second `@Inject` at `HEAD` in the same mixin, on
+  `_glFramebufferTexture2D(IIIII)V`, `cancellable`.
+- `VeilGlShim.substituteDepthAttachment` maps `33306`
+  (`GL_DEPTH_STENCIL_ATTACHMENT`) and `36128` (`GL_STENCIL_ATTACHMENT`) onto
+  `36096` (`GL_DEPTH_ATTACHMENT`) and forwards to
+  `VkGlFramebuffer.framebufferTexture2D`, so the image is attached where this
+  backend keeps depth.
+- **Everything else is left to throw.** An unknown attachment is not a stencil
+  problem, and quietly attaching it as depth would put an image where the render
+  pass does not look. Both 36064 and 36096 pass straight through untouched.
+- `_glFramebufferRenderbuffer` in this VulkanMod is a no-op body, so the
+  renderbuffer form of the same call needs nothing.
+
+### Also in this log, not a fix
+
+- `Unsupported Uniform Type: 0x0000` (six times) and the two `noProgramHandle`
+  lines are the known VulkanMod-has-no-GL-programs noise, unchanged since 0.7.4.
+- The native `EXCEPTION_ACCESS_VIOLATION` at `lwjgl_opengl.dll+0xdeed` this time
+  came from `Minecraft.run -> emergencySaveAndCrash` after the
+  `UnsupportedOperationException` was thrown, i.e. the crash path again. It is
+  not in the picture while the exception above is gone.
+
+### Build
+
+- Version `0.7.7-experimental`, CI `49106044883`, 260 145 bytes, published
+  `2026-12-13T11:52:18Z`:
+  https://github.com/artusil/apks/releases/download/veil-gl-bridge-experimental/veil-gl-bridge-experimental.jar
+- Gates green: guards regenerate byte-identically, `750 redirect handlers`,
+  `48 + 1 + 691` call sites, 12 client mixins.
+
+### Still fatal, still not the bridge
+
+`create_dragons_plus` (duplicate `create:potion`) and `createbigcannons`
+(`Already registered big cannon loader contraption type`) both still fail common
+setup. The duplicate jars listed under 0.7.6 are all present in this log too:
+`create-aeronautics-bundled` 1.3.1+1.3.2, `curios` 9.5.1+9.5.11,
+`geckolib` 4.9.2+4.9.3, `ldlib2` 2.2.37+2.2.43, `puzzleslib` 21.1.52+21.1.56,
+`tfmg` 1.2.2+1.3.2a, `dynamiclights` x2, `copycats` x2,
+`createthrusters` v0.1.17+v1.1.3.
