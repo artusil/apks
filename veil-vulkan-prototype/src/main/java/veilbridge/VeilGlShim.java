@@ -997,6 +997,67 @@ public final class VeilGlShim {
     }
 
     /**
+     * Attachment points VulkanMod's {@code VkGlFramebuffer.framebufferTexture2D}
+     * accepts. Everything else throws {@code UnsupportedOperationException} - see
+     * {@link #substituteDepthAttachment}.
+     */
+    private static final int GL_COLOR_ATTACHMENT0 = 0x8CE0;        // 36064
+    private static final int GL_DEPTH_ATTACHMENT = 0x8D00;         // 36096
+    private static final int GL_DEPTH_STENCIL_ATTACHMENT = 0x821A; // 33306 - the one in the crash
+    private static final int GL_STENCIL_ATTACHMENT = 0x8D20;       // 36128
+
+    /**
+     * Answers the depth-stencil attach that VulkanMod refuses, with the depth
+     * attach it accepts.
+     *
+     * <p>With the {@code 36013} allocation substituted (see
+     * {@link #substituteUnmappableTexImage}) the next line of vanilla's
+     * {@code RenderTarget.createBuffers} is
+     * {@code GlStateManager._glFramebufferTexture2D}. VulkanMod
+     * {@code @Overwrite}s that method with a straight delegate to
+     * {@code VkGlFramebuffer.framebufferTexture2D}, whose whole body is
+     *
+     * <pre>
+     *   if (attachment != 36064 &amp;&amp; attachment != 36096) throw new UnsupportedOperationException();
+     *   if (textureTarget != 3553)                        throw new UnsupportedOperationException();
+     *   if (level != 0)                                   throw new UnsupportedOperationException();
+     * </pre>
+     *
+     * <p>Vanilla asks for {@code GL_DEPTH_STENCIL_ATTACHMENT} (33306) exactly when
+     * {@code stencilEnabled} is set - the ponder-backed UI target again - and
+     * VulkanMod has no depth-stencil attachment point at all, because its render
+     * pass carries a depth attachment and no stencil. So the stencil attachment
+     * point becomes the depth one; the attachment is there, only under the name
+     * this backend knows.
+     *
+     * @return {@code true} when the attach was performed here and the vanilla body
+     *         must be skipped, {@code false} to let VulkanMod handle it as usual
+     */
+    public static boolean substituteDepthAttachment(String site, int target, int attachment,
+                                                    int textureTarget, int texture, int level) {
+        // Only the depth/stencil attachment points are redirected. Any other
+        // unknown attachment keeps VulkanMod's own UnsupportedOperationException:
+        // it is not a stencil problem, and answering it with a depth attach would
+        // silently put an image where the render pass does not expect it.
+        if (attachment != GL_DEPTH_STENCIL_ATTACHMENT && attachment != GL_STENCIL_ATTACHMENT) {
+            return false;
+        }
+        if (NOTED_NEUTRAL.add("attach:" + attachment)) {
+            System.out.println("[veil_gl_bridge] " + site + ": attachment=" + attachment
+                    + " is not one of the two VulkanMod knows (36064 GL_COLOR_ATTACHMENT0,"
+                    + " 36096 GL_DEPTH_ATTACHMENT) and VkGlFramebuffer.framebufferTexture2D"
+                    + " throws UnsupportedOperationException on it. Vanilla asks for 33306"
+                    + " (GL_DEPTH_STENCIL_ATTACHMENT) whenever RenderTarget.stencilEnabled is"
+                    + " set, and this backend has a depth attachment but no stencil one, so"
+                    + " the texture is attached at 36096 (GL_DEPTH_ATTACHMENT) instead."
+                    + " texture=" + texture + " level=" + level);
+        }
+        VkGlFramebuffer.framebufferTexture2D(target, GL_DEPTH_ATTACHMENT, textureTarget, texture,
+                level);
+        return true;
+    }
+
+    /**
      * Guard-layer entry for vanilla's {@code GlStateManager._texSubImage2D} with a
      * raw pointer, i.e. {@code DynamicCubemapTexture.upload}. VulkanMod ignores
      * the pointer when the buffer is null, which is what Veil passes.
@@ -1066,7 +1127,7 @@ public final class VeilGlShim {
     // So the bridge now announces itself once at class load, with the version and
     // the revision, and counts its mixin configs. Anything missing from the log is
     // then a fact about the run rather than about the reporting.
-    public static final String VERSION = "0.7.6-experimental";
+    public static final String VERSION = "0.7.7-experimental";
 
     static {
         System.out.println("[veil_gl_bridge] loaded: " + VERSION
