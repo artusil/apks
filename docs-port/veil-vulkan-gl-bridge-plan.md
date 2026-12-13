@@ -1979,3 +1979,60 @@ real compile-and-link sequence (`glCreateShader`, `glCompileShader`,
 `glDeleteShader`, `glDeleteProgram`, `glBindAttribLocation`), and none of those
 nine are in `REDIRECTS`. If the log reaches them, the next piece of work is that
 family, not another null field.
+
+## 0.7.5: the log was still 0.7.3
+
+The 14:29 log opens with `veil-gl-bridge-experimental.jar | 0.7.3-experimental`
+in the mod list, and its `loaded:` line says `0.7.3-experimental`. The 0.7.4
+build was published at 18:17 the day before, so the file in `mods` was simply
+never replaced. **Nothing in that log tests the owner fix** - `program ids
+answered=0` there is the same zero 0.7.3 was always going to print, because the
+matcher still looked for `com/mojang/.../Program`.
+
+Worth keeping from that log anyway:
+
+- the mod loads and every guard line prints, including the 27-handler count, so
+  0.7.4's per-`postApply` rewrite will run on both `ShaderInstance` lines;
+- `Minecraft.resizeDisplay`, `RenderTarget.createBuffers`,
+  `FramebufferManager.resizeFramebuffers` and `resizeTail` all complete, so the
+  resize rebuild stays fixed;
+- the crash is still exactly `handler$znm004$veil$init` at `ShaderInstance:1634`,
+  which is the line 0.7.4 rewrites.
+
+### What 0.7.5 adds anyway
+
+- **`getId` by shape, not by owner.** A no-arg `()I getId()` in Veil's merged
+  code is now rewritten whatever class declares it. The owner list is a
+  convenience; the shape is the fact.
+- **The compile family.** `veil$applyCompile` compiles and links its own program:
+  `glCreateShader`, `glCompileShader`, `glGetShaderi`, `glGetShaderInfoLog`,
+  `glAttachShader`, `glLinkProgram`, `glGetProgramInfoLog`,
+  `glBindAttribLocation`, `glDeleteShader`, `glDeleteProgram`. Ten entry points,
+  none of them in `REDIRECTS` before. Each was a native LWJGL call waiting for
+  the NPE to stop hiding it, and the silent variant is worse: a link reported as
+  successful with no program behind it would make Veil swap in a pipeline it
+  never built. They now answer as a *refused* compile - `glGetShaderi` returns 0,
+  the info logs say `veil_gl_bridge: shaders are compiled by VulkanMod, not
+  through GL` - so Veil takes its own error path, which logs once and keeps the
+  original shader id.
+- **Ids are negative, not zero.** `glCreateShader` hands out -1, -2, ... GL treats
+  0 as "no object" and Veil compares ids across calls.
+- `VeilGlShim.expect(...)` exists so a build can state the question it is waiting
+  on, instead of leaving it to be inferred from numbers.
+
+`glDeleteProgram` deliberately does **not** forward: `glCreateProgram` returns a
+real VulkanMod pipeline id, and freeing it would kill a pipeline Minecraft draws
+with.
+
+### Build
+
+- Version `0.7.5-experimental`, CI `49104326598`, 258 210 bytes, published
+  `2026-12-13T11:33:53Z`:
+  https://github.com/artusil/apks/releases/download/veil-gl-bridge-experimental/veil-gl-bridge-experimental.jar
+- Gates green: guards regenerate byte-identically, `750 redirect handlers`,
+  `48 + 1 + 691` call sites, now `42 distinct entry points`.
+
+### Check this before the next log
+
+The `loaded:` line must say `0.7.5-experimental`. If it says anything else, the
+old jar is still in `mods` and the log proves nothing about this build.
