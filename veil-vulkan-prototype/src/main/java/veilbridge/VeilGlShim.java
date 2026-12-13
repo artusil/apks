@@ -466,6 +466,85 @@ public final class VeilGlShim {
     }
 
     /**
+     * The shader compile family: Veil's own recompile path builds a program and
+     * compiles both stages from scratch, and none of these exist in VulkanMod.
+     *
+     * <pre>
+     * glCreateShader(type)        glCompileShader(shader)   glGetShaderi(shader, pname)
+     * glGetShaderInfoLog(shader)  glAttachShader(...)       glLinkProgram(program)
+     * glGetProgramInfoLog(program) glDeleteShader(shader)   glDeleteProgram(program)
+     * glBindAttribLocation(program, index, name)
+     * </pre>
+     *
+     * <p>Every one of them is reached from
+     * {@code ShaderRecompileShaderInstanceMixin.veil$applyCompile}, which is code
+     * Veil merges into {@code ShaderInstance}. Left alone, each is a native LWJGL
+     * entry point - the same class of failure as the 0.6.9 crash - but the worse
+     * outcome is silent: a compile that reports success without a program behind
+     * it. So the shim answers as if every compile <em>failed</em>, with an info log
+     * that says why. Veil then takes its own error path, which logs once and
+     * leaves the shader at its original id instead of swapping in a pipeline that
+     * was never linked.
+     *
+     * <p>Ids handed out here are distinct negative numbers, not 0: GL treats 0 as
+     * "no object", and Veil compares ids it got from different calls.
+     */
+    private static final java.util.concurrent.atomic.AtomicInteger FAKE_SHADER =
+            new java.util.concurrent.atomic.AtomicInteger(-1);
+
+    public static final String COMPILE_REFUSED =
+            "veil_gl_bridge: shaders are compiled by VulkanMod, not through GL";
+
+    public static int glCreateShader(int type) {
+        crumb("compile.glCreateShader");
+        return FAKE_SHADER.getAndDecrement();
+    }
+
+    public static void glCompileShader(int shader) {
+        crumb("compile.glCompileShader");
+    }
+
+    /** GL_COMPILE_STATUS/GL_LINK_STATUS report failure; every count is 0. */
+    public static int glGetShaderi(int shader, int pname) {
+        crumb("compile.glGetShaderi");
+        return 0;
+    }
+
+    public static String glGetShaderInfoLog(int shader) {
+        crumb("compile.glGetShaderInfoLog");
+        return COMPILE_REFUSED;
+    }
+
+    public static String glGetProgramInfoLog(int program) {
+        crumb("compile.glGetProgramInfoLog");
+        return COMPILE_REFUSED;
+    }
+
+    public static void glAttachShader(int program, int shader) {
+        crumb("compile.glAttachShader");
+    }
+
+    public static void glLinkProgram(int program) {
+        crumb("compile.glLinkProgram");
+    }
+
+    public static void glBindAttribLocation(int program, int index, CharSequence name) {
+        crumb("compile.glBindAttribLocation");
+    }
+
+    /** Nothing was created, so nothing is deleted; the ids may be Veil's own. */
+    public static void glDeleteShader(int shader) {
+        crumb("compile.glDeleteShader");
+    }
+
+    public static void glDeleteProgram(int program) {
+        crumb("compile.glDeleteProgram");
+        // The program may be a real VulkanMod pipeline id (glCreateProgram hands
+        // those out). Deleting it here would free a pipeline Minecraft still
+        // draws with, so this only forgets the mapping and never touches VulkanMod.
+    }
+
+    /**
      * Names the Veil/VulkanMod conflict that the native-crash fixes exposed.
      *
      * <p>0.7.2 closed the native-crash era: {@code glGenTextures},
@@ -584,6 +663,20 @@ public final class VeilGlShim {
         } catch (Throwable missing) {
             // Nothing to store the id on; same conclusion as the null case.
         }
+    }
+
+    /**
+     * Last line of defence: a note that survives on the log even when the crash
+     * report is the next thing the user sees.
+     *
+     * <p>0.7.3 and 0.7.4 both died inside Veil's own merged handler, and in both
+     * logs the interesting facts (which calls the shim answered, which fields were
+     * null) were printed <em>before</em> the crash - so the numbers alone never
+     * told which of them was the fatal one. Every build so far lost one round trip
+     * to that ambiguity. This prints the pending question instead.
+     */
+    public static void expect(String what) {
+        System.out.println("[veil_gl_bridge] expect: " + what);
     }
 
     private static final java.util.Set<String> NOTED_NEUTRAL =
@@ -904,7 +997,7 @@ public final class VeilGlShim {
     // So the bridge now announces itself once at class load, with the version and
     // the revision, and counts its mixin configs. Anything missing from the log is
     // then a fact about the run rather than about the reporting.
-    public static final String VERSION = "0.7.4-experimental";
+    public static final String VERSION = "0.7.5-experimental";
 
     static {
         System.out.println("[veil_gl_bridge] loaded: " + VERSION

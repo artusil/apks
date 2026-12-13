@@ -52,6 +52,19 @@ public final class VeilGlRedirectTransformer {
         put("glUseProgram", "(I)V");
         put("glGetProgrami", "(II)I");
         put("glGetActiveUniform", "(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;)Ljava/lang/String;");
+        // Shader compile family. Veil's recompile path compiles and links its own
+        // program; VulkanMod has no emulation for any of it, so every one of these
+        // was still a native LWJGL call waiting for the path to be taken.
+        put("glCreateShader", "(I)I");
+        put("glCompileShader", "(I)V");
+        put("glGetShaderi", "(II)I");
+        put("glGetShaderInfoLog", "(I)Ljava/lang/String;");
+        put("glGetProgramInfoLog", "(I)Ljava/lang/String;");
+        put("glAttachShader", "(II)V");
+        put("glLinkProgram", "(I)V");
+        put("glBindAttribLocation", "(IILjava/lang/CharSequence;)V");
+        put("glDeleteShader", "(I)V");
+        put("glDeleteProgram", "(I)V");
     }
 
     private final java.util.function.Predicate<String> selected;
@@ -221,6 +234,14 @@ public final class VeilGlRedirectTransformer {
                     // getName really is declared on Program; there is no Veil
                     // accessor for it, so the owner check stays exact.
                     retarget(call, "programName", "(Ljava/lang/Object;)Ljava/lang/String;");
+                    rewritten++;
+                } else if ("getId".equals(call.name) && "()I".equals(call.desc)) {
+                    // Belt and braces: a getId() whose owner is none of the shapes
+                    // above is still a program id read in Veil's recompile code -
+                    // that is the only no-arg int getId() in this path. Rewriting
+                    // it by name alone means the crash class cannot come back
+                    // through a Veil update that renames the accessor package.
+                    retarget(call, "programId", "(Ljava/lang/Object;)I");
                     rewritten++;
                 }
             }
