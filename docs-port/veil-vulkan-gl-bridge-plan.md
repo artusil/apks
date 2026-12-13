@@ -2036,3 +2036,103 @@ with.
 
 The `loaded:` line must say `0.7.5-experimental`. If it says anything else, the
 old jar is still in `mods` and the log proves nothing about this build.
+
+## 0.7.6: the stencil format was never a table entry
+
+The 0.7.6 log (14:35) is the first one that reaches the render loop:
+
+```
+loaded: 0.7.6-experimental   <- the log actually said 0.7.5
+guard applied: ...shader_client_ShaderInstanceMixin -> ShaderInstance
+  handlers=27 | merged GL calls rewritten=4 | program ids answered=16
+guard applied: ...shader_recompile_client_ShaderRecompileShaderInstanceMixin
+  handlers=27 | rewritten=0 | program ids answered=16
+Minecraft.resizeDisplay / RenderTarget.createBuffers / FramebufferManager.resizeFramebuffers
+  925x530, then 1920x1200
+```
+
+Both 0.7.5 changes are confirmed and stay: `program ids answered=16` on both
+lines, and no `vertexProgram.getId()` NPE. `Minecraft.<init>` completes,
+`preloadUiShader` completes, the window resizes twice.
+
+### The new wall
+
+```
+java.lang.IllegalStateException: Unexpected format: 36013
+  net.vulkanmod.gl.GlUtil.vulkanFormat(GlUtil.java:94)
+  net.vulkanmod.gl.VkGlTexture.updateParams(VkGlTexture.java:298)
+  net.vulkanmod.gl.VkGlTexture.texImage2D(VkGlTexture.java:98)
+  com.mojang.blaze3d.platform.GlStateManager._texImage2D(GlStateManager.java:2759)
+  com.mojang.blaze3d.pipeline.RenderTarget.createBuffers(RenderTarget.java:110)
+  com.mojang.blaze3d.pipeline.RenderTarget.enableStencil(RenderTarget.java:284)
+  net.createmod.catnip.platform.NeoForgeClientHooksHelper.enableStencilBuffer(...:86)
+  net.createmod.catnip.gui.UIRenderHelper$CustomRenderTarget.create(...:388)
+```
+
+`36013` is `GL_DEPTH32F_STENCIL8`. This time the boundary was read from source
+rather than guessed: `GlUtil.vulkanFormat` (VulkanMod, branch `1.21`) is two
+`switch` expressions with no usable default. For *internal format* it lists
+`GL_UNSIGNED_INT_8_8_8_8_REV`, `GL_DEPTH_COMPONENT`, `GL_DEPTH_COMPONENT24`,
+`GL_DEPTH_COMPONENT32F`, and throws `IllegalStateException("Unexpected value: ")`
+for everything else; the `(format, type)` overload adds `RGBA`/`RGBA8`/`BGRA`
+and throws `"Unexpected format: "` otherwise. There is no stencil format in
+either - not an omission, this backend has no stencil emulation - so no
+substitution *within* the switch exists. The call has to be answered before it
+gets there.
+
+Nothing in the bridge could see it: VulkanMod rewrites `GL11.glTexImage2D`
+itself, so the guard layer has no call site, and the caller is vanilla
+`RenderTarget`, not a Veil class the transformer visits.
+
+### What 0.7.6 changes
+
+- New mixin `VbGlStateManagerTexImage2D` on
+  `com.mojang.blaze3d.platform.GlStateManager`, `@Inject` at `HEAD` on
+  `_texImage2D(IIIIIIIILjava/nio/IntBuffer;)V`, `cancellable`. VulkanMod
+  `@Overwrite`s that same method, so a `@Redirect` on its body would target code
+  that does not survive the host; an injector binds to the signature, which does.
+- `VeilGlShim.substituteUnmappableTexImage` answers with `GL_DEPTH_COMPONENT` +
+  `GL_FLOAT` - the one depth pair both VulkanMod switches accept - instead of the
+  RGBA8 fallback `glTexImage2DIntBuffer` uses for Veil's dynamic buffers. Keeping
+  it a depth attachment is the point: the Vulkan render pass expects one, so
+  downgrading it to colour would trade this exception for an incomplete target.
+- The three formats VulkanMod *does* map are untouched; a depth-only request is
+  not intercepted at all.
+- One line names the substitution once: internal, format, type, both sizes, and
+  the fact that the stencil is dropped.
+- `announceMixins` lists the new class, so a log states whether the intercept was
+  applied instead of leaving it to be inferred.
+
+### Why the second fault is not a second fix
+
+The `EXCEPTION_ACCESS_VIOLATION` at `lwjgl_opengl.dll+0xdeed` sits behind
+`emergencySaveAndCrash -> Window.updateFullscreen -> Minecraft.resizeDisplay`: it
+is the crash handler resizing a window whose GL state is already unwound. It
+cannot be reached while the first exception is gone. If a log ever shows it
+*without* a preceding `Unexpected format`, that is a different bug and gets its
+own build.
+
+### Build
+
+- Version `0.7.6-experimental`, CI `49105252385`, 259 699 bytes, published
+  `2026-12-13T11:43:41Z`:
+  https://github.com/artusil/apks/releases/download/veil-gl-bridge-experimental/veil-gl-bridge-experimental.jar
+- Gates green: guards regenerate byte-identically, `750 redirect handlers`,
+  `48 + 1 + 691` call sites, `32 distinct entry points`, 12 client mixins.
+
+### Check this before the next log
+
+`loaded: 0.7.6-experimental`, and
+`mixin classes present: ... VbGlStateManagerTexImage2D=yes`. If either is
+missing, the old jar is still in `mods`.
+
+### Unrelated to the bridge, still fatal (common setup)
+
+`create_dragons_plus` registers `create:potion` twice
+(`CDPSEFragileTankBreakEffectHandlers.registerDefaults:76` from
+`SimulatedExtension$Common.commonSetup:83`), and `createbigcannons` reports
+`Already registered big cannon loader contraption type`. Both read as duplicate
+jars in `mods`: `create-aeronautics-bundled` 1.3.1 and 1.3.2, `curios` 9.5.1 and
+9.5.11, `geckolib` 4.9.2 and 4.9.3, `ldlib2` 2.2.37 and 2.2.43, `puzzleslib`
+21.1.52 and 21.1.56, `tfmg` 1.2.2 and 1.3.2a-community, `dynamiclights` twice,
+`copycats` twice, `createthrusters` v0.1.17 and v1.1.3.
