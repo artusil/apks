@@ -2338,3 +2338,13 @@ Still uncovered: DSA (`glTextureParameteri`, `glBlitNamedFramebuffer`,
 `glClearNamedFramebufferfv`, `glClearTexImage`, `glCopyImageSubData`), draw
 (`glDrawArrays*`, `glMultiDrawElementsIndirect`), state (`glGetInteger`,
 `glGetError`, `glIsTexture`).
+
+### Build, confirmed
+
+- `0.7.8-experimental`, CI `49108116230` (the second run, after raising the two
+  mixins to `priority = 1001` so `@Inject` lands above VulkanMod's `@Overwrite`),
+  asset 267 762 bytes, `2026-12-13T12:14:16Z`:
+  https://github.com/artusil/apks/releases/download/veil-gl-bridge-experimental/veil-gl-bridge-experimental.jar
+- What the next log has to show: `mixin classes present: … VbGlBufferTargets=yes
+  VbGlBufferBindingTargets=yes`, then `GL15.glBindBuffer(35390, <id>)` crumbs from
+  `gcr` `checkOrCreateUBO`, and no `NoClassDefFoundError`.
