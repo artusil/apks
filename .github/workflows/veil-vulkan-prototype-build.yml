@@ -51,7 +51,11 @@ jobs:
             (cd /tmp/lwjgl/natives-win && unzip -o -q ../lwjgl-opengl-natives-win.jar '*.dll') || true
             for off in 0xe5f5 0xe1b7; do
               echo "=== probe lwjgl_opengl.dll+$off ==="
-              python3 veil-vulkan-prototype/tools/probe_lwjgl_offset.py /tmp/lwjgl/natives-win/lwjgl_opengl.dll "$off" || echo "probe failed for $off (report only)"
+              out=$(python3 veil-vulkan-prototype/tools/probe_lwjgl_offset.py /tmp/lwjgl/natives-win/lwjgl_opengl.dll "$off" 2>&1) || out="probe failed for $off: $out"
+              echo "$out"
+              # Annotations are readable through the API even when the log CDN
+              # is unreachable; the probe's answer must survive the trip.
+              echo "::notice::probe lwjgl_opengl.dll+$off :: $(echo "$out" | tr '\n' ' ' | cut -c1-500)"
             done
           else
             echo "natives download failed (report only)"
