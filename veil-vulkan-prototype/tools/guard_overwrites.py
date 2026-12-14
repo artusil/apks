@@ -153,13 +153,17 @@ def main():
         except (OSError, subprocess.CalledProcessError) as error:
             bad.append(f"{simple}: javap failed ({error})")
             continue
+        found = list(overwrites(dump))
+        if not found:
+            # Plain @Inject/@Redirect mixins have nothing to verify here.
+            continue
         entry = TARGET_MODIFIERS.get(simple)
         if entry is None:
             bad.append(f"{simple}: no recorded target modifiers, check the bytecode and add it here")
             continue
         target, expected_names = entry
         jar_methods = target_methods(jar, target) if (jar and target) else None
-        for name, desc, is_static in overwrites(dump):
+        for name, desc, is_static in found:
             checked += 1
             expected = expected_names.get(name)
             if expected is None:
