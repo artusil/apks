@@ -42,6 +42,20 @@ jobs:
           # rather than fails, because the natives are not vendored here.
           echo "--- lwjgl offset probe ---"
           python3 veil-vulkan-prototype/tools/probe_lwjgl_offset.py --self-test
+          # Name the crash offsets against the real DLL: 0xe5f5 is ground truth
+          # (the 0.7.0 hs_err named it Java_org_lwjgl_opengl_GL20C_nglGetProgramiv),
+          # 0xe1b7 is the 0.7.9 crash. Report-only - the natives are not vendored.
+          echo "--- lwjgl offset probe against real natives ---"
+          if curl --fail --silent --show-error --location "https://repo.maven.apache.org/maven2/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-windows.jar" -o /tmp/lwjgl/lwjgl-opengl-natives-win.jar; then
+            mkdir -p /tmp/lwjgl/natives-win
+            (cd /tmp/lwjgl/natives-win && unzip -o -q ../lwjgl-opengl-natives-win.jar '*.dll') || true
+            for off in 0xe5f5 0xe1b7; do
+              echo "=== probe lwjgl_opengl.dll+$off ==="
+              python3 veil-vulkan-prototype/tools/probe_lwjgl_offset.py /tmp/lwjgl/natives-win/lwjgl_opengl.dll "$off" || echo "probe failed for $off (report only)"
+            done
+          else
+            echo "natives download failed (report only)"
+          fi
           echo "--- guard layer coverage check ---"
           python3 veil-vulkan-prototype/tools/guard_gl_call_sites.py release/sable-vulkan-v10-vertex-label-experimental.jar
           javac -proc:none -cp '/tmp/veil-stubs:/tmp/lwjgl/*:release/vulkanmod-sable-entity-experimental.jar' -d /tmp/veil-classes veil-vulkan-prototype/src/main/java/veilbridge/*.java veil-vulkan-prototype/src/veil/java/veilbridge/veil/*.java veil-vulkan-prototype/src/veil/java/veilbridge/guard/*.java veil-vulkan-prototype/src/veil/java/foundry/veil/guard/*.java veil-vulkan-prototype/src/sable/java/dev/ryanhcode/sable/guard/*.java veil-vulkan-prototype/src/pack/java/veilbridge/pack/guard/*.java 2>/tmp/veil-errors || { echo "::error::$(tr '\n' ' ' </tmp/veil-errors)"; exit 1; }

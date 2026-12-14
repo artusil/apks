@@ -53,6 +53,10 @@ TARGET_MODIFIERS = {
     # GL30.java:2123 at tag 3.3.3), and these overwrites replace them wholesale.
     "VbGlBufferBindingTargets": {"glBindBufferBase": True, "glBindBufferRange": True},
     "VbGl15BufferSubData": {"glBufferSubData": True},
+    # GL.getCapabilities() is public static (GL.java:225 at tag 3.3.3); the
+    # overwrite rethrows the same IllegalStateException after logging the
+    # caller, so the modifier check pins the same shape as the target.
+    "VbGlNoCapsProbe": {"getCapabilities": True},
 }
 
 # javap prints each method as a header line, then descriptor/flags/annotations.

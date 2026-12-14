@@ -2446,3 +2446,111 @@ behind the UBO path, in the frame after the one 0.7.8 died on.
 - `0.7.9-experimental`, CI `49380219315`, asset 269 970 bytes,
   `2026-12-14T20:05:27Z`:
   https://github.com/artusil/apks/releases/download/veil-gl-bridge-experimental/veil-gl-bridge-experimental.jar
+
+### Test, 0.7.9 - the callback walls are gone; two walls remain, and one has
+### no name at all
+
+The run confirms every part of the 0.7.9 fix and gets further than any run
+before it.
+
+```
+[23:07:47] [main/DEBUG] [veil_gl_bridge/]: loaded: 0.7.9-experimental ...
+            ... 15 client mixins, among them
+            VbVkGlBufferTargets=yes VbGlBufferBindingTargets=yes VbGl15BufferSubData=yes
+```
+
+- `gcr`'s `checkOrCreateUBO` - the call 0.7.8 died on at `glBindBuffer` with
+  `IllegalAccessError` - passes silently through the new binding-target
+  overwrites. `IllegalAccessError` and `NoClassDefFoundError` appear nowhere
+  in the log.
+- `gcr` loads all of its glTF models (`m4a1_main`, `ak74m`, ...) and its
+  heat-map textures. The substitutions fire as designed: `36013 ->
+  6402/5126` (the no-`GL_DEPTH32F_STENCIL8` substitution) and the depth
+  attachment `36128 -> 36096`.
+- Veil starts: `veil init -> 512x288`, `VeilRenderSystem resize -> 1920x1200`,
+  `advanced fbo 925x530 created`, frames are delivered and resized
+  (`veil: frame 278145148 delivered`), the fixed `endFrame` buffer warnings
+  are gone, and the fixed resize tail reads `4305,3228,3229 <- 4`.
+- Startup: `65.4 s` - with fourteen thread pools spinning at max GC during
+  resource loading (Flywheel's, among others; unchanged noise).
+
+Two events remain.
+
+**1. The anonymous no-capabilities call, once per boot.** During
+`RenderSystem.finishInitialization` a task on `CompletableFuture$AsyncSupply`
+calls raw `GL.getCapabilities()` and throws:
+
+```
+java.lang.IllegalStateException: No GLCapabilities instance set for the current thread.
+  at org.lwjgl.opengl.GL.checkCapabilities(GL.java:231)
+  at org.lwjgl.opengl.GL.getCapabilities(GL.java:226)
+  at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+  ... trimmed ...
+  at net.minecraft.client.main.Main.main(Main.java:215)
+```
+
+Minecraft catches it (`Caught error loading resourcepacks, removing all
+selected resourcepacks`), drops every resource pack - the sildurs shader pack
+with them - and re-runs the reload without packs. The same catch appeared in
+0.7.8's log, so this is not new; what is new is understanding why it has no
+name. The same root shows two faces in one boot:
+
+- **Java-form raw calls** (`glGetInteger(int)`, `glGetProgrami`, the array
+  overloads) go through `GL.getCapabilities()` or `GL.getICD()`, and
+  `checkCapabilities` throws the `IllegalStateException` above. Caught or
+  trimmed stacks make it anonymous.
+- **NIO-buffer-form raw calls** (`glGetIntegerv(int, IntBuffer)`,
+  `glGetProgramiv(int, int, IntBuffer)`, ...) skip the Java check and enter
+  the `ngl*` JNI stubs in `lwjgl_opengl.dll`, which resolve the same missing
+  function pointer **natively** and dereference it: an
+  `EXCEPTION_ACCESS_VIOLATION` with the faulting PC *inside the stub*.
+
+**2. The native crash is that second face.** After ~2 s of live frames, mid
+second reload, `EXCEPTION_ACCESS_VIOLATION (0xc0000005)` at
+`[lwjgl_opengl.dll+0xe1b7]` on `pid=4344 tid=12120`. No Java exception
+precedes it in this log - the crash is the wall, not a tail. This is the same
+shape as the 0.6.x crash at `+0xe5f5`, which the 0.7.0 `hs_err` named
+`Java_org_lwjgl_opengl_GL20C_nglGetProgramiv`: a raw NIO-form call reaching a
+stub with no capabilities behind it. `+0xe1b7` sits in the same stub region
+(some `Java_org_lwjgl_opengl_*_ngl*` entry) but has never been named - the
+export probe could not name `+0xe5f5` either, and only the `hs_err` could.
+
+## 0.7.10: the no-capabilities wall gets a name in the log, and the offsets get
+## probed in CI
+
+0.7.10 names both faces instead of guessing at them.
+
+1. **`VbGlNoCapsProbe` overwrites `org.lwjgl.opengl.GL.getCapabilities()`.**
+   Same contract - `capabilitiesTLS` shadow, the same
+   `Checks.CHECKS`-gated `IllegalStateException` with the exact LWJGL message
+   - plus one addition: before throwing, a reflection hop to
+   `veilbridge.VeilGlDiagnostic.noCaps` logs a fresh stack, once per distinct
+   call site. The Java face of the wall becomes a list of named callers in the
+   log; the throw itself is unchanged, so Minecraft's resource-pack catch
+   still works exactly as before. The body names only `java.base`, its own
+   module's types, and the hop - the boot-layer recipe, verified against
+   LWJGL 3.3.3 `GL.java:225-237`.
+2. **CI probes the real DLL.** The workflow now downloads
+   `lwjgl-opengl-3.3.3-natives-windows.jar` and runs
+   `probe_lwjgl_offset.py` against `lwjgl_opengl.dll` for **both** offsets:
+   `+0xe5f5` as ground truth (the 0.7.0 `hs_err` named it
+   `nglGetProgramiv`) and `+0xe1b7`, the 0.7.9 crash. Report-only. If the
+   probe can name `+0xe1b7`, the fix is targeted at one function; if it
+   cannot, the `hs_err` still can.
+
+### Standing request
+
+The `hs_err_pid4344.log` written by this crash - the log says it is at
+`C:\Users\user\...\game\home\NeoForge 1.21.1\hs_err_pid4344.log` - names the
+faulting stub at `+0xe1b7` and the **Java frames of the crashing thread**
+(`tid=12120`), which is exactly the caller that the CI probe cannot provide.
+The 0.7.0 `hs_err` short-circuited four builds of guessing at `+0xe5f5`; this
+one does the same for the last fatal wall.
+
+### What the next log has to show
+
+`loaded: 0.7.10-experimental`, then one
+`[veil_gl_bridge] GL.getCapabilities with no capabilities; caller stack: ...`
+line per raw-GL caller - including the one behind the
+`Caught error loading resourcepacks` - and the CI probe output naming
+`+0xe1b7` (or saying the export table cannot).

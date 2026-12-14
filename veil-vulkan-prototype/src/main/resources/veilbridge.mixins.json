@@ -18,7 +18,8 @@
         "VbMinecraftResizeMarkers",
         "VbVkGlBufferTargets",
         "VbGlBufferBindingTargets",
-        "VbGl15BufferSubData"
+        "VbGl15BufferSubData",
+        "VbGlNoCapsProbe"
     ],
     "injectors": {
         "defaultRequire": 0
