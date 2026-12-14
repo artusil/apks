@@ -48,6 +48,11 @@ TARGET_MODIFIERS = {
     "VbVeilRenderSystemCapabilities": {"getAsBoolean": False},
     # RenderStyle.init() is a plain public instance method (RenderStyle.java:58).
     "VbRenderStyleInit": {"init": False, "free": False},
+    # LWJGL's GL15/GL30 buffer entry points are plain public static methods
+    # (modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL15.java:464,
+    # GL30.java:2123 at tag 3.3.3), and these overwrites replace them wholesale.
+    "VbGlBufferBindingTargets": {"glBindBufferBase": True, "glBindBufferRange": True},
+    "VbGl15BufferSubData": {"glBufferSubData": True},
 }
 
 # javap prints each method as a header line, then descriptor/flags/annotations.

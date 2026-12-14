@@ -2348,3 +2348,95 @@ Still uncovered: DSA (`glTextureParameteri`, `glBlitNamedFramebuffer`,
 - What the next log has to show: `mixin classes present: … VbGlBufferTargets=yes
   VbGlBufferBindingTargets=yes`, then `GL15.glBindBuffer(35390, <id>)` crumbs from
   `gcr` `checkOrCreateUBO`, and no `NoClassDefFoundError`.
+
+## 0.7.9: the callback cannot cross the boot layer
+
+The 0.7.8 log got one step further and hit a new wall on the very first call.
+The mixins applied - the class dump shows `pl:mixin:APP:veilbridge.mixins.json:
+VbGlBufferTargets from mod veil_gl_bridge` on `GL15` - and then `checkOrCreateUBO`
+died with:
+
+```
+java.lang.IllegalAccessError: class org.lwjgl.opengl.GL15 (in module
+org.lwjgl.opengl) cannot access class
+org.spongepowered.asm.mixin.injection.callback.CallbackInfo (in module
+org.spongepowered.mixin) because module org.lwjgl.opengl does not read module
+org.spongepowered.mixin
+  at org.lwjgl.opengl.GL15.glBindBuffer(GL15.java:1310)
+  at com.sheridan.gcr.client.model.BufferedBoneMeshModel.checkOrCreateUBO(:249)
+  at com.sheridan.gcr.client.model.BufferedBoneMeshModel.compile(:211)
+  at com.mojang.blaze3d.systems.RenderSystem.replayQueue(:153)
+```
+
+The stack is the same as 0.7.7's, but the error explains the *layer*, not the
+class. `GL15` and `GL30` arrive through `MC-BOOTSTRAP/org.lwjgl.opengl@3.3.3+5`
+- the boot layer. A boot module reads no mod module, so a `CallbackInfo`
+parameter can never be loaded inside it; the handler's *signature* faults at the
+first call, before any handler body runs. Mixin priority (1001 or otherwise)
+cannot change what a module reads.
+
+That also explains why VulkanMod's `GL15M` looks the way it does. Its overwrite
+bodies reference nothing outside `java.base` (`Class`, `Method`,
+`Thread`), reach mod code through `Class.forName("net.vulkanmod.gl.VkGlBuffer")`
+plus a reflective `Method.invoke`, and wrap failures instead of falling back to
+a direct call - the one direct `invokestatic` in its `catch` is exactly the
+branch that produced 0.7.7's `NoClassDefFoundError`. A boot-loaded class may
+carry merged code that names only `java.base`, and a merged method may not carry
+a mod type in its descriptor or body. `@Inject` is unusable there for the same
+reason in reverse: its callback type lives in `org.spongepowered.mixin`.
+
+### Route at the class the forward already reaches
+
+So the bridge stops fighting over `GL15` and takes the calls one floor lower,
+where VulkanMod already collects them:
+
+- `VbVkGlBufferTargets` - `@Mixin(targets = "net.vulkanmod.gl.VkGlBuffer")`, an
+  ordinary mod class where mixin callbacks work. `GL15M` forwards all nine
+  buffer operations into it reflectively, so handlers at `HEAD` see every call:
+  `glBindBuffer`, `glBufferData` (both forms), `glMapBuffer` (both GL15 map
+  forms - the four-argument one looks up the two-argument method), and
+  `glUnmapBuffer` cancel the VulkanMod body for every target except `35051` /
+  `35052` and hand the call to `VeilGlBufferTargets`; `glDeleteBuffers` drops
+  the local half and lets VulkanMod's delete run, because that method takes
+  every id and never consults a target. With the routing in place, `checkTarget`
+  never throws and `GL15M`'s class-loading trap is unreachable from both ends.
+- `VbGlBufferBindingTargets` - rewritten: `@Overwrite` of
+  `glBindBufferBase(III)V` and `glBindBufferRange(IIIJJ)V` (`GL30M` overwrites
+  only framebuffer, renderbuffer, blit and mipmap methods, so nothing clashes)
+  whose bodies are reflection-only trampolines into
+  `VeilGlBufferTargets.bindBase` / `bindRange`.
+- `VbGl15BufferSubData` - `@Overwrite` of all **eleven**
+  `glBufferSubData` overloads - `ByteBuffer`, the five NIO buffer forms and the
+  five primitive array forms (LWJGL 3.3.3's `GL15.java` has all of them; the
+  "six overloads" count from earlier planning missed the NIO forms) - with the
+  same trampoline. `GL15M` does not forward `glBufferSubData` at all, so the
+  raw body would talk to a GL that is not there; now the bytes land in the
+  local buffers VulkanMod refuses, or in the pixel buffers through VulkanMod's
+  own `glMapBuffer`.
+- `VbGlBufferTargets` - deleted. The `@Inject` shape is not repairable in the
+  boot layer.
+
+Every overwrite body names only `String`, `Class`, `Method` and
+`RuntimeException` - all `java.base` - and hops through the context class
+loader, which sees all mod classes. Nothing in the boot layer names a bridge
+class; nothing in the bridge can fault a boot class.
+
+### Build
+
+- Version `0.7.9-experimental`, 15 client mixins (one deleted, two added).
+- Descriptors read from LWJGL 3.3.3's generated sources
+  (`modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL15.java:464`,
+  `GL30.java:2123`): `glBufferSubData` × 11, `glBindBufferBase(III)V`,
+  `glBindBufferRange(IIIJJ)V`.
+- `guard_overwrites.py` extended with the two new classes; all thirteen
+  overwrites are `public static`, matching the targets.
+- Gates green locally: `guard syntax ok: 750 redirect handlers`,
+  `--check-mixin-list` registers 114 + 8 + 1 + 4 guard mixins.
+
+### What the next log has to show
+
+`loaded: 0.7.9-experimental`, the mixin list with `VbVkGlBufferTargets=yes
+VbGlBufferBindingTargets=yes VbGl15BufferSubData=yes`, then the
+`checkOrCreateUBO` uniform-block work (bind, upload, map) with no
+`IllegalAccessError` and no `NoClassDefFoundError` - and whatever wall sits
+behind the UBO path, in the frame after the one 0.7.8 died on.

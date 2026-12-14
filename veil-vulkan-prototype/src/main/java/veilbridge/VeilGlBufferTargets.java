@@ -1,9 +1,16 @@
 package veilbridge;
 
 import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.DoubleBuffer;
+import java.nio.FloatBuffer;
+import java.nio.IntBuffer;
+import java.nio.LongBuffer;
+import java.nio.ShortBuffer;
 import java.util.Collection;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import net.vulkanmod.gl.VkGlBuffer;
 
 /**
@@ -60,6 +67,27 @@ import net.vulkanmod.gl.VkGlBuffer;
  * trap unreachable, because {@code VkGlBuffer} is never asked about a target it
  * refuses.
  *
+ * <p>0.7.8 proved where the entry point has to be. The first bridge attempt
+ * injected into {@code GL15} itself, and the first call died with
+ *
+ * <pre>
+ *   java.lang.IllegalAccessError: class org.lwjgl.opengl.GL15 (in module
+ *   org.lwjgl.opengl) cannot access class ...CallbackInfo (in module
+ *   org.spongepowered.mixin) because module org.lwjgl.opengl does not read
+ *   module org.spongepowered.mixin
+ * </pre>
+ *
+ * <p>{@code GL15} is loaded by the boot layer, and a boot module reads no mod
+ * module, so a {@code CallbackInfo} parameter can never be loaded there. The
+ * body of an overwrite in that layer may reference nothing outside {@code
+ * java.base} - which is exactly why {@code GL15M} speaks to {@code VkGlBuffer}
+ * through {@code Class.forName}. So the routing happens one floor lower: every
+ * GL15 buffer call already funnels into {@code VkGlBuffer} through
+ * {@code GL15M}, {@code VkGlBuffer} is an ordinary mod class where mixin
+ * callbacks work, and the bridge mixin there cancels the VulkanMod half for
+ * every target VulkanMod refuses and hands it to this class instead. Nothing
+ * in the boot layer names a bridge class; nothing here can fault a boot class.
+ *
  * <p>The one semantic loss is fidelity to the GPU: these buffers are never
  * uploaded anywhere, because VulkanMod has no path for them. A consumer that
  * expects the data to have reached device memory still needs a real Vulkan path.
@@ -70,6 +98,7 @@ public final class VeilGlBufferTargets {
 
     private static final int GL_PIXEL_PACK_BUFFER = 0x88EB;   // 35051
     private static final int GL_PIXEL_UNPACK_BUFFER = 0x88EC; // 35052
+    private static final int GL_WRITE_ONLY = 0x88B9;
 
     /** A buffer that lives only in this layer. */
     private static final class Local {
@@ -180,51 +209,122 @@ public final class VeilGlBufferTargets {
         local.data = ByteBuffer.allocateDirect(bytes);
     }
 
-    /** {@code glBufferSubData}: overwrites the given range of the stored bytes. */
-    public static void subData(int target, long offset, ByteBuffer source) {
+    /**
+     * The shared half of every {@code glBufferSubData} overload: {@code writer}
+     * receives a view of exactly {@code byteLength} bytes at {@code offset}, on
+     * whichever side owns the target. A local target is written in the stored
+     * copy; a pixel target is written through {@link VkGlBuffer#glMapBuffer}, so
+     * the bytes land in VulkanMod's own buffer instead of being dropped - there
+     * is no {@code glBufferSubData} in {@code VkGlBuffer} at all, and the raw
+     * LWJGL body would go straight to a GL that is not there.
+     */
+    public static void subDataView(int target, long offset, int byteLength, Consumer<ByteBuffer> writer) {
         if (!local(target)) {
-            noteOnce("glBufferSubData(" + target + ", " + offset + ") is not emulated by VulkanMod");
+            pixelWrite(target, offset, byteLength, writer);
             return;
         }
         Local local = current("glBufferSubData(" + target + ")", target);
-        if (local == null || source == null) return;
-        if (local.data == null || offset < 0 || offset >= local.data.capacity()) {
-            noteOnce("glBufferSubData(" + target + ") at " + offset + " outside a buffer of "
-                    + (local.data == null ? 0 : local.data.capacity()) + " bytes; dropped");
-            return;
-        }
-        ByteBuffer view = local.data.duplicate();
-        view.position((int) offset);
-        int count = Math.min(source.remaining(), view.remaining());
-        ByteBuffer src = source.duplicate();
-        src.limit(src.position() + count);
-        view.put(src);
+        if (local == null) return;
+        ByteBuffer view = range(local, offset, byteLength);
+        if (view == null) return;
+        writer.accept(view);
     }
 
-    /** {@code glBufferSubData} with an int[] - a uniform block written in place. */
+    /** A write into a VulkanMod pixel buffer, through VulkanMod's own map. */
+    private static void pixelWrite(int target, long offset, int byteLength, Consumer<ByteBuffer> writer) {
+        ByteBuffer mapped;
+        try {
+            mapped = VkGlBuffer.glMapBuffer(target, GL_WRITE_ONLY);
+        } catch (Throwable t) {
+            mapped = null;
+        }
+        if (mapped == null) {
+            noteOnce("glBufferSubData(" + target + ") finds no VulkanMod buffer bound; dropped");
+            return;
+        }
+        try {
+            ByteBuffer view = mapped.duplicate();
+            if (offset < 0 || offset + byteLength > view.capacity()) {
+                noteOnce("glBufferSubData(" + target + ") at " + offset + " for " + byteLength
+                        + " bytes outside a mapped buffer of " + view.capacity() + " bytes; dropped");
+                return;
+            }
+            view.position((int) offset).limit((int) offset + byteLength);
+            writer.accept(view);
+        } finally {
+            VkGlBuffer.glUnmapBuffer(target);
+        }
+    }
+
+    /** {@code glBufferSubData} with a {@code ByteBuffer}. */
+    public static void subData(int target, long offset, ByteBuffer source) {
+        if (source == null) return;
+        subDataView(target, offset, source.remaining(), view -> view.put(source.duplicate()));
+    }
+
+    /** {@code glBufferSubData} with a {@code ShortBuffer}. */
+    public static void subData(int target, long offset, ShortBuffer source) {
+        if (source == null) return;
+        subDataView(target, offset, source.remaining() * Short.BYTES,
+                view -> view.order(ByteOrder.nativeOrder()).asShortBuffer().put(source.duplicate()));
+    }
+
+    /** {@code glBufferSubData} with an {@code IntBuffer}. */
+    public static void subData(int target, long offset, IntBuffer source) {
+        if (source == null) return;
+        subDataView(target, offset, source.remaining() * Integer.BYTES,
+                view -> view.order(ByteOrder.nativeOrder()).asIntBuffer().put(source.duplicate()));
+    }
+
+    /** {@code glBufferSubData} with a {@code LongBuffer}. */
+    public static void subData(int target, long offset, LongBuffer source) {
+        if (source == null) return;
+        subDataView(target, offset, source.remaining() * Long.BYTES,
+                view -> view.order(ByteOrder.nativeOrder()).asLongBuffer().put(source.duplicate()));
+    }
+
+    /** {@code glBufferSubData} with a {@code FloatBuffer}. */
+    public static void subData(int target, long offset, FloatBuffer source) {
+        if (source == null) return;
+        subDataView(target, offset, source.remaining() * Float.BYTES,
+                view -> view.order(ByteOrder.nativeOrder()).asFloatBuffer().put(source.duplicate()));
+    }
+
+    /** {@code glBufferSubData} with a {@code DoubleBuffer}. */
+    public static void subData(int target, long offset, DoubleBuffer source) {
+        if (source == null) return;
+        subDataView(target, offset, source.remaining() * Double.BYTES,
+                view -> view.order(ByteOrder.nativeOrder()).asDoubleBuffer().put(source.duplicate()));
+    }
+
+    /** {@code glBufferSubData} with a {@code short[]} - the array forms LWJGL uploads in native order. */
+    public static void subData(int target, long offset, short[] source) {
+        subDataView(target, offset, source.length * Short.BYTES,
+                view -> view.order(ByteOrder.nativeOrder()).asShortBuffer().put(source));
+    }
+
+    /** {@code glBufferSubData} with an {@code int[]} - a uniform block written in place. */
     public static void subData(int target, long offset, int[] source) {
-        if (!local(target)) {
-            noteOnce("glBufferSubData(int[]) on a VulkanMod target is not emulated");
-            return;
-        }
-        Local local = current("glBufferSubData(" + target + ", int[])", target);
-        if (local == null) return;
-        ByteBuffer view = range(local, offset, source.length * Integer.BYTES);
-        if (view == null) return;
-        view.order(java.nio.ByteOrder.nativeOrder()).asIntBuffer().put(source);
+        subDataView(target, offset, source.length * Integer.BYTES,
+                view -> view.order(ByteOrder.nativeOrder()).asIntBuffer().put(source));
     }
 
-    /** {@code glBufferSubData} with a float[]. */
+    /** {@code glBufferSubData} with a {@code long[]}. */
+    public static void subData(int target, long offset, long[] source) {
+        subDataView(target, offset, source.length * Long.BYTES,
+                view -> view.order(ByteOrder.nativeOrder()).asLongBuffer().put(source));
+    }
+
+    /** {@code glBufferSubData} with a {@code float[]}. */
     public static void subData(int target, long offset, float[] source) {
-        if (!local(target)) {
-            noteOnce("glBufferSubData(float[]) on a VulkanMod target is not emulated");
-            return;
-        }
-        Local local = current("glBufferSubData(" + target + ", float[])", target);
-        if (local == null) return;
-        ByteBuffer view = range(local, offset, source.length * Float.BYTES);
-        if (view == null) return;
-        view.order(java.nio.ByteOrder.nativeOrder()).asFloatBuffer().put(source);
+        subDataView(target, offset, source.length * Float.BYTES,
+                view -> view.order(ByteOrder.nativeOrder()).asFloatBuffer().put(source));
+    }
+
+    /** {@code glBufferSubData} with a {@code double[]}. */
+    public static void subData(int target, long offset, double[] source) {
+        subDataView(target, offset, source.length * Double.BYTES,
+                view -> view.order(ByteOrder.nativeOrder()).asDoubleBuffer().put(source));
     }
 
     /** The slice of a stored buffer that a write covers, or null when it does not fit. */
@@ -259,14 +359,24 @@ public final class VeilGlBufferTargets {
     }
 
     /**
+     * Forgets everything this layer knows about {@code id}: its stored bytes and
+     * every binding that names it. Called from the {@code VkGlBuffer} delete
+     * hook, which then lets VulkanMod's own delete run for the ids it owns -
+     * that half needs no bridge, {@code VkGlBuffer} accepts every id there.
+     */
+    public static void dropLocal(int id) {
+        if (LOCAL.remove(id) != null) {
+            removeBound(id);
+        }
+    }
+
+    /**
      * {@code glDeleteBuffers}. Every id also exists in VulkanMod's table - it is
      * VulkanMod that hands out the ids - so the delete covers both sides, and an
      * id VulkanMod never saw is a no-op there.
      */
     public static void delete(int id) {
-        if (LOCAL.remove(id) != null) {
-            removeBound(id);
-        }
+        dropLocal(id);
         VkGlBuffer.glDeleteBuffers(id);
     }
 
@@ -279,6 +389,18 @@ public final class VeilGlBufferTargets {
     public static void bindBase(int target, int index, int buffer) {
         if (buffer != 0 && LOCAL.containsKey(buffer)) {
             noteOnce("glBindBufferBase(" + target + ", " + index + ") on a local buffer:"
+                    + " the binding is recorded but never reaches a shader");
+        }
+        BOUND.put(target, buffer);
+    }
+
+    /**
+     * {@code glBindBufferRange}: the same binding point as {@code bindBase} for
+     * this layer, because the stored buffers never reach a shader either way.
+     */
+    public static void bindRange(int target, int index, int buffer, long offset, long size) {
+        if (buffer != 0 && LOCAL.containsKey(buffer)) {
+            noteOnce("glBindBufferRange(" + target + ", " + index + ") on a local buffer:"
                     + " the binding is recorded but never reaches a shader");
         }
         BOUND.put(target, buffer);
