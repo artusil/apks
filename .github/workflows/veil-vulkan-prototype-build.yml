@@ -48,10 +48,15 @@ jobs:
           echo "--- lwjgl offset probe against real natives ---"
           if curl --fail --silent --show-error --location "https://repo.maven.apache.org/maven2/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-windows.jar" -o /tmp/lwjgl/lwjgl-opengl-natives-win.jar; then
             mkdir -p /tmp/lwjgl/natives-win
-            (cd /tmp/lwjgl/natives-win && unzip -o -q ../lwjgl-opengl-natives-win.jar '*.dll') || true
+            (cd /tmp/lwjgl/natives-win && unzip -o -q ../lwjgl-opengl-natives-win.jar) || true
+            dll=$(find /tmp/lwjgl/natives-win -name 'lwjgl_opengl.dll' -path '*x64*' | head -1)
+            [ -n "$dll" ] || dll=$(find /tmp/lwjgl/natives-win -name 'lwjgl_opengl.dll' | head -1)
+            if [ -z "$dll" ]; then
+              echo "::notice::probe: no lwjgl_opengl.dll inside the natives jar (extracted: $(find /tmp/lwjgl/natives-win -type f | head -5 | tr '\n' ' '))"
+            fi
             for off in 0xe5f5 0xe1b7; do
               echo "=== probe lwjgl_opengl.dll+$off ==="
-              out=$(python3 veil-vulkan-prototype/tools/probe_lwjgl_offset.py /tmp/lwjgl/natives-win/lwjgl_opengl.dll "$off" 2>&1) || out="probe failed for $off: $out"
+              out=$(python3 veil-vulkan-prototype/tools/probe_lwjgl_offset.py "$dll" "$off" 2>&1) || out="probe failed for $off: $out"
               echo "$out"
               # Annotations are readable through the API even when the log CDN
               # is unreachable; the probe's answer must survive the trip.
