@@ -85,7 +85,7 @@ jobs:
           # InvalidMixinException("STATIC modifier ... does not match the target"). That is
           # how 0.4.0 died on VeilRenderSystem.maxCombinedTextureUnits, so make the build
           # refuse to publish that shape again.
-          python3 veil-vulkan-prototype/tools/guard_overwrites.py '/tmp/veil-classes/veilbridge/veil/*.class'
+          python3 veil-vulkan-prototype/tools/guard_overwrites.py '/tmp/veil-classes/veilbridge/veil/*.class' --lwjgl-jar /tmp/lwjgl/lwjgl-opengl.jar
           echo "--- Veil GlStateManager call-site guard ---"
           # Compiling against stubs cannot show which GlStateManager upload calls Veil
           # actually makes, so 0.4.3 shipped with DynamicBuffer.resize unredirected and

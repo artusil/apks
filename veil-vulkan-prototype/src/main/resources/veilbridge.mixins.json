@@ -19,7 +19,8 @@
         "VbVkGlBufferTargets",
         "VbGlBufferBindingTargets",
         "VbGl15BufferSubData",
-        "VbGlNoCapsProbe"
+        "VbGlNoCapsProbe",
+        "VbGl20ProgramSurface"
     ],
     "injectors": {
         "defaultRequire": 0

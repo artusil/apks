@@ -2554,3 +2554,76 @@ one does the same for the last fatal wall.
 line per raw-GL caller - including the one behind the
 `Caught error loading resourcepacks` - and the CI probe output naming
 `+0xe1b7` (or saying the export table cannot).
+
+### The probe answered before the next run: `+0xe1b7` is `glCreateShader`
+
+The CI probe (run 49387983096) named both offsets against the real
+`lwjgl_opengl.dll`, after one fix to the tool itself: the first run read the
+DLL's 2231 exports and 1139 `.pdata` ranges but placed both offsets in *no*
+function - the JNI stubs are leaf functions with no `RUNTIME_FUNCTION` record
+at all, so the exception table cannot name them. The export table names them:
+stubs sit in contiguous blocks, and the nearest exported address at or below
+the offset is the containing stub.
+
+```
+probe lwjgl_opengl.dll+0xe5f5 = Java_org_lwjgl_opengl_GL20C_nglGetProgramiv__IIJ
+    <leaf stub: nearest preceding export at 0xe5e0, +0x15>
+probe lwjgl_opengl.dll+0xe1b7 = Java_org_lwjgl_opengl_GL20C_glCreateShader
+    <leaf stub: nearest preceding export at 0xe1b0, +0x7>
+```
+
+The `+0xe5f5` answer matches the 0.7.0 `hs_err` ground truth exactly
+(`Java_org_lwjgl_opengl_GL20C_nglGetProgramiv`), which validates the method.
+**The 0.7.9 fatal wall is `GL20C.glCreateShader`** - a raw shader compile
+entering the JNI stub with no capabilities behind it, the same deref-inside-
+the-stub shape as every `+0xe5f5` crash in 0.6.x. The caller still has no
+name (the `hs_err_pid4344.log` would give its Java frames), but the fix does
+not depend on the caller: the whole family it sits in is uncovered.
+
+VulkanMod's GL layer is GL11M/GL14M/GL15M/GL30M - **there is no GL20 mixin**.
+Every raw shader call from any mod - `glCreateShader`, `glShaderSource`,
+`glCompileShader`, `glGetShaderiv`, `glLinkProgram`, `glUniform*`, ... -
+either dies natively in a stub (the `n`-forms and the twenty direct natives)
+or throws `No GLCapabilities` from `GL.getICD()` (the Java forms). The bridge
+covered GL15 buffers and GL30 bindings across 0.7.3-0.7.9; the program family
+is the same wall one layer up.
+
+## 0.7.11: the program layer - eighty-two overwrites at the class the forwards
+## already reach
+
+`GL20 extends GL15` and delegates to `GL20C`, and the natives live in
+`GL20C`, so that is the class every forward already reaches - the 0.7.9
+lesson applied to the shader family.
+
+- **`VbGl20ProgramSurface` overwrites all 82 overloads** of the shader/program
+  family on `org.lwjgl.opengl.GL20C`: create/delete/is for shaders and
+  programs, `glShaderSource` × 4, compile, attach, detach, link, validate,
+  use, the `glGetShader*`/`glGetProgram*` queries and logs × 14,
+  `glGetUniformLocation`/`glGetAttribLocation`/`glBindAttribLocation` × 7,
+  `glGetActiveUniform` × 3, `glGetUniform*` × 8, and the `glUniform*`
+  setters × 30. Signatures are generated from LWJGL 3.3.3's `GL20C.java`, not
+  typed by hand.
+- **`VeilGlProgramTargets`** answers like a driver that compiles everything:
+  handles come from a private counter far above VulkanMod's, sources are
+  stored, `GL_COMPILE_STATUS`/`GL_LINK_STATUS` are true, logs are empty,
+  uniform locations are stable per (program, name), and uniform values are
+  recorded - the payload a later routing into VulkanMod's `VkGlProgram`/
+  `Pipeline` machinery will need. Nothing in the layer calls raw GL.
+- **`guard_overwrites.py --lwjgl-jar`** now verifies every @Overwrite
+  descriptor against the real `lwjgl-opengl-3.3.3.jar` at build time: a typo
+  in any of the 82 signatures fails CI instead of aborting the user's launch.
+  This gate is what makes an 82-method overwrite layer safe to ship untested
+  locally.
+
+The wall this kills is named; the caller behind it is not. If the program
+layer is not the whole fix, the next crash's offset is one CI probe away from
+being named too.
+
+### What the next log has to show
+
+The shipped jar carries both halves - the `getCapabilities` naming probe from
+0.7.10 and the program layer - under version `0.7.11-experimental`:
+`VbGl20ProgramSurface=yes` in the mixin list, no
+`EXCEPTION_ACCESS_VIOLATION` at `+0xe1b7`, `GL.getCapabilities with no
+capabilities; caller stack:` lines naming the ISE callers, and whatever wall
+sits behind a completed shader load.
