@@ -27,8 +27,10 @@ How it is named, without a disassembler
     offset has a name.
 
 So: find the `RUNTIME_FUNCTION` that contains the offset, then take the exported
-name whose address equals that function's begin address. No disassembly, no
-native tooling, deterministic.
+name whose address equals that function's begin address. Leaf JNI stubs that
+only marshal and tail-call carry no `RUNTIME_FUNCTION` record at all; for those
+the tool falls back to the nearest preceding exported address and says so in
+the answer. No disassembly, no native tooling, deterministic.
 
 Usage:
     probe_lwjgl_offset.py <lwjgl_opengl.dll> <offset>[,<offset>...]
@@ -152,8 +154,18 @@ def describe(image: Image, rva: int, exports: dict, functions) -> str:
             span = (begin, end)
             break
     if span is None:
+        # Leaf JNI stubs carry no RUNTIME_FUNCTION record at all - they marshal
+        # and tail-call, so the exception table cannot name them. The export
+        # table still can: the stubs sit in contiguous blocks, so the nearest
+        # exported entry at or below the offset is the containing stub in every
+        # observed build. Reported as a heuristic, not as a range.
+        before = [r for r in exports if r <= rva]
+        if before:
+            nearest = max(before)
+            return (f"offset {rva:#x} = {exports.get(nearest)} "
+                    f"<leaf stub: no .pdata range; nearest preceding export at {nearest:#x}, +{rva - nearest:#x}>")
         raise SystemExit(f"::error::PROBE offset {rva:#x} is in no function "
-                         f"({len(functions)} function ranges read)")
+                         f"({len(functions)} function ranges read) and no export lies below it")
     begin, end = span
     name = exports.get(begin)
     if name is None:
@@ -247,6 +259,13 @@ def self_test() -> int:
         print(f"::error::PROBE self-test failed: {text}")
         return 1
     print(f"probe self-test ok: {text}")
+    # Leaf stubs have no .pdata record: an offset past every range must still
+    # be named by the nearest preceding export, not rejected.
+    leaf = describe(image, 0x1400, image.exports(), image.functions())
+    if "nglBindTexture" not in leaf or "leaf stub" not in leaf:
+        print(f"::error::PROBE self-test failed (leaf fallback): {leaf}")
+        return 1
+    print(f"probe self-test ok: {leaf}")
     return 0
 
 
