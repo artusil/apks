@@ -84,7 +84,7 @@ TARGET_MODIFIERS = {
 
 # javap prints each method as a header line, then descriptor/flags/annotations.
 HEADER = re.compile(r"^  (?P<head>\S[^\n]*\([^\n]*\);)\s*$")
-DESCRIPTOR = re.compile(r"^\s*descriptor: (\S+)\s*$")
+DESCRIPTOR = re.compile(r"^\s*descriptor: (\S+)\s*$", re.MULTILINE)
 
 
 def overwrites(dump):
