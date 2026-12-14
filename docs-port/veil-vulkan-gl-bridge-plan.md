@@ -2440,3 +2440,9 @@ VbGlBufferBindingTargets=yes VbGl15BufferSubData=yes`, then the
 `checkOrCreateUBO` uniform-block work (bind, upload, map) with no
 `IllegalAccessError` and no `NoClassDefFoundError` - and whatever wall sits
 behind the UBO path, in the frame after the one 0.7.8 died on.
+
+### Build, confirmed
+
+- `0.7.9-experimental`, CI `49380219315`, asset 269 970 bytes,
+  `2026-12-14T20:05:27Z`:
+  https://github.com/artusil/apks/releases/download/veil-gl-bridge-experimental/veil-gl-bridge-experimental.jar
