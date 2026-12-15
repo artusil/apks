@@ -54,7 +54,7 @@ jobs:
             if [ -z "$dll" ]; then
               echo "::notice::probe: no lwjgl_opengl.dll inside the natives jar (extracted: $(find /tmp/lwjgl/natives-win -type f | head -5 | tr '\n' ' '))"
             fi
-            for off in 0xe5f5 0xe1b7; do
+            for off in 0xe5f5 0xe1b7 0xfbdd; do
               echo "=== probe lwjgl_opengl.dll+$off ==="
               out=$(python3 veil-vulkan-prototype/tools/probe_lwjgl_offset.py "$dll" "$off" 2>&1) || out="probe failed for $off: $out"
               echo "$out"
