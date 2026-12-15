@@ -340,16 +340,9 @@ public final class VeilGlBufferTargets {
         return view;
     }
 
-    /** {@code glMapBuffer}: the stored bytes from position 0, or null when nothing is bound. */
+    /** {@code glMapBuffer}: the stored bytes from position 0, or an empty window when nothing is bound. */
     public static ByteBuffer map(int target, int access) {
-        if (!local(target)) {
-            return VkGlBuffer.glMapBuffer(target, access);
-        }
-        Local local = LOCAL.get(bound(target));
-        if (local == null || local.data == null) return null;
-        ByteBuffer view = local.data.duplicate().order(local.data.order());
-        view.position(0);
-        return view;
+        return map(target, access, -1L, null);
     }
 
     /** {@code glUnmapBuffer}: always true, because nothing is ever in flight. */
@@ -482,17 +475,10 @@ public final class VeilGlBufferTargets {
     }
 
     /**
-     * {@code glMapBuffer}: a writable window on the stored bytes. A local
-     * buffer maps to its own copy; a pixel target maps through VulkanMod's own
-     * map, exactly like {@link #subDataView} writes it. When the caller gives
-     * no length, the window is the whole store; a store that does not exist
-     * yet is allocated at the requested length (or left empty).
+     * {@code glMapBuffer} with a caller-supplied {@code length} or
+     * {@code old_buffer}: the length wins; both forms share the general
+     * window below.
      */
-    public static ByteBuffer map(int target, int access) {
-        return map(target, access, -1L, null);
-    }
-
-    /** {@code glMapBuffer} with an {@code old_buffer} for reuse. */
     public static ByteBuffer map(int target, int access, ByteBuffer oldBuffer) {
         return map(target, access, -1L, oldBuffer);
     }
@@ -539,15 +525,6 @@ public final class VeilGlBufferTargets {
 
     /** {@code glFlushMappedBufferRange}: the windows above share memory, nothing to flush. */
     public static void flushMapped(int target, long offset, long length) {
-    }
-
-    /** {@code glUnmapBuffer}: a local copy needs no write-back; a pixel target unmaps in VulkanMod. */
-    public static boolean unmap(int target) {
-        if (!local(target)) {
-            VkGlBuffer.glUnmapBuffer(target);
-            return true;
-        }
-        return true;
     }
 
     /** {@code glIsBuffer}: every non-zero id is a buffer to this layer. */
