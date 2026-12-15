@@ -99,6 +99,17 @@ TARGET_MODIFIERS = {
     # GL33C's instancing divisor is a public static native (GL33C.java:681 at
     # tag 3.3.3).
     "VbGlVertexAttribDivisor": ("org.lwjgl.opengl.GL33C", {"glVertexAttribDivisor": True}),
+    # GL15C's upload surface (GL15C.java at tag 3.3.3): data/subdata x23,
+    # map x3, unmap and isBuffer - all public static.
+    "VbGl15BufferDataSurface": ("org.lwjgl.opengl.GL15C", {
+        name: True for name in (
+            "glBufferData glBufferSubData glMapBuffer glUnmapBuffer glIsBuffer"
+        ).split()
+    }),
+    # GL30C's ranged buffer map (GL30C.java at tag 3.3.3) - public static.
+    "VbGl30BufferMapRange": ("org.lwjgl.opengl.GL30C", {
+        name: True for name in ("glMapBufferRange glFlushMappedBufferRange").split()
+    }),
 }
 
 # javap prints each method as a header line, then descriptor/flags/annotations.

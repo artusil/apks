@@ -2698,3 +2698,58 @@ family (draw calls are still absent from VulkanMod's layer and would be the
 next stub) or the replay-queue task finally surfacing in a crash stack. If
 the crash simply moves again, `hs_err_pid*.log` + a CI probe name the next
 wall the same day.
+
+## The wall moved one call further: `+0xdf5c` = `GL15C.nglBufferData`
+
+**0.7.12's test run (log reviewed): the VAO layer worked.** The log shows the
+mesh setup reaching the bridge and being answered:
+
+```
+[veil_gl_bridge] gl: glGenVertexArrays -> 0x71000000
+[veil_gl_bridge] gl: glBindVertexArray 0x71000000
+```
+
+...and the run died natively at `lwjgl_opengl.dll+0xdf5c` - the next call in
+the same upload sequence (`hs_err_pid17164.log`). The CI offset probe names
+it `Java_org_lwjgl_opengl_GL15C_nglBufferData__IJJI` (function
+`0xdf40..0xdf63` - a real export this time, not a bare leaf stub): the raw
+**buffer upload** stub. gcr's uploader does
+`glGenVertexArrays -> glBindVertexArray -> glGenBuffers/glBindBuffer
+-> glBufferData`, and VulkanMod's GL15M covers generation and binding but
+not the raw `glBufferData` path.
+
+| offset | export | wall |
+|---|---|---|
+| `+0xe5f5` | `GL20C_nglGetProgramiv__IIJ` | 0.7.0 |
+| `+0xe1b7` | `GL20C_glCreateShader` | 0.7.9 |
+| `+0xfbdd` | `GL30C_nglGenVertexArrays__IJ` | 0.7.11 |
+| `+0xdf5c` | **`GL15C_nglBufferData__IJJI`** | **0.7.12** |
+
+**0.7.13 closes the upload family at GL15C** - the class where the natives
+live and every forward (GL15 or GL15C) already ends:
+
+- `VbGl15BufferDataSurface` @ GL15C - `glBufferData` x12, `glBufferSubData`
+  x11, `glMapBuffer` x3, `glUnmapBuffer`, `glIsBuffer` (28 overwrites). All
+  feed `VeilGlBufferTargets` - the same store `VbGl15BufferSubData` has fed
+  from GL15 since 0.6.x, now with typed `data` overloads and the map family
+  (`map`/`mapRange` return writable windows on the stored copy; pixel
+  targets map through VulkanMod's own `VkGlBuffer.glMapBuffer`).
+- `VbGl30BufferMapRange` @ GL30C - `glMapBufferRange` x2,
+  `glFlushMappedBufferRange` (the modern mapping form an upload sequence
+  reaches next).
+
+**Mixin hygiene lesson from 0.7.12's log**: two mixins merging into the same
+target class must not share helper names. `VbGlVertexAttribSurface` and
+`VbGl20ProgramSurface` both declared `veil$hop`/`veil$method` on GL20C, and
+Mixin skipped the second copy as an overwrite conflict -
+`Method overwrite conflict for veil$hop in veilbridge.mixins.json:VbGlVertexAttribSurface,
+previously written by veilbridge.veil.VbGl20ProgramSurface` - silently
+routing attribute calls into the program layer. Fixed: every mirror now owns
+its hop name (`veil$hopUpload`, `veil$hopAttr`, `veil$hopMap`).
+
+**What the 0.7.13 log has to show**: `loaded: 0.7.13-experimental`; the
+`+0xdf5c` wall gone; the gcr uploader walking through `glBufferData` into
+the buffer store; and the run reaching the next named spot - the draw family
+(`glDrawElements` and friends are still absent from every layer) or the
+first real frame. If the crash simply moves again, `hs_err_pid*.log` + the
+CI probe name the next wall the same day.

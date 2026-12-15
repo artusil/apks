@@ -26,62 +26,69 @@ import org.spongepowered.asm.mixin.Overwrite;
  * {@code modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL20C.java}
  * and pinned by {@code guard_overwrites.py} against the same release's
  * {@code lwjgl-opengl-3.3.3.jar} at build time.
+ *
+ * <p>The hop helper and its cached field carry unique names
+ * ({@code veil$hopAttr}/{@code veil$methodAttr}) because this mixin and
+ * {@code VbGl20ProgramSurface} merge into the same target class GL20C -
+ * 0.7.12's log showed Mixin skipping the second copy of {@code veil$hop} as
+ * an overwrite conflict and silently routing attribute calls into the
+ * program layer.
  */
 @Mixin(targets = "org.lwjgl.opengl.GL20C", remap = false)
 public class VbGlVertexAttribSurface {
 
-    private static Method veil$method;
+    private static Method veil$methodAttr;
 
     /** {@code glEnableVertexAttribArray(int index)}. */
     @Overwrite
     public static void glEnableVertexAttribArray(int index) {
-        veil$hop("glEnableVertexAttribArray", new Object[]{index});
+        veil$hopAttr("glEnableVertexAttribArray", new Object[]{index});
     }
 
     /** {@code glDisableVertexAttribArray(int index)}. */
     @Overwrite
     public static void glDisableVertexAttribArray(int index) {
-        veil$hop("glDisableVertexAttribArray", new Object[]{index});
+        veil$hopAttr("glDisableVertexAttribArray", new Object[]{index});
     }
 
     /** {@code glVertexAttribPointer(int, int, int, boolean, int, ByteBuffer)}. */
     @Overwrite
     public static void glVertexAttribPointer(int index, int size, int type, boolean normalized, int stride, ByteBuffer pointer) {
-        veil$hop("glVertexAttribPointer", new Object[]{index, size, type, normalized, stride, pointer});
+        veil$hopAttr("glVertexAttribPointer", new Object[]{index, size, type, normalized, stride, pointer});
     }
 
     /** {@code glVertexAttribPointer(int, int, int, boolean, int, long)}. */
     @Overwrite
     public static void glVertexAttribPointer(int index, int size, int type, boolean normalized, int stride, long pointer) {
-        veil$hop("glVertexAttribPointer", new Object[]{index, size, type, normalized, stride, Long.valueOf(pointer)});
+        veil$hopAttr("glVertexAttribPointer", new Object[]{index, size, type, normalized, stride, Long.valueOf(pointer)});
     }
 
     /** {@code glVertexAttribPointer(int, int, int, boolean, int, ShortBuffer)}. */
     @Overwrite
     public static void glVertexAttribPointer(int index, int size, int type, boolean normalized, int stride, ShortBuffer pointer) {
-        veil$hop("glVertexAttribPointer", new Object[]{index, size, type, normalized, stride, pointer});
+        veil$hopAttr("glVertexAttribPointer", new Object[]{index, size, type, normalized, stride, pointer});
     }
 
     /** {@code glVertexAttribPointer(int, int, int, boolean, int, IntBuffer)}. */
     @Overwrite
     public static void glVertexAttribPointer(int index, int size, int type, boolean normalized, int stride, IntBuffer pointer) {
-        veil$hop("glVertexAttribPointer", new Object[]{index, size, type, normalized, stride, pointer});
+        veil$hopAttr("glVertexAttribPointer", new Object[]{index, size, type, normalized, stride, pointer});
     }
 
     /** {@code glVertexAttribPointer(int, int, int, boolean, int, FloatBuffer)}. */
     @Overwrite
     public static void glVertexAttribPointer(int index, int size, int type, boolean normalized, int stride, FloatBuffer pointer) {
-        veil$hop("glVertexAttribPointer", new Object[]{index, size, type, normalized, stride, pointer});
+        veil$hopAttr("glVertexAttribPointer", new Object[]{index, size, type, normalized, stride, pointer});
     }
 
-    private static Object veil$hop(String methodName, Object... args) {
+    private static Object veil$hopAttr(String methodName, Object... args) {
         try {
-            if (veil$method == null) {
-                veil$method = Class.forName("veilbridge.VeilGlVertexArrayTargets", true,
+            if (veil$methodAttr == null) {
+                veil$methodAttr = Class.forName("veilbridge.VeilGlVertexArrayTargets", true,
                                 Thread.currentThread().getContextClassLoader())
                         .getMethod("invoke", new Class<?>[]{String.class, Object[].class});
             }
-            return veil$method.invoke(null, new Object[]{methodName, args});
+            return veil$methodAttr.invoke(null, new Object[]{methodName, args});
         } catch (Throwable t) {
             throw new RuntimeException("[veil-gl-bridge] GL20C." + methodName + " bridge failed", t);
         }

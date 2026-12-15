@@ -406,6 +406,179 @@ public final class VeilGlBufferTargets {
         BOUND.put(target, buffer);
     }
 
+    /**
+     * {@code glBufferData} with a typed NIO buffer: the bytes are copied through
+     * a scratch buffer and stored like the {@code ByteBuffer} form. The typed
+     * forms exist so the GL15C mirror can resolve an exact overload by
+     * signature, the same way {@code subData} does.
+     */
+    public static void data(int target, ShortBuffer source, int usage) {
+        ByteBuffer bytes = ByteBuffer.allocateDirect(source.remaining() * 2).order(source.order());
+        bytes.asShortBuffer().put(source.duplicate());
+        data(target, bytes, usage);
+    }
+
+    /** {@code glBufferData} with an {@code IntBuffer}. */
+    public static void data(int target, IntBuffer source, int usage) {
+        ByteBuffer bytes = ByteBuffer.allocateDirect(source.remaining() * 4).order(source.order());
+        bytes.asIntBuffer().put(source.duplicate());
+        data(target, bytes, usage);
+    }
+
+    /** {@code glBufferData} with a {@code LongBuffer}. */
+    public static void data(int target, LongBuffer source, int usage) {
+        ByteBuffer bytes = ByteBuffer.allocateDirect(source.remaining() * 8).order(source.order());
+        bytes.asLongBuffer().put(source.duplicate());
+        data(target, bytes, usage);
+    }
+
+    /** {@code glBufferData} with a {@code FloatBuffer}. */
+    public static void data(int target, FloatBuffer source, int usage) {
+        ByteBuffer bytes = ByteBuffer.allocateDirect(source.remaining() * 4).order(source.order());
+        bytes.asFloatBuffer().put(source.duplicate());
+        data(target, bytes, usage);
+    }
+
+    /** {@code glBufferData} with a {@code DoubleBuffer}. */
+    public static void data(int target, DoubleBuffer source, int usage) {
+        ByteBuffer bytes = ByteBuffer.allocateDirect(source.remaining() * 8).order(source.order());
+        bytes.asDoubleBuffer().put(source.duplicate());
+        data(target, bytes, usage);
+    }
+
+    /** {@code glBufferData} with a {@code short[]}. */
+    public static void data(int target, short[] source, int usage) {
+        ByteBuffer bytes = ByteBuffer.allocateDirect(source.length * 2);
+        bytes.asShortBuffer().put(source);
+        data(target, bytes, usage);
+    }
+
+    /** {@code glBufferData} with an {@code int[]}. */
+    public static void data(int target, int[] source, int usage) {
+        ByteBuffer bytes = ByteBuffer.allocateDirect(source.length * 4);
+        bytes.asIntBuffer().put(source);
+        data(target, bytes, usage);
+    }
+
+    /** {@code glBufferData} with a {@code long[]}. */
+    public static void data(int target, long[] source, int usage) {
+        ByteBuffer bytes = ByteBuffer.allocateDirect(source.length * 8);
+        bytes.asLongBuffer().put(source);
+        data(target, bytes, usage);
+    }
+
+    /** {@code glBufferData} with a {@code float[]}. */
+    public static void data(int target, float[] source, int usage) {
+        ByteBuffer bytes = ByteBuffer.allocateDirect(source.length * 4);
+        bytes.asFloatBuffer().put(source);
+        data(target, bytes, usage);
+    }
+
+    /** {@code glBufferData} with a {@code double[]}. */
+    public static void data(int target, double[] source, int usage) {
+        ByteBuffer bytes = ByteBuffer.allocateDirect(source.length * 8);
+        bytes.asDoubleBuffer().put(source);
+        data(target, bytes, usage);
+    }
+
+    /**
+     * {@code glMapBuffer}: a writable window on the stored bytes. A local
+     * buffer maps to its own copy; a pixel target maps through VulkanMod's own
+     * map, exactly like {@link #subDataView} writes it. When the caller gives
+     * no length, the window is the whole store; a store that does not exist
+     * yet is allocated at the requested length (or left empty).
+     */
+    public static ByteBuffer map(int target, int access) {
+        return map(target, access, -1L, null);
+    }
+
+    /** {@code glMapBuffer} with an {@code old_buffer} for reuse. */
+    public static ByteBuffer map(int target, int access, ByteBuffer oldBuffer) {
+        return map(target, access, -1L, oldBuffer);
+    }
+
+    /** {@code glMapBuffer} with an explicit {@code length}. */
+    public static ByteBuffer map(int target, int access, long length, ByteBuffer oldBuffer) {
+        if (!local(target)) {
+            return window(pixelMap(target, access), 0L, length);
+        }
+        Local local = current("glMapBuffer(" + target + ")", target);
+        if (local == null) {
+            return ByteBuffer.allocateDirect(0);
+        }
+        int want = length >= 0 ? (int) Math.min(length, Integer.MAX_VALUE) : -1;
+        if (local.data == null || (want >= 0 && local.data.capacity() < want)) {
+            local.data = ByteBuffer.allocateDirect(want >= 0 ? want : 0);
+        }
+        return window(local.data.duplicate(), 0L, length);
+    }
+
+    /**
+     * {@code glMapBufferRange}: the same window as {@link #map}, at
+     * {@code offset} for {@code length} bytes.
+     */
+    public static ByteBuffer mapRange(int target, long offset, long length, int access) {
+        return mapRange(target, offset, length, access, null);
+    }
+
+    /** {@code glMapBufferRange} with an {@code old_buffer} for reuse. */
+    public static ByteBuffer mapRange(int target, long offset, long length, int access, ByteBuffer oldBuffer) {
+        if (!local(target)) {
+            return window(pixelMap(target, access), offset, length);
+        }
+        Local local = current("glMapBufferRange(" + target + ")", target);
+        if (local == null) {
+            return ByteBuffer.allocateDirect(0);
+        }
+        long end = offset + length;
+        if (local.data == null || end > local.data.capacity()) {
+            local.data = ByteBuffer.allocateDirect((int) Math.min(Math.max(end, 0L), Integer.MAX_VALUE));
+        }
+        return window(local.data.duplicate(), offset, length);
+    }
+
+    /** {@code glFlushMappedBufferRange}: the windows above share memory, nothing to flush. */
+    public static void flushMapped(int target, long offset, long length) {
+    }
+
+    /** {@code glUnmapBuffer}: a local copy needs no write-back; a pixel target unmaps in VulkanMod. */
+    public static boolean unmap(int target) {
+        if (!local(target)) {
+            VkGlBuffer.glUnmapBuffer(target);
+            return true;
+        }
+        return true;
+    }
+
+    /** {@code glIsBuffer}: every non-zero id is a buffer to this layer. */
+    public static boolean isBuffer(int buffer) {
+        return buffer != 0;
+    }
+
+    /** A writable view of {@code length} bytes (or the tail) at {@code offset}. */
+    private static ByteBuffer window(ByteBuffer src, long offset, long length) {
+        if (src == null) {
+            return ByteBuffer.allocateDirect(0);
+        }
+        int start = (int) Math.max(0L, Math.min(offset, src.capacity()));
+        int end = length >= 0
+                ? (int) Math.max(start, Math.min(offset + length, src.capacity()))
+                : src.capacity();
+        ByteBuffer view = src.duplicate();
+        view.position(start).limit(end);
+        return view.slice();
+    }
+
+    /** A VulkanMod pixel buffer through its own map, or null when there is none. */
+    private static ByteBuffer pixelMap(int target, int access) {
+        try {
+            return VkGlBuffer.glMapBuffer(target, access);
+        } catch (Throwable t) {
+            noteOnce("glMapBuffer(" + target + ") finds no VulkanMod buffer bound; an empty window is returned");
+            return null;
+        }
+    }
+
     private static void noteOnce(String message) {
         if (NOTES.add(message)) {
             VeilGlShim.hint(message);

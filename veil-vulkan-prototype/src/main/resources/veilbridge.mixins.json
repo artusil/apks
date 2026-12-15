@@ -23,7 +23,9 @@
         "VbGl20ProgramSurface",
         "VbGlVertexArraySurface",
         "VbGlVertexAttribSurface",
-        "VbGlVertexAttribDivisor"
+        "VbGlVertexAttribDivisor",
+        "VbGl15BufferDataSurface",
+        "VbGl30BufferMapRange"
     ],
     "injectors": {
         "defaultRequire": 0

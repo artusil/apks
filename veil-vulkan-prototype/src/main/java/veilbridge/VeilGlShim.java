@@ -1142,7 +1142,7 @@ public final class VeilGlShim {
     // So the bridge now announces itself once at class load, with the version and
     // the revision, and counts its mixin configs. Anything missing from the log is
     // then a fact about the run rather than about the reporting.
-    public static final String VERSION = "0.7.12-experimental";
+    public static final String VERSION = "0.7.13-experimental";
 
     static {
         System.out.println("[veil_gl_bridge] loaded: " + VERSION
@@ -1179,6 +1179,8 @@ public final class VeilGlShim {
                 "veilbridge.veil.VbGlVertexArraySurface",
                 "veilbridge.veil.VbGlVertexAttribSurface",
                 "veilbridge.veil.VbGlVertexAttribDivisor",
+                "veilbridge.veil.VbGl15BufferDataSurface",
+                "veilbridge.veil.VbGl30BufferMapRange",
         };
         StringBuilder line = new StringBuilder("[veil_gl_bridge] mixin classes present:");
         for (String marker : markers) {
