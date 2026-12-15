@@ -80,6 +80,25 @@ TARGET_MODIFIERS = {
             "glUniformMatrix2fv glUniformMatrix3fv glUniformMatrix4fv"
         ).split()
     }),
+    # GL20C's attribute pointer surface (GL20C.java at tag 3.3.3): two public
+    # static natives and five public static pointer overloads.
+    "VbGlVertexAttribSurface": ("org.lwjgl.opengl.GL20C", {
+        name: True for name in (
+            "glEnableVertexAttribArray glDisableVertexAttribArray glVertexAttribPointer"
+        ).split()
+    }),
+    # GL30C's vertex-array objects and integer attribute pointers
+    # (GL30C.java at tag 3.3.3) - all public static, five names, twelve
+    # overloads.
+    "VbGlVertexArraySurface": ("org.lwjgl.opengl.GL30C", {
+        name: True for name in (
+            "glGenVertexArrays glDeleteVertexArrays glBindVertexArray glIsVertexArray "
+            "glVertexAttribIPointer"
+        ).split()
+    }),
+    # GL33C's instancing divisor is a public static native (GL33C.java:681 at
+    # tag 3.3.3).
+    "VbGlVertexAttribDivisor": ("org.lwjgl.opengl.GL33C", {"glVertexAttribDivisor": True}),
 }
 
 # javap prints each method as a header line, then descriptor/flags/annotations.

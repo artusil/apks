@@ -20,7 +20,10 @@
         "VbGlBufferBindingTargets",
         "VbGl15BufferSubData",
         "VbGlNoCapsProbe",
-        "VbGl20ProgramSurface"
+        "VbGl20ProgramSurface",
+        "VbGlVertexArraySurface",
+        "VbGlVertexAttribSurface",
+        "VbGlVertexAttribDivisor"
     ],
     "injectors": {
         "defaultRequire": 0

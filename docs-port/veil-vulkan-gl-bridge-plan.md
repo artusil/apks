@@ -2627,3 +2627,74 @@ The shipped jar carries both halves - the `getCapabilities` naming probe from
 `EXCEPTION_ACCESS_VIOLATION` at `+0xe1b7`, `GL.getCapabilities with no
 capabilities; caller stack:` lines naming the ISE callers, and whatever wall
 sits behind a completed shader load.
+
+## The wall moved one call further: `+0xfbdd` = `GL30C.nglGenVertexArrays`
+
+**0.7.11's test run (log reviewed): the program layer worked.**
+`loaded: 0.7.11-experimental`; the IllegalAccessError wall and the `+0xe1b7`
+wall are both gone; gcr loaded **all** its glTF models and heat-map textures
+(m4a1, ak74m, m203, stanag_mag, acog, ...), the attachment substitutions
+fired (36013->6402/5126, 36128->36096), the resize harness passed
+(925x530 -> 1920x1200). Game took 68.3 s to start - almost all of it in the
+vertex/pixel shader compile-stall after `Blaze3d: Backend: vulkan_mod`.
+
+**The wall moved one call along the same raw-GL mesh setup:**
+`EXCEPTION_ACCESS_VIOLATION` at `lwjgl_opengl.dll+0xfbdd`, tid=19036, during
+the second resource reload while gcr's `GltfModelLoader` workers were still
+loading models (`hs_err_pid13060.log`). The CI offset probe names it the same
+way it named `+0xe1b7`:
+
+| offset | export |
+|---|---|
+| `+0xe5f5` | `Java_org_lwjgl_opengl_GL20C_nglGetProgramiv__IIJ` (0.7.0 wall) |
+| `+0xe1b7` | `Java_org_lwjgl_opengl_GL20C_glCreateShader` (0.7.9 wall) |
+| `+0xfbdd` | **`Java_org_lwjgl_opengl_GL30C_nglGenVertexArrays__IJ` (0.7.11 wall)** |
+
+Same stub-deref shape as every wall before: no `GLCapabilities` on the thread
+-> the NIO form `glGenVertexArrays(IntBuffer)` walks into the JNI stub.
+VulkanMod's GL layer (GL11M/GL14M/GL15M/GL30M) covers framebuffer and buffer
+families only - **vertex-array objects and attribute pointers are nowhere in
+it**.
+
+**0.7.12 closes the whole mesh-setup family at once** (the sequence that
+follows VAO generation in every raw-GL loader), all three mirrors forwarding
+to `VeilGlVertexArrayTargets.invoke` - synthetic VAO names from
+`0x71000000`, bound-array tracking, per-slot enable/pointer/divisor records:
+
+- `VbGlVertexArraySurface` @ GL30C - `glGenVertexArrays` x3,
+  `glDeleteVertexArrays` x3, `glBindVertexArray`, `glIsVertexArray`,
+  `glVertexAttribIPointer` x4 (12 overwrites)
+- `VbGlVertexAttribSurface` @ GL20C - `glEnableVertexAttribArray`,
+  `glDisableVertexAttribArray`, `glVertexAttribPointer` x5 (7 overwrites)
+- `VbGlVertexAttribDivisor` @ GL33C - `glVertexAttribDivisor` (1)
+
+The value-setters (`glVertexAttrib4f` family) stay out - no evidence yet; the
+probe names any straggler cheaply.
+
+**The naming probe also named the IllegalStateException callers** (its
+purpose):
+
+1. `GlCompat.<clinit>(GlCompat.java:28)` from
+   `RenderSystem.handler$cck000$flywheel$onInitRenderer` - Flywheel's own
+   capability probe at init; it catches and self-disables ("default Flywheel
+   backends will be disabled"). Not a bridge failure.
+2. An anonymous task at `RenderSystem.replayQueue:153`, invoked from
+   `Minecraft.finishInitialization:648` (main thread) - the caller line
+   behind "Caught error loading resourcepacks, removing all selected
+   resourcepacks", which drops the sildurs pack. The task's own frame is
+   still invisible even in the fresh stack (the probe tail shows only
+   `AsyncSupply.run` -> `replayQueue:153`), so naming it must wait for the
+   `hs_err` stack or a probe.
+3. The same replay task shape also fires from `Window.flipFrame:144` ->
+   `updateDisplay` -> `runTick` - the error queue replays on every frame
+   flip; the task runs repeatedly, not just at init.
+
+### What the 0.7.12 log has to show
+
+`loaded: 0.7.12-experimental`; the `+0xfbdd` wall gone; `gl:
+glBindVertexArray 0x7100000x` / `gl: glGenVertexArrays` lines from the gcr
+model loads; and the run advancing to the NEXT named spot - either the draw
+family (draw calls are still absent from VulkanMod's layer and would be the
+next stub) or the replay-queue task finally surfacing in a crash stack. If
+the crash simply moves again, `hs_err_pid*.log` + a CI probe name the next
+wall the same day.
