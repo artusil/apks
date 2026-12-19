@@ -2818,3 +2818,71 @@ shutdown, so it is less critical than the reload-time shader wall.
 resource reload compiling through `nglShaderSource` without dying; and the
 run reaching the next named spot - `+0xdeed` at `Stopping!`, or the first
 real frame before it.
+
+## 0.7.14: verified - the shader family is sealed, and the shutdown wall was the buffer delete all along
+
+The 0.7.14 test log (two parts, the client log run one) confirms the version
+cleanly, and names the next wall exactly where 0.7.13's inventory said raw
+twins leak.
+
+**What the log showed, in order**:
+
+- `loaded: 0.7.14-experimental` (the log prints the Minecraft dir path where
+  the token is - `0.7.14-experimental\crash-reports`).
+- `0.7.13 GL bridge: the no-capabilities injector refused injection (5
+  classes)` - the same debug-level inventory as 0.7.13: the boot-layer
+  natives are the sealed hop hosts, not targets.
+- **The shader family answered through the bridge for the first time**: gcr's
+  five shaders compiled through `nglShaderSource` and its siblings without
+  dying - `MuzzleFlashEnvShader` (programId 1879048195, vaoId 1895825408,
+  vboId 2), `FabulousMergeDepth` (vboId 3), `ScopeView`, `IrisGunPost`
+  (vboId 5), `DepthCopy` (vboId 6), plus `ShaderManager` creating
+  `rendertype_entity_translucent` and `IrisGunPost$uniforms` via GlStateManager.
+  `+0xe26c` never fired. **The shader wall is closed.**
+- `Game took 49.051 seconds to start` - the longest successful run yet, all
+  the way to `Stopping!` (the user closed the game).
+- The only crash in the log is at shutdown: `EXCEPTION_ACCESS_VIOLATION
+  (0xc0000005) ... C [lwjgl_opengl.dll+0xdeed]`, the CI offset probe's
+  `GL15C_nglDeleteBuffers__IJ` - **`+0xdeed`, the buffer delete, exactly the
+  wall 0.7.13 named and 0.7.15 was planned for.**
+
+**Two noise items that are not walls** (for the backlog, not this thread):
+`RenderSystem.replayQueue -> GL.getCapabilities` prints its
+`VbGlNoCapsProbe` refusals when resource packs reload (the reload itself
+recovers, twice in the log), and Veil's `Unsupported Uniform Type: 0x0000`
+x6 is the known dual-answer behavior of the GL20C surface. The `2 errors`
+common-setup noise from createbigcannons/create_dragons_plus is the same as
+0.7.13's.
+
+## 0.7.15: the buffer family's raw twins
+
+The delete wall is the shader wall's twin one family earlier. The class-file
+evidence is exact: `GL15M`'s constant pool names `org.lwjgl.opengl.GL15`,
+not `GL15C` - VulkanMod patches the compat class whose gl forms delegate
+into `GL15C`, so every caller that uses the core class lands on the JNI
+stubs with no capabilities behind them. The gl convenience overloads on both
+classes funnel into those stubs, so sealing the natives seals the family
+above them.
+
+- `VbGl15BufferRawSurface` (new, GL15C, 9 overwrites): `glBindBuffer` (the
+  family's one native-direct bind) plus the eight `ngl` twins -
+  `nglGenBuffers`, `nglDeleteBuffers`, `nglBufferData`, `nglBufferSubData`,
+  `nglGetBufferSubData`, `nglMapBuffer`, `nglGetBufferParameteriv`,
+  `nglGetBufferPointerv`. `glIsBuffer` and `glUnmapBuffer`, the other two
+  native directs, are sealed since 0.7.12. The hop helper carries a unique
+  name (`veil$hopRaw`).
+- `VeilGlBufferTargets` - the raw handlers wrap the caller's pointers
+  (`memIntBuffer`/`memByteBuffer` over the raw addresses, a zero address is
+  ignored) and terminate in the same stored-copy store the gl forms have
+  used since 0.7.12: `gen` mints ids from `VkGlBuffer`, `delete` drops the
+  local half and cleans VulkanMod's table, `dataRaw`/`subDataRaw` feed the
+  upload paths, `getSubData` copies back out (stored copy or VulkanMod's own
+  mapped pixels), `mapAddress` returns the mapped window's address so raw
+  writes land in the right bytes, `bufferParameter` answers size and usage
+  from the stored copy. The handlers never call back into `GL15C`, so a raw
+  twin cannot recurse into itself through a gl form.
+
+**What the 0.7.15 log has to show**: `loaded: 0.7.15-experimental`; the run
+reaching `Stopping!` and shutting down without a crash - or the next named
+spot, if a wall in another family fires first (the VAO family's raw twins,
+`nglGenVertexArrays` and friends, are the likeliest).

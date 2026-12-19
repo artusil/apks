@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import net.vulkanmod.gl.VkGlBuffer;
+import org.lwjgl.system.MemoryUtil;
 
 /**
  * The buffer targets VulkanMod emulates, and the ones it does not.
@@ -92,6 +93,15 @@ import net.vulkanmod.gl.VkGlBuffer;
  * uploaded anywhere, because VulkanMod has no path for them. A consumer that
  * expects the data to have reached device memory still needs a real Vulkan path.
  * The data is correct in Java, which is one step further than the crash.
+ *
+ * <p>0.7.14's test proved the raw half of the same story. The shader family's
+ * raw twins were sealed and the game reached {@code Stopping!} for the first
+ * time - and the shutdown then died inside
+ * {@code Java_org_lwjgl_opengl_GL15C_nglDeleteBuffers__IJ}. VulkanMod's
+ * {@code GL15M} patches {@code GL15} only, so the whole gl convenience layer
+ * above {@code GL15C}'s natives is open whenever a caller uses the core class
+ * directly. The raw entry handlers at the bottom of this class close that for
+ * the buffer family: raw pointers in, the same stored-copy semantics out.
  */
 public final class VeilGlBufferTargets {
     private VeilGlBufferTargets() {}
@@ -99,12 +109,17 @@ public final class VeilGlBufferTargets {
     private static final int GL_PIXEL_PACK_BUFFER = 0x88EB;   // 35051
     private static final int GL_PIXEL_UNPACK_BUFFER = 0x88EC; // 35052
     private static final int GL_WRITE_ONLY = 0x88B9;
+    private static final int GL_READ_ONLY = 0x88B8;
+    private static final int GL_BUFFER_SIZE = 0x8764;
+    private static final int GL_BUFFER_USAGE = 0x8765;
 
     /** A buffer that lives only in this layer. */
     private static final class Local {
         ByteBuffer data;
         /** The target of the last bind, so a bare {@code glBufferData} finds it. */
         int target;
+        /** The usage of the last upload, so {@code glGetBufferParameteriv} can answer. */
+        int usage;
     }
 
     /** Buffers VulkanMod refuses, by id. */
@@ -195,6 +210,7 @@ public final class VeilGlBufferTargets {
         copy.put(source.duplicate());
         copy.flip();
         local.data = copy;
+        local.usage = usage;
     }
 
     /** {@code glBufferData} with a size only: the storage exists, the contents do not. */
@@ -207,6 +223,7 @@ public final class VeilGlBufferTargets {
         if (local == null) return;
         int bytes = (int) Math.max(0, Math.min(size, Integer.MAX_VALUE));
         local.data = ByteBuffer.allocateDirect(bytes);
+        local.usage = usage;
     }
 
     /**
@@ -376,6 +393,134 @@ public final class VeilGlBufferTargets {
     private static void removeBound(int id) {
         Collection<Integer> targets = BOUND.values();
         targets.removeIf(candidate -> candidate == id);
+    }
+
+    // ------------------------------------------------------------------
+    // The raw entry half: nglDeleteBuffers and its seven siblings, plus the
+    // native glBindBuffer. 0.7.14's test proved the shape one family earlier:
+    // VulkanMod's GL15M patches org.lwjgl.opengl.GL15 only (its constant pool
+    // names that class, not GL15C), so every caller that reaches GL15C lands
+    // on a JNI stub with no capabilities behind it. The raw twins die inside
+    // the DLL - CVE-2025-34272, and at shutdown 0.7.14 died at
+    // nglDeleteBuffers(+0xdeed) while Stopping!. Sealing the ngl natives
+    // seals the whole family above them: every gl convenience overload, on
+    // GL15 and GL15C alike, funnels into these eight. The handlers here are
+    // terminal - they never call back into GL15C - so a raw twin cannot
+    // recurse into itself through a gl form.
+    // ------------------------------------------------------------------
+
+    /**
+     * {@code nglGenBuffers}: ids come from {@link VkGlBuffer}, the one source
+     * every later bind understands, and the caller's array is filled through a
+     * wrapped view of its raw pointer.
+     */
+    public static void gen(int n, long buffers) {
+        if (buffers == 0 || n <= 0) return;
+        IntBuffer out = MemoryUtil.memIntBuffer(buffers, n);
+        for (int i = 0; i < n; i++) {
+            out.put(i, VkGlBuffer.glGenBuffers());
+        }
+    }
+
+    /**
+     * {@code nglDeleteBuffers}: the delete each id would have seen as a gl
+     * call - the local half dropped, VulkanMod's table cleaned - read out of
+     * the caller's raw array.
+     */
+    public static void delete(int n, long buffers) {
+        if (buffers == 0 || n <= 0) return;
+        IntBuffer ids = MemoryUtil.memIntBuffer(buffers, n);
+        for (int i = 0; i < n; i++) {
+            delete(ids.get(i));
+        }
+    }
+
+    /** {@code nglBufferData}: a null data pointer is the size-only upload. */
+    public static void dataRaw(int target, long size, long data, int usage) {
+        if (data == 0) {
+            data(target, size, usage);
+            return;
+        }
+        data(target, MemoryUtil.memByteBuffer(data, (int) Math.max(0, Math.min(size, Integer.MAX_VALUE))), usage);
+    }
+
+    /** {@code nglBufferSubData}: the caller's bytes at the raw pointer. */
+    public static void subDataRaw(int target, long offset, long size, long data) {
+        if (data == 0 || size <= 0) return;
+        subData(target, offset, MemoryUtil.memByteBuffer(data, (int) Math.min(size, Integer.MAX_VALUE)));
+    }
+
+    /**
+     * {@code nglGetBufferSubData}: the stored copy, or VulkanMod's own mapped
+     * pixels, written back into the caller's raw array.
+     */
+    public static void getSubData(int target, long offset, long size, long data) {
+        if (data == 0 || size < 0) return;
+        int length = (int) Math.min(size, Integer.MAX_VALUE);
+        ByteBuffer dst = MemoryUtil.memByteBuffer(data, length);
+        if (!local(target)) {
+            ByteBuffer mapped = pixelMap(target, GL_READ_ONLY);
+            if (mapped == null) return;
+            try {
+                if (offset < 0 || offset + length > mapped.capacity()) {
+                    noteOnce("glGetBufferSubData(" + target + ") at " + offset + " for " + length
+                            + " bytes outside a mapped buffer of " + mapped.capacity() + " bytes; dropped");
+                    return;
+                }
+                ByteBuffer src = mapped.duplicate();
+                src.position((int) offset).limit((int) offset + length);
+                dst.put(src);
+            } finally {
+                VkGlBuffer.glUnmapBuffer(target);
+            }
+            return;
+        }
+        Local local = current("glGetBufferSubData(" + target + ")", target);
+        if (local == null) return;
+        if (local.data == null || offset < 0 || offset + length > local.data.capacity()) {
+            noteOnce("glGetBufferSubData(" + target + ") at " + offset + " for " + length
+                    + " bytes outside a buffer of " + (local.data == null ? 0 : local.data.capacity())
+                    + " bytes; dropped");
+            return;
+        }
+        ByteBuffer src = local.data.duplicate();
+        src.position((int) offset).limit((int) offset + length);
+        dst.put(src);
+    }
+
+    /**
+     * {@code nglMapBuffer}: the address of the same window the gl form hands
+     * out as a buffer, so raw-twin writes land in the stored copy.
+     */
+    public static long mapAddress(int target, int access) {
+        return MemoryUtil.memAddress(map(target, access));
+    }
+
+    /**
+     * {@code nglGetBufferParameteriv}: what the stored copy knows - its size
+     * and its recorded usage; every other pname answers 0.
+     */
+    public static void bufferParameter(int target, int pname, long params) {
+        if (params == 0) return;
+        int value = 0;
+        if (pname == GL_BUFFER_SIZE || pname == GL_BUFFER_USAGE) {
+            Integer id = BOUND.get(target);
+            Local local = id == null ? null : LOCAL.get(id);
+            if (local != null && local.data != null) {
+                value = pname == GL_BUFFER_SIZE ? local.data.capacity() : local.usage;
+            }
+        }
+        MemoryUtil.memIntBuffer(params, 1).put(0, value);
+    }
+
+    /**
+     * {@code nglGetBufferPointerv}: always 0 - this layer maps by window, and
+     * the honest pointer is the one {@code nglMapBuffer} just minted for the
+     * caller, never a stale one from a store that moves.
+     */
+    public static void bufferPointer(int target, int pname, long params) {
+        if (params == 0) return;
+        MemoryUtil.memPutLong(params, 0L);
     }
 
     /** {@code glBindBufferBase}: no VulkanMod counterpart, so say so once per target. */

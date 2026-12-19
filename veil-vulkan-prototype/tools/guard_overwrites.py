@@ -115,6 +115,17 @@ TARGET_MODIFIERS = {
             "glBufferData glBufferSubData glMapBuffer glUnmapBuffer glIsBuffer"
         ).split()
     }),
+    # GL15C's raw entry half (GL15C.java at tag 3.3.3): the native-direct bind
+    # plus the eight ngl twins the gl overloads above funnel into. 0.7.14's
+    # test died at nglDeleteBuffers(+0xdeed) during Stopping! - VulkanMod's
+    # GL15M patches GL15, not GL15C, so the raw stubs stay reachable. Sealing
+    # the natives seals the whole family on both classes.
+    "VbGl15BufferRawSurface": ("org.lwjgl.opengl.GL15C", {
+        name: True for name in (
+            "glBindBuffer nglGenBuffers nglDeleteBuffers nglBufferData nglBufferSubData "
+            "nglGetBufferSubData nglMapBuffer nglGetBufferParameteriv nglGetBufferPointerv"
+        ).split()
+    }),
     # GL30C's ranged buffer map (GL30C.java at tag 3.3.3) - public static.
     "VbGl30BufferMapRange": ("org.lwjgl.opengl.GL30C", {
         name: True for name in ("glMapBufferRange glFlushMappedBufferRange").split()
