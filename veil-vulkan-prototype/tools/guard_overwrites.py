@@ -62,8 +62,10 @@ TARGET_MODIFIERS = {
     # overwrite rethrows the same IllegalStateException after logging the
     # caller, so the modifier check pins the same shape as the target.
     "VbGlNoCapsProbe": ("org.lwjgl.opengl.GL", {"getCapabilities": True}),
-    # The GL20 shader/program surface: 82 overloads, every one public static
-    # (GL20C.java at tag 3.3.3). Descriptors are verified against the real jar.
+    # The GL20 shader/program surface: 111 overloads - the 82 gl forms, the
+    # 4 glGetActiveAttrib forms and the 25 raw ngl twins (0.7.14) - every one
+    # public static (GL20C.java at tag 3.3.3). Descriptors are verified
+    # against the real jar.
     "VbGl20ProgramSurface": ("org.lwjgl.opengl.GL20C", {
         name: True for name in (
             "glCreateShader glDeleteShader glIsShader glShaderSource glCompileShader "
@@ -72,12 +74,19 @@ TARGET_MODIFIERS = {
             "glGetShaderiv glGetShaderi glGetProgramiv glGetProgrami "
             "glGetShaderInfoLog glGetProgramInfoLog glGetShaderSource glGetAttachedShaders "
             "glGetUniformLocation glGetAttribLocation glBindAttribLocation "
-            "glGetActiveUniform glGetUniformfv glGetUniformf glGetUniformiv glGetUniformi "
+            "glGetActiveUniform glGetActiveAttrib glGetUniformfv glGetUniformf glGetUniformiv glGetUniformi "
             "glUniform1f glUniform2f glUniform3f glUniform4f "
             "glUniform1i glUniform2i glUniform3i glUniform4i "
             "glUniform1fv glUniform2fv glUniform3fv glUniform4fv "
             "glUniform1iv glUniform2iv glUniform3iv glUniform4iv "
-            "glUniformMatrix2fv glUniformMatrix3fv glUniformMatrix4fv"
+            "glUniformMatrix2fv glUniformMatrix3fv glUniformMatrix4fv "
+            "nglShaderSource nglGetShaderiv nglGetProgramiv "
+            "nglGetShaderInfoLog nglGetProgramInfoLog nglGetShaderSource nglGetAttachedShaders "
+            "nglGetUniformLocation nglGetAttribLocation nglBindAttribLocation "
+            "nglGetActiveUniform nglGetActiveAttrib nglGetUniformfv nglGetUniformiv "
+            "nglUniform1fv nglUniform2fv nglUniform3fv nglUniform4fv "
+            "nglUniform1iv nglUniform2iv nglUniform3iv nglUniform4iv "
+            "nglUniformMatrix2fv nglUniformMatrix3fv nglUniformMatrix4fv"
         ).split()
     }),
     # GL20C's attribute pointer surface (GL20C.java at tag 3.3.3): two public

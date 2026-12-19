@@ -532,6 +532,188 @@ public class VbGl20ProgramSurface {
         veil$hop("glGetShaderSource", new Object[]{shader, length, source});
     }
 
+    /** {@code glGetActiveAttrib(int program, int index, IntBuffer length, IntBuffer size, IntBuffer type, ByteBuffer name)}. */
+    @Overwrite
+    public static void glGetActiveAttrib(int program, int index, IntBuffer length, IntBuffer size, IntBuffer type, ByteBuffer name) {
+        veil$hop("glGetActiveAttrib", new Object[]{program, index, length, size, type, name});
+    }
+
+    /** {@code glGetActiveAttrib(int program, int index, int maxLength, IntBuffer size, IntBuffer type)}. */
+    @Overwrite
+    public static String glGetActiveAttrib(int program, int index, int maxLength, IntBuffer size, IntBuffer type) {
+        return (String) veil$hop("glGetActiveAttrib", new Object[]{program, index, maxLength, size, type});
+    }
+
+    /** {@code glGetActiveAttrib(int program, int index, IntBuffer size, IntBuffer type)}. */
+    @Overwrite
+    public static String glGetActiveAttrib(int program, int index, IntBuffer size, IntBuffer type) {
+        return (String) veil$hop("glGetActiveAttrib", new Object[]{program, index, size, type});
+    }
+
+    /** {@code glGetActiveAttrib(int program, int index, int[] length, int[] size, int[] type, ByteBuffer name)}. */
+    @Overwrite
+    public static void glGetActiveAttrib(int program, int index, int[] length, int[] size, int[] type, ByteBuffer name) {
+        veil$hop("glGetActiveAttrib", new Object[]{program, index, length, size, type, name});
+    }
+
+    /*
+     * 0.7.14: the raw twins. Mods call the ngl entry points directly - that is
+     * how the +0xe26c wall happened (Java_org_lwjgl_opengl_GL20C_nglShaderSource__IIJJ,
+     * at a resource reload) - and every ngl stub dies without capabilities
+     * exactly like the gl forms did. Each twin forwards its own name; the veil
+     * layer wraps the raw addresses and answers through the very same handlers
+     * the gl forms use.
+     */
+
+    /** {@code nglShaderSource(int shader, int count, long strings, long length)} - the +0xe26c wall. */
+    @Overwrite
+    public static void nglShaderSource(int shader, int count, long strings, long length) {
+        veil$hop("nglShaderSource", new Object[]{shader, count, strings, length});
+    }
+
+    /** {@code nglUniform1fv(int location, int count, long value)}. */
+    @Overwrite
+    public static void nglUniform1fv(int location, int count, long value) {
+        veil$hop("nglUniform1fv", new Object[]{location, count, value});
+    }
+
+    /** {@code nglUniform2fv(int location, int count, long value)}. */
+    @Overwrite
+    public static void nglUniform2fv(int location, int count, long value) {
+        veil$hop("nglUniform2fv", new Object[]{location, count, value});
+    }
+
+    /** {@code nglUniform3fv(int location, int count, long value)}. */
+    @Overwrite
+    public static void nglUniform3fv(int location, int count, long value) {
+        veil$hop("nglUniform3fv", new Object[]{location, count, value});
+    }
+
+    /** {@code nglUniform4fv(int location, int count, long value)}. */
+    @Overwrite
+    public static void nglUniform4fv(int location, int count, long value) {
+        veil$hop("nglUniform4fv", new Object[]{location, count, value});
+    }
+
+    /** {@code nglUniform1iv(int location, int count, long value)}. */
+    @Overwrite
+    public static void nglUniform1iv(int location, int count, long value) {
+        veil$hop("nglUniform1iv", new Object[]{location, count, value});
+    }
+
+    /** {@code nglUniform2iv(int location, int count, long value)}. */
+    @Overwrite
+    public static void nglUniform2iv(int location, int count, long value) {
+        veil$hop("nglUniform2iv", new Object[]{location, count, value});
+    }
+
+    /** {@code nglUniform3iv(int location, int count, long value)}. */
+    @Overwrite
+    public static void nglUniform3iv(int location, int count, long value) {
+        veil$hop("nglUniform3iv", new Object[]{location, count, value});
+    }
+
+    /** {@code nglUniform4iv(int location, int count, long value)}. */
+    @Overwrite
+    public static void nglUniform4iv(int location, int count, long value) {
+        veil$hop("nglUniform4iv", new Object[]{location, count, value});
+    }
+
+    /** {@code nglUniformMatrix2fv(int location, int count, boolean transpose, long value)}. */
+    @Overwrite
+    public static void nglUniformMatrix2fv(int location, int count, boolean transpose, long value) {
+        veil$hop("nglUniformMatrix2fv", new Object[]{location, count, transpose, value});
+    }
+
+    /** {@code nglUniformMatrix3fv(int location, int count, boolean transpose, long value)}. */
+    @Overwrite
+    public static void nglUniformMatrix3fv(int location, int count, boolean transpose, long value) {
+        veil$hop("nglUniformMatrix3fv", new Object[]{location, count, transpose, value});
+    }
+
+    /** {@code nglUniformMatrix4fv(int location, int count, boolean transpose, long value)}. */
+    @Overwrite
+    public static void nglUniformMatrix4fv(int location, int count, boolean transpose, long value) {
+        veil$hop("nglUniformMatrix4fv", new Object[]{location, count, transpose, value});
+    }
+
+    /** {@code nglGetShaderiv(int shader, int pname, long params)}. */
+    @Overwrite
+    public static void nglGetShaderiv(int shader, int pname, long params) {
+        veil$hop("nglGetShaderiv", new Object[]{shader, pname, params});
+    }
+
+    /** {@code nglGetProgramiv(int program, int pname, long params)}. */
+    @Overwrite
+    public static void nglGetProgramiv(int program, int pname, long params) {
+        veil$hop("nglGetProgramiv", new Object[]{program, pname, params});
+    }
+
+    /** {@code nglGetShaderInfoLog(int shader, int maxLength, long length, long infoLog)}. */
+    @Overwrite
+    public static void nglGetShaderInfoLog(int shader, int maxLength, long length, long infoLog) {
+        veil$hop("nglGetShaderInfoLog", new Object[]{shader, maxLength, length, infoLog});
+    }
+
+    /** {@code nglGetProgramInfoLog(int program, int maxLength, long length, long infoLog)}. */
+    @Overwrite
+    public static void nglGetProgramInfoLog(int program, int maxLength, long length, long infoLog) {
+        veil$hop("nglGetProgramInfoLog", new Object[]{program, maxLength, length, infoLog});
+    }
+
+    /** {@code nglGetAttachedShaders(int program, int maxCount, long count, long shaders)}. */
+    @Overwrite
+    public static void nglGetAttachedShaders(int program, int maxCount, long count, long shaders) {
+        veil$hop("nglGetAttachedShaders", new Object[]{program, maxCount, count, shaders});
+    }
+
+    /** {@code nglGetUniformLocation(int program, long name)}. */
+    @Overwrite
+    public static int nglGetUniformLocation(int program, long name) {
+        return ((Integer) veil$hop("nglGetUniformLocation", new Object[]{program, name}));
+    }
+
+    /** {@code nglGetActiveUniform(int program, int index, int maxLength, long length, long size, long type, long name)}. */
+    @Overwrite
+    public static void nglGetActiveUniform(int program, int index, int maxLength, long length, long size, long type, long name) {
+        veil$hop("nglGetActiveUniform", new Object[]{program, index, maxLength, length, size, type, name});
+    }
+
+    /** {@code nglGetUniformfv(int program, int location, long params)}. */
+    @Overwrite
+    public static void nglGetUniformfv(int program, int location, long params) {
+        veil$hop("nglGetUniformfv", new Object[]{program, location, params});
+    }
+
+    /** {@code nglGetUniformiv(int program, int location, long params)}. */
+    @Overwrite
+    public static void nglGetUniformiv(int program, int location, long params) {
+        veil$hop("nglGetUniformiv", new Object[]{program, location, params});
+    }
+
+    /** {@code nglGetShaderSource(int shader, int maxLength, long length, long source)}. */
+    @Overwrite
+    public static void nglGetShaderSource(int shader, int maxLength, long length, long source) {
+        veil$hop("nglGetShaderSource", new Object[]{shader, maxLength, length, source});
+    }
+
+    /** {@code nglBindAttribLocation(int program, int index, long name)}. */
+    @Overwrite
+    public static void nglBindAttribLocation(int program, int index, long name) {
+        veil$hop("nglBindAttribLocation", new Object[]{program, index, name});
+    }
+
+    /** {@code nglGetActiveAttrib(int program, int index, int maxLength, long length, long size, long type, long name)}. */
+    @Overwrite
+    public static void nglGetActiveAttrib(int program, int index, int maxLength, long length, long size, long type, long name) {
+        veil$hop("nglGetActiveAttrib", new Object[]{program, index, maxLength, length, size, type, name});
+    }
+
+    /** {@code nglGetAttribLocation(int program, long name)}. */
+    @Overwrite
+    public static int nglGetAttribLocation(int program, long name) {
+        return ((Integer) veil$hop("nglGetAttribLocation", new Object[]{program, name}));
+    }
 
     private static Method veil$method;
 

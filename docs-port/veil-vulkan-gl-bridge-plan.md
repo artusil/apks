@@ -2753,3 +2753,68 @@ the buffer store; and the run reaching the next named spot - the draw family
 (`glDrawElements` and friends are still absent from every layer) or the
 first real frame. If the crash simply moves again, `hs_err_pid*.log` + the
 CI probe name the next wall the same day.
+
+## Two new walls, both named: `+0xe26c` = `GL20C.nglShaderSource`, and
+## `+0xdeed` = `GL15C.nglDeleteBuffers`
+
+**0.7.13's test run (log reviewed): the upload family worked - the client
+reached the menu for the first time.** `ModernFix: Game took 45.737 seconds
+to start`; the gcr shaders initialized with real VBO ids (the veil layer
+answering `glBufferData`); resources, models and the heat map loaded. The
+`+0xdf5c` wall is gone. Two new native walls appeared, in two different runs
+(the order between them is NOT deterministic - run 2 walked past the point
+where run 1 died):
+
+| run | offset | export (probe) | when |
+|---|---|---|---|
+| 1 (pid 15672) | `+0xe26c` | `GL20C_nglShaderSource__IIJJ` (function `0xe250..0xe273`) | mid resource reload, right after shader init |
+| 2 (pid 6876) | `+0xdeed` | `GL15C_nglDeleteBuffers__IJ` (leaf stub, `0xdee0+0xd`) | at shutdown, after `Stopping!` |
+
+| offset | export | wall |
+|---|---|---|
+| `+0xe5f5` | `GL20C_nglGetProgramiv__IIJ` | 0.7.0 |
+| `+0xe1b7` | `GL20C_glCreateShader` | 0.7.9 |
+| `+0xfbdd` | `GL30C_nglGenVertexArrays__IJ` | 0.7.11 |
+| `+0xdf5c` | `GL15C_nglBufferData__IJJI` | 0.7.12 |
+| `+0xe26c` | **`GL20C_nglShaderSource__IIJJ`** | **0.7.13** |
+| `+0xdeed` | **`GL15C_nglDeleteBuffers__IJ`** | **0.7.13** |
+
+**What the two names teach**: the raw twins leak. Every wall so far died in
+an `ngl*`/JNI stub (or its single-argument native twin), and every fix so
+far sealed only the **gl** forms - the Java overloads that funnel into the
+native entry. Mods that call the raw entry points directly
+(`GL20C.nglShaderSource(shader, count, stringsPtr, lengthPtr)` - the
+MemoryUtil style) never pass through the sealed forms, and the stub dies
+without capabilities exactly like the gl forms did in 0.7.0. `glShaderSource`
+was sealed three overloads deep since 0.7.11; the fourth path - the raw
+twin - is what `+0xe26c` is. `nglDeleteBuffers` is the same story on the
+buffer side (`VbVkGlBufferTargets` injects `glDeleteBuffers(I)V`, but the
+raw twin is open).
+
+**0.7.14 closes the shader family's raw twins at GL20C** - one wall, one
+version, one layer: the GL20 program surface made airtight across BOTH entry
+shapes.
+
+- `VbGl20ProgramSurface` @ GL20C - the 25 raw `ngl` twins
+  (`nglShaderSource`, `nglUniform*fv` x8, `nglUniformMatrix*fv` x3,
+  `nglGetShaderiv`, `nglGetProgramiv`, `nglGetShaderInfoLog`,
+  `nglGetProgramInfoLog`, `nglGetAttachedShaders`, `nglGetShaderSource`,
+  `nglGetUniformLocation`, `nglGetAttribLocation`, `nglBindAttribLocation`,
+  `nglGetActiveUniform`, `nglGetActiveAttrib`, `nglGetUniformfv`,
+  `nglGetUniformiv`) plus the 4 `glGetActiveAttrib` forms the family audit
+  found missing: **111 overloads, the whole GL20C program surface, gl and
+  ngl** (82 gl forms + 29 new).
+- `VeilGlProgramTargets` - `wrapNgl` wraps the raw addresses into the same
+  buffer views the gl forms carry (`memPointerBuffer`/`memIntBuffer`/
+  `memByteBuffer`/`memUTF8` over the caller's own MemoryUtil allocations),
+  renames `ngl*` to `gl*`, and every call answers through the very same
+  handlers. A zero address becomes a null view the handlers already ignore.
+
+**`+0xdeed` = `GL15C.nglDeleteBuffers` is the next wall, its own version
+(0.7.15: the delete family)** - one wall at a time, as agreed. It fires at
+shutdown, so it is less critical than the reload-time shader wall.
+
+**What the 0.7.14 log has to show**: `loaded: 0.7.14-experimental`; the
+resource reload compiling through `nglShaderSource` without dying; and the
+run reaching the next named spot - `+0xdeed` at `Stopping!`, or the first
+real frame before it.

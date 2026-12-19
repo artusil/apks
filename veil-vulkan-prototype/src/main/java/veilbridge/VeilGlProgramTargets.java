@@ -37,10 +37,13 @@ import org.lwjgl.system.MemoryUtil;
  * calls raw GL; there is nothing to crash into.
  *
  * <p>Entry point {@link #invoke(String, Object[])}: one reflective method for
- * all eighty-two overwrites, dispatching on the method name. Buffer arguments
+ * every overwrite - the eighty-two gl forms, the four {@code glGetActiveAttrib}
+ * forms and the twenty-five raw {@code ngl} twins (0.7.14, the {@code +0xe26c}
+ * wall) - dispatching on the method name. Buffer arguments
  * travel as themselves ({@code IntBuffer}, {@code ByteBuffer}, ...) and are
  * written in place; {@code PointerBuffer} shader sources are read with
- * {@code MemoryUtil.memUTF8}.
+ * {@code MemoryUtil.memUTF8}; {@code ngl} addresses are wrapped into the same
+ * views by {@link #wrapNgl} first.
  */
 public final class VeilGlProgramTargets {
 
@@ -87,6 +90,10 @@ public final class VeilGlProgramTargets {
 
     /** The one reflective entry; returns boxed results or {@code null}. */
     public static Object invoke(String name, Object[] args) {
+        if (name.startsWith("ngl")) {
+            args = wrapNgl(name, args);
+            name = "gl" + name.substring(3);
+        }
         switch (name) {
             case "glCreateShader": {
                 int id = NEXT_ID.incrementAndGet();
@@ -199,6 +206,23 @@ public final class VeilGlProgramTargets {
                 writeInts(args[3], GL_FLOAT_VEC4);
                 return uniform;
             }
+            case "glGetActiveAttrib": {
+                String attrib = "a_" + args[1];
+                if (args.length == 6) {
+                    writeInts(args[3], 1);
+                    writeInts(args[4], GL_FLOAT_VEC4);
+                    writeLogString(args[2], args[5], attrib);
+                    return null;
+                }
+                if (args.length == 5) {
+                    writeInts(args[3], 1);
+                    writeInts(args[4], GL_FLOAT_VEC4);
+                    return attrib;
+                }
+                writeInts(args[2], 1);
+                writeInts(args[3], GL_FLOAT_VEC4);
+                return attrib;
+            }
             case "glGetUniformf":
             case "glGetUniformi": {
                 ProgramRec rec = PROGRAMS.get((Integer) args[0]);
@@ -238,6 +262,115 @@ public final class VeilGlProgramTargets {
                 }
                 noteOnce("veil-gl-bridge program layer: unhandled " + name);
                 return null;
+        }
+    }
+
+    /**
+     * Adapts the raw {@code ngl} twins: wraps their address arguments in the
+     * same buffer views the gl forms carry, so every handler above answers
+     * both entry shapes identically. The addresses are the caller's own
+     * MemoryUtil allocations - real native memory, safe to view - and a zero
+     * address becomes a null view the handlers already ignore.
+     */
+    private static Object[] wrapNgl(String name, Object[] args) {
+        switch (name) {
+            case "nglShaderSource": {
+                int count = ((Number) args[1]).intValue();
+                long strings = ((Number) args[2]).longValue();
+                long length = ((Number) args[3]).longValue();
+                if (strings == 0L || count <= 0) {
+                    return new Object[]{args[0], new CharSequence[0], null};
+                }
+                return new Object[]{args[0],
+                        MemoryUtil.memPointerBuffer(strings, count),
+                        length == 0L ? null : MemoryUtil.memIntBuffer(length, count)};
+            }
+            case "nglGetShaderiv":
+            case "nglGetProgramiv": {
+                long params = ((Number) args[2]).longValue();
+                return new Object[]{args[0], args[1],
+                        params == 0L ? null : MemoryUtil.memIntBuffer(params, 1)};
+            }
+            case "nglGetShaderInfoLog":
+            case "nglGetProgramInfoLog":
+            case "nglGetShaderSource": {
+                int maxLength = ((Number) args[1]).intValue();
+                long length = ((Number) args[2]).longValue();
+                long text = ((Number) args[3]).longValue();
+                return new Object[]{args[0],
+                        length == 0L ? null : MemoryUtil.memIntBuffer(length, 1),
+                        (text == 0L || maxLength <= 0) ? null : MemoryUtil.memByteBuffer(text, maxLength)};
+            }
+            case "nglGetAttachedShaders": {
+                int maxCount = ((Number) args[1]).intValue();
+                long count = ((Number) args[2]).longValue();
+                long shaders = ((Number) args[3]).longValue();
+                return new Object[]{args[0],
+                        count == 0L ? null : MemoryUtil.memIntBuffer(count, 1),
+                        (shaders == 0L || maxCount <= 0) ? null : MemoryUtil.memIntBuffer(shaders, maxCount)};
+            }
+            case "nglGetUniformLocation":
+            case "nglGetAttribLocation": {
+                long namePtr = ((Number) args[1]).longValue();
+                return new Object[]{args[0], namePtr == 0L ? "" : MemoryUtil.memUTF8(namePtr)};
+            }
+            case "nglBindAttribLocation": {
+                long namePtr = ((Number) args[2]).longValue();
+                return new Object[]{args[0], args[1], namePtr == 0L ? "" : MemoryUtil.memUTF8(namePtr)};
+            }
+            case "nglGetActiveUniform":
+            case "nglGetActiveAttrib": {
+                int maxLength = ((Number) args[2]).intValue();
+                long length = ((Number) args[3]).longValue();
+                long size = ((Number) args[4]).longValue();
+                long type = ((Number) args[5]).longValue();
+                long namePtr = ((Number) args[6]).longValue();
+                return new Object[]{args[0], args[1],
+                        length == 0L ? null : MemoryUtil.memIntBuffer(length, 1),
+                        size == 0L ? null : MemoryUtil.memIntBuffer(size, 1),
+                        type == 0L ? null : MemoryUtil.memIntBuffer(type, 1),
+                        (namePtr == 0L || maxLength <= 0) ? null : MemoryUtil.memByteBuffer(namePtr, maxLength)};
+            }
+            case "nglGetUniformfv":
+            case "nglGetUniformiv": {
+                ProgramRec rec = PROGRAMS.get((Integer) args[0]);
+                Object value = rec == null ? null : rec.uniformValues.get((Integer) args[1]);
+                int count = value instanceof float[] floats ? floats.length
+                        : value instanceof int[] ints ? ints.length : 1;
+                long params = ((Number) args[2]).longValue();
+                if (params == 0L) {
+                    return new Object[]{args[0], args[1], null};
+                }
+                return name.endsWith("fv")
+                        ? new Object[]{args[0], args[1], MemoryUtil.memFloatBuffer(params, count)}
+                        : new Object[]{args[0], args[1], MemoryUtil.memIntBuffer(params, count)};
+            }
+            case "nglUniform1fv": case "nglUniform2fv": case "nglUniform3fv": case "nglUniform4fv":
+            case "nglUniform1iv": case "nglUniform2iv": case "nglUniform3iv": case "nglUniform4iv": {
+                int count = ((Number) args[1]).intValue();
+                long value = ((Number) args[2]).longValue();
+                // the digit before the trailing f|i + v: 1fv -> 1, 4iv -> 4
+                int width = name.charAt(name.length() - 3) - '0';
+                if (value == 0L || count <= 0) {
+                    return new Object[]{args[0], null};
+                }
+                return name.endsWith("fv")
+                        ? new Object[]{args[0], MemoryUtil.memFloatBuffer(value, count * width)}
+                        : new Object[]{args[0], MemoryUtil.memIntBuffer(value, count * width)};
+            }
+            case "nglUniformMatrix2fv": case "nglUniformMatrix3fv": case "nglUniformMatrix4fv": {
+                int count = ((Number) args[1]).intValue();
+                boolean transpose = (Boolean) args[2];
+                long value = ((Number) args[3]).longValue();
+                // the dimension before the trailing fv: 2fv -> 2, 4fv -> 4
+                int dim = name.charAt(name.length() - 3) - '0';
+                if (value == 0L || count <= 0) {
+                    return new Object[]{args[0], transpose, null};
+                }
+                return new Object[]{args[0], transpose, MemoryUtil.memFloatBuffer(value, count * dim * dim)};
+            }
+            default:
+                return args;
         }
     }
 
