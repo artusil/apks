@@ -2886,3 +2886,37 @@ above them.
 reaching `Stopping!` and shutting down without a crash - or the next named
 spot, if a wall in another family fires first (the VAO family's raw twins,
 `nglGenVertexArrays` and friends, are the likeliest).
+
+### 0.7.15 test result: the layer never applied
+
+`loaded: 0.7.15-experimental` and the shader/buffer layers held (gcr shaders,
+84s to menu), but the wall fired unchanged at `Stopping!`:
+`lwjgl_opengl.dll+0xdeed` = `GL15C_nglDeleteBuffers__IJ` (pid=14968). The
+`mixin classes present` diagnostic showed why in one line: the 20-class list did
+**not** include `VbGl15BufferRawSurface`. The class was compiled into the jar,
+every local check passed (signatures, hops, brackets), but it was never written
+into `veilbridge.mixins.json`, so Mixin silently never applied it. A packaged
+mixin that no config claims loads fine, logs nothing, and does nothing.
+
+## 0.7.16 — the registration fix: the raw twins actually apply (in progress)
+
+Same wall, same family as 0.7.15: `+0xdeed` = `GL15C_nglDeleteBuffers__IJ` is
+exactly the `nglDeleteBuffers(IJ)V` overwrite of
+`veilbridge/veil/VbGl15BufferRawSurface.java`. The fix is the missing
+registration, plus a gate so the miss cannot recur:
+
+- `veilbridge.mixins.json` gains `VbGl15BufferRawSurface` (the class has been
+  shipped since `2b8bbf6`; it simply was not applied).
+- `VeilGlShim.announceMixins()` marker list gains the class too, so the launch
+  diagnostic covers every mixin the config carries.
+- `tools/verify_jar_mixins.py` now checks the reverse direction it never did:
+  every class in the finished jar carrying
+  `Lorg/spongepowered/asm/mixin/Mixin;` must be claimed by some mixin config.
+  The 0.7.15 jar fails that check by exactly one class - which is the point.
+- `VERSION` → `0.7.16-experimental` (VeilGlShim, neoforge.mods.toml).
+
+Expected at the wall: the delete batch at shutdown routes through
+`veilbridge.VeilGlBufferTargets.delete` -> `VkGlBuffer.glDeleteBuffers` and
+`Stopping!` completes cleanly. If the run names a new crash offset beyond the
+GL15C buffer family, the next probe (`probe_lwjgl_offset.py`) names its target
+class before a fix is written.

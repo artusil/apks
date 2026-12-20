@@ -19,6 +19,13 @@ It also refuses a config that lists a mixin class which is not `@Mixin`-
 annotated, which is how a refactor that drops an annotation would surface here
 rather than in a client log.
 
+The reverse direction matters just as much and is exactly how 0.7.15 shipped:
+the jar contained `VbGl15BufferRawSurface`, every local check passed, but no
+mixin config listed the class, so Mixin silently never applied it, the GL15C
+buffer layer was absent from the run, and the client died at the old wall
+(`lwjgl_opengl.dll+0xdeed` = nglDeleteBuffers). An `@Mixin`-annotated class in
+the jar that no config claims therefore fails the build here instead.
+
 It also requires that every mixin config the mod declares in
 `META-INF/neoforge.mods.toml` is present in the jar and passes the same check,
 so a config that is written but never packaged - or a second config that is
@@ -58,6 +65,7 @@ def main():
                 problems_all.append(f"{config_name} is verified but not declared in neoforge.mods.toml")
         for config_path in configs:
             problems_all.extend(check_config(jar_path, names, config_path))
+        problems_all.extend(check_unlisted(jar, names, configs))
 
     if problems_all:
         for problem in problems_all:
@@ -66,7 +74,8 @@ def main():
         sys.exit(1)
 
     print(f"jar ok: every mixin in {len(configs)} config(s) resolves inside "
-          f"{os.path.basename(jar_path)}, and every declared config is checked")
+          f"{os.path.basename(jar_path)}, every declared config is checked, and "
+          "every @Mixin class in the jar is claimed by a config")
 
 
 def check_config(jar_path, names, config_path):
@@ -100,6 +109,36 @@ def check_config(jar_path, names, config_path):
                 problems.append(f"{internal} is listed as a mixin but carries no @Mixin")
     print(f"  {config_name}: {len(entries)} mixins ok"
           if not problems else f"  {config_name}: {len(problems)} problem(s)")
+    return problems
+
+
+MIXIN_DESC = b"Lorg/spongepowered/asm/mixin/Mixin;"
+
+
+def check_unlisted(jar, names, configs):
+    """Every @Mixin class in the jar must be claimed by some config.
+
+    A class that carries the annotation but is listed nowhere is packed, loads
+    fine, and is never applied - which is how 0.7.15 shipped VbGl15BufferRawSurface.
+    """
+    covered = set()
+    for config_path in configs:
+        with open(config_path, encoding="utf-8") as handle:
+            config = json.load(handle)
+        package = config["package"].replace(".", "/")
+        for key in ("mixins", "client", "server"):
+            for entry in config.get(key, []):
+                covered.add(package + "/" + entry.replace(".", "/"))
+    problems = []
+    for member in sorted(names):
+        if not member.endswith(".class"):
+            continue
+        internal = member[: -len(".class")]
+        if internal in covered or MIXIN_DESC not in jar.read(member):
+            continue
+        problems.append(
+            f"{internal}.class carries @Mixin but no config lists it, so Mixin would "
+            "silently never apply it (the 0.7.15 miss)")
     return problems
 
 

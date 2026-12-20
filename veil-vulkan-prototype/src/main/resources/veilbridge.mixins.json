@@ -25,6 +25,7 @@
         "VbGlVertexAttribSurface",
         "VbGlVertexAttribDivisor",
         "VbGl15BufferDataSurface",
+        "VbGl15BufferRawSurface",
         "VbGl30BufferMapRange"
     ],
     "injectors": {
