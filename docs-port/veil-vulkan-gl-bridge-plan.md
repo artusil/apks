@@ -2920,3 +2920,41 @@ Expected at the wall: the delete batch at shutdown routes through
 `Stopping!` completes cleanly. If the run names a new crash offset beyond the
 GL15C buffer family, the next probe (`probe_lwjgl_offset.py`) names its target
 class before a fix is written.
+
+### 0.7.16 test result (run 1): the layer applied, the run was cut short before the wall
+
+`loaded: 0.7.16-experimental` and, for the first time,
+`mixin classes present: ... VbGl15BufferRawSurface=yes` - the registration
+fix took, the missing layer is now actually applied at runtime. The guard
+plugin and the GL layers behaved normally (ShaderInstance guard rewrote 4 GL
+calls, 16 program ids; Vulkan device healthy).
+
+The run died ~63s in at `Minecraft.<init>`, before the main menu and long
+before `Stopping!`, with a plain Java `ModLoadingException`:
+
+    IllegalStateException: Duplicate client extensions registration for
+    Block{create:belt} (old: BeltBlock$RenderProperties@6b420c8,
+                        new: BeltBlock$RenderProperties@b2bfd65)
+
+This is NOT the bridge (no registration event handlers exist in it; the
+0.7.15->0.7.16 delta is a mixins.json line, a diagnostic marker, a build gate
+and a version string). It is a documented pack-level Registrate bug: the
+deferred-listener queue has unsynchronized bookkeeping (patched further by
+Azimuth, which this pack runs at 1.4.10), queued rows can be retained and
+replayed, and a replayed `clientExtension` lambda registers a second fresh
+`BeltBlock$RenderProperties`. Same signature on foreign packs under NeoForge
+21.1.x + Create 6.0.10: rekales/create-more-vertical-additions#4 (deep dive,
+"retained queued rows, making replay a plausible contributor", crash is
+intermittent), Eternal5555/Train-Yard-Modpack#31 ("sometimes repeated
+registrations"), ProfetGit/travelers-lantern#6/#81. The mods folder also
+degraded since the last run (pairs of duplicate jars: copycats, aeronautics
+bundled 1.3.1+1.3.2 with a third copy inside aeronautics-vulkan-experimental,
+geckolib, ldlib2, puzzleslib, tfmg, dynamiclights, curios, createthrusters),
+which is exactly the kind of churn that reshuffles startup order and trips the
+queue-replay flake.
+
+So the `+0xdeed` wall verdict is PENDING, not failed: the 0.7.16 layer is in
+place, but only a run that reaches `Stopping!` can close the wall. Next step
+is a re-run of the same jar after deduplicating the mods folder (see
+test-logs/0.7.16-test-digest.md). 0.7.16 stays the current wall candidate;
+no new version until the wall itself is exercised.
