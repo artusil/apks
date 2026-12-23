@@ -2958,3 +2958,69 @@ place, but only a run that reaches `Stopping!` can close the wall. Next step
 is a re-run of the same jar after deduplicating the mods folder (see
 test-logs/0.7.16-test-digest.md). 0.7.16 stays the current wall candidate;
 no new version until the wall itself is exercised.
+
+## 0.7.16 run 2 (2026-12-23): wall `+0xdeed` is CLOSED (confirmed)
+
+Second run of the same 0.7.16 jar (`8475203`, CI `50599920140`, asset
+299,507 B) reached the menu and exited cleanly:
+
+    loaded: 0.7.16-experimental
+    ... VbGl15BufferRawSurface=yes ...            (21/21 markers)
+    Game took 51.767 seconds to start
+    Stopping!                                     (16:59:37)
+
+No native crash after `Stopping!`. The `create:belt` duplicate-registration
+flake of run 1 did not reproduce. The bridge layers did real work during the
+run: gcr shader init was served fake program ids 0x70000003..0x7000000f, VAO
+ids 0x71000000+ came from VbGlVertexArrayTargets, VeilRenderer constructed
+and survived several resize cycles, depth-stencil substitutions fired. The
++0xdeed wall (GL15C nglDeleteBuffers during texture shutdown) is therefore
+CLOSED by a confirmed run. Details: test-logs/0.7.16-run2-digest.md.
+
+Two new observations, both attributed, neither is an offset wall:
+
+A. `Shutdown failure! ConcurrentModificationException at
+   TextureManager.close(TextureManager.java:173)` — after `Stopping!`, the
+   process still exited normally. The bridge has zero references to
+   TextureManager/byPath (grep over src/ and tools/ is empty); our
+   glDeleteTextures redirects go to VulkanMod's VkGlTexture. VulkanMod ships
+   mixins on exactly the two classes in the stack
+   (mixin/texture/update/MTextureManager with @Overwrite on TextureManager,
+   MAbstractTexture with @Overwrite on AbstractTexture), so the byPath
+   mutation-during-iteration is on VulkanMod's side. This shutdown path was
+   previously unreachable because the native +0xdeed crash sat inside the
+   same texture-teardown sequence; 0.7.16 removed the crash and exposed the
+   Java layer underneath. Cosmetic, foreign mod (vulkanmod-0.5.5-dev+3.1),
+   outside our boundary — backlog.
+
+B. `Caught error loading resourcepacks, removing all selected resourcepacks`
+   (`Caused by: IllegalStateException: No GLCapabilities instance set`) —
+   old, present since the 0.7.14 run, now fully attributed. Our
+   VbGlNoCapsProbe @Overwrite reproduces LWJGL 3.3.3 getCapabilities()
+   behaviour one-to-one (documented in the class): the ISE comes from LWJGL
+   itself because VulkanMod never calls createCapabilities on any thread.
+   The caller is an anonymous lambda inside the initial resource-reload
+   future (AsyncSupply.run <- RenderSystem.replayQueue <-
+   RenderSystem.finishInitialization <- Main.main:215); JIT inlined the
+   frames, so the mod cannot be named from the log.
+
+   NEGATIVE RESULT, recorded so it is not retried: answering
+   getCapabilities() with a dummy all-false GLCapabilities instead of
+   throwing would be DANGEROUS. Flywheel's GlCompat source
+   (Engine-Room/Flywheel tag mc1.21.1/v1.0.5, common/src/backend/java/
+   dev/engine_room/flywheel/backend/gl/GlCompat.java) catches exactly this
+   ISE ("This happens with vulkanmod installed") and with
+   CAPABILITIES == null safely disables all its backends, never touching GL.
+   With a non-null dummy it would proceed to GL20C.glGetString,
+   GL31C.glGetInteger and GL20.glCreateShader — native calls through the
+   NULL function table (the table is only set by GL.setCapabilities, which
+   VulkanMod never calls) — i.e. EXCEPTION_ACCESS_VIOLATION at fresh
+   offsets. That would reintroduce native walls that took seven versions to
+   close. The correct shape for any future fix here is to name the lambda's
+   owning mod with a probe first (the standing methodology), not to change
+   what getCapabilities returns.
+
+State: no new offset wall, no new version required. The current stable
+frontier is menu + clean exit. Next territory is world entry and play;
+per the standing rule, any new wall gets named by a probe first and then
+closed as its own version, one wall one version one layer.
