@@ -3024,3 +3024,12 @@ State: no new offset wall, no new version required. The current stable
 frontier is menu + clean exit. Next territory is world entry and play;
 per the standing rule, any new wall gets named by a probe first and then
 closed as its own version, one wall one version one layer.
+
+Standing rule from the user (2026-12-23): EVERY report to the user must
+include the direct download link of the current release asset, not just the
+version number. The link is constant (the asset is replaced in place by CI):
+
+    https://github.com/artusil/apks/releases/download/veil-gl-bridge-experimental/veil-gl-bridge-experimental.jar
+
+Verified 2026-12-23 via `gh release view veil-gl-bridge-experimental`: asset
+`veil-gl-bridge-experimental.jar`, 299,507 B, matches 0.7.16 (`8475203`).
