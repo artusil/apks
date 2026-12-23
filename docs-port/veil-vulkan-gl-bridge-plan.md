@@ -3033,3 +3033,27 @@ version number. The link is constant (the asset is replaced in place by CI):
 
 Verified 2026-12-23 via `gh release view veil-gl-bridge-experimental`: asset
 `veil-gl-bridge-experimental.jar`, 299,507 B, matches 0.7.16 (`8475203`).
+
+## 0.7.16 run 3 (2026-12-23 19:03-19:04, debug.log uploaded to the repo)
+
+Third consecutive clean run of 0.7.16, same signature as run 2: announce
+21/21 (VbGl15BufferRawSurface=yes), VeilRenderer + resize 925x530 and
+fullscreen 1920x1200 cycles OK, gcr served fake program ids 0x70000003+,
+menu reached (Game took 50.814s), clean `Stopping!` after an 11-second stay
+at the menu — third confirmation that wall +0xdeed stays closed. The player
+did NOT enter a world (zero integrated-server traces). Details:
+test-logs/0.7.16-run3-digest.md.
+
+Attribution updates: (A) the shutdown ConcurrentModificationException in
+TextureManager.close reproduced (2 of 2 runs) — deterministic, strengthens
+the VulkanMod (MTextureManager/MAbstractTexture @Overwrite) attribution,
+cosmetic, not ours; (B) the resourcepack drop reproduced for the third run
+in a row — deterministic, known, attributed; (C) new benign noise:
+`[Veil/] Unsupported Uniform Type: 0x0000` x6 during shader warmup, caused
+by our own neutral answer to GL20C.glGetActiveUniform (logged on the
+adjacent line: "answering 0") — the stub works as designed, Veil merely
+complains; backlog cosmetic (answer a meaningful GL_NONE), not a wall, no
+version.
+
+State unchanged: no new offset wall, no new version. World entry remains
+the untested frontier.
