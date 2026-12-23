@@ -1,0 +1,15 @@
+{
+    "required": false,
+    "minVersion": "0.8",
+    "package": "veilbridge.veil",
+    "compatibilityLevel": "JAVA_21",
+    "client": [
+        "VbVkRendererProbe",
+        "VbVkFramebufferProbe",
+        "VbLoadingOverlayProbe",
+        "VbGameLoopProbe"
+    ],
+    "injectors": {
+        "defaultRequire": 0
+    }
+}

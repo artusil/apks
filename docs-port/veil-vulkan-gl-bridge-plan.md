@@ -3119,3 +3119,35 @@ vk.recreateSwapChain=60 means a recreate per frame (the classic flicker);
 vkfb.bindFramebuffer=60 with a caller sample naming a GCR/veil/ldlib2 class
 names the per-frame post pass directly. The fix is then its own version
 (0.7.18), per the standing rule.
+
+## 0.7.17 crashed at launch - the probe itself was broken; 0.7.18 fixes it (2026-12-23)
+
+The user's 0.7.17 run died during Minecraft.<init> with MixinApplyError:
+VbVkFramebufferProbe's non-static handler targeted the STATIC VulkanMod
+method VkGlFramebuffer.bindFramebuffer(II)V, and because the probes sat in
+the required veilbridge.mixins.json config, the InvalidInjectionException
+was fatal. My mistake, recorded in test-logs/0.7.17-crash-note.md. The census
+itself worked before the crash ("flicker 1s: texImage2D.rgba8fallback=1 |
+callers: ... <- DynamicBufferManager.init"), so the instrument is right and
+only the handler shape was wrong.
+
+The VulkanMod 0.5.5-dev+3.1 class files were then parsed directly (constant
+pool + method table with access flags): VkGlFramebuffer's bindFramebuffer/
+glBlitFramebuffer/resetBoundFramebuffer/framebufferTexture2D are STATIC,
+beginRendering()Z and createAndBind()V are instance, beginRendering has a
+second STATIC overload (Lnet/vulkanmod/gl/VkGlFramebuffer;)V that a
+descriptor-less injection would have hit as well, and blitFramebuffer /
+rebindMainTarget / Renderer.resizeDisplay do not exist at all. Renderer's
+beginFrame/endFrame/submitFrame/recreateSwapChain are instance methods.
+
+0.7.18-experimental, same wall, corrected instrument, three changes:
+- VbVkFramebufferProbe: static handlers for static targets, one exact
+  descriptor per injection, instance handlers for the instance pair;
+- VbVkRendererProbe: exact descriptors, nonexistent resizeDisplay removed;
+- all four probe mixins moved to a NEW config veilbridge.probe.mixins.json
+  with "required": false, declared in neoforge.mods.toml and checked by
+  verify_jar_mixins.py in CI - a mistake in a probe can from now on only
+  cost a missing log line, never a launch.
+
+The flicker itself remains unnamed: the 0.7.17 run never reached the screen.
+Next run on 0.7.18 does the naming.

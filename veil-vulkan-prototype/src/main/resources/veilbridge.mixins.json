@@ -26,11 +26,7 @@
         "VbGlVertexAttribDivisor",
         "VbGl15BufferDataSurface",
         "VbGl15BufferRawSurface",
-        "VbGl30BufferMapRange",
-        "VbVkRendererProbe",
-        "VbVkFramebufferProbe",
-        "VbLoadingOverlayProbe",
-        "VbGameLoopProbe"
+        "VbGl30BufferMapRange"
     ],
     "injectors": {
         "defaultRequire": 0

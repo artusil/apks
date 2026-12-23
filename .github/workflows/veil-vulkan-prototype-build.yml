@@ -105,7 +105,8 @@ jobs:
             veil-vulkan-prototype/src/main/resources/veilbridge.guard.mixins.json \
             veil-vulkan-prototype/src/main/resources/veilbridge.veil.guard.mixins.json \
             veil-vulkan-prototype/src/main/resources/veilbridge.sable.guard.mixins.json \
-            veil-vulkan-prototype/src/main/resources/veilbridge.pack.guard.mixins.json
+            veil-vulkan-prototype/src/main/resources/veilbridge.pack.guard.mixins.json \
+            veil-vulkan-prototype/src/main/resources/veilbridge.probe.mixins.json
       - name: Publish experimental jar as a release asset
         env:
           GH_TOKEN: ${{ github.token }}

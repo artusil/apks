@@ -15,50 +15,60 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * {@code glBlitFramebuffer}, a rebind of the main target - lands here, with no
  * log line of its own, which is exactly the blind spot the flicker lives in.
  *
- * <p>The census counts each entry and, once per second, prints the caller
- * sample captured by {@link veilbridge.VeilGlShim#census} - so a mod that
- * binds or blits the screen every frame is named in the log by class and
- * method. Method names are read from the VulkanMod 0.5.5-dev+3.1 jar constant
- * pool ({@code bindFramebuffer}, {@code blitFramebuffer}, {@code glBlitFramebuffer},
- * {@code rebindMainTarget}, {@code resetBoundFramebuffer},
- * {@code beginRendering}, {@code framebufferTexture2D}). Every injection is
- * {@code require = 0}: diagnostic only, must never fail a launch.
+ * <p>0.7.17 shipped this probe with non-static handlers and plain method names
+ * and died at launch: {@code bindFramebuffer(II)V} is a STATIC method, so the
+ * non-static handler was an {@code InvalidInjectionException} and, with the
+ * probe sitting in a {@code required: true} config, a fatal one. Both halves
+ * of that mistake are fixed here. The method table below is read from the
+ * VulkanMod 0.5.5-dev+3.1 class file itself, one exact descriptor per
+ * injection so an overload can never drag in a second, differently-shaped
+ * target:
+ *
+ * <pre>
+ *   bindFramebuffer(II)V               STATIC   -> static handler
+ *   glBlitFramebuffer(IIIIIIIIII)V     STATIC   -> static handler
+ *   resetBoundFramebuffer()V           STATIC   -> static handler
+ *   framebufferTexture2D(IIIII)V       STATIC   -> static handler
+ *   beginRendering()Z                  instance -> instance handler
+ *   createAndBind()V                   instance -> instance handler
+ * </pre>
+ *
+ * ({@code beginRendering} also has a STATIC overload
+ * {@code (Lnet/vulkanmod/gl/VkGlFramebuffer;)V}; the descriptor pins the
+ * instance one.) The probe now lives in {@code veilbridge.probe.mixins.json}
+ * with {@code "required": false}, so a mistake in a probe can never again take
+ * the client down - the worst case is a missing census line.
  */
 @Mixin(targets = "net.vulkanmod.gl.VkGlFramebuffer", remap = false)
 public abstract class VbVkFramebufferProbe {
 
-    @Inject(method = "bindFramebuffer", at = @At("HEAD"), require = 0, remap = false)
-    private void veil$flicker$bindFramebuffer(CallbackInfo ci) {
+    @Inject(method = "bindFramebuffer(II)V", at = @At("HEAD"), require = 0, remap = false)
+    private static void veil$flicker$bindFramebuffer(CallbackInfo ci) {
         veilbridge.VeilGlShim.census("vkfb.bindFramebuffer");
     }
 
-    @Inject(method = "blitFramebuffer", at = @At("HEAD"), require = 0, remap = false)
-    private void veil$flicker$blitFramebuffer(CallbackInfo ci) {
-        veilbridge.VeilGlShim.census("vkfb.blitFramebuffer");
-    }
-
-    @Inject(method = "glBlitFramebuffer", at = @At("HEAD"), require = 0, remap = false)
-    private void veil$flicker$glBlitFramebuffer(CallbackInfo ci) {
+    @Inject(method = "glBlitFramebuffer(IIIIIIIIII)V", at = @At("HEAD"), require = 0, remap = false)
+    private static void veil$flicker$glBlitFramebuffer(CallbackInfo ci) {
         veilbridge.VeilGlShim.census("vkfb.glBlitFramebuffer");
     }
 
-    @Inject(method = "rebindMainTarget", at = @At("HEAD"), require = 0, remap = false)
-    private void veil$flicker$rebindMainTarget(CallbackInfo ci) {
-        veilbridge.VeilGlShim.census("vkfb.rebindMainTarget");
-    }
-
-    @Inject(method = "resetBoundFramebuffer", at = @At("HEAD"), require = 0, remap = false)
-    private void veil$flicker$resetBoundFramebuffer(CallbackInfo ci) {
+    @Inject(method = "resetBoundFramebuffer()V", at = @At("HEAD"), require = 0, remap = false)
+    private static void veil$flicker$resetBoundFramebuffer(CallbackInfo ci) {
         veilbridge.VeilGlShim.census("vkfb.resetBoundFramebuffer");
     }
 
-    @Inject(method = "beginRendering", at = @At("HEAD"), require = 0, remap = false)
+    @Inject(method = "framebufferTexture2D(IIIII)V", at = @At("HEAD"), require = 0, remap = false)
+    private static void veil$flicker$framebufferTexture2D(CallbackInfo ci) {
+        veilbridge.VeilGlShim.census("vkfb.framebufferTexture2D");
+    }
+
+    @Inject(method = "beginRendering()Z", at = @At("HEAD"), require = 0, remap = false)
     private void veil$flicker$beginRendering(CallbackInfo ci) {
         veilbridge.VeilGlShim.census("vkfb.beginRendering");
     }
 
-    @Inject(method = "framebufferTexture2D", at = @At("HEAD"), require = 0, remap = false)
-    private void veil$flicker$framebufferTexture2D(CallbackInfo ci) {
-        veilbridge.VeilGlShim.census("vkfb.framebufferTexture2D");
+    @Inject(method = "createAndBind()V", at = @At("HEAD"), require = 0, remap = false)
+    private void veil$flicker$createAndBind(CallbackInfo ci) {
+        veilbridge.VeilGlShim.census("vkfb.createAndBind");
     }
 }

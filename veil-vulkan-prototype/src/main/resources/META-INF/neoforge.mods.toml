@@ -4,7 +4,7 @@ license = "LGPL-3.0-only"
 
 [[mods]]
 modId = "veil_gl_bridge"
-version = "0.7.17-experimental"
+version = "0.7.18-experimental"
 displayName = "Veil GL bridge (experimental)"
 description = '''
 Experimental bridge for Veil on VulkanMod. Guards every direct LWJGL OpenGL call
@@ -59,3 +59,10 @@ config = "veilbridge.sable.guard.mixins.json"
 # in. Not `required`: both mods are optional.
 [[mixins]]
 config = "veilbridge.pack.guard.mixins.json"
+
+# The flicker probe mixins are diagnostics only and live in their own config with
+# `required = false`, so a mistake in a probe can never take the client down:
+# 0.7.17 shipped a non-static handler against a static VulkanMod method inside
+# the required config and died at launch. Not `required` by design.
+[[mixins]]
+config = "veilbridge.probe.mixins.json"
