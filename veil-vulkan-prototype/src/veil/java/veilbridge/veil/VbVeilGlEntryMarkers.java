@@ -29,6 +29,7 @@ public abstract class VbVeilGlEntryMarkers {
 
     @Inject(method = "resizeFramebuffers(II)V", at = @At("HEAD"), require = 0, remap = false)
     private void veil$mark$resizeFramebuffers(int width, int height, CallbackInfo ci) {
+        veilbridge.VeilGlShim.census("veil.resizeFramebuffers");
         veilbridge.VeilGlShim.now("FramebufferManager.resizeFramebuffers " + width + "x" + height);
     }
 }

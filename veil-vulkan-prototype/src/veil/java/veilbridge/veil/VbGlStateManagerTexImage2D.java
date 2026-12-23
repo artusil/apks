@@ -58,6 +58,7 @@ public abstract class VbGlStateManagerTexImage2D {
     private static void veil$texImage2DDepth(int target, int level, int internalFormat,
                                              int width, int height, int border, int format,
                                              int type, IntBuffer pixels, CallbackInfo ci) {
+        veilbridge.VeilGlShim.census("gs.texImage2D");
         if (veilbridge.VeilGlShim.substituteUnmappableTexImage("GlStateManager._texImage2D",
                 target, level, internalFormat, width, height, border, format, type)) {
             ci.cancel();

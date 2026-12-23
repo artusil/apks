@@ -44,6 +44,7 @@ public abstract class VbRenderTargetResizeMarkers {
 
     @Inject(method = "createBuffers(IIZ)V", at = @At("HEAD"), require = 0, remap = false)
     private void veil$mark$createBuffers(int width, int height, boolean clear, CallbackInfo ci) {
+        veilbridge.VeilGlShim.census("rt.createBuffers");
         veilbridge.VeilGlShim.caller("RenderTarget.createBuffers " + width + "x" + height);
     }
 

@@ -82,6 +82,7 @@ public final class VeilGlVertexArrayTargets {
      * argument count and the runtime shape of {@code args}.
      */
     public static Object invoke(String method, Object[] args) {
+        VeilGlShim.census("vao." + method);
         switch (method) {
             case "glGenVertexArrays": {
                 if (args.length == 0) {

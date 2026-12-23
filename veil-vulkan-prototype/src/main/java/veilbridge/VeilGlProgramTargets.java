@@ -94,6 +94,7 @@ public final class VeilGlProgramTargets {
             args = wrapNgl(name, args);
             name = "gl" + name.substring(3);
         }
+        VeilGlShim.census("program." + name);
         switch (name) {
             case "glCreateShader": {
                 int id = NEXT_ID.incrementAndGet();

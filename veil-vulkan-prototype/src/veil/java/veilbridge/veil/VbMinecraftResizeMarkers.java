@@ -20,6 +20,7 @@ public abstract class VbMinecraftResizeMarkers {
 
     @Inject(method = "resizeDisplay()V", at = @At("HEAD"), require = 0, remap = false)
     private void veil$mark$resizeDisplay$head(CallbackInfo ci) {
+        veilbridge.VeilGlShim.census("mc.resizeDisplay");
         veilbridge.VeilGlShim.caller("Minecraft.resizeDisplay head");
     }
 

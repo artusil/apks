@@ -858,6 +858,123 @@ public final class VeilGlShim {
         System.out.println("[veil_gl_bridge] frame " + n + ": " + marker);
     }
 
+    // ---- flicker probe (0.7.17): the render-path census ----------------------
+    //
+    // The screen flicker is the first wall that is visible rather than fatal.
+    // The client reaches the menu internally, but the window keeps showing the
+    // loading screen with a constant brightness pulse (user reports
+    // 2026-12-23: "мерцает яркость/цвета", "постоянно, много раз в секунду",
+    // "он даже меню не грузит а просто экран загрузки", and decisive for
+    // attribution - "до моста не мерцало"). The existing log cannot show a
+    // per-frame actor, because crumb()/now() suppress consecutive repeats: a
+    // loop that repeats exactly prints once and then stays silent, so a
+    // swapchain-recreate-per-frame or a bind-per-frame would leave no trace.
+    //
+    // The census below therefore counts EVERY event without suppression, keeps
+    // one caller sample per key per second, and prints a single summary line
+    // once per second:
+    //
+    //   [veil_gl_bridge] flicker 1s: mc.runTick=60 vkfb.bindFramebuffer=60 ...
+    //       | callers: vkfb.bindFramebuffer<-IrisGunPostShader.render <- ...
+    //
+    // One run sitting on the flickering screen names the per-frame actor. This
+    // is a diagnostic layer only: it changes no behaviour anywhere.
+
+    private static final java.util.LinkedHashMap<String, int[]> FLICKER_COUNTS =
+            new java.util.LinkedHashMap<String, int[]>();
+    private static final java.util.LinkedHashMap<String, String> FLICKER_CALLERS =
+            new java.util.LinkedHashMap<String, String>();
+    private static volatile long flickerWindowStart = System.currentTimeMillis();
+
+    /** Count one render-path event. Prints the accumulated census once a second. */
+    public static void census(String key) {
+        boolean flush = false;
+        synchronized (FLICKER_COUNTS) {
+            int[] slot = FLICKER_COUNTS.get(key);
+            if (slot == null) {
+                FLICKER_COUNTS.put(key, new int[] {1});
+                FLICKER_CALLERS.put(key, censusCallerSample());
+            } else {
+                slot[0]++;
+            }
+            long nowMs = System.currentTimeMillis();
+            if (nowMs - flickerWindowStart >= 1000L) {
+                flickerWindowStart = nowMs;
+                flush = true;
+            }
+        }
+        if (flush) {
+            flushCensus();
+        }
+    }
+
+    /** Up to three frames of the first caller of a key inside a census window. */
+    private static String censusCallerSample() {
+        try {
+            StackTraceElement[] frames = Thread.currentThread().getStackTrace();
+            StringBuilder sb = new StringBuilder();
+            int taken = 0;
+            for (StackTraceElement f : frames) {
+                String cls = f.getClassName();
+                if (cls.equals("java.lang.Thread") || cls.startsWith("veilbridge.")) {
+                    continue;
+                }
+                if (taken > 0) {
+                    sb.append(" <- ");
+                }
+                sb.append(cls.substring(cls.lastIndexOf('.') + 1)).append('.').append(f.getMethodName());
+                if (++taken >= 3) {
+                    break;
+                }
+            }
+            return sb.length() == 0 ? "?" : sb.toString();
+        } catch (Throwable ignored) {
+            return "?";
+        }
+    }
+
+    private static void flushCensus() {
+        java.util.List<String> keys;
+        java.util.List<int[]> counts;
+        java.util.List<String> callers;
+        synchronized (FLICKER_COUNTS) {
+            keys = new java.util.ArrayList<String>(FLICKER_COUNTS.keySet());
+            counts = new java.util.ArrayList<int[]>(FLICKER_COUNTS.values());
+            callers = new java.util.ArrayList<String>();
+            for (String k : keys) {
+                callers.add(FLICKER_CALLERS.get(k));
+            }
+            FLICKER_COUNTS.clear();
+            FLICKER_CALLERS.clear();
+        }
+        if (keys.isEmpty()) {
+            return;
+        }
+        // Sort by count, descending, so the per-frame actors read first.
+        java.util.List<Integer> order = new java.util.ArrayList<Integer>();
+        for (int i = 0; i < keys.size(); i++) {
+            order.add(Integer.valueOf(i));
+        }
+        order.sort((a, b) -> Integer.compare(counts.get(b.intValue())[0], counts.get(a.intValue())[0]));
+        StringBuilder line = new StringBuilder("[veil_gl_bridge] flicker 1s:");
+        StringBuilder who = new StringBuilder();
+        for (Integer idx : order) {
+            int i = idx.intValue();
+            line.append(' ').append(keys.get(i)).append('=').append(counts.get(i)[0]);
+            String c = callers.get(i);
+            if (c != null && c.length() > 0 && !"?".equals(c)) {
+                if (who.length() > 0) {
+                    who.append("; ");
+                }
+                who.append(keys.get(i)).append("<-").append(c);
+            }
+        }
+        if (who.length() > 0) {
+            line.append(" | callers: ").append(who);
+        }
+        System.out.println(line);
+    }
+
     private static volatile boolean armed;
 
     private static synchronized void arm() {
@@ -929,6 +1046,7 @@ public final class VeilGlShim {
      */
     public static void glTexImage2DIntBuffer(int target, int level, int internalFormat, int width, int height,
                                              int border, int format, int type, java.nio.IntBuffer pixels) {
+        census("texImage2D.rgba8fallback");
         warnUploadOnce("GlStateManager._texImage2D", internalFormat, format, type, width, height);
         // The three uploads in every log share size and pixel type and differ only
         // in the format triple, so the triple alone cannot say which buffer is
@@ -990,6 +1108,7 @@ public final class VeilGlShim {
         boolean mapped = internalFormat == 0x1902 || internalFormat == 0x81A6
                 || internalFormat == 0x8CAC;
         if (mapped) return false;
+        census("subst.texImage2D");
         int fallback = 0x1902;  // GL_DEPTH_COMPONENT - the first case in both switches
         int fallbackType = 0x1406; // GL_FLOAT - the type VulkanMod's depth branch expects
         if (NOTED_NEUTRAL.add("unmappable:" + internalFormat + ":" + format)) {
@@ -1057,6 +1176,7 @@ public final class VeilGlShim {
         if (attachment != GL_DEPTH_STENCIL_ATTACHMENT && attachment != GL_STENCIL_ATTACHMENT) {
             return false;
         }
+        census("subst.depthAttach");
         if (NOTED_NEUTRAL.add("attach:" + attachment)) {
             System.out.println("[veil_gl_bridge] " + site + ": attachment=" + attachment
                     + " is not one of the two VulkanMod knows (36064 GL_COLOR_ATTACHMENT0,"
@@ -1142,7 +1262,7 @@ public final class VeilGlShim {
     // So the bridge now announces itself once at class load, with the version and
     // the revision, and counts its mixin configs. Anything missing from the log is
     // then a fact about the run rather than about the reporting.
-    public static final String VERSION = "0.7.16-experimental";
+    public static final String VERSION = "0.7.17-experimental";
 
     static {
         System.out.println("[veil_gl_bridge] loaded: " + VERSION
@@ -1182,6 +1302,10 @@ public final class VeilGlShim {
                 "veilbridge.veil.VbGl15BufferDataSurface",
                 "veilbridge.veil.VbGl15BufferRawSurface",
                 "veilbridge.veil.VbGl30BufferMapRange",
+                "veilbridge.veil.VbVkRendererProbe",
+                "veilbridge.veil.VbVkFramebufferProbe",
+                "veilbridge.veil.VbLoadingOverlayProbe",
+                "veilbridge.veil.VbGameLoopProbe",
         };
         StringBuilder line = new StringBuilder("[veil_gl_bridge] mixin classes present:");
         for (String marker : markers) {

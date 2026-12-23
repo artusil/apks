@@ -3057,3 +3057,65 @@ version.
 
 State unchanged: no new offset wall, no new version. World entry remains
 the untested frontier.
+
+## The flicker wall (2026-12-23, user report after run 3): named by the user, attributed to the bridge, probe built as 0.7.17
+
+The user's answers to the structured questions (2026-12-23) redraw the whole
+picture of runs 2 and 3:
+
+- the flicker is a BRIGHTNESS/colour pulse, constant, many times per second;
+- the window never shows the menu at all - "он даже меню не грузит а просто
+  экран загрузки": what is on screen is the LOADING SCREEN, stuck, flickering.
+  The menu the logs prove was reached has never been visible to the user;
+- decisive for attribution: "до моста не мерцало" - before the bridge there
+  was no flicker.
+
+The run-3 log names the likely actor and explains the whole history at once.
+Two seconds after the title screen is up (19:04:10.8, "Game took 50.814s" was
+19:04:08.776), GCR (com.sheridan.gcr) initialises a full post-processing
+shader pipeline on the render thread - MuzzleFlashEnvShader,
+FabulousMergeDepthShader, ScopeViewShadingShader, IrisGunPostShader,
+DepthCopyShader - and each takes one of the bridge's synthetic VAO ids
+(0x71000000..05). That initialisation is exactly the wall +0xfbdd
+(GL30C_nglGenVertexArrays, closed in 0.7.11): before the bridge the client
+DIED THERE, which is why there was "no flicker before the bridge" - the
+flicker territory was never reachable. Now the pipeline initialises for the
+first time and evidently does something per frame to the screen that a
+Vulkan backend cannot honour: the presented frame stays the loading screen
+while its brightness pulses.
+
+Why the logs could not show it: crumb()/now() suppress consecutive repeats,
+so a loop that repeats exactly (swapchain recreate per frame, bind per frame)
+prints once and then stays silent. The proof layer therefore counts without
+suppression.
+
+0.7.17-experimental = flicker probe (naming step of the standing
+methodology: every new wall is named by a probe first, then closed by its own
+version; one wall, one version, one layer). Pure diagnostics, no behaviour
+change:
+
+- VeilGlShim.census(key): per-second, never-suppressed counters with a caller
+  sample (3 frames) per key, one summary line per second:
+  `[veil_gl_bridge] flicker 1s: key=count ... | callers: key<-Frame.method`;
+- four new probe mixins (all require=0): VbVkRendererProbe on
+  net.vulkanmod.vulkan.Renderer (beginFrame/endFrame/submitFrame/
+  recreateSwapChain/resizeDisplay - method names read from the 0.5.5-dev+3.1
+  jar constant pool and the run-3 stack), VbVkFramebufferProbe on
+  net.vulkanmod.gl.VkGlFramebuffer (bindFramebuffer/blitFramebuffer/
+  glBlitFramebuffer/rebindMainTarget/resetBoundFramebuffer/beginRendering/
+  framebufferTexture2D - the exact blind spot a raw-GL post pass would use),
+  VbLoadingOverlayProbe (LoadingOverlay.render - is the loading overlay still
+  being drawn every frame, or is the present showing a stale image),
+  VbGameLoopProbe (Minecraft.runTick - the heartbeat every other number scales
+  against);
+- census hooks added to the existing surfaces: VAO invoke (vao.*), program
+  invoke (program.*), texImage2D RGBA8 fallback, both depth-stencil
+  substitutions, gs.texImage2D, mc.resizeDisplay, rt.createBuffers,
+  veil.resizeFramebuffers.
+
+Reading guide for the next log: mc.runTick=60 is the frame rate;
+loadingOverlay.render=60 means the overlay never dismissed;
+vk.recreateSwapChain=60 means a recreate per frame (the classic flicker);
+vkfb.bindFramebuffer=60 with a caller sample naming a GCR/veil/ldlib2 class
+names the per-frame post pass directly. The fix is then its own version
+(0.7.18), per the standing rule.
