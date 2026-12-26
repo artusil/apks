@@ -3151,3 +3151,33 @@ beginFrame/endFrame/submitFrame/recreateSwapChain are instance methods.
 
 The flicker itself remains unnamed: the 0.7.17 run never reached the screen.
 Next run on 0.7.18 does the naming.
+
+0.7.18 survived a full run (test-logs/0.7.18-run4-digest.md): no crash, and
+the census shows a healthy 60 fps cycle - beginFrame/endFrame/submitFrame/
+runTick exactly 60/s, render passes bracket every frame, loading overlay
+renders twice ever, no per-frame GL traffic anywhere. The user confirmed the
+screen is unchanged: stuck loading screen, pulsing brightness, menu never
+seen. So the wall sits in the SHOW path between rendered frame content and
+the swapchain image that hits the screen. VulkanMod's show path, read from
+the class files: `Renderer.beginFrame` (acquire) → `Renderer.
+beginRenderPass(MemoryStack)` / `DefaultMainPass.begin` (bind main target) →
+game content → `Renderer.endRenderPass` → `DrawUtil.blitToScreen` →
+`fastBlit`/`defaultBlit` (blit_screen pipeline) → `Renderer.endFrame` →
+`submitFrame` (present).
+
+0.7.19-experimental instruments exactly that layer, one fork per key:
+- VbVkPresentProbe (Renderer): counts beginRenderPass/endRenderPass, samples
+  static imageIndex/currentFrame/skipRendering/swapChainUpdate at beginFrame,
+  boundFramebuffer/boundRenderPass/mainPass identities at beginRenderPass,
+  and the presented imageIndex at submitFrame tail;
+- VbDrawUtilProbe: counts blitToScreen/fastBlit/defaultBlit - zero blits in
+  steady state means the screen copy is skipped and the swapchain shows
+  stale/undefined contents (the pulse);
+- VbMainPassProbe (DefaultMainPass): counts begin/end, samples
+  mainTarget/mainFramebuffer/mainRenderPass identities - zero begins means
+  the main pass never renders; many identities per second means rebinds.
+New shim capability for this: `censusValue(key, value)` keeps the distinct
+values of a second (capped 8), and `readField` reads named fields via cached
+reflection with one-shot failure memory, so renamed fields degrade to
+silence instead of breaking the run. Probes stay in the `required: false`
+probe config.

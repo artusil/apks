@@ -884,6 +884,8 @@ public final class VeilGlShim {
             new java.util.LinkedHashMap<String, int[]>();
     private static final java.util.LinkedHashMap<String, String> FLICKER_CALLERS =
             new java.util.LinkedHashMap<String, String>();
+    private static final java.util.LinkedHashMap<String, java.util.LinkedHashSet<String>> FLICKER_SAMPLES =
+            new java.util.LinkedHashMap<String, java.util.LinkedHashSet<String>>();
     private static volatile long flickerWindowStart = System.currentTimeMillis();
 
     /** Count one render-path event. Prints the accumulated census once a second. */
@@ -906,6 +908,85 @@ public final class VeilGlShim {
         if (flush) {
             flushCensus();
         }
+    }
+
+    /**
+     * Sample a changing value (field reads, argument identities) into the same
+     * one-second window as {@link #census}. Only the first few DISTINCT values
+     * of a window are kept: an alternating swapchain image index or a
+     * framebuffer identity that switches between two targets shows up as two
+     * entries, a stable value as one.
+     */
+    public static void censusValue(String key, String value) {
+        boolean flush = false;
+        synchronized (FLICKER_SAMPLES) {
+            if (value == null || value.length() == 0) {
+                value = "?";
+            }
+            java.util.LinkedHashSet<String> set = FLICKER_SAMPLES.get(key);
+            if (set == null) {
+                set = new java.util.LinkedHashSet<String>();
+                FLICKER_SAMPLES.put(key, set);
+            }
+            if (set.size() < 8) {
+                set.add(value);
+            }
+            long nowMs = System.currentTimeMillis();
+            if (nowMs - flickerWindowStart >= 1000L) {
+                flickerWindowStart = nowMs;
+                flush = true;
+            }
+        }
+        if (flush) {
+            flushCensus();
+        }
+    }
+
+    private static final java.util.Map<String, java.lang.reflect.Field> CENSUS_FIELDS =
+            new java.util.HashMap<String, java.lang.reflect.Field>();
+    private static final java.util.Set<String> CENSUS_FIELD_FAILS =
+            new java.util.HashSet<String>();
+
+    /**
+     * Reflection read for probes, cached per field with a one-shot failure
+     * memory. {@code instance == null} reads a static field. Returns null when
+     * the field does not exist in the installed build - a probe that samples a
+     * renamed field must degrade silently, never crash the launch.
+     */
+    public static String readField(String holderClass, String fieldName, Object instance) {
+        String cacheKey = holderClass + '#' + fieldName;
+        try {
+            java.lang.reflect.Field f = CENSUS_FIELDS.get(cacheKey);
+            if (f == null) {
+                if (CENSUS_FIELD_FAILS.contains(cacheKey)) {
+                    return null;
+                }
+                Class<?> holder = Class.forName(holderClass, false, VeilGlShim.class.getClassLoader());
+                f = holder.getDeclaredField(fieldName);
+                f.setAccessible(true);
+                CENSUS_FIELDS.put(cacheKey, f);
+            }
+            Object v = f.get(instance);
+            if (v == null) {
+                return "null";
+            }
+            if (v instanceof Boolean || v instanceof Number || v instanceof Character || v instanceof String) {
+                return String.valueOf(v);
+            }
+            return ident(v);
+        } catch (Throwable bad) {
+            CENSUS_FIELD_FAILS.add(cacheKey);
+            return null;
+        }
+    }
+
+    /** Stable short identity for a live object: SimpleName@identityHash. */
+    public static String ident(Object o) {
+        if (o == null) {
+            return "null";
+        }
+        String cn = o.getClass().getSimpleName();
+        return cn + "@" + Integer.toHexString(System.identityHashCode(o));
     }
 
     /** Up to three frames of the first caller of a key inside a census window. */
@@ -973,6 +1054,17 @@ public final class VeilGlShim {
             line.append(" | callers: ").append(who);
         }
         System.out.println(line);
+        StringBuilder vals = new StringBuilder("[veil_gl_bridge] flicker vals:");
+        synchronized (FLICKER_SAMPLES) {
+            for (java.util.Map.Entry<String, java.util.LinkedHashSet<String>> e : FLICKER_SAMPLES.entrySet()) {
+                vals.append(' ').append(e.getKey()).append("=[")
+                        .append(String.join(",", e.getValue())).append(']');
+            }
+            FLICKER_SAMPLES.clear();
+        }
+        if (vals.length() > "[veil_gl_bridge] flicker vals:".length()) {
+            System.out.println(vals);
+        }
     }
 
     private static volatile boolean armed;
@@ -1262,7 +1354,7 @@ public final class VeilGlShim {
     // So the bridge now announces itself once at class load, with the version and
     // the revision, and counts its mixin configs. Anything missing from the log is
     // then a fact about the run rather than about the reporting.
-    public static final String VERSION = "0.7.18-experimental";
+    public static final String VERSION = "0.7.19-experimental";
 
     static {
         System.out.println("[veil_gl_bridge] loaded: " + VERSION
@@ -1306,6 +1398,9 @@ public final class VeilGlShim {
                 "veilbridge.veil.VbVkFramebufferProbe",
                 "veilbridge.veil.VbLoadingOverlayProbe",
                 "veilbridge.veil.VbGameLoopProbe",
+                "veilbridge.veil.VbVkPresentProbe",
+                "veilbridge.veil.VbDrawUtilProbe",
+                "veilbridge.veil.VbMainPassProbe",
         };
         StringBuilder line = new StringBuilder("[veil_gl_bridge] mixin classes present:");
         for (String marker : markers) {
